@@ -107,7 +107,6 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
         assert current.state == ConfigState.READY
         assert current.binding.config_id == binding.config_id
         assert current.binding.observation != binding.observation
-        assert "transfer_resolve" not in frame.actions
         assert not hasattr(frame.transfers, "resolve")
         assert frame.transfer_history.runs[0].issue == Issue.TRANSFER_REVIEW
         assert frame.transfers.table.GetItemText(0, 2) == owner._(
@@ -117,9 +116,7 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
         assert wx.Window.FindFocus() == frame.transfers.table
         assert not owner.configuration.view.IsShown()
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"]) == (
-            frame.transfers.selected() is not None
-        )
+        assert ui.availability()["start"] == (frame.transfers.selected() is not None)
         assert config.repository.active().config_id == binding.config_id
         assert Path(binding.path).read_bytes() == changed_bytes
         assert service.review is None and ui.review_id == ""
@@ -142,7 +139,7 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
                     len(frame.transfers.rows) == 2
                     and frame.transfers.selected() is not None
                     and frame.transfers.selected().name == "new after recovery"
-                    and frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+                    and ui.availability()["start"]
                 ),
             )
         reviews = []
@@ -210,9 +207,8 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     assert reason and reason in frame.remotes.status.text
     assert reason == frame.transfers.status.text
     assert not owner.remotes.ready
-    assert "transfer_resolve" not in frame.actions
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert not ui.availability()["start"]
     assert state.errors == [
         Issue.CONFIG_MISSING if problem == "missing_file" else Issue.CONFIG_CONFLICT
     ]

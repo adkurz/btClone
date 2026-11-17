@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -63,6 +64,7 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
     pump(app, lambda: ui.loaded and not owner.busy)
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
+    ui.view.table.Focus(0)
     ui.view.table.SetFocus()
     pump(app, lambda: wx.Window.FindFocus() == ui.view.table)
     gui_thread = threading.get_ident()
@@ -95,9 +97,7 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         )
         return ui.current.run_id
 
-    action = frame.actions["transfer_run"]
-    assert frame.GetMenuBar().IsEnabled(action)
-    assert frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
+    context_command(monkeypatch, ui.view.table, ui.captions["run"])
     downloaded = wait_for_success()
     assert not reviewed
     assert (

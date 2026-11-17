@@ -194,9 +194,9 @@ uploads or backend files. Existing nonrecursive root refresh remains. Unknown,
 failed or pending writes block forgetting. No purge or arbitrary RC is exposed.
 API contract reference: [official rclone RC documentation](https://rclone.org/rc/).
 
-Native Transfer menu and row context menu expose Schedule, with persistent labels,
+The transfer profile context menu exposes Schedule, with persistent labels,
 validation, pending-save exclusion, cancellation without writes and selectable
-history. The table exposes schedule state without modals. Mount menus expose VFS
+history. The table exposes schedule state without modals. The mount context menu exposes VFS
 diagnosis/forget; Tools exposes dependency detection and existing-rclone selection.
 Mounts and transfers share the saved notification preference. Choose errors
 (default), completion and errors, or quiet (status/history only). Quiet suppresses

@@ -154,21 +154,16 @@ class Controller:
         )
         if not self.remotes:
             frame.remotes.show_load_error()
-            for key in frame.remote_captions:
-                frame.GetMenuBar().Enable(frame.actions[key], False)
+            frame.GetMenuBar().Enable(frame.actions["remote_create"], False)
         self.mounts = MountController(self, mounts) if mounts else None
         if not self.mounts:
             frame.GetMenuBar().Enable(frame.actions["mount_create"], False)
-            for item in frame.mount_menu.GetMenuItems():
-                item.Enable(False)
         self.desktop = DesktopIntegration(self, login)
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None
         )
         if not self.transfers:
-            for key in frame.transfer_captions:
-                frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
-            frame.GetMenuBar().Enable(frame.actions["transfer_run_details"], False)
+            frame.GetMenuBar().Enable(frame.actions["transfer_create"], False)
         if self.configuration:
             self.configuration.enable()
 

@@ -6,8 +6,8 @@ overwrites, renames and deletions. The same source/configuration UUID, remote
 UUID, transport trust, local-tree protection and encrypted/plaintext launch rules
 as other transfers apply. WinFsp is not required.
 
-For the first run, choose **Transfer > Initialize / resync Bisync** (also in the
-profile context menu, including Shift+F10/Menu). Choose the version preference and confirm to start rclone. Resync merges the
+For the first run, choose **Initialize / resync Bisync** in the profile's context
+menu. Choose the version preference and confirm to start rclone. Resync merges the
 trees and rebuilds the baseline. It can restore deleted files. The default
 choice shows the preference reported by the selected rclone for `--resync`.
 If it cannot be read, the dialog shows it as unknown. Choosing the default

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from test_native import pump
 
@@ -245,9 +246,12 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         after_forms = completed_forms + int(
             key in {"remote_create", "remote_edit"} and remote_controller.allowed(key)
         )
-        frame.GetEventHandler().ProcessEvent(
-            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
-        )
+        if key == "remote_create":
+            frame.ProcessWindowEvent(
+                wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
+            )
+        else:
+            context_command(monkeypatch, panel.table, remote_controller.captions[key])
         completed(after_forms)
         assert all(thread != gui_thread for thread in route_threads[first:])
 
@@ -316,7 +320,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 item = next(
                     item
                     for item in context_menu.GetMenuItems()
-                    if item.GetItemLabel() == frame.remote_captions["remote_create"]
+                    if item.GetItemLabel()
+                    == remote_controller.captions["remote_create"]
                 )
                 assert item.IsEnabled()
                 assert context_menu.ProcessEvent(
@@ -453,7 +458,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 refresh = next(
                     item
                     for item in menu.GetMenuItems()
-                    if item.GetItemLabel() == frame.remote_captions["remote_refresh"]
+                    if item.GetItemLabel()
+                    == remote_controller.captions["remote_refresh"]
                 )
                 assert refresh.IsEnabled()
                 menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, refresh.GetId()))
@@ -462,16 +468,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_controller.context(wx.ContextMenuEvent())
         remote_controller.context()
         assert menus[0] == menus[1]
-        remote_menu = frame.GetMenuBar().GetMenu(1)
-        trust = remote_menu.FindItemById(frame.actions["remote_trust"])
-        assert trust is not None and not trust.IsEnabled()
         create = frame.new_menu.FindItemById(frame.actions["remote_create"])
         assert create.IsEnabled() and menus[0][0][1]
-        assert menus[0][1:] == tuple(
-            (item.GetItemLabelText(), item.IsEnabled())
-            for item in remote_menu.GetMenuItems()
-            if item.GetId() != trust.GetId()
-        )
         refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
         remote_controller.context(
@@ -572,18 +570,11 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         for action in ("remote_details", "remote_test", "remote_refresh"):
             assert remote_controller.allowed(action)
         remote_controller.context()
-        assert not trust.IsEnabled()
         assert not create.IsEnabled() and not menus[-1][0][1]
-        assert menus[-1][1:] == tuple(
-            (item.GetItemLabelText(), item.IsEnabled())
-            for item in remote_menu.GetMenuItems()
-            if item.GetId() != trust.GetId()
-        )
         owner.busy = True
         remote_controller.enable()
         remote_controller.context()
         assert not any(enabled for _, enabled in menus[-1])
-        assert not any(item.IsEnabled() for item in remote_menu.GetMenuItems())
         owner.busy = False
         remote_controller.enable()
         menu("remote_create")

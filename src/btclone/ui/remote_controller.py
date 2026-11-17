@@ -1,4 +1,4 @@
-"""Thin remote UI orchestration with shared keyboard/context/menu actions."""
+"""Thin remote UI orchestration with keyboard and context actions."""
 
 from typing import TYPE_CHECKING
 
@@ -22,6 +22,8 @@ from btclone.ui.remote_workflows import RemoteWorkflows
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
 
+SSH_TRUST_BACKENDS = SINGLE_TARGET | {"sftp"}
+
 
 class RemoteController:
     def __init__(self, owner: Controller, service: RemoteService) -> None:
@@ -42,6 +44,19 @@ class RemoteController:
             ("details", self.workflows.details),
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
+        self.captions = {
+            "remote_create": self._("&Add...\tCtrl+N"),
+            "remote_edit": self._("&Edit...\tCtrl+E"),
+            "remote_test": self._("&Test..."),
+            "remote_trust": self._("Trust SSH &host key..."),
+            "remote_authorize": self._("Authori&ze again..."),
+            "remote_dependencies": self._("Dependent re&motes..."),
+            "remote_duplicate": self._("D&uplicate..."),
+            "remote_rename": self._("Re&name...\tF2"),
+            "remote_delete": self._("&Remove..."),
+            "remote_details": self._("&Details..."),
+            "remote_refresh": self._("Re&load remotes"),
+        }
         self.handlers = {
             "remote_create": self.workflows.create,
             "remote_edit": self.workflows.edit,
@@ -55,14 +70,30 @@ class RemoteController:
             "remote_authorize": self.workflows.advanced.reauthorize,
             "remote_dependencies": self.workflows.advanced.dependencies,
         }
-        for key, handler in self.handlers.items():
-            owner.frame.Bind(wx.EVT_MENU, handler, id=owner.frame.actions[key])
-        reload_id = owner.frame.actions["remote_refresh"]
+        owner.frame.Bind(
+            wx.EVT_MENU, self.workflows.create, id=owner.frame.actions["remote_create"]
+        )
+        # Reserve local commands for native accelerator dispatch on this tab.
+        self._shortcut_ids = {
+            key: wx.NewIdRef()
+            for key in ("remote_edit", "remote_rename", "remote_refresh")
+        }
+        for key, identity in self._shortcut_ids.items():
+            self.view.Bind(
+                wx.EVT_MENU,
+                lambda event, action=key: self._shortcut(action, event),
+                id=int(identity),
+            )
         self.view.SetAcceleratorTable(
             wx.AcceleratorTable(
                 [
-                    (wx.ACCEL_NORMAL, wx.WXK_F5, reload_id),
-                    (wx.ACCEL_CTRL, ord("R"), reload_id),
+                    (modifiers, code, int(self._shortcut_ids[key]))
+                    for modifiers, code, key in (
+                        (wx.ACCEL_CTRL, ord("E"), "remote_edit"),
+                        (wx.ACCEL_NORMAL, wx.WXK_F2, "remote_rename"),
+                        (wx.ACCEL_NORMAL, wx.WXK_F5, "remote_refresh"),
+                        (wx.ACCEL_CTRL, ord("R"), "remote_refresh"),
+                    )
                 ]
             )
         )
@@ -77,16 +108,15 @@ class RemoteController:
     def enable(self) -> None:
         for key, button in self.view.buttons.items():
             button.Enable(self.allowed("remote_" + key))
-        for key in self.handlers:
-            self.owner.frame.GetMenuBar().Enable(
-                self.owner.frame.actions[key],
-                self.allowed(key),
-            )
+        frame = self.owner.frame
+        frame.GetMenuBar().Enable(
+            frame.actions["remote_create"], self.allowed("remote_create")
+        )
 
     def allowed(self, action: str) -> bool:
         if action == "remote_trust":
             selected = self.view.selected()
-            if selected is None or selected.backend not in SINGLE_TARGET | {"sftp"}:
+            if selected is None or selected.backend not in SSH_TRUST_BACKENDS:
                 return False
         return (
             self.ready
@@ -227,6 +257,10 @@ class RemoteController:
         if requested and trust:
             wx.CallAfter(self.trust.review, remote=result.remote)
 
+    def _shortcut(self, key: str, event: wx.Event) -> None:
+        if self.allowed(key):
+            self.handlers[key](event)
+
     def key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_F1:
             self.help()
@@ -238,13 +272,11 @@ class RemoteController:
             return
         code = event.GetKeyCode()
         handler = None
-        if event.ControlDown() and code in (ord("N"), ord("E")):
-            handler = {
-                ord("N"): self.workflows.create,
-                ord("E"): self.workflows.edit,
-            }[code]
+        if event.ControlDown() and code == ord("N"):
+            handler = self.workflows.create
         elif code == wx.WXK_F2 and not event.HasAnyModifiers():
-            handler = self.handlers["remote_rename"]
+            self._shortcut("remote_rename", event)
+            return
         elif code == wx.WXK_DELETE:
 
             def handler(event: wx.Event) -> None:
@@ -281,14 +313,14 @@ class RemoteController:
         selected = self.view.selected()
         menu = wx.Menu()
         try:
-            for key, caption in self.owner.frame.remote_captions.items():
+            for key, caption in self.captions.items():
                 if selected is None and key not in {
                     "remote_create",
                     "remote_refresh",
                 }:
                     continue
                 if key == "remote_trust" and (
-                    selected is None or selected.backend != "sftp"
+                    selected is None or selected.backend not in SSH_TRUST_BACKENDS
                 ):
                     continue
                 item = menu.Append(wx.ID_ANY, caption)

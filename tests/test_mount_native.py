@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -77,9 +78,7 @@ def test_remove_crypt_while_its_base_is_mounted(native_mount, monkeypatch, mode)
     panel.table.Focus(row)
     panel.table.SetFocus()
     monkeypatch.setattr("btclone.ui.remote_workflows.confirmation", lambda *args: True)
-    frame.GetEventHandler().ProcessEvent(
-        wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_delete"])
-    )
+    context_command(monkeypatch, panel.table, owner.remotes.captions["remote_delete"])
     pump(
         state.app, lambda: not owner.busy and all(r.name != "vault" for r in panel.rows)
     )
@@ -166,7 +165,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     )
     ui.enable()
     ui.start()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
+    assert ui.availability(ui.view.selected())["cancel"]
     pump(
         app,
         lambda: not owner.busy and frame.mounts.observations[item.profile_id].ready,
@@ -222,7 +221,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
 
     def capture(menu):
         context_items.extend(
-            (item.GetId(), item.IsEnabled()) for item in menu.GetMenuItems()
+            (item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()
         )
 
     monkeypatch.setattr(frame.mounts.table, "PopupMenu", capture)
@@ -240,13 +239,9 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         expected.update(("refresh", "vfs"))
         if current_observation.writes.clear:
             expected.add("forget")
-    assert context_items[0][0] == frame.actions["mount_create"]
-    assert context_items[1:] == [
-        (menu_item.GetId(), menu_item.IsEnabled())
-        for menu_item in frame.mount_menu.GetMenuItems()
-    ]
-    assert {identity for identity, enabled in context_items if enabled} == {
-        frame.actions["mount_" + key] for key in expected
+    assert context_items[0][0] == ui.captions["create"]
+    assert {caption for caption, enabled in context_items if enabled} == {
+        ui.captions[key] for key in expected
     }
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)

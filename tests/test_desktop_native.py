@@ -49,7 +49,9 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert "diagnostics" not in frame.actions
         assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
-        assert menu_bar.FindMenu("View") == wx.NOT_FOUND
+        assert [
+            menu_bar.GetMenuLabelText(i) for i in range(menu_bar.GetMenuCount())
+        ] == ["File", "Tools", "Help"]
         file_index = menu_bar.FindMenu(frame.translation.gettext("&File"))
         assert file_index != wx.NOT_FOUND
         file_menu = menu_bar.GetMenu(file_index)

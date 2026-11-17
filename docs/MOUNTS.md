@@ -13,10 +13,9 @@ The profile editor shows **Mount automatically when btClone starts with Windows*
 and **Automatic recovery** above **Show advanced settings**.
 
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
-adding/editing a stopped profile, or select a profile in **Mounts** and use
-**Mounts > Enable automatic recovery**. The same action is available through
-right-click, Shift+F10 or the Menu key, including while unmounted or awaiting
-interrupted-write review. Review the retained-write warning before enabling it.
+adding/editing a stopped profile, or choose **Enable automatic recovery** in
+the profile's context menu. Right-click, Shift+F10 or the Menu key opens the
+menu, including while the profile is unmounted or awaiting recovery. Review the retained-write warning before enabling it.
 The setting survives unmounting and application restarts. Existing profiles
 remain disabled until explicitly enabled; old session flags are not migrated.
 
@@ -30,13 +29,13 @@ available while stopped or paused after a fault. Normal unmount cancels current
 retries while preserving the saved preference for the next regular mount.
 Saving the setting leaves stopped profiles stopped. Mount and enabled login automount can reuse the existing cache after restart.
 
-For a mount with a reported problem and a running process, open **Mounts > Resolve
-problem** and choose **Recheck and reset attempts**. This clears the health
+For a mount with a reported problem and a running process, choose **Resolve problem**
+in the profile's context menu. In the dialog, choose **Recheck and reset attempts**. This clears the health
 retry delay and attempt count and checks the running process immediately. It
 pauses automatic recovery for the current mount while preserving the saved
-profile setting. Use **Mounts > Enable automatic recovery** to reactivate it.
+profile setting. Use **Enable automatic recovery** in the profile's context menu to reactivate it.
 **Check status** refreshes the mount state without resetting the attempt count.
-For a stopped profile, use **Mounts > Mount**.
+For a stopped profile, choose **Mount** in its context menu.
 
 An owned process crash can be retried with the retained cache and current configuration. Missing credentials, unavailable targets and owned-cache conflicts are reported. A live degraded mount is retained for safe
 stopping; health retries never terminate it. Check Details, free disk space without
@@ -123,8 +122,7 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
-The mount list context menu starts with **Add mount**, followed by the commands
-from the **Mounts** menu in their menu order. Unavailable commands are disabled.
+The mount list context menu starts with **Add mount**. Unavailable commands are disabled.
 **Mount** is available for a stopped profile when the launch or resume
 prerequisites are met. **Cancel start** is
 available during startup. **Unmount** and **Mount again** require an active
@@ -178,15 +176,14 @@ This also applies to **Remount** and enabled login automount. The drive letter o
 folder and cache are reserved for the owned process. Rclone decides how to upload
 pending writes, which can overwrite changes at the storage location.
 
-Select an unmounted profile and choose **Delete cache** from the **Mounts** menu
-or the row's context menu. Confirming permanently deletes all known local cache
+Select an unmounted profile and choose **Delete cache** in its context menu. Confirming permanently deletes all known local cache
 files for the profile, including unuploaded changes. After successful deletion,
 choose **Mount** to start the same profile with an empty cache. If a file is
 locked, close the application using it and retry **Delete cache**. Cloud data
 is preserved.
 
-If recovery is impossible, select the inactive profile and choose **Mounts >
-Resolve problem > Force remove profile**. The warning names the profile and
+If recovery is impossible, select the inactive profile and choose **Resolve problem** in
+its context menu, then **Force remove profile** in the dialog. The warning names the profile and
 explains that unuploaded changes will be lost. Confirming permanently deletes
 the profile's local cache files, including known previous locations, and
 removes the profile and its recovery record. Cloud data is preserved. If

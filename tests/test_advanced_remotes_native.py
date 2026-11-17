@@ -106,10 +106,6 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         assert service.definitions(service.verified_active())["native-vault"][
             "remote"
         ].startswith("base:")
-        assert (
-            owner.frame.actions["remote_dependencies"]
-            and owner.frame.actions["remote_authorize"]
-        )
         monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", lambda dialog: wx.ID_OK)
         monkeypatch.setattr(wx.TextEntryDialog, "GetValue", lambda dialog: "vault-copy")
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))

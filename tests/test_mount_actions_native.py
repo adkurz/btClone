@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
+from native_context_helpers import context_command
 from test_native import pump
 
 from btclone.domain.models import Issue, Language, NotificationMode, OperationError
@@ -105,14 +106,11 @@ def problem_ui(request):
         "edit",
     ],
 )
-@pytest.mark.parametrize("surface", ["main", "context"])
 def test_native_problem_review_routes_after_close_and_restores_focus(
-    problem_ui, monkeypatch, action, surface
+    problem_ui, monkeypatch, action
 ):
     app, ui, owner, profile, observation = problem_ui
-    # The same menu command must dispatch after becoming available again.
     ui.render(((profile,), (replace(observation, issue=Issue.NONE),)))
-    assert not owner.frame.mount_menu.IsEnabled(owner.frame.actions["mount_resolve"])
     ui.render(((profile,), (observation,)))
     if action == "edit":
         observation = replace(observation, pid=None, issue=Issue.MOUNT_INPUT)
@@ -197,19 +195,7 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     )
     wx.CallAfter(interact)
     try:
-        if surface == "main":
-            ui.handlers["resolve"](None)
-        else:
-
-            def dispatch(menu):
-                menu.ProcessEvent(
-                    wx.CommandEvent(
-                        wx.EVT_MENU.typeId, owner.frame.actions["mount_resolve"]
-                    )
-                )
-
-            monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
-            ui.context(wx.ContextMenuEvent())
+        context_command(monkeypatch, ui.view.table, ui.captions["resolve"])
     finally:
         timeout.Stop()
     app.Yield()
@@ -343,7 +329,7 @@ def test_tray_cancellation_completes_unmount_without_force_prompt(
         item = next(
             item
             for item in menu.GetMenuItems()
-            if item.GetItemLabel() == owner.frame.mount_captions["cancel_stop"]
+            if item.GetItemLabel() == ui.captions["cancel_stop"]
         )
         assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
         app.Yield()
@@ -417,13 +403,10 @@ def test_delete_cache_requires_consent_for_an_unmounted_profile(
 
     show = MagicMock(side_effect=confirm)
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: show(dialog))
-    event = wx.CommandEvent(
-        wx.EVT_MENU.typeId, owner.frame.actions["mount_clear_cache"]
-    )
-    owner.frame.ProcessEvent(event)
+    ui.handlers["clear_cache"](None)
     show.assert_not_called()
     ui.render(((profile,), (replace(observation, pid=None, ready=False, rc=False),)))
-    owner.frame.ProcessEvent(event)
+    context_command(monkeypatch, ui.view.table, ui.captions["clear_cache"])
     show.assert_called_once()
     assert ui.service.clear_cache.call_count == accepted
     assert ui.reload.call_count == accepted
@@ -433,10 +416,7 @@ def test_delete_cache_requires_consent_for_an_unmounted_profile(
 
 def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):
     app, ui, owner, profile, observation = problem_ui
-    assert (
-        owner._("Use Mounts > Resolve problem for instructions and recovery actions.")
-        in ui.view.attention.text
-    )
+    assert ui.view.attention.text
     ui.render(((profile,), (MountObservation(profile.profile_id, MountState.MOUNTED),)))
     app.Yield()
     assert not ui.view.attention.text
@@ -462,16 +442,12 @@ def test_problem_details_remain_available_while_mutations_are_busy(
 
 
 @pytest.mark.parametrize("busy", [False, True])
-@pytest.mark.parametrize("surface", ["main", "context"])
-def test_rc_problem_shows_write_uncertainty_first(
-    problem_ui, monkeypatch, busy, surface
-):
+def test_rc_problem_shows_write_uncertainty_first(problem_ui, monkeypatch, busy):
     _, ui, owner, profile, observation = problem_ui
     owner.busy = busy
     ui.render(
         ((profile,), (replace(observation, state=MountState.DEGRADED, issue=Issue.RC),))
     )
-    action = owner.frame.actions["mount_resolve"]
     reviewed = []
 
     def review(dialog):
@@ -479,17 +455,8 @@ def test_rc_problem_shows_write_uncertainty_first(
         assert not text.IsEditable()
         reviewed.append(text.GetValue().split("\n\n", 1)[0])
 
-    def context(menu):
-        assert menu.IsEnabled(action)
-        menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
-
     monkeypatch.setattr(wx.Dialog, "ShowModal", review)
-    assert owner.frame.GetMenuBar().IsEnabled(action)
-    if surface == "main":
-        owner.frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
-    else:
-        monkeypatch.setattr(ui.view.table, "PopupMenu", context)
-        ui.context(wx.ContextMenuEvent())
+    context_command(monkeypatch, ui.view.table, ui.captions["resolve"])
     (summary,) = reviewed
     assert "local rclone control interface" in summary
     assert "rclone may still be writing data or uploading files" in summary
@@ -517,9 +484,5 @@ def test_problem_dialog_rejects_missing_or_cleared_issue(problem_ui, monkeypatch
     dialogs = []
     monkeypatch.setattr(wx.Dialog, "ShowModal", lambda dialog: dialogs.append(dialog))
     ui.handlers["resolve"](None)
-    owner.frame.ProcessEvent(
-        wx.CommandEvent(wx.EVT_MENU.typeId, owner.frame.actions["mount_resolve"])
-    )
     assert not dialogs
     assert not ui.availability(ui.view.selected())["resolve"]
-    assert not owner.frame.mount_menu.IsEnabled(owner.frame.actions["mount_resolve"])

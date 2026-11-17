@@ -58,39 +58,37 @@ class TrayIcon(wx.adv.TaskBarIcon):
                 id=item.GetId(),
             )
         mounts = owner.mounts
-        if mounts and mounts.availability(None).get("cancel_stop"):
-            cancel = mounts.stop_cancel
-            cancel_unmount = mounts.cancel_unmount
-            item = menu.Append(wx.ID_ANY, owner.frame.mount_captions["cancel_stop"])
-            menu.Bind(
-                wx.EVT_MENU,
-                lambda event: wx.CallAfter(cancel_unmount, expected=cancel),
-                id=item.GetId(),
-            )
-        for profile in owner.frame.mounts.rows:
-            submenu = wx.Menu()
-            observation = owner.frame.mounts.observations.get(
-                profile.profile_id, MountObservation(profile.profile_id)
-            )
-            label = profile.name.replace("&", "&&") + " — " + state_text(observation, _)
-            menu.AppendSubMenu(submenu, label)
-            for action in ("start", "stop", "remount", "details", "force"):
-                item = submenu.Append(
-                    wx.ID_ANY, owner.frame.mount_captions[action].split("\t")[0]
-                )
-                # This is a snapshot for presentation. Dispatch resolves by UUID
-                # and repeats the main menu's current availability check.
-                available = bool(
-                    owner.mounts and owner.mounts.availability(profile)[action]
-                )
-                submenu.Enable(item.GetId(), available)
-                submenu.Bind(
+        if mounts:
+            if mounts.availability(None).get("cancel_stop"):
+                cancel = mounts.stop_cancel
+                cancel_unmount = mounts.cancel_unmount
+                item = menu.Append(wx.ID_ANY, mounts.captions["cancel_stop"])
+                menu.Bind(
                     wx.EVT_MENU,
-                    lambda event, identity=profile.profile_id, key=action: wx.CallAfter(
-                        desktop.mount_action, identity, key
-                    ),
+                    lambda event: wx.CallAfter(cancel_unmount, expected=cancel),
                     id=item.GetId(),
                 )
+            for profile in owner.frame.mounts.rows:
+                submenu = wx.Menu()
+                observation = owner.frame.mounts.observations.get(
+                    profile.profile_id, MountObservation(profile.profile_id)
+                )
+                label = (
+                    profile.name.replace("&", "&&") + " — " + state_text(observation, _)
+                )
+                menu.AppendSubMenu(submenu, label)
+                # Dispatch resolves the profile by UUID and checks availability again.
+                available = mounts.availability(profile)
+                for action in ("start", "stop", "remount", "details", "force"):
+                    item = submenu.Append(wx.ID_ANY, mounts.captions[action])
+                    item.Enable(available[action])
+                    submenu.Bind(
+                        wx.EVT_MENU,
+                        lambda event, identity=profile.profile_id, key=action: (
+                            wx.CallAfter(desktop.mount_action, identity, key)
+                        ),
+                        id=item.GetId(),
+                    )
         menu.AppendSeparator()
         item = menu.Append(wx.ID_ANY, _("E&xit application"))
         menu.Bind(

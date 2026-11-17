@@ -73,15 +73,15 @@ involved. See [Testing](TESTING.md) for native and package verification.
 
 The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
 Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
-has an Installation details button. File offers Hide to notification area and
-Exit application (Ctrl+Q).
+has an Installation details button. The menu bar contains File, Tools and Help.
+File offers New, Hide to notification area and Exit application (Ctrl+Q).
 
 Remotes, Mounts and Transfer profiles are listed by name from A to Z. Case
 differences do not affect the alphabetical grouping, and accented letters sort
 with their base letters. Selection follows the entry when its position changes.
 
 Transfer profiles shows the native list and status. Open profile actions from
-the Transfer menu or the list context menu using right-click, Shift+F10 or the
+the list context menu using right-click, Shift+F10 or the
 Menu key. Create profiles through File > New > Transfer profile or Add
 transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
@@ -140,7 +140,7 @@ A changed message receives row focus. When the list fills, focus goes to the
 first remote or returns to the previous selection after same-source recovery.
 These updates leave keyboard focus on its current control.
 The Remotes tab provides Add and Details buttons. Reload is available through
-the Remote menu, the native context menu and F5 or Ctrl+R. Right-click,
+the native context menu and F5 or Ctrl+R on the Remotes tab. Right-click,
 Shift+F10 and the Menu key open the same context menu. Reload entry points
 share the worker handler and availability checks.
 

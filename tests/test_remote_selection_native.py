@@ -69,10 +69,7 @@ def test_remote_selection_recovery_restores_only_a_matching_identity(
         controller.configuration_changed(ConfigView(binding, ConfigState.CHANGED))
         app.Yield()
         assert not frame.remotes.rows and not controller.ready
-        assert all(
-            not frame.GetMenuBar().IsEnabled(frame.actions[key])
-            for key in controller.handlers
-        )
+        assert all(not controller.allowed(key) for key in controller.handlers)
         assert wx.Window.FindFocus() == frame.mounts.table
         if transition == "unknown":
             controller.configuration_changed(ConfigView(None, ConfigState.UNAVAILABLE))

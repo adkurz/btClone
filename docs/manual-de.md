@@ -70,9 +70,9 @@ Eine direkt geöffnete Datei bleibt an ihrem bisherigen Ort. Rclone speichert
 Änderungen an Verbindungen und erneuerte Anmeldetokens in dieser Datei. Andere
 Anwendungen, die dieselbe Datei verwenden, sehen die Änderungen beim nächsten
 Einlesen. btClone liest die Datei beim Start ein und verwendet für neue
-rclone-Vorgänge ihre aktuellen Inhalte. Mit **Verbindung > Verbindungen neu
-laden** aktualisieren Sie die angezeigte Liste nach Änderungen außerhalb von
-btClone.
+rclone-Vorgänge ihre aktuellen Inhalte. Wählen Sie **Verbindungen neu laden** im
+Kontextmenü der Verbindungsliste, um die Anzeige nach Änderungen außerhalb von
+btClone zu aktualisieren.
 
 Wenn Sie die Konfigurationsverschlüsselung aktivieren oder entfernen oder das
 Passwort ändern, erstellt btClone eine Sicherung und rclone aktualisiert die
@@ -110,18 +110,18 @@ Zugangsdaten und Schlüssel enthalten kann.
 | **Übersicht** | Ausgewählte rclone-Installation, WinFsp und Zustand der Konfiguration prüfen. |
 | **Aktivitäten (Strg+L)** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
 
-Die Menüs **Verbindung**, **Einbindungen** und **Übertragung** enthalten die
-Aktionen für den jeweiligen Bereich. Häufige Aktionen finden Sie auch im
-Kontextmenü des ausgewählten Eintrags. **Extras** enthält Installationen,
-Konfiguration und Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
+Das Kontextmenü einer Liste öffnen Sie per Rechtsklick, `Umschalt+F10` oder
+Menütaste. Die verfügbaren Befehle hängen vom ausgewählten Eintrag und vom
+aktuellen Zustand ab. Die Menüleiste enthält **Datei**, **Extras** und
+**Hilfe**. Unter **Extras** finden Sie Installationen, Konfiguration und
+Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
 Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
 Unter **Datei > Neu** legen Sie eine Verbindung, eine Einbindung oder ein
-Übertragungsprofil an. Das Menü **Einbindungen** und das Kontextmenü der
-Einbindungsliste zeigen **Einhängen** für ein ausgehängtes Profil und
-**Aushängen** bei laufendem Einbindungsprozess. Derzeit nicht verfügbare Befehle
+Übertragungsprofil an. Das Kontextmenü der Einbindungsliste zeigt **Einhängen**
+für ein ausgehängtes Profil und **Aushängen** bei laufendem Einbindungsprozess. Derzeit nicht verfügbare Befehle
 sind deaktiviert.
 
 ## Verbindungen verwalten
@@ -145,25 +145,25 @@ SFTP-Server oder einem verschlüsselten Ordner führen.
    während der Einrichtung speichern. Prüfen Sie nach einem Fehler oder Abbruch
    unter **Verbindungen**, ob ein unvollständiger Eintrag vorhanden ist. Dort
    können Sie ihn bearbeiten oder entfernen.
-5. Wählen Sie **Verbindung > Testen**, um ein Verzeichnis aufzulisten. Ein leeres
-   Verzeichnis kann den Test bestehen.
+5. Wählen Sie im Kontextmenü der Verbindung **Testen**, um ein Verzeichnis
+   aufzulisten. Ein leeres Verzeichnis kann den Test bestehen.
 
 Sie können Verbindungen bearbeiten, umbenennen, duplizieren oder bei Bedarf
 **Erneut autorisieren**. Wenn eine SFTP-Verbindung wegen eines unbekannten oder
 geänderten Hostschlüssels scheitert, kann btClone den Schlüssel zur Prüfung
-anzeigen. Wählen Sie dazu **Verbindung > SSH-Hostschlüssel vertrauen**, sofern
-der Befehl verfügbar ist. Prüfen Sie Server und Port und gleichen Sie den
-angezeigten Fingerabdruck über einen unabhängigen, vertrauenswürdigen Weg mit
-Ihrem Serverbetreiber ab. Speichern Sie den Schlüssel erst nach dieser Prüfung.
+anzeigen. Wählen Sie dazu im Kontextmenü der Verbindung **SSH-Hostschlüssel
+vertrauen**, sofern der Befehl verfügbar ist. Prüfen Sie Server und Port
+und gleichen Sie den angezeigten Fingerabdruck über einen unabhängigen,
+vertrauenswürdigen Weg mit Ihrem Serverbetreiber ab. Speichern Sie den Schlüssel erst nach dieser Prüfung.
 Dabei ersetzt btClone die bisherige Einstellung für Hostschlüssel dieser
 Verbindung. Testen Sie die Verbindung anschließend erneut.
 
-Vor dem Umbenennen oder Entfernen können Sie mit **Verbindung > Abhängige
-Verbindungen** prüfen, welche anderen Verbindungen auf den Namen verweisen,
-etwa eine Crypt-Verbindung. Deren Verweise bleiben beim Umbenennen oder
+Wählen Sie vor dem Umbenennen oder Entfernen im Kontextmenü **Abhängige
+Verbindungen**, um Verweise auf den Namen zu prüfen, etwa aus einer
+Crypt-Verbindung. Deren Verweise bleiben beim Umbenennen oder
 Entfernen unverändert und können danach ins Leere zeigen. Gespeicherte Profile
 folgen einer Umbenennung in btClone. Nach dem Entfernen müssen Sie die betroffene
-Verbindung im Profil neu wählen. **Verbindung > Entfernen** löscht nur die
+Verbindung im Profil neu wählen. **Entfernen** im Kontextmenü löscht nur die
 Definition aus der Konfigurationsdatei. Die Dateien am Speicherort bleiben
 erhalten.
 
@@ -211,7 +211,7 @@ gesondert über Crypt ein.
    werden konnte. Wenn Ordner blockiert sind, wählen Sie einen automatischen oder
    einen freien Laufwerksbuchstaben.
 4. Speichern Sie das Profil. Markieren Sie es auf der Registerkarte
-   **Einbindungen** und wählen Sie **Einbindungen > Einhängen**. Sobald der
+   **Einbindungen** und wählen Sie im Kontextmenü **Einhängen**. Sobald der
    Status **Eingebunden** erscheint, können Sie **Im Explorer öffnen** wählen.
 
 Beim nächsten Einhängen zeigt der Explorer den Profilnamen als
@@ -228,12 +228,12 @@ puffert Schreibzugriffe. **Schreibgeschützt** verhindert Schreibzugriffe.
 ### Aushängen und nach einer Unterbrechung fortsetzen
 
 1. Speichern Sie Ihre Änderungen und schließen Sie Dateien und Programme, die
-   auf die Einbindung zugreifen. Markieren Sie das Profil, wählen Sie
-   **Einbindungen > Aushängen** und bestätigen Sie das Aushängen.
+   auf die Einbindung zugreifen. Markieren Sie das Profil. Wählen Sie im
+   Kontextmenü **Aushängen** und bestätigen Sie den Vorgang.
 2. Während eines laufenden Uploads bleibt die Einbindung aktiv. Warten Sie auf
-   das Ende des Uploads und versuchen Sie es erneut. Mit **Einbindungen >
-   Aushängen abbrechen** können Sie den Vorgang abbrechen, bevor btClone die
-   Stoppanforderung sendet.
+   das Ende des Uploads und versuchen Sie es erneut. Mit **Aushängen abbrechen**
+   im Kontextmenü der Einbindungsliste können Sie den Vorgang abbrechen, bevor
+   btClone die Stoppanforderung sendet.
 3. Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone die
    Einbindung aushängen und den Cache samt Wiederherstellungseintrag behalten.
    Die **Einbindungsdetails** zeigen den zuletzt ermittelten Upload-Status.
@@ -254,17 +254,16 @@ btClone behält den Cache zur Wiederherstellung.
 ### Cache eines ausgehängten Profils löschen
 
 Wenn Sie mit einem leeren Cache starten möchten, markieren Sie das ausgehängte
-Profil und wählen Sie **Einbindungen > Cache löschen** oder denselben Befehl im
-Kontextmenü. Mit Ihrer Bestätigung werden die bekannten lokalen Cache-Dateien
-des Profils und alle darin enthaltenen, noch nicht hochgeladenen Änderungen
+Profil und wählen Sie im Kontextmenü **Cache löschen**. Mit Ihrer Bestätigung
+werden die bekannten lokalen Cache-Dateien des Profils und alle darin enthaltenen, noch nicht hochgeladenen Änderungen
 endgültig gelöscht. Nach erfolgreicher Bereinigung entfernt btClone den
 Wiederherstellungseintrag. Über **Einhängen** starten Sie dasselbe Profil mit
 seinen gespeicherten Einstellungen und einem leeren Cache.
 
 Wenn Sie bei einem ausgehängten Profil mit Wiederherstellungseintrag auch das
-Profil selbst entfernen möchten, wählen Sie **Einbindungen > Problem beheben >
-Profil zwangsweise entfernen**. Bei beiden Befehlen bleiben Cloud-Daten
-erhalten. Falls die Bereinigung unterbrochen wird oder eine Cache-Datei gesperrt
+Profil selbst entfernen möchten, wählen Sie im Kontextmenü **Problem beheben**
+und im Dialog **Profil zwangsweise entfernen**. Bei beiden Befehlen bleiben
+Cloud-Daten erhalten. Falls die Bereinigung unterbrochen wird oder eine Cache-Datei gesperrt
 ist, schließen Sie Programme, die den Cache verwenden, und wiederholen Sie
 denselben Befehl. Sobald die Bereinigung begonnen hat, ist die Wiederaufnahme
 mit den ausstehenden Schreibvorgängen gesperrt.
@@ -272,12 +271,12 @@ mit den ausstehenden Schreibvorgängen gesperrt.
 ### Eine laufende Einbindung prüfen
 
 btClone prüft laufende Einbindungen im Hintergrund. Wählen Sie bei einer
-Störung **Einbindungen > Problem beheben > Status prüfen**, um den Zustand zu
-aktualisieren. Läuft rclone noch, prüft **Erneut prüfen und Versuche
-zurücksetzen** den laufenden Prozess sofort, auch wenn alle automatischen
+Störung im Kontextmenü des Profils **Problem beheben** und im Dialog
+**Status prüfen**, um den Zustand zu aktualisieren. Läuft rclone noch, prüft
+**Erneut prüfen und Versuche zurücksetzen** den laufenden Prozess sofort, auch wenn alle automatischen
 Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
-Wiederherstellung pausiert für diese Einbindung. Sie können sie über
-**Einbindungen > Automatische Wiederherstellung aktivieren** wieder einschalten.
+Wiederherstellung pausiert für diese Einbindung. Wählen Sie im Kontextmenü
+des Profils **Automatische Wiederherstellung aktivieren**, um sie wieder einzuschalten.
 
 Bei einer von rclone bestätigten Wiederholung zeigt die Spalte **Status**
 **Wartet auf erneuten Upload** oder **Erneuter Upload läuft**. Die bisherigen
@@ -291,9 +290,9 @@ Prozentwert steht die aktuelle Gesamtgeschwindigkeit der laufenden Uploads,
 soweit sie messbar ist. Sie kann auch erscheinen, wenn der Prozentwert
 **Unbekannt** ist, etwa bei einem Streaming-Upload mit unbekannter Dateigröße.
 
-**Einbindungen > VFS-Warteschlange und Fähigkeiten** zeigt die einzelnen Dateien
-in der Warteschlange an, sofern die Liste verfügbar ist. Ist sie nicht
-verfügbar, prüfen Sie die Gesamtzahlen in den **Einbindungsdetails**. Mit
+**VFS-Warteschlange und Fähigkeiten** im Kontextmenü des Einbindungsprofils zeigt
+die einzelnen Dateien in der Warteschlange an, sofern die Liste verfügbar ist.
+Ansonsten finden Sie die Gesamtzahlen in den **Einbindungsdetails**. Mit
 **Stammverzeichnis aktualisieren** lesen Sie den Inhalt des Stammverzeichnisses
 erneut ein. Mit **Verzeichnis-Metadaten verwerfen** lassen Sie die gespeicherten
 Verzeichnislisten neu einlesen. Schließen Sie vorher alle Programme, die die
@@ -349,12 +348,12 @@ Ein leeres Feld übernimmt dort den Standard der ausgewählten rclone-Version.
 
 ### Übertragung ausführen oder anzeigen
 
-Markieren Sie das gespeicherte Profil und wählen Sie **Jetzt ausführen** im
-Menü **Übertragung** oder im Kontextmenü der Liste. Der Lauf verwendet die
-aktuelle Konfiguration. Für eine Vorschau verwenden Sie die folgenden Schritte.
+Markieren Sie das gespeicherte Profil und wählen Sie im Kontextmenü
+**Jetzt ausführen**. Der Lauf verwendet die aktuelle Konfiguration. Für eine
+Vorschau verwenden Sie die folgenden Schritte.
 
-1. Speichern und markieren Sie das Profil. Wählen Sie **Prüfen und starten**
-   in einem der beiden Menüs.
+1. Speichern und markieren Sie das Profil. Wählen Sie im Kontextmenü **Prüfen
+   und starten**.
 2. Prüfen Sie unter **Zusammenfassung** die Ordner und die Übertragungsart.
    Beim Kopieren, Verschieben und einseitigen Synchronisieren zeigt **Geplante
    Änderungen**, welche Dateien voraussichtlich angelegt, überschrieben oder
@@ -385,7 +384,7 @@ dahin vorgenommenen Änderungen bestehen.
 ### Bisync einrichten und wiederherstellen
 
 Für den ersten Lauf markieren Sie das gespeicherte Bisync-Profil und wählen
-**Übertragung > Bisync initialisieren / Resync**. Legen Sie fest, welche
+im Kontextmenü **Bisync initialisieren / Resync**. Legen Sie fest, welche
 Dateiversion rclone bei Abweichungen bevorzugen soll. In den Bisync-Einstellungen
 und im Bericht bezeichnet **Pfad1** die Quelle und **Pfad2** das Ziel. Beim
 Resync führt rclone beide Ordner zusammen und legt den Vergleichsstand an.
@@ -411,7 +410,7 @@ die Testdatei auf beiden Seiten zulassen.
 
 ## Zeitpläne einrichten
 
-Markieren Sie ein gespeichertes Profil und wählen Sie **Übertragung > Zeitplan**.
+Markieren Sie ein gespeichertes Profil und wählen Sie im Kontextmenü **Zeitplan**.
 Setzen Sie das Häkchen bei **Diesen Zeitplan aktivieren**, wählen Sie einen
 Auslöser und speichern Sie mit **OK**.
 
@@ -478,9 +477,9 @@ können Sie das Hauptfenster wieder öffnen.
 
 Mit **Datei > Anwendung beenden** (`Strg+Q`) beenden Sie btClone vollständig.
 Warten Sie bei einer laufenden Übertragung auf das Ergebnis oder wählen Sie
-**Übertragung > Übertragung abbrechen** und warten Sie, bis der Abbruch
-abgeschlossen ist. Bei aktiven Einbindungen fragt btClone vor dem Aushängen
-nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
+im Kontextmenü der Liste **Übertragungsprofile** den Befehl **Übertragung
+abbrechen**. Warten Sie, bis der Abbruch abgeschlossen ist. Bei aktiven
+Einbindungen fragt btClone vor dem Aushängen nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
 Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start geplanter
@@ -491,8 +490,9 @@ geschlossen sind. Wenn Windows meldet, dass btClone seine Laufwerke aushängt,
 warten Sie bis zu 30 Sekunden. Wenn btClone Sie zum Abbrechen des Herunterfahrens
 auffordert, wählen Sie **Abbrechen**.
 Der Dialog **Herunterfahren angehalten** erklärt, was zu tun ist. Warten Sie
-bei einer laufenden Übertragung auf ihr Ende oder wählen Sie **Übertragung >
-Übertragung abbrechen** und warten Sie, bis der Abbruch abgeschlossen ist.
+bei einer laufenden Übertragung auf ihr Ende oder wählen Sie im Kontextmenü der Liste
+**Übertragungsprofile** den Befehl **Übertragung abbrechen**. Warten Sie, bis
+der Abbruch abgeschlossen ist.
 Speichern Sie bei einer blockierten Einbindung Ihre Änderungen, schließen Sie
 die Dateien und Programme, die die Einbindung verwenden, und warten Sie auf
 das Ende der Uploads. Wählen Sie **Erneut sicher aushängen** oder verwenden Sie
@@ -556,7 +556,8 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | Taste | Aktion |
 | --- | --- |
 | `Umschalt+F10` oder Menütaste | Öffnet dasselbe Kontextmenü wie ein Rechtsklick. |
-| `Strg+N` / `Strg+E` / `F2` | Fügt eine Verbindung hinzu, bearbeitet oder benennt sie um. |
+| `Strg+N` | Fügt eine Verbindung hinzu. |
+| `Strg+E` / `F2` | Bearbeitet die ausgewählte Verbindung auf der Registerkarte **Verbindungen** oder benennt sie um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
 | `Strg+T` | Erstellt ein Übertragungsprofil. |
 | `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
@@ -626,7 +627,7 @@ Speicherort.
 ### Eine Vorschau oder Übertragung schlägt fehl
 
 Markieren Sie im **Übertragungsverlauf** den Eintrag und öffnen Sie
-die **Laufdetails** mit `Eingabe` oder über das Menü **Übertragung**. Prüfen
+die **Laufdetails** mit `Eingabe` oder über das Kontextmenü des Eintrags. Prüfen
 Sie die gemeldeten Pfade, Zugriffsrechte, Filter und Löschgrenzen. Ist die
 Übertragung selbst fehlgeschlagen, können bereits Änderungen erfolgt sein.
 Beheben Sie die Ursache. Mit **Prüfen und starten** können Sie vor dem

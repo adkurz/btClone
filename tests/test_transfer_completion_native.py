@@ -113,8 +113,7 @@ def test_real_preview_reads_current_config_after_external_write(
     assert ui.view.status.text.startswith(caption)
     assert len(reviews) == 1
     assert ui.preview_dialog is None and not errors
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-    assert "transfer_preview" not in frame.actions
+    assert ui.availability()["start"]
     assert owner.remotes.ready and not state.errors
     refreshed = state.read_on_worker(state.config.repository.active)
     assert refreshed.config_id == original_binding.config_id
@@ -138,6 +137,6 @@ def test_real_preview_reads_current_config_after_external_write(
     ui.next_poll = float("inf")
     assert ui.current.run_id != finished.run_id and not ui.review_id
     assert len(reviews) == 2
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert ui.availability()["start"]
     assert len(frame.transfer_history.runs) == 2 and not state.errors
     assert not state.read_on_worker(lambda: (state.root / "empty-destination").exists())

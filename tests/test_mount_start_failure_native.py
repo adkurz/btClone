@@ -99,9 +99,9 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         assert threading.get_ident() == gui_thread
         assert not ui.starting and not ui.loaded and ui.next_poll == 0
         assert ui.view.status.text == issue_text(issue, owner._)
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_edit"])
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
+        assert not ui.availability(ui.view.selected())["cancel"]
+        assert not ui.availability(ui.view.selected())["edit"]
+        assert not ui.availability(ui.view.selected())["delete"]
         errors.append(issue)
 
     gui_thread = threading.get_ident()
@@ -126,7 +126,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         inspections.clear()
         ui.start()
         assert ui.starting
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
+        assert ui.availability(ui.view.selected())["cancel"]
         pump(app, lambda: bool(errors) and ui.loaded and not owner.busy, timeout=20)
         # Even a dead last process gets an automatic idle readback.
         assert errors == [expected_issue] and not ui.starting
@@ -137,32 +137,31 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         assert wx.Window.FindFocus() == table, focus_state(table)
         observation = frame.mounts.observations[profile.profile_id]
         previous = mounts.store.previous(profile.profile_id)
-        menu = frame.GetMenuBar()
         if failure == "before_launch":
             assert not mounts.active() and previous is None
             assert (
                 observation.state == MountState.NEEDS_ACTION and observation.pid is None
             )
-            assert menu.IsEnabled(frame.actions["mount_edit"])
+            assert ui.availability(ui.view.selected())["edit"]
         else:
             assert previous and children[0].cache.is_dir()
             assert (
                 children[0].cache / "ui-retained-marker"
             ).read_bytes() == b"Retain this cache"
             assert previous[0] == children[0].target
-            assert not menu.IsEnabled(frame.actions["mount_edit"])
-            assert not menu.IsEnabled(frame.actions["mount_delete"])
+            assert not ui.availability(ui.view.selected())["edit"]
+            assert not ui.availability(ui.view.selected())["delete"]
             if failure == "dead":
                 assert not mounts.active() and observation.pid is None
                 assert observation.retained and observation.issue == expected_issue
-                assert menu.IsEnabled(frame.actions["mount_start"])
+                assert ui.availability(ui.view.selected())["start"]
             else:
                 assert mounts.processes[profile.profile_id] is children[0]
                 assert (
                     children[0].alive() and observation.pid == children[0].process.pid
                 )
-                assert menu.IsEnabled(frame.actions["mount_stop"])
-                assert menu.IsEnabled(frame.actions["mount_force"])
+                assert ui.availability(ui.view.selected())["stop"]
+                assert ui.availability(ui.view.selected())["force"]
         assert any(
             event.code == "error" and event.issue == expected_issue
             for event in owner.events
@@ -173,7 +172,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         ui.next_poll = float("inf")
         release = threading.Event()
         owner.submit(lambda: release.wait(2), lambda result: None, "configuration")
-        assert owner.busy and not menu.IsEnabled(frame.actions["mount_cancel"])
+        assert owner.busy and not ui.availability(ui.view.selected())["cancel"]
         release.set()
         pump(app, lambda: not owner.busy)
         assert mounts.store.previous(profile.profile_id) == previous

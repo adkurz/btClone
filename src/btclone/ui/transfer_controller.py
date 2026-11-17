@@ -73,6 +73,17 @@ class TransferController:
         self.history = TransferHistory(self)
         self.poll_issue = Issue.NONE
         self.scheduling = SchedulingController(self, scheduler)
+        self.captions = {
+            "start": self._("Review and &start..."),
+            "resync": self._("&Initialize / resync Bisync..."),
+            "create": self._("&Add transfer..."),
+            "edit": self._("&Edit..."),
+            "delete": self._("&Remove..."),
+            "run": self._("R&un now"),
+            "cancel": self._("&Cancel transfer"),
+            "details": self._("Transfer &details..."),
+            "schedule": self._("Sc&hedule..."),
+        }
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -84,10 +95,9 @@ class TransferController:
             "details": self.details,
             "schedule": self.scheduling.open,
         }
-        for key, handler in self.handlers.items():
-            owner.frame.Bind(
-                wx.EVT_MENU, handler, id=owner.frame.actions["transfer_" + key]
-            )
+        owner.frame.Bind(
+            wx.EVT_MENU, self.create, id=owner.frame.actions["transfer_create"]
+        )
         for table, details, selection_changed in (
             (self.view.table, self.details, self.selection_changed),
             (
@@ -101,28 +111,12 @@ class TransferController:
             table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
-        owner.frame.Bind(
-            wx.EVT_MENU,
-            self.history.details,
-            id=owner.frame.actions["transfer_run_details"],
-        )
-        owner.frame.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.page_changed)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
-    def history_active(self) -> bool:
-        return self.owner.frame.notebook.GetCurrentPage() == self.history_view
-
-    def page_changed(self, event: wx.BookCtrlEvent) -> None:
-        self.enable()
-        event.Skip()
-
     def history_selection_changed(self, event: wx.ListEvent | None = None) -> None:
-        selected = self.history_view.selected_run() is not None
-        self.history_view.run_details.Enable(selected)
-        frame = self.owner.frame
-        frame.GetMenuBar().Enable(
-            frame.actions["transfer_run_details"], self.history_active() and selected
+        self.history_view.run_details.Enable(
+            self.history_view.selected_run() is not None
         )
 
     def selection_changed(self, event=None) -> None:
@@ -156,6 +150,15 @@ class TransferController:
             self.view.status.set_text(message)
 
     def enable(self) -> None:
+        frame = self.owner.frame
+        frame.GetMenuBar().Enable(
+            frame.actions["transfer_create"], self.availability()["create"]
+        )
+        self.history_selection_changed()
+        self.history.enable()
+
+    def availability(self) -> dict[str, bool]:
+        """Compute the current permissions for transfer profile actions."""
         available = self.loaded and not self.owner.busy and not self.owner.closing
         idle = (
             available
@@ -164,13 +167,13 @@ class TransferController:
             and self.preview_dialog is None
         )
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
-        selected = None if self.history_active() else self.view.selected()
+        selected = self.view.selected()
         correct = bool(
             selected
             and self.owner.remotes
             and selected.config_id == self.owner.remotes.config_id
         )
-        flags = {
+        return {
             "create": idle and ready,
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
@@ -187,12 +190,6 @@ class TransferController:
             and not self.owner.closing,
             "details": selected is not None,
         }
-        for key, enabled in flags.items():
-            self.owner.frame.GetMenuBar().Enable(
-                self.owner.frame.actions["transfer_" + key], enabled
-            )
-        self.history_selection_changed()
-        self.history.enable()
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
@@ -397,9 +394,10 @@ class TransferController:
             return
 
         def show(default: str | None) -> None:
-            frame = self.owner.frame
-            if self.view.selected() != profile or not frame.GetMenuBar().IsEnabled(
-                frame.actions["transfer_run"]
+            if (
+                self.owner.frame.notebook.GetCurrentPage() != self.view
+                or self.view.selected() != profile
+                or not self.availability()["run"]
             ):
                 return
             mode = choose_resync(self.owner.frame, self._, default)
@@ -415,10 +413,7 @@ class TransferController:
 
     def run(self, event=None, *, bisync_resync: str = "") -> None:
         profile = self.view.selected()
-        frame = self.owner.frame
-        if profile is None or not frame.GetMenuBar().IsEnabled(
-            frame.actions["transfer_run"]
-        ):
+        if profile is None or not self.availability()["run"]:
             return
         self.review_id = ""
         self.history.before = ""
@@ -530,33 +525,27 @@ class TransferController:
         table.SetFocus()
         menu = wx.Menu()
         try:
-            self.enable()
-            frame = self.owner.frame
             if table == self.history_view.table:
                 if self.history_view.selected_run() is not None:
-                    item = menu.Append(wx.ID_ANY, frame.transfer_run_details_caption)
+                    item = menu.Append(wx.ID_ANY, self._("Run detai&ls..."))
                     menu.Bind(wx.EVT_MENU, self.history.details, id=item.GetId())
                     table.PopupMenu(menu)
                 return
-            captions = frame.transfer_captions
+            availability = self.availability()
             selected = self.view.selected()
-            for key in (
-                "start",
-                "resync",
-                *(key for key in captions if key not in {"start", "resync"}),
-            ):
-                if row < 0 and key != "create":
+            for key, caption in self.captions.items():
+                # Cancellation applies to the current operation, regardless of selection.
+                without_selection = key == "create" or (
+                    key == "cancel" and availability[key]
+                )
+                if selected is None and not without_selection:
                     continue
                 if key == "resync" and (
                     selected is None or selected.kind != TransferKind.BISYNC
                 ):
                     continue
-                item = menu.Append(wx.ID_ANY, captions[key])
-                item.Enable(
-                    self.owner.frame.GetMenuBar().IsEnabled(
-                        self.owner.frame.actions["transfer_" + key]
-                    )
-                )
+                item = menu.Append(wx.ID_ANY, caption)
+                item.Enable(availability[key])
                 menu.Bind(wx.EVT_MENU, self.handlers[key], id=item.GetId())
             self.recovery.append_context_action(menu)
             if menu.GetMenuItemCount():
@@ -576,18 +565,13 @@ class TransferController:
             return True
         self.owner.frame.SetStatusText(
             self._(
-                "A transfer is active. Cancel it from Transfer > Cancel and wait for its result before exiting."
+                "A transfer is active. Choose Cancel transfer in the Transfer profiles list context menu and wait for the result before exiting."
             )
         )
         return False
 
     def key(self, event) -> None:
-        if (
-            event.GetKeyCode() == wx.WXK_DELETE
-            and self.owner.frame.GetMenuBar().IsEnabled(
-                self.owner.frame.actions["transfer_delete"]
-            )
-        ):
+        if event.GetKeyCode() == wx.WXK_DELETE and self.availability()["delete"]:
             self.delete()
         else:
             event.Skip()

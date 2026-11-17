@@ -57,6 +57,26 @@ class MountController:
         self.activity = MountActivity(owner.operation_activity)
         self.notifications = MountNotifications(owner)
         actions = MountActions(self)
+        self.captions = {
+            "create": self._("&Add mount...\tCtrl+M"),
+            "edit": self._("&Edit..."),
+            "delete": self._("&Remove..."),
+            "start": self._("&Mount"),
+            "stop": self._("&Unmount..."),
+            "remount": self._("Mount a&gain..."),
+            "refresh": self._("Refresh root dire&ctory"),
+            "vfs": self._("VFS &queue and capabilities..."),
+            "forget": self._("Forget d&irectory metadata..."),
+            "clear_cache": self._("De&lete cache..."),
+            "open": self._("Open in E&xplorer"),
+            "details": self._("Mount &details..."),
+            "resolve": self._("Resolve &problem..."),
+            "force": self._("&Force stop..."),
+            "cancel": self._("Cancel &start"),
+            "cancel_stop": self._("Ca&ncel unmount"),
+            "automatic": self._("Enable automatic rec&overy..."),
+            "disable": self._("Disable au&tomatic recovery"),
+        }
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -77,11 +97,9 @@ class MountController:
             "automatic": self.automatic,
             "disable": self.disable,
         }
-        for key, handler in self.handlers.items():
-            owner.frame.Bind(
-                wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
-            )
-        owner.frame.Bind(wx.EVT_MENU_OPEN, self.menu_opened)
+        owner.frame.Bind(
+            wx.EVT_MENU, self.create, id=owner.frame.actions["mount_create"]
+        )
         self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
@@ -95,29 +113,9 @@ class MountController:
 
     def enable(self) -> None:
         frame = self.owner.frame
-        menu = frame.mount_menu
-        profile = self.view.selected()
-        availability = self.availability(profile)
-        frame.GetMenuBar().Enable(frame.actions["mount_create"], availability["create"])
-        observation = (
-            self.view.observations.get(profile.profile_id) if profile else None
+        frame.GetMenuBar().Enable(
+            frame.actions["mount_create"], self.availability(None)["create"]
         )
-        active = availability["force"] or bool(observation and observation.pid)
-        toggle = "stop" if active else "start"
-        position = 0
-        for key, caption in frame.mount_captions.items():
-            if key == "create":
-                continue
-            identity = frame.actions["mount_" + key]
-            item = menu.FindItemById(identity)
-            if key in {"start", "stop"} and (profile is None or key != toggle):
-                if item is not None:
-                    menu.Delete(identity)
-                continue
-            if item is None:
-                item = menu.Insert(position, identity, caption)
-            item.Enable(availability[key])
-            position += 1
 
     def _has_owned_process(self, profile: MountProfile | None) -> bool:
         return profile is not None and profile.profile_id in self.service.processes
@@ -125,15 +123,8 @@ class MountController:
     def status_check_pending(self, profile: MountProfile | None) -> bool:
         return self._checking_status.is_set() and self._has_owned_process(profile)
 
-    def menu_opened(self, event: wx.MenuEvent) -> None:
-        """Refresh ownership and check availability before the menu is shown."""
-        frame = self.owner.frame
-        if event.GetMenu() in (frame.mount_menu, frame.new_menu):
-            self.enable()
-        event.Skip()
-
     def availability(self, profile: MountProfile | None) -> dict[str, bool]:
-        """One permission snapshot for native main, context and tray menus."""
+        """Compute the current permissions for mount actions."""
         observation = (
             self.view.observations.get(profile.profile_id) if profile else None
         )
@@ -272,19 +263,10 @@ class MountController:
         """Mark an active check even if the worker cannot yet publish a result."""
         self._checking_status.set()
         try:
-            wx.CallAfter(self._status_check_started)
             self.service.reload_after_session_stop()
             return self.service.profiles(), self.service.supervisor.inspect_all()
         finally:
             self._checking_status.clear()
-
-    def _status_check_started(self) -> None:
-        if not self.owner.closing:
-            frame = self.owner.frame
-            frame.GetMenuBar().Enable(
-                frame.actions["mount_resolve"],
-                self.availability(self.view.selected())["resolve"],
-            )
 
     def observed(self, result: tuple[MountRows, MountActivityResult]) -> None:
         rows, activity = result
@@ -604,7 +586,7 @@ class MountController:
         cancel = self.stop_cancel = Event()
         self.view.status.set_text(
             self._(
-                "Checking for running uploads. To cancel before the stop request, choose Mounts > Cancel unmount."
+                "Checking for running uploads. To cancel before the stop request, choose Cancel unmount in the mount list context menu."
             )
         )
 
@@ -812,9 +794,7 @@ class MountController:
         if (
             event.GetKeyCode() == wx.WXK_DELETE
             and not self.owner.busy
-            and self.owner.frame.GetMenuBar().IsEnabled(
-                self.owner.frame.actions["mount_delete"]
-            )
+            and self.availability(self.view.selected())["delete"]
         ):
             self.delete()
         else:
@@ -839,17 +819,19 @@ class MountController:
                 table.Select(row)
         menu = wx.Menu()
         try:
-            self.enable()
-            frame = self.owner.frame
-            for key, handler in self.handlers.items():
-                identity = frame.actions["mount_" + key]
-                menu.Bind(wx.EVT_MENU, handler, id=identity)
-            create_id = frame.actions["mount_create"]
-            menu.Append(create_id, frame.mount_captions["create"]).Enable(
-                frame.GetMenuBar().IsEnabled(create_id)
+            profile = self.view.selected()
+            availability = self.availability(profile)
+            observation = (
+                self.view.observations.get(profile.profile_id) if profile else None
             )
-            for item in frame.mount_menu.GetMenuItems():
-                menu.Append(item.GetId(), item.GetItemLabel()).Enable(item.IsEnabled())
+            active = availability["force"] or bool(observation and observation.pid)
+            toggle = "stop" if active else "start"
+            for key, caption in self.captions.items():
+                if key in {"start", "stop"} and (profile is None or key != toggle):
+                    continue
+                item = menu.Append(wx.ID_ANY, caption)
+                item.Enable(availability[key])
+                menu.Bind(wx.EVT_MENU, self.handlers[key], id=item.GetId())
             table.PopupMenu(menu)
         finally:
             menu.Destroy()

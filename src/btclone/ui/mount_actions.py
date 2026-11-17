@@ -62,7 +62,7 @@ class MountActions:
             )
             if can_retry_live:
                 details += "\n\n" + _(
-                    "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Mounts > Enable automatic recovery."
+                    "Recheck and reset attempts checks the running process immediately and resets the attempt counter. It pauses automatic recovery for this mount. To reactivate it, choose Enable automatic recovery in the mount profile's context menu."
                 )
             text = wx.TextCtrl(
                 dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
@@ -78,9 +78,7 @@ class MountActions:
             if not observation.pid and not status_pending:
                 if observation.retained:
                     actions.append(("force_remove", _("Force remo&ve profile...")))
-                if parent.owner.frame.GetMenuBar().IsEnabled(
-                    parent.owner.frame.actions["mount_edit"]
-                ):
+                if available["edit"]:
                     actions.append(("edit", _("&Edit profile...")))
             actions.extend(
                 [

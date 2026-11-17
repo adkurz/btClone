@@ -257,7 +257,7 @@ def test_native_real_bisync_resync_start_and_cancel(
     pump(app, lambda: not owner.busy and ui.loaded)
     frame.transfers.table.Select(0)
     ui.enable()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_resync"])
+    assert ui.availability()["resync"]
     probe_defaults = []
     choices = iter(("", "default"))
 

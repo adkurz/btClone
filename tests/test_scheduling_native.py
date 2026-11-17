@@ -334,7 +334,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     frame.transfers.table.Select(0)
     frame.transfers.table.Focus(0)
     ui.enable()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_schedule"])
+    assert ui.availability()["schedule"]
     # Source failure must not prevent revoking a saved schedule through the
     # actual dialog and worker, in either protection mode.
     state.read_on_worker(
@@ -344,7 +344,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     )
     state.owner.remotes.ready = False
     ui.enable()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_schedule"])
+    assert ui.availability()["schedule"]
     original_modal = ScheduleDialog.ShowModal
     closed = []
     save_requests = []

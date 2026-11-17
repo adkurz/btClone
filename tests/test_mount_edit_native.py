@@ -93,10 +93,13 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         return ui.observe()
 
     def dispatch(menu):
-        identity = frame.actions["mount_edit"]
-        assert menu.IsEnabled(identity)
-        assert frame.GetMenuBar().IsEnabled(identity)
-        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, identity))
+        item = next(
+            item
+            for item in menu.GetMenuItems()
+            if item.GetItemLabel() == ui.captions["edit"]
+        )
+        assert item.IsEnabled()
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
 
     monkeypatch.setattr(MountForm, "ShowModal", edit)
     monkeypatch.setattr(frame.mounts.table, "PopupMenu", dispatch)

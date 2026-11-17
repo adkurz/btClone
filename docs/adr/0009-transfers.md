@@ -480,11 +480,11 @@ closing to the tray keeps it supervised.
 The main window has adjacent native Transfer profiles and Transfer history
 tabs. Transfer profiles shows the list and status. Create a profile through
 File > New > Transfer profile or Add transfer in the list context menu,
-including when the list is empty. The Transfer menu contains actions for saved
-profiles and runs. After saving, the profile is selected by its stable ID and
+including when the list is empty. Each list's context menu contains actions
+for the selected profile or run. After saving, the profile is selected by its stable ID and
 scrolled into view. Transfer details uses the selected profile and its
 latest result. Run details uses the selected history entry and is available
-from the history button, Transfer menu, context menu and Enter.
+from the history button, the history list context menu and Enter.
 Right-click, Shift+F10 and the Menu key use the same handlers.
 Polling preserves selection/focus and changes
 only observed values; failures stay reviewable with one modal notification per
@@ -499,7 +499,7 @@ minimum and GB the maximum displayed unit; throughput uses the same units per
 second. Unknown metrics stay unknown without an invented unit. This is a display
 conversion only: stored byte metrics and precise saved bandwidth settings remain
 unchanged.
-Failure status points to Transfer > Details. The existing selectable, read-only
+Failure status points to Transfer details in the profile's context menu. The existing selectable, read-only
 native details dialog includes localized error categories and indicates when
 diagnostic details are unavailable, including for older runs. Per the 2026-10-24
 clarification, the same safe details now appear automatically in a selectable

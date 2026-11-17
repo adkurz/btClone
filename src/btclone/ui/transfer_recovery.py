@@ -142,7 +142,7 @@ class TransferRecovery:
             ui._("Transfer help"),
             ui._(
                 "Create a profile with Ctrl+T or File > New > Transfer profile. "
-                "Edit profiles from the Transfer menu. Run now starts rclone "
+                "Edit profiles from the list context menu. Run now starts rclone "
                 "with the saved profile and the current configuration. Review and start "
                 "runs a cancellable dry-run and opens the review. Choose Start this transfer "
                 "in the review. Previews expire after five minutes. Cancelling the preview "
@@ -159,7 +159,7 @@ class TransferRecovery:
             )
             + "\n\n"
             + ui._(
-                "Open Transfer > Schedule to run a profile at an interval, daily, at "
+                "Choose Schedule in the profile's context menu to run it at an interval, daily, at "
                 "Windows sign-in or after a successful transfer. Run transfers "
                 "automatically without confirmation starts the scheduled transfer directly "
                 "with the current configuration. Profile filters, backups and deletion "

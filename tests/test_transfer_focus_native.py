@@ -5,6 +5,7 @@ from pprint import pformat
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -18,7 +19,7 @@ from btclone.ui.transfer_controller import TransferController
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
-@pytest.mark.parametrize("destination", ["profiles", "history", "activity", "global"])
+@pytest.mark.parametrize("destination", ["profiles", "history", "activity"])
 def test_launch_readback_preserves_focus_after_user_navigation(
     native_mount, monkeypatch, destination
 ):
@@ -45,10 +46,8 @@ def test_launch_readback_preserves_focus_after_user_navigation(
     pump(app, lambda: ui.loaded and not owner.busy)
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
+    ui.view.table.Focus(0)
     initial = ui.view.table
-    if destination == "global":
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        initial = frame.activity_text
     initial.SetFocus()
     app.Yield()
     assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
@@ -67,9 +66,7 @@ def test_launch_readback_preserves_focus_after_user_navigation(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
     )
     try:
-        action = frame.actions["transfer_start"]
-        assert frame.GetMenuBar().IsEnabled(action)
-        assert frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
+        context_command(monkeypatch, ui.view.table, ui.captions["start"])
         pump(app, entered.is_set)
         assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
         target = initial

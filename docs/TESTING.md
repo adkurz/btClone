@@ -120,11 +120,10 @@ with global input, repeated focus assignment or arbitrary sleeps.
 
 `test_native_labels.py` uses arrow keys on the main tab strip to reach Transfer
 profiles and Transfer history, and Tab to enter each list.
-`test_transfer_focus_native.py` starts via the Transfer menu and holds the
+`test_transfer_focus_native.py` starts via the profile list context menu and holds the
 reviewed transfer's worker launch while navigating to transfer history or
 Activity, then completes a real transfer. Delivery must preserve the focused
-control. Starting from Activity also checks focus after closing preview and
-review. `test_transfer_mounts_native.py` runs direct and reviewed transfers
+control. `test_transfer_mounts_native.py` runs direct and reviewed transfers
 alongside the same owned WinFsp mount and checks the payload and run history.
 `test_native_focus_diagnostics.py` covers safe foreground process/thread/class
 metadata, including a window closing during the snapshot. A foreign foreground

@@ -72,8 +72,7 @@ Save and select the profile. **Run now** passes the saved options and current
 configuration to rclone immediately. To inspect a dry-run first, use **Review
 and start**.
 
-Save the profile, select it and choose **Review and start** from the Transfer menu
-or its matching context action. This runs a fresh rclone `--dry-run` and shows a
+Save the profile, select it and choose **Review and start** in its context menu. This runs a fresh rclone `--dry-run` and shows a
 native progress dialog with observed comparison counts. The total comparison
 work is unknown, so the indicator is indeterminate. Cancel, Escape and window
 close request cancellation and keep the dialog open until completion is observed.
@@ -220,7 +219,7 @@ details. Closing it, refreshing, retrying, deleting a profile or restarting does
 not remove the recorded error. Preparation and process-start failures also retain
 their safe error category. A failed configuration readback cannot consume the
 original completed result or authorize an old preview. Repeated polling does not
-reopen the same run's error dialog. Open **Transfer > Details** to read it again.
+reopen the same run's error dialog. Open **Transfer details** in the profile's context menu to read it again.
 The native read-only text is selectable and remains available after restart.
 The guidance and diagnostic categories are localized. The history records up
 to 12 distinct categories or recognized HTTP error status codes. It stores no

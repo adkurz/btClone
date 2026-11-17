@@ -2,6 +2,7 @@
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_mount_restart import reconstructed
@@ -114,13 +115,8 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
             frame.mounts.table
         )
-        start = frame.actions["mount_start"]
-        stop = frame.actions["mount_stop"]
-        assert frame.GetMenuBar().IsEnabled(start)
-        assert frame.GetMenuBar().FindItemById(stop) is None
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
         retained = mounts.store.previous(profile.profile_id)
-        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, start))
+        context_command(monkeypatch, ui.view.table, ui.captions["start"])
         pump(
             app,
             lambda: (
@@ -134,16 +130,10 @@ def test_native_saved_profile_startup_and_interrupted_resume(
             frame.mounts.table
         )
 
-        def dispatch_unmount(menu):
-            assert menu.FindItemById(start) is None
-            assert menu.IsEnabled(stop)
-            assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, stop))
-
         monkeypatch.setattr(
             "btclone.ui.mount_controller.confirmation", lambda *_args: True
         )
-        monkeypatch.setattr(frame.mounts.table, "PopupMenu", dispatch_unmount)
-        ui.context(wx.ContextMenuEvent())
+        context_command(monkeypatch, ui.view.table, ui.captions["stop"])
         pump(
             app,
             lambda: (
@@ -152,8 +142,7 @@ def test_native_saved_profile_startup_and_interrupted_resume(
             ),
         )
         assert not errors
-        assert frame.GetMenuBar().IsEnabled(start)
-        assert frame.GetMenuBar().FindItemById(stop) is None
+        assert ui.availability(ui.view.selected())["start"]
         assert mounts.store.uncertain() == ()
         # A configuration result delivered before the first mount poll must
         # not suppress loading profiles from disk.

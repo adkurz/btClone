@@ -1,7 +1,7 @@
 # Scheduling and portable upgrades
 
-Select a transfer profile, then **Transfer > Schedule** (also right-click,
-Shift+F10 or Menu key). Enable one trigger:
+Select a transfer profile and choose **Schedule** in its context menu.
+The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
 
 - Interval: one minute to one year, measured from actual dispatch.
 - Daily: `HH:MM` in the local Windows time zone. There is no separate zone setting.
@@ -81,8 +81,8 @@ invalid draft input or a missing predecessor cannot prevent revoking automation.
 
 ## VFS diagnosis
 
-For a live mount, **Mounts > VFS queue and capabilities** shows actual uploads,
-cache use and supported operations. Unknown is not zero. Queue names stay out of
+For a live mount, **VFS queue and capabilities** in the profile's context menu
+shows actual uploads, cache use and supported operations. Unknown is not zero. Queue names stay out of
 Activity. **Forget directory metadata** forgets listings, after closed-writer
 consent and fresh clear-write evidence. Pending/failed/unknown writes block it.
 File contents, disk cache and uploads remain. Existing **Refresh root directory**

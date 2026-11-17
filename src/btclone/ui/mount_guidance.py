@@ -28,7 +28,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             return issue_text(o.issue, _)
         case Issue.MOUNT_WRITES:
             return _(
-                "Choose Check status to read the current upload counters. If upload errors persist, use Remote > Test to investigate. To repair authorization, save and close files, wait for running uploads and unmount. Then authorize the remote again and mount to resume any retained uploads."
+                "Choose Check status to read the current upload counters. If upload errors persist, choose Test in the remote's context menu. To repair authorization, save and close files, wait for running uploads and unmount. Then authorize the remote again and mount to resume any retained uploads."
             )
         case Issue.MOUNT_SPACE:
             return _(
@@ -36,11 +36,11 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             )
         case Issue.MOUNT_RECOVERY | Issue.MOUNT_IDENTITY:
             return _(
-                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mounts > Mount to review the current remote and confirm resuming retained uploads. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
+                "Close applications using the old mount and check that its original drive or folder is free. Keep the cache directory shown in Details. Choose Mount in the profile's context menu to resume retained uploads with the current configuration. If the cache was moved or is inaccessible, restore its original location and permissions first. If recovery is impossible and the mount has stopped, Force remove profile permanently deletes the profile and its cache. Unuploaded changes will be lost."
             )
         case Issue.MOUNT_BUSY | Issue.MOUNT_INPUT:
             return _(
-                "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Mounts > Edit and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. BtClone does not stop unrelated processes."
+                "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Edit in its context menu and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. BtClone does not stop unrelated processes."
             )
         case Issue.RC:
             return (
@@ -63,10 +63,10 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
         case Issue.TIMEOUT | Issue.MOUNT_START:
             if o.pid:
                 return _(
-                    "Check network access and the mount target in Explorer. Then open Mounts > Resolve problem and choose Recheck and reset attempts. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings."
+                    "Check network access and the mount target in Explorer. Then choose Resolve problem in the mount profile's context menu and choose Recheck and reset attempts. If the problem persists, review Tools > Installations and Tools > Configuration. Unmount safely before changing settings."
                 )
             return _(
-                "Check network access and whether the mount target is free. Review Tools > Installations and Tools > Configuration, then choose Mounts > Mount."
+                "Check network access and whether the mount target is free. Review Tools > Installations and Tools > Configuration, then choose Mount in the profile's context menu."
             )
         case Issue.STATE_STORAGE | Issue.ACTIVITY_STORAGE:
             return _(
@@ -89,7 +89,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
                 issue_text(o.issue, _)
                 + "\n"
                 + _(
-                    "Choose Check status and review Tools > Configuration and Tools > Installations. Preserve retained caches. Choose Mounts > Mount to start or resume the stopped profile."
+                    "Choose Check status and review Tools > Configuration and Tools > Installations. Preserve retained caches. Choose Mount in the profile's context menu to start or resume it."
                 )
             )
 
@@ -103,7 +103,7 @@ def _configuration_action(o: MountObservation, _: Callable[[str], str]) -> str |
             )
         case Issue.CONFIG_CONFLICT | Issue.CONFIG_CONTEXT | Issue.REMOTE_STALE:
             return _(
-                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile. When the profile is stopped, choose Mounts > Mount."
+                "Open Tools > Configuration, choose Reload and review the source path and protection. Check the connection in Remotes. If a change needs approval, use Review changed file next to the status. Select the configuration belonging to this profile. When the profile is stopped, choose Mount in its context menu."
             )
         case Issue.CONFIG_LOCKED | Issue.CREDENTIAL:
             return _(

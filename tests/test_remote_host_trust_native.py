@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_label_helpers import assert_native_label
 from native_mount_helpers import UI_CASES
 from remote_servers import sftp
@@ -83,8 +84,9 @@ def test_native_permanent_trust_requires_consent_and_preserves_cancelled_config(
             )
             owner.remotes.enable()
             assert owner.remotes.allowed("remote_trust")
-            event = wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_trust"])
-            frame.GetEventHandler().ProcessEvent(event)
+            context_command(
+                monkeypatch, frame.remotes.table, owner.remotes.captions["remote_trust"]
+            )
             pump(app, lambda: len(reviews) == 1 and not owner.busy, timeout=45)
             assert original.read_bytes() == before and not saved
             assert wx.Window.FindFocus() == frame.remotes.table
