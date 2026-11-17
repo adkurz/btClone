@@ -3,8 +3,8 @@
 For initialization, two-way deletion/conflict rules, recovery and defaults, see
 the [Bisync safety and usage guide](BISYNC.md).
 
-Choose **File > New > New transfer profile** or open **Add transfer** from the list
-context menu in **Transfer profiles**. Right-click, `Shift+F10` or the Menu key
+Choose **File > New > New transfer profile** (`Ctrl+T`) or open **Add transfer** from
+the list context menu in **Transfer profiles**. Right-click, `Shift+F10` or the Menu key
 opens the context menu, including when the list is empty. Choose Copy, Move,
 One-way sync or Bisync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 17:54+0100\n"
+"POT-Creation-Date: 2026-11-17 18:11+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1172,7 +1172,7 @@ msgstr "Datei bereits nicht mehr vorhanden"
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:458 ui/controller.py:488 ui/frame.py:182
+#: ui/controller.py:458 ui/controller.py:488 ui/frame.py:183
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr "Bereit"
@@ -1360,7 +1360,7 @@ msgstr "Erneut s&uchen"
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:227
+#: ui/dependencies_dialog.py:47 ui/frame.py:228
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1476,8 +1476,8 @@ msgid "New &mount...\tCtrl+M"
 msgstr "Neue &Einbindung...\tCtrl+M"
 
 #: ui/frame.py:57
-msgid "New &transfer profile..."
-msgstr "Neues Übertragungs&profil..."
+msgid "New &transfer profile...\tCtrl+T"
+msgstr "Neues Übertragungs&profil...\tCtrl+T"
 
 #: ui/frame.py:66
 msgid "&Add transfer..."
@@ -1683,11 +1683,11 @@ msgstr "E&xtras"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:193
+#: ui/frame.py:194
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:195
+#: ui/frame.py:196
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1695,11 +1695,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:198
+#: ui/frame.py:199
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:200
+#: ui/frame.py:201
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1707,23 +1707,23 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:222
+#: ui/frame.py:223
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:226
+#: ui/frame.py:227
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:230
+#: ui/frame.py:231
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:242
+#: ui/frame.py:243
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:270
+#: ui/frame.py:271
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -5545,8 +5545,9 @@ msgstr "Hilfe zu Übertragungen"
 
 #: ui/transfer_recovery.py:144
 msgid ""
-"Add or edit a profile from the Transfer menu. Run now starts rclone with "
-"the saved profile and the current configuration. Review and start runs a "
+"Create a profile with Ctrl+T or File > New > New transfer profile. Edit "
+"profiles from the Transfer menu. Run now starts rclone with the saved "
+"profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "
 "the review. Previews expire after five minutes. Cancelling the preview or"
 " review never starts a transfer. Copy can overwrite files, move removes "
@@ -5560,7 +5561,8 @@ msgid ""
 "Tools menu. Enter opens details. Delete removes the selected profile "
 "after confirmation. Shift+F10 or the Menu key opens row actions."
 msgstr ""
-"Über das Menü Übertragung können Sie Profile hinzufügen und bearbeiten. "
+"Erstellen Sie ein Profil mit Strg+T oder über Datei > Neu > Neues "
+"Übertragungsprofil. Im Menü Übertragung können Sie Profile bearbeiten. "
 "Jetzt ausführen startet rclone mit dem gespeicherten Profil und der "
 "aktuellen Konfiguration. Prüfen und starten führt einen abbrechbaren "
 "Probelauf aus und öffnet danach die Vorschau. Wählen Sie dort Diese "
@@ -5578,7 +5580,7 @@ msgstr ""
 " Details. Entf entfernt das ausgewählte Profil nach einer Bestätigung. "
 "Umschalt+F10 oder die Menütaste öffnet das Kontextmenü."
 
-#: ui/transfer_recovery.py:161
+#: ui/transfer_recovery.py:162
 msgid ""
 "Open Transfer > Schedule to run a profile at an interval, daily, at "
 "Windows sign-in or after a successful transfer. Run transfers "
@@ -5605,7 +5607,7 @@ msgstr ""
 "Konflikt geraten. Änderungen können in der Einbindung verzögert sichtbar "
 "werden."
 
-#: ui/transfer_recovery.py:174
+#: ui/transfer_recovery.py:175
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -5641,7 +5643,7 @@ msgstr ""
 "bestehen bleiben. Automatische Zeitpläne können Dateien auf beiden Seiten"
 " ändern und pausieren bei Fehlern."
 
-#: ui/transfer_recovery.py:178
+#: ui/transfer_recovery.py:179
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "

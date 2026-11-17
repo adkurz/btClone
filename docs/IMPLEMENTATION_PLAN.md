@@ -369,6 +369,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+E` | Edit selected remote |
 | `F2` | Rename selected remote |
 | `Ctrl+M` | Create mount from selected remote |
+| `Ctrl+T` | Create transfer profile |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
 | `Enter` | Open details / default action, never silently delete or unmount |

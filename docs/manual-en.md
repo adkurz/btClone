@@ -263,10 +263,10 @@ during operation. Both options are visible above **Show advanced settings**.
 
 ## Transfer files
 
-Choose **File > New > New transfer profile**. In **Transfer profiles**, you can also
-open **Add transfer** from the list context menu with right-click, `Shift+F10`
-or the Menu key, including when the list is empty. Choose the operation and
-select a local folder or remote for both source and destination. For a
+Choose **File > New > New transfer profile** (`Ctrl+T`). In **Transfer profiles**,
+you can also open **Add transfer** from the list context menu with right-click,
+`Shift+F10` or the Menu key, including when the list is empty. Choose the
+operation and select a local folder or remote for both source and destination. For a
 remote, enter a directory relative to its root, such as `Photos/2026`. Leave
 the directory field blank to use the root. rclone transfers the contents of the
 source directory directly into the destination directory. For example, if
@@ -475,6 +475,7 @@ select and copy messages in details dialogs and in **Activity** with the keyboar
 | `Shift+F10` or the Menu key | Opens the same context menu as right-clicking. |
 | `Ctrl+N` / `Ctrl+E` / `F2` | Adds, edits, or renames a remote, respectively. |
 | `Ctrl+M` | Adds a mount. |
+| `Ctrl+T` | Creates a transfer profile. |
 | `F5` or `Ctrl+R` | Reloads the configuration in **Remotes** and in the **Configuration** dialog. In **Installations**, it runs **Search again**. |
 | `Delete` | Removes the selected item after confirmation if the action is available. |
 | `Ctrl+L` / `Ctrl+,` | Opens Activity or Preferences, respectively. |

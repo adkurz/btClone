@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 17:54+0100\n"
+"POT-Creation-Date: 2026-11-17 18:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -997,7 +997,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:458 ui/controller.py:488 ui/frame.py:182
+#: ui/controller.py:458 ui/controller.py:488 ui/frame.py:183
 #: ui/transfer_form.py:230 ui/transfer_form.py:414
 msgid "Ready"
 msgstr ""
@@ -1161,7 +1161,7 @@ msgstr ""
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:227
+#: ui/dependencies_dialog.py:47 ui/frame.py:228
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1259,7 +1259,7 @@ msgid "New &mount...\tCtrl+M"
 msgstr ""
 
 #: ui/frame.py:57
-msgid "New &transfer profile..."
+msgid "New &transfer profile...\tCtrl+T"
 msgstr ""
 
 #: ui/frame.py:66
@@ -1466,43 +1466,43 @@ msgstr ""
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:193
+#: ui/frame.py:194
 msgid "User manual"
 msgstr ""
 
-#: ui/frame.py:195
+#: ui/frame.py:196
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:198
+#: ui/frame.py:199
 msgid "Changelog"
 msgstr ""
 
-#: ui/frame.py:200
+#: ui/frame.py:201
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:222
+#: ui/frame.py:223
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:226
+#: ui/frame.py:227
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:230
+#: ui/frame.py:231
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:242
+#: ui/frame.py:243
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:270
+#: ui/frame.py:271
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 
@@ -4597,8 +4597,9 @@ msgstr ""
 
 #: ui/transfer_recovery.py:144
 msgid ""
-"Add or edit a profile from the Transfer menu. Run now starts rclone with "
-"the saved profile and the current configuration. Review and start runs a "
+"Create a profile with Ctrl+T or File > New > New transfer profile. Edit "
+"profiles from the Transfer menu. Run now starts rclone with the saved "
+"profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "
 "the review. Previews expire after five minutes. Cancelling the preview or"
 " review never starts a transfer. Copy can overwrite files, move removes "
@@ -4613,7 +4614,7 @@ msgid ""
 "after confirmation. Shift+F10 or the Menu key opens row actions."
 msgstr ""
 
-#: ui/transfer_recovery.py:161
+#: ui/transfer_recovery.py:162
 msgid ""
 "Open Transfer > Schedule to run a profile at an interval, daily, at "
 "Windows sign-in or after a successful transfer. Run transfers "
@@ -4627,7 +4628,7 @@ msgid ""
 "and changes may appear in the mount with a delay."
 msgstr ""
 
-#: ui/transfer_recovery.py:174
+#: ui/transfer_recovery.py:175
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -4648,7 +4649,7 @@ msgid ""
 " on errors."
 msgstr ""
 
-#: ui/transfer_recovery.py:178
+#: ui/transfer_recovery.py:179
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "

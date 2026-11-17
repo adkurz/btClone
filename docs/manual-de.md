@@ -314,7 +314,7 @@ Einstellungen anzeigen**.
 
 ## Dateien übertragen
 
-Wählen Sie **Datei > Neu > Neues Übertragungsprofil**. Im Tab
+Wählen Sie **Datei > Neu > Neues Übertragungsprofil** (`Strg+T`). Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer
 Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
 Menütaste. Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel
@@ -558,6 +558,7 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | `Umschalt+F10` oder Menütaste | Öffnet dasselbe Kontextmenü wie ein Rechtsklick. |
 | `Strg+N` / `Strg+E` / `F2` | Fügt eine Verbindung hinzu, bearbeitet oder benennt sie um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
+| `Strg+T` | Erstellt ein Übertragungsprofil. |
 | `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
 | `Entf` | Entfernt den ausgewählten Eintrag nach Bestätigung, sofern die Aktion verfügbar ist. |
 | `Strg+L` / `Strg+,` | Öffnet Aktivitäten bzw. Einstellungen. |

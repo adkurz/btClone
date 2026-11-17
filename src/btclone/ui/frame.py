@@ -54,7 +54,7 @@ class MainFrame(wx.Frame):
         for key, caption in (
             ("remote_create", _("New &remote...\tCtrl+N")),
             ("mount_create", _("New &mount...\tCtrl+M")),
-            ("transfer_create", _("New &transfer profile...")),
+            ("transfer_create", _("New &transfer profile...\tCtrl+T")),
         ):
             self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
@@ -174,6 +174,7 @@ class MainFrame(wx.Frame):
                     (wx.ACCEL_CTRL, ord("E"), self.actions["remote_edit"]),
                     (wx.ACCEL_NORMAL, wx.WXK_F2, self.actions["remote_rename"]),
                     (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
+                    (wx.ACCEL_CTRL, ord("T"), self.actions["transfer_create"]),
                 ]
             )
         )
