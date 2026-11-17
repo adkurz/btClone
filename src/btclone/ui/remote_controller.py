@@ -114,29 +114,21 @@ class RemoteController:
         )
 
     def allowed(self, action: str) -> bool:
+        if self.owner.busy or self.owner.closing:
+            return False
+        if action == "remote_refresh":
+            configuration = self.owner.configuration
+            return bool(configuration and configuration.rclone_ready())
+        if not self.ready:
+            return False
         if action == "remote_trust":
             selected = self.view.selected()
             if selected is None or selected.backend not in SSH_TRUST_BACKENDS:
                 return False
         return (
-            self.ready
-            and not self.owner.busy
-            and not self.owner.closing
-            and (
-                self.writable
-                or action
-                in {
-                    "remote_details",
-                    "remote_test",
-                    "remote_refresh",
-                    "remote_dependencies",
-                }
-            )
-            and (
-                action in {"remote_create", "remote_refresh"}
-                or self.view.selected() is not None
-            )
-        )
+            self.writable
+            or action in {"remote_details", "remote_test", "remote_dependencies"}
+        ) and (action == "remote_create" or self.view.selected() is not None)
 
     def configuration_changed(self, view: ConfigView) -> None:
         self.ready = view.state == ConfigState.READY and view.remote_rows is not None
@@ -281,8 +273,9 @@ class RemoteController:
 
             def handler(event: wx.Event) -> None:
                 self.workflows.basic("delete")
-        elif code == wx.WXK_MENU or (code == wx.WXK_F10 and event.ShiftDown()):
-            handler = self.context
+        elif code == wx.WXK_WINDOWS_MENU or (code == wx.WXK_F10 and event.ShiftDown()):
+            self.context(event)
+            return
         if handler and self.ready and not self.owner.busy:
             handler(event)
         else:

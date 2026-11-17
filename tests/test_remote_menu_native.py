@@ -38,6 +38,7 @@ def app():
         ("writable", "alias"),
         ("read_only", "sftp"),
         ("unavailable", "sftp"),
+        ("no_rclone", "sftp"),
         ("busy", "sftp"),
         ("closing", "sftp"),
     ],
@@ -51,9 +52,10 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
         _=frame.translation.gettext,
         busy=state == "busy",
         closing=state == "closing",
+        configuration=SimpleNamespace(rclone_ready=lambda: state != "no_rclone"),
     )
     controller = RemoteController(owner, SimpleNamespace())
-    controller.ready = state != "unavailable"
+    controller.ready = state not in {"unavailable", "no_rclone"}
     controller.writable = state != "read_only"
     config_id = str(uuid4())
     frame.remotes.render(
@@ -83,6 +85,7 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
     enabled = [
         (state == "writable" and (key != "remote_trust" or backend != "local"))
         or (state == "read_only" and key in read_only_actions)
+        or (state == "unavailable" and key == "remote_refresh")
         for key in expected_actions
     ]
     captured = []
@@ -134,13 +137,11 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
         assert frame.remotes.selected() is None
         empty_items = [(expected[0], enabled[0]), (expected[-1], enabled[-1])]
         assert captured[-1] == empty_items
-        assert invoked == (
-            ["remote_create", "remote_refresh"]
-            if state == "writable"
-            else ["remote_refresh"]
-            if state == "read_only"
-            else []
-        )
+        assert invoked == [
+            key
+            for key, active in zip(expected_actions, enabled, strict=True)
+            if active and key in {"remote_create", "remote_refresh"}
+        ]
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == captured[-2]
         assert frame.remotes.selected() is None

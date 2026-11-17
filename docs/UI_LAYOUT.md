@@ -141,8 +141,9 @@ first remote or returns to the previous selection after same-source recovery.
 These updates leave keyboard focus on its current control.
 The Remotes tab provides Add and Details buttons. Reload is available through
 the native context menu and F5 or Ctrl+R on the Remotes tab. Right-click,
-Shift+F10 and the Menu key open the same context menu. Reload entry points
-share the worker handler and availability checks.
+Shift+F10 and the Menu key open the same context menu. Reload stays available
+after a configuration load error while the selected rclone is ready and the
+application is idle.
 
 ## Saved rclone selection at startup (2026-10-13)
 

@@ -63,8 +63,9 @@ A file opened directly stays in its original location. Rclone saves remote
 changes and refreshed sign-in tokens in that file. Other applications that
 share the file see the changes when they read it again. btClone reads the file
 at startup and uses its current contents for new rclone operations. Choose
-**Reload remotes** in the **Remotes** list context menu to refresh the display
-after changes outside btClone.
+**Reload remotes** in the **Remotes** list context menu, or press **F5** or
+**Ctrl+R**, to refresh the display after changes outside btClone or retry
+after a load error.
 
 When you enable or remove configuration encryption or change its password,
 btClone backs up your configuration and rclone updates the selected file.

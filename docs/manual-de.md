@@ -71,8 +71,9 @@ Eine direkt geöffnete Datei bleibt an ihrem bisherigen Ort. Rclone speichert
 Anwendungen, die dieselbe Datei verwenden, sehen die Änderungen beim nächsten
 Einlesen. btClone liest die Datei beim Start ein und verwendet für neue
 rclone-Vorgänge ihre aktuellen Inhalte. Wählen Sie **Verbindungen neu laden** im
-Kontextmenü der Verbindungsliste, um die Anzeige nach Änderungen außerhalb von
-btClone zu aktualisieren.
+Kontextmenü der Verbindungsliste oder drücken Sie **F5** oder **Strg+R**, um die
+Anzeige nach externen Änderungen zu aktualisieren oder das Einlesen nach einem
+Fehler erneut zu versuchen.
 
 Wenn Sie die Konfigurationsverschlüsselung aktivieren oder entfernen oder das
 Passwort ändern, erstellt btClone eine Sicherung und rclone aktualisiert die
