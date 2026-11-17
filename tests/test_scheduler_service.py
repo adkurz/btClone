@@ -57,6 +57,44 @@ def test_busy_does_not_claim(scheduler, schedule, guard):
     assert scheduler.store.history() == ()
 
 
+@pytest.mark.parametrize("restart", [False, True])
+def test_old_profile_snapshot_pauses_before_dispatch(scheduler, schedule, restart):
+    # Obsolete state written before profile saves revoked schedule authority.
+    edited = replace(schedule.profile, name="changed while schedule was enabled")
+    scheduler.transfers.profiles.return_value = (edited,)
+    scheduler.transfers.profile.return_value = edited
+    scheduler.store.save(
+        replace(
+            scheduler.store.schedules()[0], event_run=str(uuid4()), automatic_run=True
+        )
+    )
+    if restart:
+        scheduler = Scheduler(scheduler.transfers)
+        assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
+    assert scheduler.tick(NOW + timedelta(days=2)) is None
+    saved = scheduler.store.schedules()[0]
+    assert saved.state == ScheduleState.PAUSED
+    assert saved.issue == Issue.SCHEDULE_PROFILE_CHANGED
+    assert not saved.automatic_run and not saved.event_run and not saved.next_at
+    assert scheduler.store.history() == ()
+    scheduler.transfers.start.assert_not_called()
+    scheduler.transfers.preview.assert_not_called()
+
+
+def test_profile_snapshot_is_checked_again_after_claim(scheduler, schedule):
+    # A profile change can appear between the idle scan and launch validation.
+    scheduler.transfers.profile.return_value = replace(schedule.profile, name="changed")
+    with pytest.raises(OperationError, match=Issue.SCHEDULE_PROFILE_CHANGED):
+        scheduler.tick(NOW + timedelta(days=2))
+    paused = scheduler.store.schedules()[0]
+    assert paused.state == ScheduleState.PAUSED
+    assert paused.issue == Issue.SCHEDULE_PROFILE_CHANGED
+    assert not paused.automatic_run and not paused.next_at
+    assert scheduler.store.history()[0].issue == Issue.SCHEDULE_PROFILE_CHANGED
+    scheduler.transfers.start.assert_not_called()
+    scheduler.transfers.preview.assert_not_called()
+
+
 def test_daily_windows_zone_change_rebases_without_old_deadline_or_replay(
     scheduler, schedule, monkeypatch
 ):

@@ -80,6 +80,13 @@ by the current claim and keeps its original expiry and intervention policy.
 Scheduled previews also run alongside mounts. A review-only schedule records
 the preview for review and keeps the usual confirmation for a later manual start.
 
+An edit revokes the enabled schedule's authority before the profile write,
+using the schedule database's existing idle-claim check. If the pause cannot be
+saved, the profile write is blocked. If the profile write fails after a
+successful pause, the schedule remains paused. Startup and idle dispatch
+reconcile older mismatched profiles, and dispatch rechecks the saved profile
+after claiming before it can launch.
+
 No expiring lease replays uncertain work. Startup marks unfinished intent
 Interrupted and pauses its schedule. Failures, source/profile changes
 and missing credentials also pause. Explicit re-enablement prepares a new deadline.

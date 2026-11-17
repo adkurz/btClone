@@ -26,8 +26,9 @@ from btclone.domain.scheduling import (
 )
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.localization import Translation
-from btclone.ui.schedule_dialog import ScheduleDialog, trigger_information
+from btclone.ui.schedule_dialog import ScheduleDialog, state_text, trigger_information
 from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_form import TransferForm
 
 
 @pytest.mark.native
@@ -330,6 +331,27 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     assert history[0].state.value == "succeeded" and not state.errors
     assert wx.Window.FindFocus() == focused
     assert frame.transfers.table.GetColumnCount() == 8
+    edit_name = "edited scheduled transfer"
+    edit_modal = TransferForm.ShowModal
+
+    def edit(dialog):
+        dialog.fields["name"].ChangeValue(edit_name)
+        wx.CallAfter(dialog.save)
+        return edit_modal(dialog)
+
+    monkeypatch.setattr(TransferForm, "ShowModal", edit)
+    frame.transfers.table.Select(0)
+    frame.transfers.table.Focus(0)
+    ui.edit()
+    pump(
+        state.app,
+        lambda: (
+            frame.transfers.rows[0].name == edit_name
+            and frame.transfers.table.GetItemText(0, 7)
+            == state_text(ScheduleState.PAUSED, frame.transfers._)
+        ),
+    )
+    edited = frame.transfers.rows[0]
     # Selection and both menu surfaces use the same real schedule handler.
     frame.transfers.table.Select(0)
     frame.transfers.table.Focus(0)
@@ -347,9 +369,20 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     assert ui.availability()["schedule"]
     original_modal = ScheduleDialog.ShowModal
     closed = []
+    opened = []
     save_requests = []
 
     def modal(dialog):
+        opened.append(
+            (
+                dialog.original.state,
+                dialog.original.issue,
+                dialog.original.profile,
+                dialog.enabled.GetValue(),
+                dialog.automatic.GetValue(),
+            )
+        )
+
         def disable():
             save_requests.append(
                 (state.owner.busy, state.owner.background, state.owner.results.qsize())
@@ -395,6 +428,9 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
             }
         ) from exc
     assert closed == [wx.ID_OK] and not state.errors
+    assert opened == [
+        (ScheduleState.PAUSED, Issue.SCHEDULE_PROFILE_CHANGED, edited, False, False)
+    ]
     assert (
         state.read_on_worker(lambda: scheduler.store.schedules()[0].state)
         == ScheduleState.DISABLED

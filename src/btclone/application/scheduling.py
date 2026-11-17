@@ -34,25 +34,28 @@ class Scheduler:
         self.login_key = login_key
         self.suspended = False
         self.reconcile_profiles()
+        transfers.schedule_store = self.store
 
     def reconcile_profiles(self) -> None:
-        """A deleted profile revokes its trigger, without deleting run history.
+        """Reconcile deleted and edited profiles without changing run history.
 
         Cross-database deletion may fail after the profile commit. Reconcile on
         startup, idle dispatch and Save so the orphan cannot run or occupy quota.
         An unreadable profile store raises instead of guessing an empty set.
         """
-        profiles = {p.profile_id for p in self.transfers.profiles()}
+        profiles = {p.profile_id: p for p in self.transfers.profiles()}
         for schedule in self.store.schedules():
-            if schedule.schedule_id not in profiles:
+            profile = profiles.get(schedule.schedule_id)
+            if profile is None:
                 self.store.remove(schedule.schedule_id)
-                continue
-            if (
-                schedule.trigger == Trigger.SUCCESS
-                and schedule.after_profile not in profiles
-                and schedule.state == ScheduleState.ENABLED
-            ):
-                self.pause(schedule, Issue.SCHEDULE_INPUT)
+            elif schedule.state == ScheduleState.ENABLED:
+                if schedule.profile != profile:
+                    self.store.pause_changed_profile(profile)
+                elif (
+                    schedule.trigger == Trigger.SUCCESS
+                    and schedule.after_profile not in profiles
+                ):
+                    self.pause(schedule, Issue.SCHEDULE_INPUT)
 
     def save(self, schedule: Schedule, now: datetime | None = None) -> None:
         self.transfers.idle()
@@ -78,9 +81,9 @@ class Scheduler:
             )
             return
         binding = self.transfers.configurations.verified_active()
-        if self.transfers.profile(
-            schedule.schedule_id
-        ) != schedule.profile or not self.matches(
+        if self.transfers.profile(schedule.schedule_id) != schedule.profile:
+            raise OperationError(Issue.SCHEDULE_PROFILE_CHANGED)
+        if not self.matches(
             schedule,
             binding.config_id,
             binding.path,
@@ -254,7 +257,9 @@ class Scheduler:
         return ""
 
     def validate(self, schedule: Schedule) -> Schedule:
-        """Resolve the current protection through the existing verified adapters."""
+        """Check the saved profile and resolve the current bound configuration."""
+        if self.transfers.profile(schedule.schedule_id) != schedule.profile:
+            raise OperationError(Issue.SCHEDULE_PROFILE_CHANGED)
         configs = self.transfers.configurations
         binding = configs.verified_active()
         if not self.matches(

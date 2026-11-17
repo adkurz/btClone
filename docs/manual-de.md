@@ -430,6 +430,15 @@ können sich beide Seiten ändern. Initialisieren Sie Bisync vor dem ersten
 geplanten Lauf. Ohne automatische Ausführung erstellt btClone einen Probelauf.
 Den Bericht finden Sie im **Übertragungsverlauf**.
 
+1. **Profil speichern.** Wenn Sie Änderungen an einem Übertragungsprofil
+   speichern, pausiert btClone dessen aktiven Zeitplan.
+2. **Zeitplan wieder aktivieren.** Öffnen Sie für das bereits gespeicherte Profil
+   den Kontextmenüeintrag **Zeitplan**. Prüfen Sie die Einstellungen im Reiter
+   **Profil**. Wählen Sie unter **Einstellungen** die Option **Diesen Zeitplan
+   aktivieren** und bestätigen Sie mit **OK**. Wenn Übertragungen ohne
+   Rückfrage starten sollen, wählen Sie vorher zusätzlich **Übertragungen
+   automatisch ohne Rückfrage ausführen**.
+
 btClone muss für Zeitpläne laufen. Das ausgeblendete Fenster im Infobereich
 reicht dafür aus. Während einer laufenden Übertragung wartet ein fälliger
 Zeitplan. Mehrere verpasste Zeitpunkte eines täglichen oder wiederkehrenden

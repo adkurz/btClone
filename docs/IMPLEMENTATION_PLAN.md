@@ -1006,6 +1006,10 @@ Keep the total unknown when the backend cannot report it.
 - An enabled automatic schedule authorizes the saved operation against the
   selected file's current contents. Existing enabled schedules remain enabled
   when their configuration revision changes.
+- Saving changes to a transfer profile pauses its enabled schedule and clears
+  automatic execution and pending triggers. Re-enabling requires saving the
+  schedule for the current profile. Startup and dispatch also pause schedules
+  whose saved profile differs from the current profile.
 
 - **Atomic completion correction, 2026-10-28:** terminal occurrence history,
   active-claim release and required schedule pause commit in one SQLite

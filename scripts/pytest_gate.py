@@ -111,7 +111,7 @@ PARALLEL_TESTS = {
         "test_scheduled_move_and_sync_execute_automatically",
         "test_without_automation_no_files_change",
         "test_automatic_dispatch_waits_until_ui_allows_new_work",
-        "test_runs_saved_schedule_snapshot_and_pauses_for_missing_source",
+        "test_pauses_for_missing_source",
         "test_automatic_sync_failure_pauses_without_retry",
         "test_current_protection_conversion_and_missing_credential_pause",
         "test_windows_logon_identity_stable_and_not_a_credential",

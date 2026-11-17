@@ -62,6 +62,7 @@ class Issue(StrEnum):
     SCHEDULE_INPUT = "schedule_input"
     SCHEDULE_CLOCK = "schedule_clock"
     SCHEDULE_CHANGED = "schedule_changed"
+    SCHEDULE_PROFILE_CHANGED = "schedule_profile_changed"
     TRANSFER_INPUT = "transfer_input"
     TRANSFER_DEFAULTS = "transfer_defaults"
     TRANSFER_BUSY = "transfer_busy"

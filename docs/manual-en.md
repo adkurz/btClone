@@ -369,6 +369,14 @@ delete files. Bisync can affect both sides. Initialize Bisync before its first
 scheduled run. With automatic execution disabled, btClone runs a preview. See
 **Transfer history** for the report.
 
+1. **Save the profile.** Saving changes to a transfer profile pauses its enabled
+   schedule.
+2. **Re-enable the schedule.** Open **Schedule** from the context menu of the
+   profile you just saved. Review its settings on the **Profile** tab. On
+   **Settings**, select **Enable this schedule** and confirm with **OK**. For
+   unattended runs, also select **Run transfers automatically without
+   confirmation** before confirming.
+
 btClone must stay running for schedules to work. You can leave it in the
 notification area. A due schedule waits while a transfer is running. If a daily
 or interval schedule misses several times, btClone can combine them into one

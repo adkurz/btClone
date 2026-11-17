@@ -3,6 +3,7 @@
 import time
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import replace
 from threading import Lock
 from typing import TYPE_CHECKING
 
@@ -106,20 +107,13 @@ class SchedulingController:
                 ),
                 None,
             )
-            # Reopening a changed profile explicitly prepares a fresh disabled
-            # draft; old authorization cannot silently follow an edited profile.
+            # Show the saved pause and its reason while preparing the current
+            # profile for a new decision in the editor.
             if existing is not None and existing.profile != profile:
-                from dataclasses import replace
-
-                from btclone.domain.scheduling import ScheduleState
-
                 existing = replace(
                     existing,
                     profile=profile,
-                    state=ScheduleState.DISABLED,
                     automatic_run=False,
-                    next_at="",
-                    event_run="",
                 )
             if existing is None:
                 binding = parent.service.configurations.verified_active()

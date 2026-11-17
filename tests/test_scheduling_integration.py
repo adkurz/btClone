@@ -259,25 +259,87 @@ def test_automatic_dispatch_waits_until_ui_allows_new_work(configs, monkeypatch)
 
 
 @pytest.mark.integration
-def test_runs_saved_schedule_snapshot_and_pauses_for_missing_source(
-    configs, monkeypatch
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_profile_edit_pauses_schedule_until_reenabled(
+    configs, monkeypatch, source, mode
 ):
-    scheduler, service, schedule, _, dst, _ = configured(
+    scheduler, service, schedule, src, old_destination, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    original = scheduler.store.schedules()[0]
+    service.save(schedule.profile)
+    assert scheduler.store.schedules() == (original,)
+    due = NOW + timedelta(hours=2)
+    assert scheduler.tick(due)
+    initial_run = wait(service)
+    assert initial_run.state == TransferState.SUCCEEDED
+    scheduler.advance(initial_run)
+    history = scheduler.store.history()
+    (src / "new.txt").write_bytes(b"profile edited after first run")
+
+    new_destination = old_destination.with_name("new-scheduled-target")
+    edited = replace(schedule.profile, destination=Endpoint(str(new_destination)))
+    service.save(edited)
+    paused = scheduler.store.schedules()[0]
+    assert paused.state == ScheduleState.PAUSED
+    assert paused.issue == Issue.SCHEDULE_PROFILE_CHANGED
+    assert not paused.automatic_run and not paused.next_at
+    assert scheduler.store.history() == history
+    assert scheduler.tick(due + timedelta(hours=2)) is None
+    assert not service.active() and not new_destination.exists()
+    assert (old_destination / "new.txt").read_bytes() == b"scheduled exact payload"
+
+    service = TransferService(config)
+    scheduler = Scheduler(service)
+    assert scheduler.store.schedules() == (paused,)
+    assert scheduler.tick(due + timedelta(hours=2)) is None
+    with pytest.raises(OperationError, match=Issue.SCHEDULE_PROFILE_CHANGED):
+        scheduler.save(schedule, due)
+    scheduler.save(replace(schedule, profile=edited), due)
+    started = scheduler.tick(due + timedelta(hours=2))
+    completed = wait(service)
+    scheduler.advance(completed)
+    assert started.profile == completed.profile == edited
+    assert completed.state == TransferState.SUCCEEDED
+    assert (new_destination / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert (old_destination / "new.txt").read_bytes() == b"scheduled exact payload"
+
+
+@pytest.mark.integration
+def test_profile_edit_fails_if_schedule_pause_cannot_be_saved(configs, monkeypatch):
+    scheduler, service, schedule, *_ = configured(
         configs,
         monkeypatch,
         ConfigSourceMode.EXPLICIT_PATH,
         ConfigProtectionMode.PLAINTEXT,
     )
-    edited = replace(schedule.profile, name="edited after schedule was saved")
+    original = scheduler.store.schedules()
+    edited = replace(schedule.profile, name="profile save must wait for pause")
+    with scheduler.store.connect() as db:
+        db.execute(
+            "CREATE TRIGGER refuse_pause BEFORE UPDATE ON schedules "
+            "BEGIN SELECT RAISE(ABORT, 'injected pause failure'); END"
+        )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        service.save(edited)
+    assert service.profile(edited.profile_id) == schedule.profile
+    assert scheduler.store.schedules() == original
+    with scheduler.store.connect() as db:
+        db.execute("DROP TRIGGER refuse_pause")
     service.save(edited)
-    started = scheduler.tick(NOW + timedelta(hours=2))
-    completed = wait(service)
-    scheduler.advance(completed)
-    assert started.profile == completed.profile == schedule.profile
     assert service.profile(edited.profile_id) == edited
-    assert completed.state == TransferState.SUCCEEDED and not completed.preview
-    assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
-    assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
+    assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
+
+
+@pytest.mark.integration
+def test_pauses_for_missing_source(configs, monkeypatch):
+    scheduler, service, schedule, *_ = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
     Path(schedule.path).rename(Path(schedule.path).with_suffix(".retained"))
     with pytest.raises(OperationError, match=Issue.CONFIG_MISSING):
         scheduler.tick(NOW + timedelta(hours=4))

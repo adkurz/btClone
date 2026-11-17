@@ -26,6 +26,7 @@ from btclone.infrastructure.bisync_defaults import (
 from btclone.infrastructure.bisync_preview_files import cleanup_previews
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
+from btclone.infrastructure.schedule_store import ScheduleStore
 from btclone.infrastructure.transfer_defaults import parse_defaults
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
@@ -57,6 +58,7 @@ class TransferService:
         self.configurations = configurations
         self.remotes = RemoteService(configurations)
         self.store = TransferStore(configurations.repository.directory)
+        self.schedule_store: ScheduleStore | None = None
         self.store.recover()
         PreviewCatalog.cleanup(configurations.repository.directory)
         cleanup_previews(configurations.repository.directory)
@@ -158,6 +160,10 @@ class TransferService:
     def save(self, profile: TransferProfile) -> None:
         self.idle()
         prepare(self.remotes, profile)
+        if self.schedule_store is not None:
+            # Revoke the old launch authority before committing a different
+            # profile to its own database. A failed pause must block the edit.
+            self.schedule_store.pause_changed_profile(profile)
         self.store.save(profile)
         self.review = None
 

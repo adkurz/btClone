@@ -53,6 +53,17 @@ and failed runs are recorded in the occurrence history. A paused schedule
 retains its saved state until enabled again. Disabling a schedule requires
 only access to btClone's schedule database.
 
+Saving a change to a transfer profile pauses its enabled schedule and clears
+automatic execution and pending triggers. The schedule keeps its trigger
+settings and run history. To resume, open **Schedule** from the context menu of
+the profile you already saved. Review it on the **Profile** tab. On
+**Settings**, select **Enable this schedule** and confirm with **OK**. For
+unattended runs, also select **Run transfers automatically without
+confirmation** before confirming.
+
+At startup and before dispatch, btClone also pauses enabled schedules that still
+refer to an older version of their profile.
+
 Without automatic execution, the scheduler runs a dry-run. Use Transfer
 history to inspect the report. To perform the transfer, select the profile
 and choose **Run now** or **Review and start**.

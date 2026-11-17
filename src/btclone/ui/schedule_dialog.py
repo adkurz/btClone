@@ -316,12 +316,13 @@ class ScheduleDialog(wx.Dialog):
 
     def failed(self, issue: Issue) -> None:
         self.pending = False
-        if issue == Issue.SCHEDULE_CHANGED:
+        enable_again = issue in {Issue.SCHEDULE_CHANGED, Issue.SCHEDULE_PROFILE_CHANGED}
+        if enable_again:
             self.enabled.SetValue(False)
             self.notebook.SetSelection(0)
         self.status.set_text(issue_text(issue, self._))
         self.update()
-        if issue == Issue.SCHEDULE_CHANGED:
+        if enable_again:
             self.enabled.SetFocus()
 
     def cancel(self, event: wx.Event | None = None) -> None:
