@@ -104,19 +104,20 @@ def test_remote_menu_actions_and_context_parity(
     frame.Show()
     app.Yield()
     try:
-        assert [item.GetId() for item in main_menu.GetMenuItems()] == [
-            frame.actions[key] for key in expected_actions
+        items = main_menu.GetMenuItems()
+        assert [item.GetId() for item in items] == [
+            frame.actions[key] for key in expected_actions[1:]
         ]
-        expected = [item.GetItemLabel() for item in main_menu.GetMenuItems()]
-        assert all(expected)
-        for action, accelerator in (
-            ("remote_create", "Ctrl+N"),
-            ("remote_edit", "Ctrl+E"),
-            ("remote_rename", "F2"),
+        create = frame.new_menu.FindItemById(frame.actions["remote_create"])
+        assert create is not None
+        for item, accelerator in (
+            (create, "Ctrl+N"),
+            (main_menu.FindItemById(frame.actions["remote_edit"]), "Ctrl+E"),
+            (main_menu.FindItemById(frame.actions["remote_rename"]), "F2"),
         ):
-            item = main_menu.FindItemById(frame.actions[action])
             assert item.GetItemLabel().partition("\t")[2] == accelerator
-        assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == enabled
+        assert [item.IsEnabled() for item in (create, *items)] == enabled
+        expected = [frame.remote_captions[key] for key in expected_actions]
         assert frame.remote_captions["remote_delete"] == frame.mount_captions["delete"]
         controller.context(wx.ContextMenuEvent())
         rectangle = frame.remotes.table.GetItemRect(0)
@@ -155,7 +156,7 @@ def test_remote_menu_actions_and_context_parity(
             if state == "read_only"
             else []
         )
-        assert main_menu.FindItemById(frame.actions["remote_create"]) is not None
+        assert create.IsEnabled() == (state == "writable")
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == captured[-2]
         assert frame.remotes.selected() is None

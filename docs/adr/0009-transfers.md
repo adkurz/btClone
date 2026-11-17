@@ -478,10 +478,11 @@ Exit waits for an active transfer to be explicitly cancelled and observed stoppe
 closing to the tray keeps it supervised.
 
 The main window has adjacent native Transfer profiles and Transfer history
-tabs. Transfer profiles shows the list and status. Profile commands are available
-in the Transfer menu and list context menu, including Add transfer when the list
-is empty. After saving, the profile is selected by its stable ID and scrolled
-into view. Transfer details uses the selected profile and its
+tabs. Transfer profiles shows the list and status. Create a profile through
+File > New > New transfer profile or Add transfer in the list context menu,
+including when the list is empty. The Transfer menu contains actions for saved
+profiles and runs. After saving, the profile is selected by its stable ID and
+scrolled into view. Transfer details uses the selected profile and its
 latest result. Run details uses the selected history entry and is available
 from the history button, Transfer menu, context menu and Enter.
 Right-click, Shift+F10 and the Menu key use the same handlers.

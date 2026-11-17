@@ -465,7 +465,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_menu = frame.GetMenuBar().GetMenu(1)
         trust = remote_menu.FindItemById(frame.actions["remote_trust"])
         assert trust is not None and not trust.IsEnabled()
-        assert menus[0] == tuple(
+        create = frame.new_menu.FindItemById(frame.actions["remote_create"])
+        assert create.IsEnabled() and menus[0][0][1]
+        assert menus[0][1:] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
             if item.GetId() != trust.GetId()
@@ -571,7 +573,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             assert remote_controller.allowed(action)
         remote_controller.context()
         assert not trust.IsEnabled()
-        assert menus[-1] == tuple(
+        assert not create.IsEnabled() and not menus[-1][0][1]
+        assert menus[-1][1:] == tuple(
             (item.GetItemLabelText(), item.IsEnabled())
             for item in remote_menu.GetMenuItems()
             if item.GetId() != trust.GetId()

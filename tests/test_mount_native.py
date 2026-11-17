@@ -240,7 +240,8 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         expected.update(("refresh", "vfs"))
         if current_observation.writes.clear:
             expected.add("forget")
-    assert context_items == [
+    assert context_items[0][0] == frame.actions["mount_create"]
+    assert context_items[1:] == [
         (menu_item.GetId(), menu_item.IsEnabled())
         for menu_item in frame.mount_menu.GetMenuItems()
     ]

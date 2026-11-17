@@ -54,7 +54,8 @@ applies each profile's saved choice. Failed/interrupted maintenance leaves
 current recovery paused without changing that preference. Active profile/source
 changes still require stopped workloads, except for the recovery preference.
 
-Use **Mounts > Add mount** (`Ctrl+M`) from a selected remote, or the Mounts page.
+Use **File > New > New mount** (`Ctrl+M`) or **Add mount** from the mount list
+context menu.
 Choose a name, remote, optional remote directory, and target. Automatic letters
 are reserved from Z: down to D:. Explicit letters must be free. For a folder
 target, enter or choose the existing **Parent folder** on a local NTFS drive,
@@ -122,9 +123,10 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
-The **Mounts** menu and the context menu list the same commands in the same
-order. Unavailable commands are disabled. **Mount** is available for a stopped
-profile when the launch or resume prerequisites are met. **Cancel start** is
+The mount list context menu starts with **Add mount**, followed by the commands
+from the **Mounts** menu in their menu order. Unavailable commands are disabled.
+**Mount** is available for a stopped profile when the launch or resume
+prerequisites are met. **Cancel start** is
 available during startup. **Unmount** and **Mount again** require an active
 owned process. Explorer and directory refresh require mount readiness, and
 directory refresh also requires RC access. Editing and ordinary removal require

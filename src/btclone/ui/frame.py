@@ -49,6 +49,14 @@ class MainFrame(wx.Frame):
         self.actions: dict[str, int] = {"activity": int(self._activity_id)}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
+        self.new_menu = wx.Menu()
+        file_menu.AppendSubMenu(self.new_menu, _("&New"))
+        for key, caption in (
+            ("remote_create", _("New &remote...\tCtrl+N")),
+            ("mount_create", _("New &mount...\tCtrl+M")),
+            ("transfer_create", _("New &transfer profile...")),
+        ):
+            self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
         tools_menu = wx.Menu()
         remote_menu = wx.Menu()
@@ -66,9 +74,10 @@ class MainFrame(wx.Frame):
             "schedule": _("Sc&hedule..."),
         }
         for key, caption in self.transfer_captions.items():
-            self.actions["transfer_" + key] = transfer_menu.Append(
-                wx.ID_ANY, caption
-            ).GetId()
+            if key != "create":
+                self.actions["transfer_" + key] = transfer_menu.Append(
+                    wx.ID_ANY, caption
+                ).GetId()
         self.transfer_run_details_caption = _("Run detai&ls...")
         self.actions["transfer_run_details"] = transfer_menu.Append(
             wx.ID_ANY, self.transfer_run_details_caption
@@ -96,6 +105,8 @@ class MainFrame(wx.Frame):
         # Keep the command IDs reserved while their menu items are absent.
         self._mount_toggle_ids = {key: wx.NewIdRef() for key in ("start", "stop")}
         for key, caption in self.mount_captions.items():
+            if key == "create":
+                continue
             self.actions["mount_" + key] = (
                 int(self._mount_toggle_ids[key])
                 if key in self._mount_toggle_ids
@@ -115,7 +126,8 @@ class MainFrame(wx.Frame):
             "remote_refresh": _("Re&load remotes"),
         }
         for key, caption in self.remote_captions.items():
-            self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
+            if key != "remote_create":
+                self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
         for menu, key, caption in (
             (file_menu, "hide", _("Hide to notification a&rea")),
             (file_menu, "exit", _("E&xit application\tCtrl+Q")),

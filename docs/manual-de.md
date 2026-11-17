@@ -118,10 +118,10 @@ Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
-Das Menü **Einbindungen** und das Kontextmenü auf der Registerkarte
-**Einbindungen** zeigen dieselben Befehle in derselben Reihenfolge. Ist das
-ausgewählte Profil ausgehängt, erscheint **Einhängen**. Bei laufendem
-Einbindungsprozess erscheint **Aushängen**. Derzeit nicht verfügbare Befehle
+Unter **Datei > Neu** legen Sie eine Verbindung, eine Einbindung oder ein
+Übertragungsprofil an. Das Menü **Einbindungen** und das Kontextmenü der
+Einbindungsliste zeigen **Einhängen** für ein ausgehängtes Profil und
+**Aushängen** bei laufendem Einbindungsprozess. Derzeit nicht verfügbare Befehle
 sind deaktiviert.
 
 ## Verbindungen verwalten
@@ -130,8 +130,7 @@ Eine **Verbindung** ist ein benannter Zugang zu einem Speicherort. rclone nennt
 ihn *Remote*. Eine Verbindung kann beispielsweise zu einem Cloudkonto, einem
 SFTP-Server oder einem verschlüsselten Ordner führen.
 
-1. Öffnen Sie **Verbindungen** und wählen Sie **Verbindung hinzufügen**
-   (`Strg+N`).
+1. Wählen Sie **Datei > Neu > Neue Verbindung** (`Strg+N`).
 2. Geben Sie einen Namen ein und wählen Sie **Weiter**. Einen bereits
    vergebenen Namen können Sie im selben Dialog korrigieren. Suchen Sie
    anschließend nach dem Namen oder Kürzel des Anbieters.
@@ -193,9 +192,9 @@ gesondert über Crypt ein.
 ## Speicherorte einbinden
 
 1. Markieren Sie die gewünschte Verbindung und wählen Sie
-   **Einbindungen > Einbindung hinzufügen** (`Strg+M`). Sie können den Befehl
-   auch auf der Registerkarte **Einbindungen** aufrufen und die Verbindung im
-   Profil auswählen.
+   **Datei > Neu > Neue Einbindung** (`Strg+M`). Sie können auch
+   **Einbindung hinzufügen** im Kontextmenü der Einbindungsliste wählen und die
+   Verbindung im Profil auswählen.
 2. Geben Sie dem Profil einen Namen. Lassen Sie das Feld
    **Verbindungsverzeichnis (leer für Stammverzeichnis)** leer, um das
    Stammverzeichnis der Verbindung einzubinden.
@@ -315,7 +314,7 @@ Einstellungen anzeigen**.
 
 ## Dateien übertragen
 
-Wählen Sie **Übertragung > Übertragung hinzufügen**. Im Tab
+Wählen Sie **Datei > Neu > Neues Übertragungsprofil**. Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer
 Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
 Menütaste. Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel

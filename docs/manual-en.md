@@ -104,17 +104,17 @@ context menu. **Tools** contains **Installations**, **Configuration**, and
 manual in your browser, even without an internet connection. **Help > View
 changelog** opens the release notes. `F1` opens help for the current area.
 
-The **Mounts** menu and the context menu on the **Mounts** tab show the same
-commands in the same order. For the selected profile, they show **Mount** when
-it is unmounted and **Unmount** while a mount process is active. Commands that
-are currently unavailable are disabled.
+Use **File > New** to create a remote, a mount or a transfer profile. The
+**Mounts** menu and the mount list context menu show **Mount** for an unmounted
+profile and **Unmount** while a mount process is active. Unavailable commands
+are disabled.
 
 ## Manage remotes
 
 A *remote* is rclone's term for a named connection to a storage location. A
 remote might connect to a cloud account, an SFTP server, or an encrypted folder.
 
-1. Open **Remotes** and choose **Add remote** (`Ctrl+N`).
+1. Choose **File > New > New remote** (`Ctrl+N`).
 2. Enter a name and choose **Next**. If the name is already used, correct it
    in the same dialog. Then search for the provider's name or abbreviation.
 3. Fill in the settings. Use **Change type** to pick another storage provider
@@ -163,8 +163,9 @@ Use Crypt separately to encrypt the files at the storage location.
 
 ## Mount storage locations
 
-1. Select the remote you want and choose **Mounts > Add mount** (`Ctrl+M`). You
-   can also use the command from **Mounts** and select the remote in the profile.
+1. Select the remote you want and choose **File > New > New mount** (`Ctrl+M`).
+   You can also choose **Add mount** from the mount list context menu and
+   select the remote in the profile.
 2. Name the profile. Leave **Remote directory (empty for root)** blank to mount
    the remote's root directory.
 3. Under **Mount target type**, choose **Automatic drive letter** or select
@@ -262,7 +263,7 @@ during operation. Both options are visible above **Show advanced settings**.
 
 ## Transfer files
 
-Choose **Transfer > Add transfer**. In **Transfer profiles**, you can also
+Choose **File > New > New transfer profile**. In **Transfer profiles**, you can also
 open **Add transfer** from the list context menu with right-click, `Shift+F10`
 or the Menu key, including when the list is empty. Choose the operation and
 select a local folder or remote for both source and destination. For a

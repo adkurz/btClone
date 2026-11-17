@@ -158,6 +158,7 @@ class Controller:
                 frame.GetMenuBar().Enable(frame.actions[key], False)
         self.mounts = MountController(self, mounts) if mounts else None
         if not self.mounts:
+            frame.GetMenuBar().Enable(frame.actions["mount_create"], False)
             for item in frame.mount_menu.GetMenuItems():
                 item.Enable(False)
         self.desktop = DesktopIntegration(self, login)

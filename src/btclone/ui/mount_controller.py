@@ -98,6 +98,7 @@ class MountController:
         menu = frame.mount_menu
         profile = self.view.selected()
         availability = self.availability(profile)
+        frame.GetMenuBar().Enable(frame.actions["mount_create"], availability["create"])
         observation = (
             self.view.observations.get(profile.profile_id) if profile else None
         )
@@ -105,6 +106,8 @@ class MountController:
         toggle = "stop" if active else "start"
         position = 0
         for key, caption in frame.mount_captions.items():
+            if key == "create":
+                continue
             identity = frame.actions["mount_" + key]
             item = menu.FindItemById(identity)
             if key in {"start", "stop"} and (profile is None or key != toggle):
@@ -124,7 +127,8 @@ class MountController:
 
     def menu_opened(self, event: wx.MenuEvent) -> None:
         """Refresh ownership and check availability before the menu is shown."""
-        if event.GetMenu() == self.owner.frame.mount_menu:
+        frame = self.owner.frame
+        if event.GetMenu() in (frame.mount_menu, frame.new_menu):
             self.enable()
         event.Skip()
 
@@ -840,6 +844,10 @@ class MountController:
             for key, handler in self.handlers.items():
                 identity = frame.actions["mount_" + key]
                 menu.Bind(wx.EVT_MENU, handler, id=identity)
+            create_id = frame.actions["mount_create"]
+            menu.Append(create_id, frame.mount_captions["create"]).Enable(
+                frame.GetMenuBar().IsEnabled(create_id)
+            )
             for item in frame.mount_menu.GetMenuItems():
                 menu.Append(item.GetId(), item.GetItemLabel()).Enable(item.IsEnabled())
             table.PopupMenu(menu)
