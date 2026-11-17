@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 20:30+0100\n"
+"POT-Creation-Date: 2026-11-17 21:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1083,7 +1083,7 @@ msgid ""
 "Alt+F4: close"
 msgstr ""
 
-#: ui/controller.py:836 ui/preferences_dialog.py:49
+#: ui/controller.py:836
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -1235,7 +1235,7 @@ msgstr ""
 msgid "Remotes"
 msgstr ""
 
-#: ui/frame.py:42 ui/preferences_dialog.py:53
+#: ui/frame.py:42 ui/preferences_dialog.py:51
 msgid "Mounts"
 msgstr ""
 
@@ -3110,12 +3110,16 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: ui/preferences_dialog.py:48
+#: ui/preferences_dialog.py:47
 msgid "General"
 msgstr ""
 
-#: ui/preferences_dialog.py:51
+#: ui/preferences_dialog.py:49
 msgid "Design"
+msgstr ""
+
+#: ui/preferences_dialog.py:53
+msgid "Keyboard"
 msgstr ""
 
 #: ui/preferences_dialog.py:57

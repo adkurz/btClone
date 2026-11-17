@@ -469,7 +469,7 @@ aktivieren und speichern Sie den Zeitplan erneut.
   Sie können den Vorschlag im Profil ändern. Wenn Sie die Einstellung leeren,
   bleibt das Feld für den übergeordneten Ordner bei neuen Profilen leer.
   Bestehende Profile behalten ihr gespeichertes Ziel.
-- Unter **Tastenkürzel** ändern oder erfassen Sie das globale Kürzel zum
+- Unter **Tastatur** ändern oder erfassen Sie das globale Kürzel zum
   Ein- und Ausblenden. Die Vorgabe lautet `Strg+Alt+Umschalt+C`.
 
 Mit **Übernehmen** speichern Sie die Einstellungen und lassen den Dialog
@@ -649,4 +649,4 @@ Prüfen Sie den Windows-Infobereich, gegebenenfalls unter den ausgeblendeten
 Symbolen. Verwenden Sie das btClone-Symbol oder das globale Tastenkürzel.
 Ist das globale Kürzel bereits anderweitig belegt, können Sie btClone über
 das Startmenü erneut aufrufen. Wählen Sie im geöffneten Fenster unter
-**Extras > Einstellungen > Tastenkürzel** eine andere Kombination.
+**Extras > Einstellungen > Tastatur** eine andere Kombination.

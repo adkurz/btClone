@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 20:30+0100\n"
+"POT-Creation-Date: 2026-11-17 21:23+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1275,7 +1275,7 @@ msgstr ""
 "Eingabetaste: Details anzeigen\n"
 "Alt+F4: schließen"
 
-#: ui/controller.py:836 ui/preferences_dialog.py:49
+#: ui/controller.py:836
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
@@ -1452,7 +1452,7 @@ msgstr "Aktivitäten (Strg+L)"
 msgid "Remotes"
 msgstr "Verbindungen"
 
-#: ui/frame.py:42 ui/preferences_dialog.py:53
+#: ui/frame.py:42 ui/preferences_dialog.py:51
 msgid "Mounts"
 msgstr "Einbindungen"
 
@@ -3816,13 +3816,17 @@ msgstr "Der gespeicherte Wert wird entfernt."
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/preferences_dialog.py:48
+#: ui/preferences_dialog.py:47
 msgid "General"
 msgstr "Allgemein"
 
-#: ui/preferences_dialog.py:51
+#: ui/preferences_dialog.py:49
 msgid "Design"
 msgstr "Design"
+
+#: ui/preferences_dialog.py:53
+msgid "Keyboard"
+msgstr "Tastatur"
 
 #: ui/preferences_dialog.py:57
 msgid "Default &parent folder"

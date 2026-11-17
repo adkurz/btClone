@@ -333,24 +333,20 @@ def test_notebook_arrow_navigation_keeps_tab_header_focus(app, owner):
         view.notebook.SetFocus()
         yield lambda: wx.Window.FindFocus() == view.notebook
         with keyboard_modifiers():
-            post_key(view.notebook, win32con.VK_RIGHT)
-            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
-            assert wx.Window.FindFocus() == view.notebook
-            post_key(view.notebook, win32con.VK_LEFT)
-            yield lambda: view.notebook.GetCurrentPage() == view.panel
-            assert wx.Window.FindFocus() == view.notebook
-            post_key(view.notebook, win32con.VK_RIGHT)
-            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
-            assert wx.Window.FindFocus() == view.notebook
+            for page in (view.design, view.mounts, view.shortcuts):
+                post_key(view.notebook, win32con.VK_RIGHT)
+                yield lambda page=page: view.notebook.GetCurrentPage() == page
+                assert wx.Window.FindFocus() == view.notebook
             post_key(view.notebook, win32con.VK_TAB)
             yield lambda: wx.Window.FindFocus() == view.hotkey.text
         with keyboard_modifiers((win32con.VK_SHIFT,)):
             post_key(view.hotkey.text, win32con.VK_TAB)
             yield lambda: wx.Window.FindFocus() == view.notebook
         with keyboard_modifiers():
-            post_key(view.notebook, win32con.VK_LEFT)
-            yield lambda: view.notebook.GetCurrentPage() == view.panel
-            assert wx.Window.FindFocus() == view.notebook
+            for page in (view.mounts, view.design, view.panel):
+                post_key(view.notebook, win32con.VK_LEFT)
+                yield lambda page=page: view.notebook.GetCurrentPage() == page
+                assert wx.Window.FindFocus() == view.notebook
             post_key(view.notebook, win32con.VK_TAB)
             yield lambda: wx.Window.FindFocus() == view.language
         click(view.cancel)
@@ -365,15 +361,17 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def edit():
         view = owner.frame.preferences_window
-        expected = ["General", "Keyboard shortcuts", "Design", "Mounts"]
+        expected = [view.panel, view.design, view.mounts, view.shortcuts]
         assert [
-            view.notebook.GetPageText(i) for i in range(view.notebook.GetPageCount())
+            view.notebook.GetPage(i) for i in range(view.notebook.GetPageCount())
         ] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
         change(view.close_to_tray, True)
+        view.notebook.SetSelection(view.notebook.FindPage(view.mounts))
+        view.default_mount_parent.SetFocus()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(view.language, win32con.VK_TAB)
+            post_key(view.default_mount_parent, win32con.VK_TAB)
             yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
         assert wx.Window.FindFocus() == view.hotkey.text
         assert view.hotkey.text.IsShownOnScreen()

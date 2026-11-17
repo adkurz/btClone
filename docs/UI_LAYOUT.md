@@ -90,15 +90,16 @@ same command also available under Tools.
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. General contains interface language, size display unit,
-close to notification area and notifications for mounts and transfers. Mounts contains the
-optional default parent folder and its native picker. New folder mount profiles
-use the saved parent as an editable suggestion. The Keyboard shortcuts tab
-(Tastenkürzel in German) contains the global shortcut field, Record shortcut,
-Use default shortcut and shortcut status. Left/Right changes pages with focus
-on the native tab headers. Tab enters page controls and Shift+Tab returns to
-the headers. Ctrl+Tab retains
-native behavior. Leaving a page cancels recording; drafts survive page switches.
+resizable native dialog. The tabs are General, Design, Mounts and Keyboard
+(Allgemein, Design, Einbindungen and Tastatur in German), in that order.
+General contains interface language, size display unit, close to notification
+area and notifications for mounts and transfers. Mounts contains the optional
+default parent folder and its native picker. New folder mount profiles use the
+saved parent as an editable suggestion. Keyboard contains the global shortcut
+field, Record shortcut, Use default shortcut and shortcut status. Left/Right
+changes pages with focus on the native tab headers. Tab enters page controls and
+Shift+Tab returns to the headers. Ctrl+Tab retains native behavior. Leaving a
+page cancels recording and preserves the draft.
 Validation and registration errors reveal the shortcut page and focus the field.
 The editable shortcut uses translated key names in the running interface
 language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and

@@ -312,14 +312,14 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   Show generic dependency setup guidance only for unselected/missing rclone or
   missing WinFsp; omit it while initially checking and when both are ready.
 
-- **Preferences pages (2026-10-21 refinement):** place the global shortcut field,
-  recording/default actions and shortcut status on a dedicated native
-  `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language and
-  close behavior on `General`. Preserve drafts across page changes
-  and shared OK/Cancel/Apply semantics. Use native notebook focus/navigation:
-  Left/Right changes tabs while focus stays on the headers; Tab enters page
-  controls. Leaving the shortcut page cancels recording. Validation errors reveal
-  the shortcut page and field; save status stays visible on either page.
+- **Preferences pages:** order the native tabs `General`, `Design`, `Mounts`,
+  `Keyboard` (`Allgemein`, `Design`, `Einbindungen`, `Tastatur` in German).
+  Place the global shortcut field, recording/default actions and shortcut
+  status on `Keyboard`. Keep language and close behavior on `General`.
+  Preserve drafts across page changes and share OK/Cancel/Apply across tabs.
+  Left/Right changes tabs while focus stays on the native headers. Tab enters
+  page controls. Leaving the shortcut page cancels recording. Validation errors
+  reveal the shortcut page and field. Save status stays visible on every page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`,
   `Transfer profiles`, `Transfer history`, and `Activity` only when their
   corresponding workflows are implemented.

@@ -403,7 +403,7 @@ Open **Tools > Preferences** with `Ctrl+,`.
   btClone suggests this parent for new profiles when you select a folder target.
   You can change it in each new profile. Clear the setting to start with an
   empty parent field. Existing profiles keep their saved targets.
-- Under **Keyboard shortcuts**, edit or record the global shortcut to show and
+- Under **Keyboard**, edit or record the global shortcut to show and
   hide the window. The default is `Ctrl+Alt+Shift+C`.
 
 **Apply** saves the settings and leaves the dialog open. **OK** saves and closes
@@ -558,4 +558,4 @@ want a fresh preview before retrying.
 Check the Windows notification area, including the hidden icons if needed.
 Use the btClone icon or the global shortcut. If the shortcut is already in use,
 open btClone again from the Start menu. In the reopened window, choose a
-different combination under **Tools > Preferences > Keyboard shortcuts**.
+different combination under **Tools > Preferences > Keyboard**.
