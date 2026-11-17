@@ -239,6 +239,22 @@ def test_purge_refuses_mismatched_credential_reference(roots):
     assert repository.path.is_file()
 
 
+def test_uninstall_inventory_refuses_excess_credential_records(roots):
+    from btclone.infrastructure.uninstall_inventory import configuration_inventory
+
+    state, _ = roots
+    repository = ConfigRepository(state)
+    with repository.connect() as db:
+        db.executemany(
+            "INSERT INTO credentials VALUES (?,?)",
+            ((f"fixture-{index}", "{}") for index in range(1001)),
+        )
+    with pytest.raises(OperationError, match=Issue.CLEANUP):
+        configuration_inventory(state, "btClone")
+    with repository.connect() as db:
+        assert db.execute("SELECT count(*) FROM credentials").fetchone() == (1001,)
+
+
 def test_purge_refuses_an_oversized_database(roots):
     from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 

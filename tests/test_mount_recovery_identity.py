@@ -8,19 +8,17 @@ from uuid import uuid4
 
 import pytest
 from rclone_archive import extract_rclone
-from test_crypt_remotes_integration import ready
-from test_mount_restart import reconstructed
+from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.mount_identity import cache_paths
 from btclone.application.mounts import MountService
-from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import Issue, OperationError, State
-from btclone.domain.mounts import MountProfile, MountState, VfsSettings
+from btclone.domain.models import Issue, State
+from btclone.domain.mounts import CacheMode, MountProfile, MountState, VfsSettings
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.paths import prepare_directory
@@ -29,7 +27,7 @@ from btclone.infrastructure.paths import prepare_directory
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
+def test_retained_cache_survives_rename_and_rejects_false_clean_stop(
     configs, monkeypatch, mode, source
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -37,8 +35,9 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
     backend.mkdir()
     elsewhere.mkdir()
     remotes.begin("disk", "local", {})
-    remotes.begin("link", "alias", {"remote": f"disk:{backend}"})
-    remote = next(r for r in remotes.list() if r.name == "link")
+    original_target = f"disk:{backend}"
+    remotes.begin("link", "alias", {"remote": original_target})
+    remote = selected(remotes, "link")
     mounts = MountService(config)
     profile = MountProfile(
         str(uuid4()),
@@ -47,7 +46,7 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         "Retained identity",
         "",
         "auto",
-        vfs=VfsSettings(write_back_s=15),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=15),
     )
     mounts.save(profile)
     identity = profile.profile_id
@@ -69,50 +68,34 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         before_data, before_meta = data.read_bytes(), metadata.read_bytes()
         assert before_data.decode("utf-8") == payload
         assert not (backend / "pending.txt").exists()
-        original_config = Path(config.repository.active().path).read_bytes()
-
-        # Both the mounted wrapper and an underlying renamed remote are affected.
+        # Rclone can rename the wrapper or its base with a cache retained.
+        # btClone preserves each profile identity and the actual cached bytes.
         for name in ("disk", "link"):
-            selected = next(r for r in remotes.list() if r.name == name)
-            with pytest.raises(OperationError, match="mount_identity"):
-                remotes.basic("rename", selected, "renamed")
-            assert Path(config.repository.active().path).read_bytes() == original_config
-
-        # Unrelated names stay editable.
-        if source != ConfigSourceMode.MANAGED_PRIVATE:
-            unrelated = next(r for r in remotes.list() if r.name == "unrelated")
-            remotes.basic("rename", unrelated, "unrelated-renamed")
-
-        # Model an independent writer with a separate service, no mount guards.
-        external = RemoteService(reconstructed(config))
-        external.basic(
-            "rename", next(r for r in external.list() if r.name == "disk"), "renamed"
-        )
-        assert config.reload().state == ConfigState.READY
-        assert any(
-            r.remote_id == profile.remote_id and r.name == "link"
-            for r in remotes.list()
-        )
-        # Rclone may start with edited definitions. A genuinely different cache
-        # namespace must not authorize a false clean stop of the retained run.
-        assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
-        stopped = mounts.stop(identity, writers_closed=True)
-        assert stopped.state == MountState.STOPPED and stopped.retained
-        assert mounts.store.previous(identity) == retained
-        assert data.read_bytes() == before_data and metadata.read_bytes() == before_meta
-        assert not (backend / "pending.txt").exists()
-        external.basic(
-            "rename", next(r for r in external.list() if r.name == "renamed"), "disk"
+            initial = selected(remotes, name)
+            remotes.basic("rename", initial, "renamed")
+            renamed = selected(remotes, "renamed")
+            assert renamed.remote_id == initial.remote_id
+            remotes.basic("rename", renamed, name)
+            assert selected(remotes, name).remote_id == initial.remote_id
+            assert mounts.store.previous(identity) == retained
+            assert (
+                data.read_bytes() == before_data
+                and metadata.read_bytes() == before_meta
+            )
+        assert config.definitions(config.verified_active())["link"]["remote"] == (
+            original_target
         )
 
-        # Same top-level name and UUID, different wrapper destination: also unsafe.
+        # An ordinary start uses the edited definition. A new VFS namespace
+        # cannot establish that writes in the retained namespace completed.
         command(
-            external.service.context(external.service.verified_active()),
+            config.context(config.verified_active()),
             ("config", "update", "link", "remote", f"disk:{elsewhere}"),
             config.cancel,
         )
         assert config.reload().state == ConfigState.READY
-        assert mounts.start(identity, recover=True).issue == Issue.MOUNT_IDENTITY
+        observed = mounts.start(identity)
+        assert observed.issue == Issue.MOUNT_IDENTITY and observed.pid
         stopped = mounts.stop(identity, writers_closed=True)
         assert stopped.state == MountState.STOPPED and stopped.retained
         assert not mounts.active() and mounts.store.previous(identity) == retained
@@ -124,7 +107,7 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
 
         command(
             config.context(config.repository.active()),
-            ("config", "update", "link", "remote", f"disk:{backend}"),
+            ("config", "update", "link", "remote", original_target),
             config.cancel,
         )
         command(
@@ -141,7 +124,7 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
             config.cancel,
         )
         assert config.reload().state == ConfigState.READY
-        assert mounts.start(identity, recover=True).ready
+        assert mounts.start(identity).ready
         resumed = mounts.processes[identity]
         assert cache_paths(resumed.call("vfs/stats"), resumed.cache) == paths
         deadline = time.monotonic() + 25
@@ -156,14 +139,8 @@ def test_retained_writes_refuse_renamed_and_changed_chain_then_resume(
         assert mounts.store.previous(identity) is None
         with mounts.store.connect() as connection:
             assert not connection.execute("SELECT * FROM run_identity").fetchall()
-        # A verified clean stop releases the rename guard and keeps UUID binding.
-        current = next(r for r in remotes.list() if r.name == "link")
-        remotes.basic("rename", current, "renamed")
         assert mounts.profiles() == (profile,)
-        assert (
-            next(r for r in remotes.list() if r.name == "renamed").remote_id
-            == profile.remote_id
-        )
+        assert selected(remotes, "link").remote_id == profile.remote_id
     finally:
         if mounts.active():
             mounts.stop(identity, force=True)
@@ -201,7 +178,7 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
         "Update fixture",
         str(backend),
         "auto",
-        vfs=VfsSettings(write_back_s=15),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=15),
     )
     mounts.save(profile)
     identity = profile.profile_id
@@ -251,7 +228,7 @@ def test_real_in_place_rclone_update_resumes_retained_writes(
         if legacy:
             assert mounts.store.recorded_cache_paths(identity) is None
         assert config.reload().state == ConfigState.READY
-        assert mounts.start(identity, recover=True).ready
+        assert mounts.start(identity).ready
         deadline = time.monotonic() + 25
         while time.monotonic() < deadline:
             status = mounts.inspect(identity)

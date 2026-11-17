@@ -7,11 +7,11 @@ from uuid import uuid4
 import pytest
 from history_helpers import seed_history
 from test_crypt_remotes_integration import ready
-from test_transfers_integration import run
+from test_transfers_integration import run, wait
 
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 
 
@@ -35,13 +35,16 @@ def test_real_results_remain_available_after_paging_upgrade_and_restart(
     completed = run(service, completed_profile)
     failed_profile = replace(completed_profile, profile_id=str(uuid4()), name="Failed")
     service.save(failed_profile)
-    # Actual preparation failure, without a mutating child or production data.
+    # A real dry-run reports rclone's failure to open the missing source.
     (src / "payload.txt").unlink()
     src.rmdir()
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        service.preview(failed_profile.profile_id)
-    failed = service.latest()[0]
-    assert failed.state == TransferState.FAILED and failed.issue == Issue.TRANSFER_INPUT
+    service.preview(failed_profile.profile_id)
+    failed = wait(service)
+    assert (
+        failed.state == TransferState.FAILED and failed.issue == Issue.TRANSFER_FAILED
+    )
+    assert failed.preview and failed.exit_code not in {0, None}
+    assert service.latest()[0] == failed
     src.mkdir()
     (src / "payload.txt").write_bytes(payload)
     newer = replace(completed_profile, profile_id=str(uuid4()), name="Frequent runs")

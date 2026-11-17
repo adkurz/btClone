@@ -1,10 +1,11 @@
 """Read-only rclone defaults for the mount editor."""
 
+import json
 import threading
 
 import pytest
 
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import PRESETS, CacheMode, VfsSettings
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_defaults import parse_defaults, read_defaults
@@ -14,6 +15,25 @@ from btclone.infrastructure.mount_defaults import parse_defaults, read_defaults
 def test_invalid_defaults_response_is_rejected(invalid):
     with pytest.raises(OperationError):
         parse_defaults(invalid)
+
+
+@pytest.mark.parametrize("buffer", [True, 1024**2 + 1])
+def test_defaults_reject_invalid_or_unrepresentable_units(buffer):
+    vfs = {
+        "CacheMode": "off",
+        "CacheMaxSize": -1,
+        "CacheMaxAge": 3600 * 10**9,
+        "CacheMinFreeSpace": -1,
+        "CachePollInterval": 60 * 10**9,
+        "WriteBack": 5 * 10**9,
+        "DirCacheTime": 300 * 10**9,
+        "PollInterval": 60 * 10**9,
+        "ReadAhead": 0,
+    }
+    with pytest.raises(OperationError, match=Issue.CHECK_FAILED):
+        parse_defaults(
+            json.dumps({"vfs": vfs, "main": {"BufferSize": buffer}}).encode()
+        )
 
 
 @pytest.mark.parametrize(

@@ -176,6 +176,38 @@ def test_live_encryption_removal_recovers_on_reload_without_journal(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("encrypted", [False, True])
+def test_protection_command_without_effect_keeps_file_and_binding(
+    configs, monkeypatch, encrypted
+):
+    service, root = configs
+    path, transactions = active_plain(service, root)
+    if encrypted:
+        transactions.change_protection(
+            ConfigProtectionMode.ENCRYPTED, "Original-fixture-password!"
+        )
+    before = service.verified_active()
+    original = path.read_bytes()
+    target = (
+        ConfigProtectionMode.PLAINTEXT if encrypted else ConfigProtectionMode.ENCRYPTED
+    )
+    calls = []
+
+    def unchanged(context, arguments, cancel, **kwargs):
+        calls.append(arguments)
+        return b""
+
+    monkeypatch.setattr("btclone.application.config_protection.command", unchanged)
+    with pytest.raises(OperationError, match=Issue.CONFIG_INVALID):
+        transactions.change_protection(
+            target, None if encrypted else "New-unused-fixture-password!"
+        )
+    assert calls == [("config", "encryption", "remove" if encrypted else "set")]
+    assert path.read_bytes() == original
+    assert service.reload().binding == before
+
+
+@pytest.mark.integration
 def test_held_handle_blocks_native_writes_and_readonly_reload(configs):
     service, root = configs
     path, transactions = active_plain(service, root)

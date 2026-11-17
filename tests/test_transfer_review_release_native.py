@@ -128,9 +128,10 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
         return scheduler.tick(instant + timedelta(hours=2))
 
     started = state.read_on_worker(inspect_and_dispatch)
-    assert started.profile == automatic and started.preview
     ui.next_poll = 0
     try:
+        assert started.profile == automatic and started.state == TransferState.RUNNING
+        assert not started.preview
         pump(
             state.app,
             lambda: (

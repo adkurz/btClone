@@ -602,6 +602,7 @@ class MountService:
                 raise OperationError(Issue.MOUNT_WRITES)
             vfs = process.profile.vfs
             if not vfs.read_only and vfs.cache_mode in {
+                None,
                 CacheMode.OFF,
                 CacheMode.MINIMAL,
             }:

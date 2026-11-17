@@ -175,11 +175,13 @@ def test_remote_menu_actions_and_context_parity(
 )
 def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, state):
     frame = MainFrame(Translation(language), language)
+    submitted = []
     owner = SimpleNamespace(
         frame=frame,
         _=frame.translation.gettext,
         busy=state == "busy",
         closing=state == "closing",
+        submit=lambda *args, **kwargs: submitted.append(args),
     )
     controller = RemoteController(owner, SimpleNamespace())
     controller.ready = state != "unavailable"
@@ -191,7 +193,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         frame.remotes.table.Select(0)
     controller.enable()
     dialogs = []
-    reviews = []
     show_modal = wx.TextEntryDialog.ShowModal
 
     def cancel(dialog):
@@ -202,11 +203,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         return show_modal(dialog)
 
     monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", cancel)
-    monkeypatch.setattr(
-        controller.workflows.advanced,
-        "review_change",
-        lambda *args: reviews.append(args),
-    )
     frame.Show()
     frame.Raise()
     app.Yield()
@@ -227,7 +223,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
             if state == "writable"
             else []
         )
-        assert not reviews, "Cancelling F2 rename must not start dependency review"
+        assert not submitted, "Cancelling F2 rename must not submit a config operation"
         if state == "writable":
             # Finish native destruction/focus restoration before system input.
             app.Yield()
@@ -250,13 +246,13 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
                 except AssertionError as exc:
                     raise AssertionError(pformat(focus_state(focus))) from exc
             assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
-            assert not reviews
+            assert not submitted
         elif state != "editor":
             # Direct menu/accelerator dispatch must retain the same action guards.
             frame.ProcessEvent(
                 wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_rename"])
             )
-            assert not dialogs
+            assert not dialogs and not submitted
     finally:
         frame.Destroy()
         app.Yield()

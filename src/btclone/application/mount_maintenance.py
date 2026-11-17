@@ -82,6 +82,10 @@ def _change_configuration(
     for identity in identities:
         service.supervisor.pause(identity)
     for identity in identities:
+        # A writer can still own a cache handle before rclone queues its upload.
+        # Keep the filesystem available so the writer can finish and close it.
+        if service.inspect(identity).writes.cache_open is True:
+            raise OperationError(Issue.MOUNT_WRITES)
         result = service.stop(identity, writers_closed=True)
         if (
             result.state != MountState.STOPPED

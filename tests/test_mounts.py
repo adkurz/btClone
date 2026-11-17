@@ -75,7 +75,7 @@ def _check_mount_round_trip(configs, monkeypatch, mode, source, mount_mode, *, f
         str(backend),
         str(root / "mounted") if folder else "auto",
         mount_mode,
-        vfs=VfsSettings(write_back_s=1),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=1),
     )
     mounts.save(profile)
     source_bytes = Path(config.repository.active().path).read_bytes()
@@ -229,7 +229,9 @@ def test_independent_mounts_pending_stop_and_retained_removal(
             "auto",
             mount_mode,
             cache_root=str(cache_root),
-            vfs=VfsSettings(write_back_s=60 if i == 0 else 0),
+            vfs=VfsSettings(
+                cache_mode=CacheMode.WRITES, write_back_s=60 if i == 0 else 0
+            ),
         )
         for i in range(2)
     ]
@@ -399,6 +401,7 @@ def test_remote_removal_leaves_running_mount_after_external_edit(
         external_remote_change(remotes, "update", "wrapper", {"remote": "replacement:"})
         config.reload()
         original = selected(remotes, "original")
+        definitions = config.definitions(config.verified_active())
         assert not remotes.dependents(original)
         assert not mounts.remote_referenced(original.config_id, original.remote_id)
         remotes.basic("delete", original)
@@ -410,9 +413,10 @@ def test_remote_removal_leaves_running_mount_after_external_edit(
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED
         )
-        assert {r.name for r in remotes.list()} == {
-            "replacement",
-            "wrapper",
+        assert config.definitions(config.verified_active()) == {
+            name: fields
+            for name, fields in definitions.items()
+            if name != original.name
         }
     finally:
         if mounts.active():

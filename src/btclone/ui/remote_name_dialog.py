@@ -33,9 +33,10 @@ class RemoteNameDialog(wx.Dialog):
         layout.Add(
             self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, margin
         )
-        next_button = self.FindWindowById(wx.ID_OK)
+        next_button = self.FindWindow(wx.ID_OK)
         next_button.SetLabel(_("&Next"))
         next_button.SetDefault()
+        next_button.MoveAfterInTabOrder(self.entry)
         self.Bind(wx.EVT_BUTTON, self.accept, id=wx.ID_OK)
         self.SetSizerAndFit(layout)
         self.SetMinSize(self.GetSize())

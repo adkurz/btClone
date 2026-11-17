@@ -31,7 +31,7 @@ from btclone.ui.transfer_form import TransferForm
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
-def test_restart_changed_config_recovers_automatically_and_can_create_and_preview(
+def test_restart_loads_external_config_edit_and_can_create_and_preview(
     configs, monkeypatch, source, mode, language
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -98,10 +98,13 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         owner.start()
         pump(
             app,
-            lambda: not owner.busy and ui.loaded and owner.remotes.ready and checked,
+            lambda: not owner.busy and ui.loaded and owner.remotes.ready,
         )
-        assert checked == [True] and not service.active()
-        assert owner.configuration.current.state == ConfigState.READY
+        assert not checked and not service.active()
+        current = owner.configuration.current
+        assert current.state == ConfigState.READY
+        assert current.binding.config_id == binding.config_id
+        assert current.binding.observation != binding.observation
         assert "transfer_resolve" not in frame.actions
         assert not hasattr(frame.transfers, "resolve")
         assert frame.transfer_history.runs[0].issue == Issue.TRANSFER_REVIEW
@@ -155,7 +158,7 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         )
         assert ui.current.run_id != previous.run_id
         assert reviews and not ui.review_id
-        assert not dst.exists() and not errors
+        assert not dst.exists() and not checked and not errors
     finally:
         owner.closing = True
         owner._dispose()

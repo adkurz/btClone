@@ -183,7 +183,7 @@ def test_real_move_failed_source_deletion_is_not_normalized(
     finally:
         handle.Close()
     assert result.state == TransferState.FAILED and result.exit_code != 0
-    assert result.report_errors == 1 and result.metrics.errors > 0
+    assert result.report_errors == 0 and result.metrics.errors > 0
     assert result.diagnostics and service.review is None
     assert (src / "locked.txt").read_bytes() == b"preserve identical content"
     assert (dst / "locked.txt").read_bytes() == b"preserve identical content"

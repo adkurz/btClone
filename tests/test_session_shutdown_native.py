@@ -265,10 +265,7 @@ def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
     )
     now = datetime.now(UTC)
     scheduler.save(schedule, now - timedelta(hours=20))
-    assert scheduler.tick(now)
-    preview = wait(service)
-    assert preview.state == TransferState.REVIEW
-    assert scheduler.advance(preview, allow_launch=False) is None
+    pending = scheduler.store.schedules()
     owner = controller(
         config.repository.directory,
         MountService(config),
@@ -282,16 +279,34 @@ def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
         # Any top-level window can receive the query, including an owned dialog.
         assert win32gui.SendMessage(hwnd, win32con.WM_QUERYENDSESSION, 0, 0x80000000)
         pump(app, lambda: owner.transfers.loaded and not owner.busy)
-        assert scheduler.pending_preview == preview and not service.active()
+        assert scheduler.current is None and not service.active()
+        assert (
+            scheduler.store.history() == () and scheduler.store.schedules() == pending
+        )
         assert not tuple(destination.iterdir())
         assert owner.transfers.scheduling.paused
 
         win32gui.SendMessage(hwnd, win32con.WM_ENDSESSION, 0, 0x80000000)
-        pump(app, lambda: (destination / "new.txt").is_file() and not service.active())
+        pump(
+            app,
+            lambda: (
+                (destination / "new.txt").is_file()
+                and not owner.busy
+                and not service.active()
+                and scheduler.current is None
+            ),
+            timeout=20,
+        )
         assert not owner.transfers.scheduling.paused
-        assert service.history()[0].state == TransferState.SUCCEEDED
+        (finished,) = service.history()
+        assert finished.state == TransferState.SUCCEEDED and not finished.preview
+        assert scheduler.store.history()[0].run_id == finished.run_id
+        assert (destination / "new.txt").read_bytes() == b"scheduled exact payload"
     finally:
         win32gui.SendMessage(hwnd, win32con.WM_ENDSESSION, 0, 0x80000000)
+        if service.active():
+            service.cancel.set()
+            pump(app, lambda: not service.active() and not owner.busy)
         dialog.Destroy()
         dispose(app, owner)
 

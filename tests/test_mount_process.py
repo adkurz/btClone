@@ -78,6 +78,18 @@ def test_cache_observation_budget_never_establishes_clear_after_partial_scan(wor
     assert cache_open_files(workspace, entry_budget=2) is False
 
 
+def test_cancelled_cache_walk_leaves_owned_files_readable(workspace):
+    prepare_directory(workspace)
+    path = workspace / "cached"
+    write_private(path, b"retained content")
+    cancel = threading.Event()
+    cancel.set()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        cache_open_files(workspace, cancel=cancel)
+    assert path.read_bytes() == b"retained content"
+    assert cache_open_files(workspace) is False
+
+
 @pytest.mark.parametrize(
     "error,expected", [(2, False), (5, None), (32, True), (33, True)]
 )

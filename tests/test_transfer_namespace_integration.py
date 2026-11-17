@@ -111,8 +111,15 @@ def test_wrapped_namespace_blocks_save_existing_preview_and_changed_review(
     launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
     with monkeypatch.context() as guard:
         guard.setattr(transfer_process.TransferProcess, "start", launch)
-        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
             service.execute(review.run_id, confirmed=True)
+        failure, prior = service.history()[:2]
+        assert (
+            failure.state == TransferState.FAILED
+            and failure.issue == Issue.TRANSFER_INPUT
+        )
+        assert not failure.preview and failure.exit_code is None
+        assert prior == review
         assert service.review is None and not service.active()
 
         for role in ("source", "destination", "backup"):

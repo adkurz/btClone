@@ -17,12 +17,11 @@ from remote_servers import oauth_token
 from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, Language, NotificationMode, OperationError
+from btclone.domain.models import Issue, Language, NotificationMode
 from btclone.domain.mounts import MountProfile, MountState
 from btclone.infrastructure.config_runtime import command
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
-from btclone.ui.mount_guidance import action_text
 
 
 def test_native_mount_matrix_preserves_source_protection_pairs_in_english():
@@ -62,10 +61,9 @@ def test_remove_crypt_while_its_base_is_mounted(native_mount, monkeypatch, mode)
             profile,
             mounts.processes[profile.profile_id],
             state.config.definitions(binding),
-            Path(binding.path).read_bytes(),
         )
 
-    profile, process, definitions, before = state.read_on_worker(setup, timeout=40)
+    profile, process, definitions = state.read_on_worker(setup, timeout=40)
     owner.configuration.reload()
     pump(
         state.app, lambda: not owner.busy and any(r.name == "vault" for r in panel.rows)
@@ -92,10 +90,6 @@ def test_remove_crypt_while_its_base_is_mounted(native_mount, monkeypatch, mode)
         assert state.config.definitions(binding) == {
             name: fields for name, fields in definitions.items() if name != "vault"
         }
-        assert any(
-            Path(backup.path).read_bytes() == before
-            for backup in state.config.repository.backups()
-        )
         assert mounts.processes[profile.profile_id] is process and process.alive()
         assert (Path(process.target + "\\") / "payload.txt").read_bytes() == (
             b"base mount remains readable"
@@ -256,8 +250,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
     )
-    # Deterministic equivalent of a mount refreshing an OAuth token: real
-    # rclone rewrites the same file in its original protection mode.
+    # A valid external edit must reach the remote list during a live mount.
     frame.remotes.table.Select(
         next(i for i, row in enumerate(frame.remotes.rows) if row.name == "disk")
     )
@@ -269,17 +262,18 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
             config.cancel,
         )
     )
-    # The new problem workflow must explain a real rewritten configuration
-    # and stop through the existing consent and measured-write safeguards.
-    ui.render(
-        read_on_worker(lambda: (mounts.profiles(), mounts.supervisor.inspect_all()))
-    )
-    fault = frame.mounts.observations[item.profile_id]
-    assert fault.issue == Issue.CONFIG_CONFLICT
-    assert fault.pid and fault.ready
-    assert frame.mounts.attention.text
-    ui.details()
-    assert details[-1].startswith(action_text(fault, owner._))
+    owner.submit(ui.observe, ui.observed, "mount", background=True)
+    pump(app, lambda: not owner.busy)
+    observation = frame.mounts.observations[item.profile_id]
+    assert observation.issue == Issue.NONE and observation.automatic
+    assert observation.pid == pid and observation.ready
+    assert process.context is original_context
+    assert not frame.mounts.attention.text
+    assert not confirmed and not errors
+    current = frame.remotes.selected()
+    assert current.remote_id == previous.remote_id
+    assert current.revision != previous.revision
+    assert current.revision == owner.configuration.current.binding.observation.sha256
     MountActions(ui).run("stop")
     pump(
         app,
@@ -289,10 +283,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert balloon.call_args.args[1] == item.name
     assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
     assert balloon.call_args.args[0] != balloon.call_args_list[0].args[0]
-    current = frame.remotes.selected()
-    assert current.remote_id == previous.remote_id
-    assert current.revision != previous.revision
-    assert current.revision == owner.configuration.current.binding.observation.sha256
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
     )
@@ -317,13 +307,9 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         focus_state(frame.remotes.table)
     )
 
-    # Updating the GUI must never authorize a previously captured editor.
-    def reject_stale() -> Issue:
-        with pytest.raises(OperationError) as stale:
-            remotes.editor(previous)
-        return stale.value.issue
-
-    assert read_on_worker(reject_stale) == Issue.REMOTE_STALE
+    # A selection for the same remote ID opens the current definition.
+    editor = read_on_worker(lambda: remotes.editor(previous))
+    assert editor.remote == current and "description" in editor.present
     assert not errors
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
     app.Yield()

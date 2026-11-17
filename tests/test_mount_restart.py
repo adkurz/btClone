@@ -22,7 +22,13 @@ from btclone.domain.configuration import (
     ConfigState,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountMode, MountProfile, MountState, VfsSettings
+from btclone.domain.mounts import (
+    CacheMode,
+    MountMode,
+    MountProfile,
+    MountState,
+    VfsSettings,
+)
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.mount_store import MountStore
@@ -75,7 +81,7 @@ def _check_manager_restart(configs, monkeypatch, mode, source, *, network):
         str(backend),
         "auto" if network else str(root / "mounted"),
         MountMode.NETWORK if network else MountMode.FIXED,
-        vfs=VfsSettings(write_back_s=15),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=15),
     )
     mounts.save(profile)
     settings = {

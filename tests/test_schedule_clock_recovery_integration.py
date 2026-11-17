@@ -17,13 +17,9 @@ from btclone.infrastructure.windows_clock import WindowsClock
 
 
 def complete(scheduler):
-    preview = wait(scheduler.transfers)
-    assert preview.state == TransferState.REVIEW
-    started = scheduler.advance(preview)
-    assert started is not None and not started.preview
     completed = wait(scheduler.transfers)
-    scheduler.advance(completed)
-    assert completed.state == TransferState.SUCCEEDED
+    assert completed.state == TransferState.SUCCEEDED and not completed.preview
+    assert scheduler.advance(completed) == completed
     return completed
 
 
@@ -62,13 +58,8 @@ def test_real_clock_rollback_reenable_and_restart_resume_without_replay(
     before = scheduler.store.schedules()[0]
     assert utc(before.next_at) == first_due
     restarted = Scheduler(TransferService(config))
-    # Existing startup recovery expires old preview authority; actual results
-    # and run identities remain. Observe that recovery before the skip itself.
     restarted_history = restarted.transfers.history()
-    assert tuple(item.run_id for item in restarted_history) == tuple(
-        item.run_id for item in transfers
-    )
-    assert first in restarted_history
+    assert restarted_history == transfers == (first,)
 
     assert restarted.tick(first_due) is None
 
@@ -97,7 +88,7 @@ def test_real_clock_rollback_reenable_and_restart_resume_without_replay(
     assert all(item.state == OccurrenceState.SUCCEEDED for item in occurrences)
     assert len({item.key for item in occurrences}) == 2
     assert history[0] in occurrences
-    assert len(resumed.transfers.history()) == 4
+    assert resumed.transfers.history() == (second, first)
     assert resumed.tick(next_due) is None
     assert Path(schedule.path).read_bytes() == config_bytes
     assert config.verified_active() == binding

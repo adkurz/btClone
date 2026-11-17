@@ -191,20 +191,22 @@ def test_large_unrelated_config_edit_preserves_live_mount_recovery(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_new_mount_refreshes_stale_binding_once_without_touching_file(
-    configs, monkeypatch, mode
-):
+def test_new_mount_uses_live_binding_without_touching_file(configs, monkeypatch, mode):
     config, service, profile, _ = fixture(
         configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH
     )
+    saved = config.repository.active()
     update(config, description="fresh settings before mounting")
-    path = Path(config.repository.active().path)
+    path = Path(saved.path)
+    current = observe(path)
+    assert current != saved.observation and config.repository.active() == saved
     expected = path.read_bytes()
     try:
-        result = service.supervisor.retry(profile.profile_id, recover=False)
+        result = service.start(profile.profile_id)
         assert result.ready and result.issue == Issue.NONE
+        process = service.processes[profile.profile_id]
+        assert process.context.binding == replace(saved, observation=current)
         assert path.read_bytes() == expected
-        assert service.take_configuration_view().binding == config.repository.active()
         assert (
             service.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED

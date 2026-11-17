@@ -53,12 +53,20 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     frame = MainFrame(Translation(language), language)
     catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     submissions = []
+    opened, closed, failures = [], [], []
 
     def submit(work, complete, code):
         submissions.append(code)
+
         # Match asynchronous catalog delivery without real configuration I/O;
         # this test exercises real native key, modal and notebook behavior.
-        wx.CallAfter(lambda: complete(work()))
+        def deliver():
+            try:
+                complete(work())
+            except Exception as exc:
+                failures.append(exc)
+
+        wx.CallAfter(deliver)
 
     owner = SimpleNamespace(
         frame=frame,
@@ -80,7 +88,6 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         # Ctrl+N belongs to text editing inside Activity's text control.
         "activity": (frame.activity, frame.notebook),
     }[origin]
-    opened, closed, failures = [], [], []
     original_name = RemoteNameDialog.ShowModal
     original_choice = ProviderPicker.ShowModal
     original_form = RemoteForm.ShowModal

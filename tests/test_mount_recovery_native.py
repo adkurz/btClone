@@ -1,4 +1,4 @@
-"""Native recovery consent, budget reset, retained-run review and focus parity."""
+"""Native recovery preferences, retained cache use and focus restoration."""
 
 import time
 from pathlib import Path
@@ -142,6 +142,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
 
         def crash():
             process = service.processes[profile.profile_id]
+            retained = service.store.previous(profile.profile_id)
             process.process.kill()
             process.process.wait(timeout=5)
             deadline = time.monotonic() + 10
@@ -149,28 +150,28 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
                 time.sleep(0.1)
             service.inspect(profile.profile_id)
             target_free(process.target)
+            return retained
 
-        worker(crash)
+        retained = worker(crash)
+        assert retained is not None
         ui.reload()
         pump(app, lambda: not owner.busy)
         accepted[0] = False
         previous_confirmations = len(confirmations)
         ui.handlers["start"](None)
         pump(
-            app, lambda: not owner.busy and len(confirmations) > previous_confirmations
-        )
-        assert not worker(service.active)
-        accepted[0] = True
-        ui.handlers["start"](None)
-        pump(
             app,
             lambda: (
-                not owner.busy
-                and bool(frame.mounts.observations.get(profile.profile_id).pid)
+                not owner.busy and frame.mounts.observations[profile.profile_id].ready
             ),
+            timeout=30,
         )
+        assert len(confirmations) == previous_confirmations
         assert worker(service.active)
-        assert Path(worker(lambda: str(service.processes[profile.profile_id].cache)))
+        assert worker(lambda: service.processes[profile.profile_id].cache) == Path(
+            retained[1]
+        )
+        assert not frame.mounts.observations[profile.profile_id].automatic
         assert wx.Window.FindFocus() == frame.mounts.table
     finally:
         if service.active():

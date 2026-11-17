@@ -152,7 +152,8 @@ per-file queue. Cached recovery is kept if there are pending writes, current
 VFS cache errors, unknown counters, a cache identity mismatch or previously
 observed open cache handles. A Windows session stop without closed-writer
 confirmation also retains the run for writable cached mounts. Writable
-streaming modes still require closed-writer confirmation on session shutdown.
+mounts with an unset, off or minimal cache mode require closed-writer
+confirmation on session shutdown because writes can stream outside the cache.
 
 Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
 count is historical once no uploads remain and the VFS cache reports zero

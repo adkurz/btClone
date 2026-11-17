@@ -1,4 +1,4 @@
-"""Graph changes retain same-mode recovery and never restore stale tokens."""
+"""Live wrapper definitions, connection trust and secret redaction."""
 
 import threading
 from pathlib import Path
@@ -16,7 +16,9 @@ from btclone.infrastructure.config_rc import ConfigController
 
 
 @pytest.mark.integration
-def test_cycles_and_missing_targets_never_contact_wrapped_backend(configs, monkeypatch):
+def test_live_wrapper_edits_keep_connection_guard_for_cycles_and_missing_targets(
+    configs, monkeypatch
+):
     service, remotes, _ = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -29,11 +31,22 @@ def test_cycles_and_missing_targets_never_contact_wrapped_backend(configs, monke
     assert error.value.issue == Issue.REMOTE_UNSUPPORTED
     remotes.begin("alias", "alias", {"remote": "base:"})
     original = Path(service.repository.active().path)
-    before = original.read_bytes()
-    for parameters in ({"remote": "alias:"}, {"remote": "missing:"}):
-        with pytest.raises(OperationError) as error:
-            remotes.begin("alias", "alias", parameters, selected(remotes, "alias"))
-        assert error.value.issue == Issue.REMOTE_DEPENDENCY
+    original_call = ConfigController.call
+
+    def call(rc, route, values):
+        if route == "operations/list":
+            pytest.fail("Connection test reached an unsafe wrapper")
+        return original_call(rc, route, values)
+
+    monkeypatch.setattr(ConfigController, "call", call)
+    for target in ("alias:", "missing:"):
+        remotes.begin("alias", "alias", {"remote": target}, selected(remotes, "alias"))
+        assert (
+            service.definitions(service.verified_active())["alias"]["remote"] == target
+        )
+        before = original.read_bytes()
+        with pytest.raises(OperationError, match=Issue.REMOTE_DEPENDENCY):
+            connection(remotes, selected(remotes, "alias"))
         assert original.read_bytes() == before
 
 
@@ -63,7 +76,7 @@ def test_nested_trust_and_inline_secrets_are_not_exposed(configs, monkeypatch):
         )
         assert not authenticated.is_set()
         assert config.read_bytes() == before
-        assert not tuple((service.repository.directory / "remote-tests").iterdir())
+        assert not (service.repository.directory / "remote-tests").exists()
     binding = service.verified_active()
     with remotes.controller(binding).running() as rc:
         rc.call(
@@ -82,7 +95,7 @@ def test_nested_trust_and_inline_secrets_are_not_exposed(configs, monkeypatch):
 
 
 @pytest.mark.integration
-def test_candidate_cannot_silently_retarget_wrapper(configs, monkeypatch):
+def test_wrapper_readback_uses_rclones_written_target(configs, monkeypatch):
     service, remotes, _ = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
@@ -91,8 +104,7 @@ def test_candidate_cannot_silently_retarget_wrapper(configs, monkeypatch):
     )
     remotes.begin("base", "local", {})
     remotes.begin("other", "local", {})
-    original = Path(service.repository.active().path)
-    before = original.read_bytes()
+    before = service.definitions(service.verified_active())
     original_call = ConfigController.call
 
     def call(rc, route, values):
@@ -110,7 +122,9 @@ def test_candidate_cannot_silently_retarget_wrapper(configs, monkeypatch):
         return result
 
     monkeypatch.setattr(ConfigController, "call", call)
-    with pytest.raises(OperationError) as error:
-        remotes.begin("alias", "alias", {"remote": "base:"})
-    assert error.value.issue == Issue.CONFIG_INVALID
-    assert original.read_bytes() == before
+    result = remotes.begin("alias", "alias", {"remote": "base:"})
+    assert result.question is None and result.remotes == remotes.list()
+    assert service.definitions(service.verified_active()) == {
+        **before,
+        "alias": {"type": "alias", "remote": "other:"},
+    }

@@ -148,6 +148,57 @@ def test_backup_rotation_failures_and_protected_sources(
         )
 
 
+@pytest.mark.parametrize(
+    "fault,issue",
+    [
+        ("digest", Issue.CONFIG_INVALID),
+        ("path", Issue.CONFIG_INVALID),
+        ("unreadable", Issue.CLEANUP),
+    ],
+)
+def test_rotation_keeps_files_and_inventory_when_oldest_cannot_be_validated(
+    storage, unit_configs, monkeypatch, fault, issue
+):
+    service, root = unit_configs
+    repository, binding = storage
+    transactions = ConfigTransactions(service)
+    monkeypatch.setattr(config_retention, "BACKUP_LIMIT", 1)
+    backup = transactions.backup(binding)
+    path = Path(backup.path)
+    data = path.read_bytes()
+    unrelated = root / "unrelated.conf"
+    unrelated.write_bytes(b"unrelated bytes")
+    with repository.connect() as connection:
+        if fault in {"path", "digest"}:
+            key, value = (
+                ("$.path", str(unrelated))
+                if fault == "path"
+                else ("$.sha256", "invalid")
+            )
+            connection.execute(
+                "UPDATE backups SET value=json_set(value, ?, ?) WHERE id=?",
+                (key, value, backup.backup_id),
+            )
+        before = connection.execute("SELECT id,value FROM backups").fetchall()
+    original_lstat = Path.lstat
+
+    def lstat(candidate):
+        if candidate == path:
+            raise PermissionError("test backup access denied")
+        return original_lstat(candidate)
+
+    with monkeypatch.context() as patch:
+        if fault == "unreadable":
+            patch.setattr(Path, "lstat", lstat)
+        with pytest.raises(OperationError, match=issue):
+            transactions.backup(binding)
+    with repository.connect() as connection:
+        assert connection.execute("SELECT id,value FROM backups").fetchall() == before
+    assert tuple(path.parent.glob("*.conf")) == (path,)
+    assert path.read_bytes() == data
+    assert unrelated.read_bytes() == b"unrelated bytes"
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))

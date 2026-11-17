@@ -48,7 +48,7 @@ def test_all_step_password_is_obscured_over_rc_and_authenticates(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("encoded", ["", None])
-def test_failed_password_encoding_never_writes_the_live_file(
+def test_failed_password_encoding_preserves_the_partial_definition(
     configs, monkeypatch, encoded
 ):
     service, remotes, _ = ready(
@@ -58,7 +58,7 @@ def test_failed_password_encoding_never_writes_the_live_file(
         monkeypatch,
     )
     original = Path(service.repository.active().path)
-    before = original.read_bytes()
+    initial = original.read_bytes()
     result = remotes.begin(
         "questions",
         "ftp",
@@ -66,6 +66,10 @@ def test_failed_password_encoding_never_writes_the_live_file(
         ask_all=True,
     )
     assert result.question.option.name == "pass"
+    partial = original.read_bytes()
+    assert partial != initial
+    definition = service.definitions(service.verified_active())["questions"]
+    assert definition["type"] == "ftp" and "pass" not in definition
     call = ConfigController.call
 
     def faulty(rc, route, values):
@@ -78,4 +82,6 @@ def test_failed_password_encoding_never_writes_the_live_file(
     monkeypatch.setattr(ConfigController, "call", faulty)
     with pytest.raises(OperationError):
         remotes.answer(result.question, "private-plaintext-input")
-    assert original.read_bytes() == before
+    assert remotes.setup is None
+    assert original.read_bytes() == partial
+    assert service.definitions(service.verified_active())["questions"] == definition

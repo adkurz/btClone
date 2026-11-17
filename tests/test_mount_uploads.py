@@ -66,6 +66,7 @@ def test_vfs_retry_requires_an_earlier_attempt(tries, uploading, expected):
     [
         (None, 1, 1, False, False, 0, False),
         ([], 1, 1, False, False, 0, False),
+        ([None], 1, 1, False, False, 0, False),
         ("retry", 2, 1, False, False, 0, False),
         ("retry", 1, 0, False, False, 0, False),
         ("retry", 1, 1, True, False, 0, False),
@@ -210,6 +211,35 @@ def test_initial_unavailable_queue_is_distinct_from_verified_idle():
         None
     )
     assert uploads.observe(WriteStatus(0, 0), core(0), {"queue": []}, history) is None
+
+
+@pytest.mark.parametrize(
+    "unexpected_metadata",
+    [
+        {"completed_at": "invalid timestamp"},
+        {"dstFs": None},
+        {"name": ""},
+        {"name": "pending"},
+        {"size": -1, "bytes": None},
+    ],
+)
+def test_ambiguous_completion_preserves_progress_until_valid_readback(
+    unexpected_metadata,
+):
+    uploads = MountUploads()
+    current = completion("complete", 50, datetime.now(UTC) + timedelta(milliseconds=1))
+    pending = {"queue": [queued("pending", 100)]}
+    writes = WriteStatus(1, 0)
+    incomplete = {"transferred": [{**current, **unexpected_metadata}]}
+    assert uploads.observe(
+        writes, core(1), pending, lambda: incomplete
+    ) == UploadProgress(None, 0, pending_files=1, bytes_per_second=0)
+    # An unknown announced size can use the exact bytes from the completed log.
+    validated = {"transferred": [{**current, "size": -1}]}
+    for _ in range(2):
+        assert uploads.observe(
+            writes, core(1), pending, lambda: validated
+        ) == UploadProgress(2, 50, 150, bytes_per_second=0)
 
 
 @pytest.mark.parametrize("counted_at_idle", [False, True])

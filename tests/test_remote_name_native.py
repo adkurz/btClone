@@ -22,11 +22,12 @@ def app():
 @pytest.mark.native
 def test_new_remote_name_focus_and_validation(app, monkeypatch):
     parent = wx.Frame(None)
+    unrelated_ok = wx.Button(parent, wx.ID_OK, "Other dialog action")
     translation = Translation(Language.ENGLISH).gettext
     dialog = RemoteNameDialog(parent, {"existing-remote"}, translation)
     failures = []
     errors = []
-    ok = dialog.FindWindowById(wx.ID_OK)
+    ok = dialog.FindWindow(wx.ID_OK)
     monkeypatch.setattr(
         "btclone.ui.remote_name_dialog.show_details",
         lambda parent, title, message: errors.append(message),
@@ -47,6 +48,7 @@ def test_new_remote_name_focus_and_validation(app, monkeypatch):
             label = children[children.index(dialog.entry) - 1]
             assert isinstance(label, wx.StaticText)
             assert label.GetLabel() == translation("&Remote name")
+            assert unrelated_ok.GetLabel() == "Other dialog action"
             assert dialog.entry.Navigate(wx.NavigationKeyEvent.IsForward)
             assert wx.Window.FindFocus() == ok
             click(ok)

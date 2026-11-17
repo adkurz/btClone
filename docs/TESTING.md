@@ -141,6 +141,11 @@ configuration copies.
 the running mount, cache and recovery settings. A locked configuration revokes
 automatic recovery for that run. Restoring readable bytes updates the public
 view while the original mount remains running.
+`test_mount_native.py` checks that a same-source edit refreshes the remote list
+without moving focus, and that deleting a Crypt definition leaves its mounted
+base and the remaining definitions usable. `test_mount_recovery_identity.py`
+checks that renames preserve the retained cache and that a different rclone
+cache namespace cannot clear the original recovery record.
 
 `test_configurations.py` exercises direct encryption, password rotation and
 removal on the selected file. `test_config_recovery.py` checks write failures
@@ -183,8 +188,8 @@ completes within the normal query,
 and the shorter critical query can complete in the background after its reply.
 The next query accepts the verified stop. The mount list reports the retained
 run as unmounted and shows the live state after resume. Queued writes reach the
-disposable backend after reviewed resume. An accepted sign-out query must hold a real
-scheduled preview until the native cancellation message arrives.
+disposable backend after mounting again. An accepted sign-out query must defer a
+due automatic transfer until the native cancellation message arrives.
 The real mount cases use default plaintext and explicit encrypted sources. The
 real sync case accepts shutdown after the transfer completes.
 
@@ -207,6 +212,10 @@ cases in `test_bisync_native.py`.
 `test_transfer_review_release_integration.py` checks that an automatic run
 can supersede a completed manual preview and that the old preview cannot
 start a second transfer.
+`test_schedule_clock_recovery_integration.py` verifies one actual transfer per
+due automatic occurrence across a repeated deadline and restart. The atomicity
+integration fails a direct Sync while retaining the destination file, then
+checks durable pause and non-replay after an injected SQLite fault.
 
 `test_notification_settings.py` verifies completion and failure delivery when
 the same poll starts another scheduled preview. `test_transfer_failures.py`
@@ -236,7 +245,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Windows vault coordination, write confirmation and helper peers | `test_credential_lock.py`, `test_credential_readback.py`, `test_credential_concurrency.py`, `test_config_credentials.py`, `test_config_helpers.py` |
 | Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_crypt_remotes_integration.py`, `test_remote_oauth.py`, `test_advanced_remotes_native.py` |
 | Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_mount_recovery_integration.py` |
-| Mount problem actions and reviewed resume | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_live_retry.py`, `test_mount_recovery_native.py`, `test_mount_workload_native.py` |
+| Mount problem actions and reuse of the retained cache | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_live_retry.py`, `test_mount_recovery_native.py`, `test_mount_workload_native.py` |
 | Mount and transfer notifications | `test_notification_settings.py`, `test_mount_native.py::test_native_mount_profile_worker_and_exit`, `test_mount_activity_native.py`, `test_mount_start_failure_native.py`, `test_login_native.py`, `test_transfer_failures_native.py` |
 | Blocked unmount, emergency stop and profile removal | `test_mount_actions_native.py`, `test_mount_boundaries.py`, `test_background_polling_native.py::test_force_stop_terminates_owned_mount_while_status_worker_is_blocked`, `test_mounts.py::test_independent_mounts_pending_stop_and_retained_removal` |
 | Delete cache and mount again | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_boundaries.py`, `test_mount_recovery_integration.py::test_delete_cache_allows_fresh_mount_after_queued_writes` |
@@ -244,7 +253,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Large VFS upload backlog and retained unmount | `test_mount_status.py`, `test_mount_recovery_integration.py::test_large_vfs_upload_queue_keeps_status_and_retains_run` |
 | Mount upload progress, byte weighting, live rate and idle reset | `test_mount_uploads.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_upload_progress_counts_finished_files_and_resets` and `::test_delete_during_upload_keeps_mount_healthy` |
 | Upload progress during a VFS stats timeout | `test_mount_status.py`, `test_mount_recovery_integration.py::test_live_upload_progress_survives_vfs_stats_timeout`; check repeated accounting samples, an unknown queue and total, and blocked unmount while bytes are still being sent |
-| VFS upload retry status, unmount after failures and reviewed replay | `test_mount_uploads.py`, `test_mount_outages_integration.py`, `test_mount_actions_native.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`; include a WinFsp close after the first idle sample, retained recovery and replay of the exact payload in both protection modes |
+| VFS upload retry status, unmount after failures and replay on the next mount | `test_mount_uploads.py`, `test_mount_outages_integration.py`, `test_mount_actions_native.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`; include a WinFsp close after the first idle sample, retained recovery and replay of the exact payload in both protection modes |
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py` |
 | Local transfer storage protection | `test_transfer_safety.py`, `test_transfer_namespace.py`, `test_transfer_namespace_integration.py`, `test_transfer_links_integration.py`. Include a saved inline alias retargeted to config storage and an ordinary inline alias copy in both protection modes. |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
@@ -320,7 +329,7 @@ when persistent ACLs are unavailable. Private creation, existing permission
 preservation, leaf-link rejection and actual I/O failures remain covered by
 `test_storage_boundaries.py`, `test_storage_leaf.py` and `test_safety.py`.
 Run real source/protection and transaction workflows after changes to this
-boundary, including `test_configurations.py` and `test_config_storage_integration.py`.
+boundary, including `test_configurations.py` and `test_config_boundaries.py`.
 Token-only mount-refresh fixtures keep the sensitive source in its own private
 folder, so rclone's replacement inherits the same permissions. They use real
 drive-letter mounts for source/protection refresh and pending-write checks;
@@ -338,6 +347,9 @@ tests still verify rejection before any launch or durable intent.
 Linked-configuration transfer safety uses a real adopted junction and skips only
 if Windows returns error 448 when probing that fixture. Keep the transfer tests
 that reject junction endpoints/descendants independent of traversal support.
+`test_transfer_config_target.py` retargets the approved junction after review.
+A safe transfer uses the live file at the same approved path. An endpoint that
+now contains the physical configuration fails preflight before launch.
 
 `test_mount_redirection.py` covers enforcement versus audit policy, failed policy
 queries, rejection before a child process/durable launch intent, and reservation

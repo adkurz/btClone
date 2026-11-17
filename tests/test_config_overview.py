@@ -1,6 +1,5 @@
 """One fresh RC read supplies both views; later actions retain live authority."""
 
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -90,7 +89,7 @@ def test_one_read_overview_and_saved_result_keep_live_authority(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("fault", ["after_read", "after_rows", "identity_store"])
-def test_overview_never_delivers_rows_after_conflict_or_reconciliation_failure(
+def test_overview_handles_live_edits_and_identity_store_failure(
     configs, monkeypatch, fault
 ):
     service, remotes, _ = ready(
@@ -102,60 +101,68 @@ def test_overview_never_delivers_rows_after_conflict_or_reconciliation_failure(
     view = service.reload()
     path = Path(view.binding.path)
     before = path.read_bytes()
-    if fault == "after_read":
-        original = service.definitions
+    edited = before + b"\n# external change\n"
+    with monkeypatch.context() as patch:
+        if fault == "after_read":
+            original = service.definitions
 
-        def read(binding):
-            result = original(binding)
-            path.write_bytes(before + b"\n# external change\n")
-            return result
+            def read(binding):
+                result = original(binding)
+                path.write_bytes(edited)
+                return result
 
-        monkeypatch.setattr(service, "definitions", read)
+            patch.setattr(service, "definitions", read)
+        else:
+            original_rows = RemoteRepository.refresh_metadata
+
+            def reconcile(self, *args):
+                if fault == "identity_store":
+                    raise OperationError(Issue.STATE_STORAGE)
+                rows = original_rows(self, *args)
+                path.write_bytes(edited)
+                return rows
+
+            patch.setattr(RemoteRepository, "refresh_metadata", reconcile)
+        current = service.reload()
+    if fault == "identity_store":
+        assert current.state == ConfigState.UNAVAILABLE
+        assert current.remote_rows is None and current.remotes == ()
+        assert path.read_bytes() == before
     else:
-        original = RemoteRepository.refresh_metadata
-
-        def reconcile(self, *args):
-            if fault == "identity_store":
-                raise OperationError(Issue.STATE_STORAGE)
-            rows = original(self, *args)
-            path.write_bytes(before + b"\n# external change\n")
-            return rows
-
-        monkeypatch.setattr(RemoteRepository, "refresh_metadata", reconcile)
-    failed = service.reload()
-    assert failed.state == (
-        ConfigState.UNAVAILABLE if fault == "identity_store" else ConfigState.CHANGED
-    )
-    assert failed.remote_rows is None and failed.remotes == ()
-    assert path.read_bytes() == (
-        before if fault == "identity_store" else before + b"\n# external change\n"
-    )
+        assert (
+            current.state == ConfigState.READY
+            and current.remote_rows == view.remote_rows
+        )
+        refreshed = service.reload()
+        assert refreshed.state == ConfigState.READY
+        assert refreshed.binding.config_id == view.binding.config_id
+        assert refreshed.binding.observation != current.binding.observation
+        assert {r.remote_id for r in refreshed.remote_rows} == {
+            r.remote_id for r in current.remote_rows
+        }
+        assert path.read_bytes() == edited
 
 
 @pytest.mark.integration
-def test_overview_rejects_wrong_binding_and_cancellation(configs, monkeypatch):
+def test_live_operation_checks_source_context_and_cancellation(configs, monkeypatch):
     service, _, _ = ready(
         configs,
         ConfigProtectionMode.PLAINTEXT,
         ConfigSourceMode.EXPLICIT_PATH,
         monkeypatch,
     )
-    view = service.reload()
-    with pytest.raises(OperationError) as conflict:
-        service.with_remote_rows(
-            replace(
-                view,
-                binding=replace(view.binding, cwd=str(Path(view.binding.cwd).parent)),
-            )
-        )
-    assert conflict.value.issue == Issue.CONFIG_CONFLICT
+    binding = service.verified_active()
+    with monkeypatch.context() as moved:
+        moved.setenv("HOME", str(Path(binding.cwd) / "different-home"))
+        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+            service.verified_active()
     service.cancel.set()
     try:
-        with pytest.raises(OperationError) as cancelled:
-            service.with_remote_rows(view)
-        assert cancelled.value.issue == Issue.CANCELLED
+        with pytest.raises(OperationError, match=Issue.CANCELLED):
+            service.verified_active()
     finally:
         service.cancel.clear()
+    assert service.verified_active() == binding
 
 
 @pytest.mark.parametrize("state", [s for s in ConfigState if s != ConfigState.READY])

@@ -124,6 +124,26 @@ def test_receipt_from_another_work_file_cannot_replace_reviewed_target(work):
     assert inventory(manager) == (first, second)
 
 
+@pytest.mark.parametrize("other_receipt", [False, True])
+def test_releasing_missing_payload_rechecks_receipt_provenance(work, other_receipt):
+    service, _ = work
+    root = service.repository.directory
+    path = artifact(service)
+    receipt = config_work.receipt_path(root, path)
+    path.unlink()
+    if other_receipt:
+        sibling = artifact(service)
+        original = sibling.read_bytes()
+        copied = config_work.receipt_path(root, sibling).read_bytes()
+        receipt.write_bytes(copied)
+        with pytest.raises(OperationError, match=Issue.CLEANUP):
+            config_work.release(root, path)
+        assert receipt.read_bytes() == copied and sibling.read_bytes() == original
+    else:
+        config_work.release(root, path)
+        assert not receipt.exists()
+
+
 @pytest.mark.parametrize(
     "change",
     [

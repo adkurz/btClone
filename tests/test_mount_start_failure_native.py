@@ -154,7 +154,7 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
             assert not menu.IsEnabled(frame.actions["mount_delete"])
             if failure == "dead":
                 assert not mounts.active() and observation.pid is None
-                assert observation.issue == Issue.MOUNT_RECOVERY
+                assert observation.retained and observation.issue == expected_issue
                 assert menu.IsEnabled(frame.actions["mount_start"])
             else:
                 assert mounts.processes[profile.profile_id] is children[0]
