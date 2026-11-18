@@ -270,7 +270,7 @@ def test_migration_failures_keep_v1_and_all_original_records(
 
 def test_latest_read_failure_retains_completed_result_for_retry():
     finished = run(state=TransferState.FAILED)
-    service = MagicMock()
+    service = MagicMock(completed=None)
     service.poll.return_value = finished
     service.latest.side_effect = OperationError(Issue.STATE_STORAGE)
     ui = SimpleNamespace(

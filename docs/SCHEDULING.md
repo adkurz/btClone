@@ -17,7 +17,9 @@ and recovery guidance remains available for every trigger.
 btClone must stay running, including in the tray. Exit stops scheduling; no Windows
 task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
 with one coalescing slot per schedule: the latest pending event replaces earlier
-pending events. Restart discards pending events. Missed time periods cause at most
+pending events. If a temporary storage error interrupts event delivery, btClone
+tries again on its next status check without repeating the completed transfer.
+Restart discards pending events. Missed time periods cause at most
 one run. Spring clock gaps are skipped; repeated autumn times run once.
 Windows supplies the yearly rules, including its setting for disabled daylight
 saving time. Changes to the Windows time zone or DST setting recalculate the next

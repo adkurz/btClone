@@ -5,15 +5,20 @@ import time
 from contextlib import nullcontext
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import DEFAULT, MagicMock
+from uuid import uuid4
 
 import pytest
 from history_helpers import seed_history
+from test_scheduling import NOW
+from test_scheduling import schedule as schedule
 from test_transfers import log_error, profile, run
 
+from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.scheduling import Trigger
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.transfer_controller import TransferController
@@ -149,7 +154,7 @@ def test_history_query_failure_preserves_completed_result_for_redelivery(
     start_next_preview,
 ):
     finished = log_error(run(state=TransferState.FAILED), "Failed to copy: 423 Locked")
-    service = MagicMock()
+    service = MagicMock(completed=None)
     service.poll.return_value = finished
     service.history.side_effect = OperationError(Issue.STATE_STORAGE)
     scheduler = None
@@ -171,6 +176,110 @@ def test_history_query_failure_preserves_completed_result_for_redelivery(
         work()
     assert service.completed == finished
     service.history.assert_called_once_with("cursor")
+
+
+def test_success_event_survives_a_partial_schedule_write(
+    workspace, monkeypatch, schedule
+):
+    service = service_for(workspace, monkeypatch)
+    predecessor = replace(schedule.profile, profile_id=str(uuid4()), name="predecessor")
+    second = replace(schedule.profile, profile_id=str(uuid4()), name="second")
+    for item in (predecessor, schedule.profile, second):
+        service.store.save(item)
+    service.configurations.verified_active = lambda: SimpleNamespace(
+        config_id=schedule.profile.config_id,
+        path=schedule.path,
+        cwd=schedule.cwd,
+        source=schedule.source,
+        location_context=schedule.location_context,
+    )
+    scheduler = Scheduler(service)
+    for item in (schedule.profile, second):
+        scheduler.save(
+            replace(
+                schedule,
+                profile=item,
+                trigger=Trigger.SUCCESS,
+                after_profile=predecessor.profile_id,
+            ),
+            NOW,
+        )
+    finished = run(profile=predecessor, state=TransferState.SUCCEEDED, preview=False)
+    service.process = SimpleNamespace(inspect=lambda: finished, catalog=None)
+    ui = SimpleNamespace(
+        service=service,
+        owner=MagicMock(),
+        history=MagicMock(before=""),
+        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
+        render=MagicMock(),
+        failed=MagicMock(),
+    )
+    TransferController.reload(ui)
+    work = ui.owner.submit.call_args.args[0]
+    save = scheduler.store.save
+    with monkeypatch.context() as fault:
+        fault.setattr(
+            scheduler.store,
+            "save",
+            MagicMock(
+                side_effect=[
+                    DEFAULT,
+                    OperationError(Issue.STATE_STORAGE),
+                ],
+                wraps=save,
+            ),
+        )
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            work()
+
+    assert service.completed == finished
+    assert service.history() == (finished,)
+    assert sum(s.event_run == finished.run_id for s in scheduler.store.schedules()) == 1
+    assert scheduler.store.history() == ()
+    with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+        service.preview(predecessor.profile_id)
+
+    preview = MagicMock(side_effect=lambda item: run(profile=item, preview=True))
+    monkeypatch.setattr(service, "preview", preview)
+    result = work()
+    assert result.completed == finished and result.run is not None
+    scheduler.advance(replace(result.run, state=TransferState.REVIEW))
+    next_run = scheduler.tick(event=finished)
+    assert next_run is not None
+    scheduler.advance(replace(next_run, state=TransferState.REVIEW))
+    assert scheduler.tick(event=finished) is None
+    assert preview.call_count == 2
+    assert {o.schedule_id for o in scheduler.store.history()} == {
+        schedule.schedule_id,
+        second.profile_id,
+    }
+
+
+def test_scheduler_exception_preserves_a_newer_pending_launch_failure():
+    finished = run(state=TransferState.SUCCEEDED, preview=False)
+    failed = run(state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED)
+    service = MagicMock(completed=None)
+    service.poll.return_value = finished
+    scheduler = MagicMock()
+    scheduler.advance.return_value = finished
+
+    def dispatch_failed(*, event, dispatch):
+        service.completed = failed
+        raise OperationError(Issue.STATE_STORAGE)
+
+    scheduler.tick.side_effect = dispatch_failed
+    ui = SimpleNamespace(
+        service=service,
+        owner=MagicMock(),
+        history=MagicMock(before=""),
+        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
+        render=MagicMock(),
+        failed=MagicMock(),
+    )
+    TransferController.reload(ui)
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        ui.owner.submit.call_args.args[0]()
+    assert service.completed == failed
 
 
 @pytest.mark.parametrize("storage_failure", [False, True])

@@ -108,6 +108,11 @@ Observe/cancel the child, resolve storage and restart. Successful/review history
 is bounded; unresolved failures and login deduplication records are retained.
 History reads are limited to 200 rows and schedules to 128.
 
+If writing a completed run's success event fails, the transfer worker retains
+the result for the next poll. A partial fan-out can resume because each schedule
+deduplicates by run ID before saving the event and claiming execution. A new
+transfer cannot replace the pending result while delivery is outstanding.
+
 Removing a profile revokes/removes its idle trigger metadata, retaining occurrence
 history. Startup/idle/Save reconciliation removes orphan triggers after partial
 cross-database deletion, preventing execution and lifetime quota exhaustion. An

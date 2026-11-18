@@ -148,6 +148,12 @@ class TransferService:
         if self.configurations.guards.transfers is not self or self.active():
             raise OperationError(Issue.TRANSFER_BUSY)
 
+    def _require_launch_ready(self) -> None:
+        self.idle()
+        # A new run's failure could overwrite an undelivered completion.
+        if self.completed is not None:
+            raise OperationError(Issue.TRANSFER_BUSY)
+
     def revoke_review(self, run_id: str) -> None:
         """Worker-only: release this run's authority, keeping its readable catalog.
 
@@ -208,8 +214,7 @@ class TransferService:
         reset_cancel: bool,
         bisync_resync: str,
     ) -> TransferRun:
-        self.idle()
-        self.completed = None
+        self._require_launch_ready()
         self.discard_preview()
         self.review = None
         if reset_cancel:
@@ -234,7 +239,7 @@ class TransferService:
         *,
         confirmed: bool = False,
     ) -> TransferRun:
-        self.idle()
+        self._require_launch_ready()
         review, self.review = self.review, None
         if (
             review is None

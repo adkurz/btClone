@@ -213,14 +213,17 @@ class TransferController:
 
         def work() -> TransferReadback:
             run = self.service.poll()
-            if scheduler is not None:
-                with self.scheduling.dispatch(allow_schedule) as dispatch:
-                    run = scheduler.advance(run, allow_launch=dispatch)
             completed = run if run is not None and not run.state.active else None
-            if scheduler is not None and completed is not None:
-                with self.scheduling.dispatch(allow_schedule) as dispatch:
-                    run = scheduler.tick(event=completed, dispatch=dispatch) or run
             try:
+                if scheduler is not None:
+                    with self.scheduling.dispatch(allow_schedule) as dispatch:
+                        run = scheduler.advance(run, allow_launch=dispatch)
+                    if completed is not None:
+                        with self.scheduling.dispatch(allow_schedule) as dispatch:
+                            run = (
+                                scheduler.tick(event=completed, dispatch=dispatch)
+                                or run
+                            )
                 return TransferReadback(
                     profiles=self.service.profiles(),
                     history=self.service.history(before),
@@ -230,10 +233,11 @@ class TransferController:
                     completed=completed,
                 )
             except Exception:
-                # A subsequent preview can be observed again from its process.
-                # Keep the completed run available even if that preview started.
+                # Retry delivery even if only some dependent schedules saved
+                # the event. Dispatch can retain a newer launch failure here
+                # only after saving the previous run's event.
                 pending = completed or run
-                if pending is not None:
+                if pending is not None and self.service.completed is None:
                     self.service.completed = pending
                 raise
 
