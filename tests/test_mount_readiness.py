@@ -191,10 +191,7 @@ def test_real_pending_write_survives_readiness_exhaustion_and_manual_health_rese
                 assert observed.state == MountState.DEGRADED and not observed.ready
                 assert observed.issue == Issue.MOUNT_START
                 assert observed.writes.queued is not None
-                # Local remotes can reject optional vfs/poll-interval, clearing
-                # the observation's RC flag. Prove actual authenticated RC
-                # availability independently of that unsupported capability.
-                assert process.call("core/version").get("version")
+                assert observed.rc
                 assert observed.retry_attempts == attempt
             exhausted = service.supervisor.inspect(identity)
             assert exhausted.state == MountState.NEEDS_ACTION

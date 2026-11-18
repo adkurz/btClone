@@ -134,6 +134,9 @@ uses an operation route allowlist. No unauthenticated fallback exists. One bound
 drain thread per process discards raw stderr continuously, retaining only a byte
 counter and the private endpoint needed by the worker. Upstream filenames, tokens
 and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
+If the optional polling query fails, verify authenticated control independently
+with `core/version`. A reachable controller keeps VFS diagnostics and root
+refresh available for ready mounts on backends without polling support.
 
 New mounts pass `--timeout 3m` to rclone to allow slow backend responses, such
 as the server-side assembly of large Nextcloud uploads. The backend connection

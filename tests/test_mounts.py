@@ -170,8 +170,12 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
         )
         mounts.save(profile)
         try:
-            assert mounts.start(profile.profile_id).ready
-            mounted = Path(mounts.processes[profile.profile_id].target + "\\")
+            observation = mounts.start(profile.profile_id)
+            assert observation.ready and observation.rc
+            assert observation.polling is not True
+            refreshed = mounts.refresh(profile.profile_id)
+            assert refreshed.ready and refreshed.rc
+            mounted = Path(observation.target + "\\")
             (mounted / "written.txt").write_text("real WebDAV content")
             deadline = time.monotonic() + 12
             while time.monotonic() < deadline:

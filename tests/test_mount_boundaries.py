@@ -668,17 +668,30 @@ def test_force_remove_refuses_cache_hardlinks_and_foreign_paths(unit_configs):
     assert service.profile(identity) == item
 
 
-def test_polling_unknown_pipe_failure_and_timeout_remain_visible(
-    unit_configs, monkeypatch
+@pytest.mark.parametrize("rc_reachable", [True, False])
+def test_optional_polling_failure_checks_control_availability(
+    unit_configs, rc_reachable
 ):
     service, item, process = mount_service(unit_configs)
     original = process.call.side_effect
-    process.call.side_effect = lambda route, values=None: (
-        (_ for _ in ()).throw(OperationError(Issue.RC))
-        if route == "vfs/poll-interval"
-        else original(route, values)
-    )
-    assert service.inspect(item.profile_id).polling is None
+
+    def call(route, values=None):
+        process.rc_verified = route != "vfs/poll-interval" and (
+            route != "core/version" or rc_reachable
+        )
+        if not process.rc_verified:
+            raise OperationError(Issue.RC)
+        return original(route, values)
+
+    process.call.side_effect = call
+    result = service.inspect(item.profile_id)
+    assert result.polling is None
+    assert result.rc is rc_reachable
+    assert result.ready and result.state == MountState.MOUNTED
+
+
+def test_pipe_failure_and_timeout_remain_visible(unit_configs, monkeypatch):
+    service, item, process = mount_service(unit_configs)
     process.drain_issue = Issue.MOUNT_START
     assert service.inspect(item.profile_id).state == MountState.DEGRADED
     process.drain_issue = Issue.NONE

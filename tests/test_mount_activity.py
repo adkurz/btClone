@@ -241,7 +241,7 @@ def test_unknown_or_stopped_observation_does_not_claim_recovery(activity):
     assert len(history(root)) == 1
 
 
-def test_unsupported_polling_does_not_hide_successful_measured_recovery(activity):
+def test_later_rc_failure_keeps_successfully_measured_recovery(activity):
     tracker, root = activity
     tracker.observe((replace(healthy(), state=MountState.DEGRADED, issue=Issue.RC),))
     result = tracker.observe((replace(healthy(), rc=False, polling=None),))

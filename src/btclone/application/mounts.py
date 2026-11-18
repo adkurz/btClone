@@ -443,6 +443,10 @@ class MountService:
                 self.polling[identity] = polling if type(polling) is bool else None
             except OperationError:
                 self.polling[identity] = None
+                # An unsupported polling query also clears rc_verified.
+                # Check the authenticated endpoint with a backend-independent call.
+                with suppress(OperationError):
+                    process.call("core/version")
             state = (
                 MountState.MOUNTED
                 if process.filesystem_ready()

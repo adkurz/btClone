@@ -234,11 +234,11 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         "details",
         "force",
         "disable",
+        "refresh",
+        "vfs",
     }
-    if current_observation.rc:
-        expected.update(("refresh", "vfs"))
-        if current_observation.writes.clear:
-            expected.add("forget")
+    if current_observation.writes.clear:
+        expected.add("forget")
     assert context_items[0][0] == ui.captions["create"]
     assert {caption for caption, enabled in context_items if enabled} == {
         ui.captions[key] for key in expected

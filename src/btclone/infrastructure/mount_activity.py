@@ -54,8 +54,8 @@ class MountActivity:
             ):
                 # Stopping or unknown counters do not prove a fault recovered.
                 continue
-            # An optional unsupported polling query (rc=False) does not negate
-            # successfully measured readiness and write counters.
+            # Readiness and write counters can be measured before a later RC
+            # failure in the same observation.
             code = "mount_attention" if current != Issue.NONE else "mount_restored"
             event = self.activity.try_append(code, current)
             if event is None:
