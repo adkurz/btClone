@@ -126,9 +126,10 @@ The mount list context menu starts with **Add mount**. It shows **Cancel start**
 and **Cancel unmount** only during the corresponding operation, until
 cancellation is requested. **Mount** is available for a stopped profile when
 the launch or resume prerequisites are met. **Unmount** requires an active owned
-process. The row menu shows **Mount again**, **Open in Explorer**, and **Force
-stop** only when the latest observation confirms mount readiness. Directory
-refresh requires mount readiness and RC access. Editing and ordinary
+process. The row menu shows **Mount again**, **Refresh root directory**,
+**VFS queue and capabilities**, **Forget directory metadata**, **Open in
+Explorer**, and **Force stop** only when the latest observation confirms mount
+readiness. Refresh and both VFS commands require RC access. Editing and ordinary
 removal require a stopped profile without a retained run. **Resolve problem**
 is enabled for a measured issue and during a status check for an owned mount.
 For an ongoing check or a failed local rclone response, the dialog explains

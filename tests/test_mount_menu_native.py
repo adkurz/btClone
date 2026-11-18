@@ -24,7 +24,7 @@ from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
 PROFILE_ACTIONS = {"edit", "delete", "details", "clear_cache"}
-MOUNTED_ONLY_ACTIONS = {"remount", "open", "force"}
+MOUNTED_ONLY_ACTIONS = {"remount", "refresh", "vfs", "forget", "open", "force"}
 ACTIVE_ACTIONS = {
     "create",
     "stop",
@@ -564,7 +564,10 @@ def test_vfs_actions_require_live_control_and_observed_clear_writes(
     )
     ui.context(wx.ContextMenuEvent())
     context = {identity: enabled for identity, enabled, _ in captured}
-    for action, expected in (("vfs", rc), ("forget", forget)):
-        identity = action
-        assert context[identity] == expected
+    if ready:
+        assert context["refresh"] == rc
+        assert context["vfs"] == rc
+        assert context["forget"] == forget
+    else:
+        assert {"refresh", "vfs", "forget"}.isdisjoint(context)
     assert wx.Window.FindFocus() == ui.view.table

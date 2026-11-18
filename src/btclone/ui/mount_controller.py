@@ -831,10 +831,11 @@ class MountController:
             active = availability["force"] or bool(observation and observation.pid)
             mounted = bool(observation and observation.ready)
             toggle = "stop" if active else "start"
+            mounted_only = {"remount", "refresh", "vfs", "forget", "open", "force"}
             for key, caption in self.captions.items():
                 if key in {"start", "stop"} and (profile is None or key != toggle):
                     continue
-                if key in {"remount", "open", "force"} and not mounted:
+                if key in mounted_only and not mounted:
                     continue
                 if key in {"cancel", "cancel_stop"} and not availability[key]:
                     continue

@@ -284,7 +284,8 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     context_captions = {caption for caption, _ in context_items}
     assert ui.captions["start"] in context_captions
     assert context_captions.isdisjoint(
-        ui.captions[key] for key in ("remount", "open", "force")
+        ui.captions[key]
+        for key in ("remount", "refresh", "vfs", "forget", "open", "force")
     )
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
