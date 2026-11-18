@@ -219,7 +219,9 @@ If you installed btClone without this setting, exit btClone and run Setup
 again with the option selected. You can use your existing installation.
 
 Select **Automatic recovery** if you want btClone to resume a mount
-automatically after an interruption.
+automatically after an interruption. The profile's context menu offers
+**Enable automatic recovery...** or **Disable automatic recovery**, depending
+on the current state. For an unmounted profile, it uses the saved setting.
 
 ### Unmount and resume after an interruption
 

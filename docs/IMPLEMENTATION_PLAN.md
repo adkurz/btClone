@@ -236,6 +236,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Mount/unmount/remount individual remotes to free drive letters, automatically assigned letters, or valid local **folder mountpoints**.
 - Show **Mount** for the selected unmounted profile and **Unmount** for a
   profile with an active mount process in the mount list context menu.
+- Show one automatic recovery action in the same menu. Offer **Disable
+  automatic recovery** when enabled and **Enable automatic recovery** when
+  disabled or paused for a running mount. For unmounted profiles, use the
+  saved preference.
 - For a manual drive-letter target, show a native list of currently free D:–Z:
   letters instead of a text field. Refresh on entering this mode and on explicit
   request, preserve still-free selections, and require a new choice when a saved

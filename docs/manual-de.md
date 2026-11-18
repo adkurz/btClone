@@ -225,6 +225,9 @@ Des Weiteren verändern die Voreinstellungen auch Cachegrößen und andere Werte
 Damit btClone Einbindungen nach dem Windows-Start automatisch einhängt, aktivieren Sie das Kontrollfeld **Automatisch einhängen, wenn btClone mit Windows startet**. Beachten Sie, dass hierfür auch der automatische Start bei der Windows-Installation aktiviert sein muss. Wurde btClone ohne diese Einstellung installiert, können sie btClone beenden und die Installation mit der aktivierten Einstellung erneut durchführen. Eine vorherige Deinstallation ist nicht notwendig.
 
 Aktivieren Sie das Kontrollfeld **Automatische Wiederherstellung**, falls btClone eine unterbrochene Einbindung automatisch fortsetzen soll.
+Im Kontextmenü des Profils steht je nach Zustand **Automatische Wiederherstellung
+aktivieren...** oder **Automatische Wiederherstellung deaktivieren**. Bei einem
+ausgehängten Profil bestimmt die gespeicherte Einstellung den Eintrag.
 
 ### Aushängen und nach einer Unterbrechung fortsetzen
 

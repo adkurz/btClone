@@ -831,9 +831,21 @@ class MountController:
             active = availability["force"] or bool(observation and observation.pid)
             mounted = bool(observation and observation.ready)
             toggle = "stop" if active else "start"
+            recovery_paused = bool(
+                observation and observation.pid and not observation.automatic
+            )
+            recovery_toggle = (
+                "disable"
+                if profile and profile.automatic_recovery and not recovery_paused
+                else "automatic"
+            )
             mounted_only = {"remount", "refresh", "vfs", "forget", "open", "force"}
             for key, caption in self.captions.items():
                 if key in {"start", "stop"} and (profile is None or key != toggle):
+                    continue
+                if key in {"automatic", "disable"} and (
+                    profile is None or key != recovery_toggle
+                ):
                     continue
                 if key in mounted_only and not mounted:
                     continue

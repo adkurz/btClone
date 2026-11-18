@@ -221,7 +221,7 @@ def test_mount_context_actions_follow_runtime_availability(
         )
     owner.busy = busy
     ui.starting = starting
-    hidden = {"start" if pid else "stop", "cancel_stop"}
+    hidden = {"start" if pid else "stop", "cancel_stop", "disable"}
     if not ready:
         hidden.update(MOUNTED_ONLY_ACTIONS)
     if not starting:
@@ -253,25 +253,34 @@ def test_pending_recovery_can_be_disabled_and_requires_review(
     )
     ui.context(wx.ContextMenuEvent())
     actual = {identity for identity, available, _ in captured if available}
-    assert ("disable" in actual) == automatic
+    assert {
+        key: enabled for key, enabled, _ in captured if key in {"automatic", "disable"}
+    } == {"disable" if automatic else "automatic": True}
     assert "start" in actual
     assert "clear_cache" in actual
     assert "edit" not in actual
     assert "delete" not in actual
 
 
-@pytest.mark.parametrize("pid", [None, 123])
-def test_saved_preference_can_be_disabled_while_stopped_or_paused(menu_ui, pid):
+@pytest.mark.parametrize("busy", [False, True])
+@pytest.mark.parametrize(
+    "pid,active,action",
+    [(None, False, "disable"), (123, True, "disable"), (123, False, "automatic")],
+)
+def test_recovery_context_action_follows_saved_or_live_state(
+    menu_ui, busy, pid, active, action
+):
     ui, owner, profile, captured = menu_ui
     item = replace(profile, automatic_recovery=True)
-    observation = MountObservation(item.profile_id, pid=pid)
+    observation = MountObservation(item.profile_id, pid=pid, automatic=active)
     ui.render(((item,), (observation,)))
     ui.view.table.Select(0)
     ui.view.table.Focus(0)
+    owner.busy = busy
     ui.context(wx.ContextMenuEvent())
-    enabled = {identity for identity, available, _ in captured if available}
-    assert "disable" in enabled
-    assert ("automatic" in enabled) == bool(pid)
+    assert {
+        key: enabled for key, enabled, _ in captured if key in {"automatic", "disable"}
+    } == {action: not busy}
 
 
 def test_owned_mount_can_stop_during_configuration_readback_failure(menu_ui):
@@ -327,7 +336,15 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     ui.render(((), ()))
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
-    row_actions = {"start", "stop", "cancel", "cancel_stop", *MOUNTED_ONLY_ACTIONS}
+    row_actions = {
+        "start",
+        "stop",
+        "cancel",
+        "cancel_stop",
+        "automatic",
+        "disable",
+        *MOUNTED_ONLY_ACTIONS,
+    }
     assert row_actions.isdisjoint(key for key, _, _ in captured)
     assert {identity for identity, enabled, _ in captured if enabled} == {"create"}
 

@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, create_autospec
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from test_mount_recovery_integration import fixture
 from test_native import pump
 
@@ -82,10 +83,10 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         pump(app, lambda: not owner.busy)
         frame.mounts.table.SetFocus()
         app.Yield()
-        ui.automatic()
+        context_command(monkeypatch, frame.mounts.table, ui.captions["automatic"])
         assert confirmations and not worker(lambda: service.supervisor.pending())
         accepted[0] = True
-        ui.automatic()
+        context_command(monkeypatch, frame.mounts.table, ui.captions["automatic"])
         pump(app, lambda: not owner.busy)
         assert not worker(service.active)
         assert worker(service.profiles)[0].automatic_recovery
@@ -108,7 +109,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         assert enabled_text in frame.mounts.status.text
         assert ui.availability(ui.view.selected())["disable"]
         assert wx.Window.FindFocus() == frame.mounts.table
-        ui.disable()
+        context_command(monkeypatch, frame.mounts.table, ui.captions["disable"])
         pump(app, lambda: not owner.busy)
         assert not worker(lambda: service.supervisor.pending())
         assert not frame.mounts.observations[profile.profile_id].automatic
@@ -121,7 +122,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
 
         # A partial save must invalidate even a loaded list instead of leaving
         # the old saved/active state actionable after the worker reports failure.
-        ui.automatic()
+        context_command(monkeypatch, frame.mounts.table, ui.captions["automatic"])
         pump(app, lambda: not owner.busy)
         assert worker(service.supervisor.pending)
         with monkeypatch.context() as failure:
@@ -130,7 +131,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
                 "write",
                 MagicMock(side_effect=OperationError(Issue.STATE_STORAGE)),
             )
-            ui.disable()
+            context_command(failure, frame.mounts.table, ui.captions["disable"])
             pump(app, lambda: not owner.busy and bool(errors))
         assert errors == [Issue.STATE_STORAGE]
         errors.clear()

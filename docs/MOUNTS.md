@@ -14,7 +14,9 @@ and **Automatic recovery** above **Show advanced settings**.
 
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
 adding/editing a stopped profile, or choose **Enable automatic recovery** in
-the profile's context menu. Right-click, Shift+F10 or the Menu key opens the
+the profile's context menu. The menu shows one recovery action based on the
+current state for a running mount and the saved setting for an unmounted
+profile. Right-click, Shift+F10 or the Menu key opens the
 menu, including while the profile is unmounted or awaiting recovery. Review the retained-write warning before enabling it.
 The setting survives unmounting and application restarts. Existing profiles
 remain disabled until explicitly enabled; old session flags are not migrated.
@@ -24,8 +26,7 @@ increasing delays and jitter. Automatic restarts and healthy samples do not
 reset the budget. Details shows the saved preference separately from whether
 recovery is active for the current mount, plus desired state, attempts used and
 the next UTC retry. **Disable automatic recovery** saves the disabled choice and
-cancels retries while preserving the running process and cache; it is also
-available while stopped or paused after a fault. Normal unmount cancels current
+cancels retries while preserving the running process and cache. Normal unmount cancels current
 retries while preserving the saved preference for the next regular mount.
 Saving the setting leaves stopped profiles stopped. Mount and enabled login automount can reuse the existing cache after restart.
 

@@ -200,12 +200,13 @@ This is an ownership signal, not a fabricated mounted state.
 Observations expose effective current-session recovery authority separately from
 desired mount intent and the profile's durable preference. Enable/disable return
 a worker-backed readback, with localized saved-preference and active/inactive
-feedback in operation status and Details. Disable is available whenever the
-saved preference is enabled, including stopped or fault-paused mounts. Enable
-also permits explicit reactivation after a fault/reset. The native profile
-checkbox exposes the same setting with a persistent label and retained-write
-warning. Persisted enablement alone cannot appear active after a restart;
-storage/source faults revoke the displayed authorization along with execution.
+feedback in operation status and Details. The context menu shows one action.
+For a running mount it offers **Enable automatic recovery** when recovery is
+inactive, including after a fault or reset. For a stopped profile the saved
+preference determines which action appears. The native profile checkbox exposes
+the same setting with a persistent label and retained-write warning. Persisted
+enablement alone cannot appear active after a restart; storage/source faults
+revoke the displayed authorization along with execution.
 
 The existing MountController retains its documented module-size exception: it
 owns native modal continuation and selection/action lifecycle together. Retry
