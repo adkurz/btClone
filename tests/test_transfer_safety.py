@@ -188,7 +188,7 @@ def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch)
     assert all("private-endpoint-fixture" not in value for value in representations)
 
 
-@pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker"])
+@pytest.mark.parametrize("wrapper", ["alias", "crypt", "chunker", "hasher"])
 @pytest.mark.parametrize("option", ["copy_links", "links"])
 def test_local_link_options_are_checked_through_wrappers_even_without_links(
     safety, wrapper, option
@@ -215,6 +215,7 @@ def test_local_link_options_are_checked_through_wrappers_even_without_links(
         "second,type=local:{absolute}",
         "unconfigured,type=local:{absolute}",
         ":alias,remote=':local,nounc=''true'':{absolute}':",
+        ":hasher,remote=':local,nounc=''true'':{absolute}':",
     ],
 )
 def test_local_connection_strings_keep_the_storage_checks(safety, role, connection):
@@ -260,6 +261,29 @@ def test_wrapper_child_with_leading_slash_stays_below_local_root(safety):
     profile = replace(profile, source=Endpoint("", rows[2].remote_id))
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         prepare(remotes, profile)
+
+
+@pytest.mark.parametrize("upstream", [".", "first:", ":local:", ""])
+def test_hasher_checks_effective_local_subdirectory_and_keeps_bisync_scope(
+    safety, upstream
+):
+    remotes, profile, definitions, rows, root = safety
+    definitions["first"] = {"type": "local"}
+    definitions["wrapped"] = {"type": "hasher", "remote": upstream}
+    protected = remotes.service.private_directory
+    protected.mkdir()
+    profile = replace(
+        profile, kind=TransferKind.BISYNC, source=Endpoint("src", rows[2].remote_id)
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(
+            remotes, replace(profile, source=Endpoint("private", rows[2].remote_id))
+        )
+
+    prepared = prepare(remotes, profile)
+    assert prepared.source == "wrapped:src"
+    assert prepared.local_roots == (str(root / "src"),)
+    assert len(prepared.bisync_roots) == 1  # The ordinary WebDAV destination.
 
 
 @pytest.mark.parametrize("role", ["source", "destination", "backup", "source_backup"])

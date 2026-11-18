@@ -26,7 +26,7 @@ _CUSTOM_ENCODING = re.compile(
 
 
 def require_unambiguous_local_root(value: str, encoding: str = "") -> None:
-    """Reject aggregate roots that rclone's Local encoder could reinterpret."""
+    """Reject wrapped roots that rclone's Local encoder could reinterpret."""
     path = PureWindowsPath(value)
     parts = path.parts[1:] if path.anchor else path.parts
     pattern = _CUSTOM_ENCODING if encoding else _WINDOWS_ENCODING

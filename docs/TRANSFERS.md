@@ -24,9 +24,10 @@ btClone also blocks hardlinks to its own configuration files, backups and work
 files. Hardlinks between ordinary transfer files are supported.
 Local backends reached through a named remote or wrapper must have `copy_links`
 and `links` disabled. Correct the directory or settings before launching the job.
-The same checks apply through Alias, Crypt, Chunker, Combine and Union,
-including inline `:local:` paths and connection-string options. Combine checks
-the selected branch, or all branches when the transfer uses its root. When
+The same checks apply through Alias, Crypt, Chunker, Hasher, Combine and Union,
+including inline `:local:` paths and connection-string options. Hasher checks
+the effective upstream directory, including the selected subdirectory. Combine
+checks the selected branch, or all branches when the transfer uses its root. When
 rclone filename encoding can change the selected subdirectory, btClone checks
 the entire affected branch. Union checks the effective directory in every
 upstream, including read-only, no-create and writeback entries. Use an

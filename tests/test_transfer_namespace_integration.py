@@ -19,8 +19,8 @@ from btclone.infrastructure.config_runtime import command
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize("backend", ["combine", "union"])
-def test_aggregate_local_storage_rechecked_at_save_preview_and_run(
+@pytest.mark.parametrize("backend", ["combine", "union", "hasher"])
+def test_wrapped_local_storage_rechecked_at_save_preview_and_run(
     configs, monkeypatch, source, mode, backend
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -28,22 +28,26 @@ def test_aggregate_local_storage_rechecked_at_save_preview_and_run(
     data.mkdir()
     spare.mkdir()
     payload = data / "sample.txt"
-    payload.write_bytes(b"ordinary aggregate payload")
+    payload.write_bytes(b"ordinary wrapped payload")
     live = Path(config.verified_active().path)
 
-    def upstreams(path):
+    def parameters(path):
+        if backend == "hasher":
+            return {"remote": path.as_posix(), "max_age": "0"}
         if backend == "combine":
-            return f'"Data Files={path.as_posix()}" "spare={spare.as_posix()}"'
-        return f'"{path.as_posix()}:ro" "{spare.as_posix()}:writeback"'
+            upstreams = f'"Data Files={path.as_posix()}" "spare={spare.as_posix()}"'
+        else:
+            upstreams = f'"{path.as_posix()}:ro" "{spare.as_posix()}:writeback"'
+        return {"upstreams": upstreams}
 
-    name = "aggregate-local"
-    remotes.begin(name, backend, {"upstreams": upstreams(data)})
+    name = "wrapped-local"
+    remotes.begin(name, backend, parameters(data))
     suffix = "Data Files" if backend == "combine" else ""
     row = selected(remotes, name)
     service = TransferService(config)
     profile = TransferProfile.new(
         row.config_id,
-        "Aggregate local storage",
+        "Wrapped local storage",
         Endpoint(suffix, row.remote_id),
         Endpoint(str(output)),
     )
@@ -55,9 +59,7 @@ def test_aggregate_local_storage_rechecked_at_save_preview_and_run(
     service.preview(profile.profile_id)
     review = wait(service)
     assert review.state == TransferState.REVIEW
-    contents = external_remote_change(
-        remotes, "update", name, {"upstreams": upstreams(live.parent)}
-    )
+    contents = external_remote_change(remotes, "update", name, parameters(live.parent))
     launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
     monkeypatch.setattr(transfer_process.TransferProcess, "start", launch)
     for attempt in (

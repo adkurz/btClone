@@ -25,6 +25,7 @@ from btclone.infrastructure.transfer_local import (
     validate_trees,
 )
 
+_WRAPPER_BACKENDS = SINGLE_TARGET | AGGREGATE_BACKENDS | {"hasher"}
 _REMOTE_START = re.compile(r"^(:?[^,:/\\]+)([:,])")
 _REMOTE_OPTION = re.compile(
     r""",([A-Za-z0-9_.]+)(?:=("(?:[^"]|"")*+"|'(?:[^']|'')*+'|[^'",:][^,:]*+|))?(?=[:,])"""
@@ -188,7 +189,7 @@ class _EndpointResolver:
             child = _join_wrapper_path(
                 path if backend == "local" else path.rstrip("/"), target.suffix
             )
-            if backend not in SINGLE_TARGET | AGGREGATE_BACKENDS:
+            if backend not in _WRAPPER_BACKENDS:
                 self._inspect_leaf(name, fields, child, target.legacy_scope)
                 continue
             key = (remote, tuple(sorted(options.items())))
@@ -230,6 +231,10 @@ def _children(
         for value, child in aggregate_targets(backend, fields, suffix):
             # These backends never contributed to legacy Bisync directory keys.
             yield _StorageTarget(value, child, False, backend == "union")
+    elif backend == "hasher":
+        # Hasher joins the suffix to its upstream. An empty upstream is local.
+        # Keep this new evidence out of legacy Bisync directory keys.
+        yield _StorageTarget(fields.get("remote", ""), suffix, False)
     elif upstream := fields.get("remote"):
         # An encoded suffix need not correspond to a local path.
         yield _StorageTarget(
