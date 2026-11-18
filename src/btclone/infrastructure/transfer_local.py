@@ -1,18 +1,22 @@
 """Bounded, read-only inspection of local transfer trees; never follow links."""
 
 import os
+import sqlite3
 import stat
 import threading
 import time
 from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
 
 import pywintypes
 import win32file
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_paths import overlap
 from btclone.infrastructure.config_files import validate_components
 from btclone.infrastructure.dependencies import local_absolute
+from btclone.infrastructure.uninstall_inventory import iter_mount_cache_paths
 
 MAX_ENTRIES = 250_000
 MAX_PENDING = 4096
@@ -47,6 +51,36 @@ def require_local_options(fields: dict[str, str]) -> None:
         # spellings are not proof that link traversal is disabled.
         if fields.get(key, "") not in {"", "0", "f", "F", "FALSE", "false", "False"}:
             raise OperationError(Issue.TRANSFER_INPUT)
+
+
+def protect_mount_caches(
+    state: Path, roots: tuple[str, ...], cancel: threading.Event
+) -> None:
+    """Reject local endpoints that intersect a recorded VFS cache directory."""
+    if not roots:
+        return
+    try:
+        with closing(iter_mount_cache_paths(state)) as caches:
+            for cache in caches:
+                if cancel.is_set():
+                    raise OperationError(Issue.CANCELLED)
+                if any(overlap(root, str(cache)) for root in roots):
+                    raise OperationError(Issue.TRANSFER_INPUT)
+                # Resolve local aliases such as short names. An offline drive
+                # cannot alias an accessible local endpoint in this check.
+                if len(cache.drive) == 2 and win32file.GetDriveType(cache.anchor) in (
+                    2,
+                    3,
+                ):
+                    physical = str(cache.resolve())
+                    if any(overlap(root, physical) for root in roots):
+                        raise OperationError(Issue.TRANSFER_INPUT)
+    except OperationError as exc:
+        if exc.issue in {Issue.CANCELLED, Issue.TRANSFER_INPUT}:
+            raise
+        raise OperationError(Issue.STATE_STORAGE) from exc
+    except (OSError, pywintypes.error, sqlite3.Error, ValueError) as exc:
+        raise OperationError(Issue.STATE_STORAGE) from exc
 
 
 def validate_trees(

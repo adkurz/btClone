@@ -21,6 +21,7 @@ from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.transfer_local import (
     local_root,
+    protect_mount_caches,
     require_local_options,
     validate_trees,
 )
@@ -285,6 +286,7 @@ def prepare(
         state / "remote-tests",
     )
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
+    protect_mount_caches(state, local_roots, cancel)
     validate_trees(
         local_roots,
         cancel,

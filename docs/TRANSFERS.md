@@ -20,6 +20,10 @@ cannot redirect them.
 
 Local source, destination and backup trees must contain no junctions or other
 reparse points, including dangling links and links inside excluded subdirectories.
+Local transfer directories must be separate from mount caches, including current
+and previously recorded custom cache directories. A directory inside a cache or
+containing one is refused, even when the mount is stopped. Other directories
+beside the cache remain usable.
 btClone also blocks hardlinks to its own configuration files, backups and work
 files. Hardlinks between ordinary transfer files are supported.
 Local backends reached through a named remote or wrapper must have `copy_links`

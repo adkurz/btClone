@@ -34,7 +34,7 @@ from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_arguments import arguments as arguments
 from btclone.infrastructure.transfer_diagnostics import retain_log, retain_unstructured
-from btclone.infrastructure.transfer_local import validate_trees
+from btclone.infrastructure.transfer_local import protect_mount_caches, validate_trees
 
 
 def metrics(raw: dict[str, Any]) -> TransferMetrics:
@@ -110,6 +110,10 @@ class TransferProcess:
                 cancel,
                 protected_config_dirs=self.protected_config_dirs,
             )
+            if self.local_roots:
+                protect_mount_caches(
+                    Path(self.context.state_directory), self.local_roots, cancel
+                )
             if self.run.preview:
                 self.catalog = (
                     BisyncPreview(self.run.run_id)

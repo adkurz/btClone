@@ -17,6 +17,13 @@ endpoint arguments and writes the selected config in place. Hasher appends the
 selected subdirectory to its upstream using rclone's `JoinRootPath`. Hasher and
 aggregate path checks leave legacy Bisync directory keys unchanged.
 
+Use the recorded mount-cache inventory to protect custom cache directories during
+profile validation and before each transfer or preview launch. Include older
+profile and retained-run records and previous cache locations recorded at launch.
+Apply containment checks in both directions and compare resolved local paths.
+Keep unplugged cache paths in the inventory without requiring their drives for
+unrelated transfers. Read the inventory without creating or migrating mount state.
+
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
 ## Focus after asynchronous launch checks — 2026-11-09

@@ -997,6 +997,8 @@ shutdown, tray and pending-write safety.
   review/start authority.
 - Mounts and transfers can run concurrently. Each owned child retains its own
   lifecycle and status. BtClone protects its configuration and state storage.
+  Local transfer directories must not overlap current or previously recorded
+  custom mount-cache directories, including when the mount is stopped.
 
 **Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. The UI exposes genuine progress to keyboard and screen-reader users without excessive announcements. Catalog and package checks cover new UI.
 

@@ -1512,8 +1512,8 @@ msgstr ""
 #: ui/messages.py:29
 msgid ""
 "The transfer directories or options are unsafe or overlap. Use separate "
-"directories, avoid links and application/configuration storage, and "
-"review the limits."
+"directories, avoid links, application and configuration storage, and "
+"mount caches. Review the limits."
 msgstr ""
 
 #: ui/messages.py:32
