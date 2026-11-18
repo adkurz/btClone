@@ -202,7 +202,11 @@ class MountController:
                     observation and observation.ready and observation.writes.clear
                 )
             if key == "cancel":
-                enabled = self.owner.busy and self.starting
+                enabled = (
+                    self.owner.busy
+                    and self.starting
+                    and not self.service.cancel.is_set()
+                )
             if key == "cancel_stop":
                 enabled = (
                     self.owner.busy
@@ -828,6 +832,8 @@ class MountController:
             toggle = "stop" if active else "start"
             for key, caption in self.captions.items():
                 if key in {"start", "stop"} and (profile is None or key != toggle):
+                    continue
+                if key in {"cancel", "cancel_stop"} and not availability[key]:
                     continue
                 item = menu.Append(wx.ID_ANY, caption)
                 item.Enable(availability[key])

@@ -220,10 +220,12 @@ def test_mount_context_actions_follow_runtime_availability(
         )
     owner.busy = busy
     ui.starting = starting
-    hidden = "start" if pid else "stop"
+    hidden = {"start" if pid else "stop", "cancel_stop"}
+    if not starting:
+        hidden.add("cancel")
     ui.context(wx.ContextMenuEvent())
     assert [key for key, _, _ in captured] == [
-        key for key in ui.captions if key != hidden
+        key for key in ui.captions if key not in hidden
     ]
     assert {key for key, available, _ in captured if available} == enabled
     assert wx.Window.FindFocus() == ui.view.table
@@ -322,7 +324,9 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     ui.render(((), ()))
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
-    assert not {"start", "stop"}.intersection(key for key, _, _ in captured)
+    assert not {"start", "stop", "cancel", "cancel_stop"}.intersection(
+        key for key, _, _ in captured
+    )
     assert {identity for identity, enabled, _ in captured if enabled} == {"create"}
 
 
@@ -389,7 +393,7 @@ def test_context_add_dispatches_new_profile_with_or_without_selection(
 def test_mount_cancellation_remains_reachable_in_context_menu(
     menu_ui, monkeypatch, action, selected
 ):
-    ui, owner, _profile, _captured = menu_ui
+    ui, owner, _profile, captured = menu_ui
     if not selected:
         ui.view.table.Select(0, False)
     owner.busy = True
@@ -398,11 +402,17 @@ def test_mount_cancellation_remains_reachable_in_context_menu(
         cancel = ui.service.cancel
     else:
         cancel = ui.stop_cancel = Event()
+    ui.context(wx.ContextMenuEvent())
+    assert {
+        key: enabled for key, enabled, _ in captured if key in {"cancel", "cancel_stop"}
+    } == {action: True}
     assert not cancel.is_set()
     context_command(monkeypatch, ui.view.table, ui.captions[action])
     assert cancel.is_set()
     if action == "cancel_stop":
         assert not ui.service.cancel.is_set()
+    ui.context(wx.ContextMenuEvent())
+    assert {key for key, _, _ in captured}.isdisjoint({"cancel", "cancel_stop"})
     assert wx.Window.FindFocus() == ui.view.table
 
 
@@ -417,9 +427,8 @@ def test_unavailable_prerequisites_disable_start(menu_ui, unavailable):
         owner.closing = True
     ui.context(wx.ContextMenuEvent())
     availability = {identity: enabled for identity, enabled, _ in captured}
-    for key in ("start", "cancel"):
-        assert not availability[key]
-    assert "stop" not in availability
+    assert not availability["start"]
+    assert availability.keys().isdisjoint({"stop", "cancel", "cancel_stop"})
 
 
 def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):

@@ -358,7 +358,9 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
 - The mount list context menu starts with **Add mount** and disables commands
-  that are unavailable for the current selection or operation.
+  that are unavailable for the current selection or operation. It only shows
+  cancellation commands for the corresponding active operation while it can
+  still accept a cancellation request.
 
 ### Required shortcuts (do not override standard editing keys)
 

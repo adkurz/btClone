@@ -122,18 +122,18 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
-The mount list context menu starts with **Add mount**. Unavailable commands are disabled.
-**Mount** is available for a stopped profile when the launch or resume
-prerequisites are met. **Cancel start** is
-available during startup. **Unmount** and **Mount again** require an active
-owned process. Explorer and directory refresh require mount readiness, and
-directory refresh also requires RC access. Editing and ordinary removal require
-a stopped profile without a retained run. **Resolve problem** is enabled for a
-measured issue and during a status check for an owned mount. For an ongoing
-check or a failed local rclone response, the dialog explains the status and
-that rclone may still be writing or uploading data. Without a selection,
-**Add mount** and any applicable cancellation command remain available when
-their prerequisites are met.
+The mount list context menu starts with **Add mount**. It shows **Cancel start**
+and **Cancel unmount** only during the corresponding operation, until
+cancellation is requested. **Mount** is available for a stopped profile when
+the launch or resume prerequisites are met. **Unmount** and **Mount again**
+require an active owned process. Explorer and directory refresh require mount
+readiness, and directory refresh also requires RC access. Editing and ordinary
+removal require a stopped profile without a retained run. **Resolve problem**
+is enabled for a measured issue and during a status check for an owned mount.
+For an ongoing check or a failed local rclone response, the dialog explains
+the status and that rclone may still be writing or uploading data. Without a
+selection, **Add mount** and any applicable cancellation command remain
+available when their prerequisites are met.
 
 Before **Unmount**, save and close files and applications using the mount.
 btClone checks rclone for running uploads. Wait for them to finish, then retry.
