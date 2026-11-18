@@ -1,8 +1,8 @@
 # btClone – Benutzerhandbuch
 
-Mit btClone verwalten Sie Verbindungen zu Cloudspeichern, Servern und anderen
-Speicherorten, die rclone unterstützt. Sie können diese Speicherorte als Laufwerk
-oder Ordner im Windows-Explorer einbinden. Für Übertragungen können Sie lokale
+Mit btClone können Verbindungen zu Cloudspeichern, Servern und anderen
+Speicherorten, welche rclone unterstützt, verwaltet werden. Sie können diese Speicherorte als Laufwerk
+oder Ordner im Windows-Explorer einbinden, nachfolgend als **Einbindung** bezeichnet. Für Übertragungen können Sie lokale
 Ordner und verbundene Speicherorte als Quelle und Ziel verwenden. Für
 wiederkehrende Aufgaben speichern Sie die Ordner und Einstellungen in einem
 Profil. Übertragungsprofile lassen sich nach einem Zeitplan ausführen.
@@ -22,14 +22,15 @@ Profil. Übertragungsprofile lassen sich nach einem Zeitplan ausführen.
 
 Richten Sie rclone und bei Bedarf WinFsp separat ein. Im Menü **Hilfe** finden
 Sie die Befehle **Rclone-Anleitung** und **WinFsp-Anleitung**. Diese öffnen die
-Installationsanleitungen im Browser.
+offiziellen Installationsanleitungen im Browser.
 
 ## Installation
 
 1. Starten Sie `btClone-<Version>-setup-windows-x64.exe`.
 2. Wählen Sie die Sprache des Installationsassistenten und bei Bedarf eine
    Desktopverknüpfung.
-3. Schließen Sie die Installation ab und starten Sie btClone über das Startmenü.
+3. Falls btClone mit Windows starten soll, aktivieren Sie das entsprechende Kontrollfeld. Dies ermöglicht es, Verbindungen bei Bedarf  nach dem  Windows-Start automatisch als Laufwerk oder Ordner bereitzustellen.
+4. Schließen Sie die Installation ab und starten Sie btClone über das Startmenü.
 
 Die Installation gilt für den aktuellen Windows-Benutzer und benötigt keine
 Administratorrechte. Der Standardordner ist
@@ -53,9 +54,7 @@ Installationsdatei aus und verwenden Sie denselben Installationsordner.
    Wählen Sie **Konfiguration einrichten** und legen Sie fest, welche Datei
    btClone verwenden soll. Haben Sie den Dialog geschlossen, öffnen Sie ihn
    über **Extras > Konfiguration** erneut.
-3. Sobald die Konfiguration bereit ist, zeigt **Verbindungen** die vorhandenen
-   Einträge an. Sie können dort einen Eintrag testen oder eine neue Verbindung
-   hinzufügen.
+3. Sobald die Konfiguration bereit ist, werden in der Registerkarte **Verbindungen** eventuell bereits vorhandene Einträge angezeigt. Sie können dort einen Eintrag testen oder eine neue Verbindung hinzufügen.
 
 ### Konfiguration auswählen
 
@@ -63,7 +62,7 @@ Installationsdatei aus und verwenden Sie denselben Installationsordner.
 | --- | --- |
 | **rclone-Standarddatei verwenden** | rclone ermittelt den Speicherort seiner Standarddatei. Beim erstmaligen Einrichten können Sie eine neue Datei an diesem Ort anlegen, falls dort noch keine vorhanden ist. |
 | **Vorhandene Datei auswählen** | Sie geben den Speicherort einer bestehenden Datei vor. |
-| **Neue Datei erstellen** | Sie legen eine neue Konfiguration an und wählen den Speicherort und den Schutz der Datei. |
+| **Neue Datei erstellen** | Sie legen eine neue Konfiguration an und wählen deren Speicherort und Schutz. |
 | **Datei als private Kopie importieren** | btClone übernimmt die vorhandenen Verbindungen in eine separate Datei und verwendet anschließend diese Kopie. |
 
 Eine direkt geöffnete Datei bleibt an ihrem bisherigen Ort. Rclone speichert
@@ -75,9 +74,8 @@ Kontextmenü der Verbindungsliste oder drücken Sie **F5** oder **Strg+R**, um d
 Anzeige nach externen Änderungen zu aktualisieren oder das Einlesen nach einem
 Fehler erneut zu versuchen.
 
-Wenn Sie die Konfigurationsverschlüsselung aktivieren oder entfernen oder das
-Passwort ändern, erstellt btClone eine Sicherung und rclone aktualisiert die
-ausgewählte Datei.
+Wenn Sie die Konfigurationsverschlüsselung aktivieren oder entfernen, erstellt btClone eine Sicherung und rclone aktualisiert die
+ausgewählte Datei. Dies gilt ebenfalls für eine Anpassung des optionalen Verschlüsselungspassworts.
 
 Unter Windows kann rclone beim Speichern eine externe Konfigurationsdatei
 durch eine neue Datei ersetzen. Die neue Datei kann vom Ordner weitergehende
@@ -96,7 +94,7 @@ Verwendung und geben das **vorhandene Konfigurationspasswort** ein. btClone
 hinterlegt es in der Windows-Anmeldeinformationsverwaltung für Ihr Konto auf
 diesem Computer. Bewahren Sie das Passwort separat auf. Sie brauchen es etwa,
 wenn Sie die Datei auf einem anderen Computer oder unter einem anderen
-Windows-Konto verwenden. Bei einer unverschlüsselten Datei bestätigen Sie die
+Windows-Konto verwenden möchten. Bei einer unverschlüsselten Datei bestätigen Sie die
 Verwendung ohne Passwort. Behandeln Sie die Datei als vertraulich, da sie
 Zugangsdaten und Schlüssel enthalten kann.
 
@@ -109,51 +107,48 @@ Zugangsdaten und Schlüssel enthalten kann.
 | **Übertragungsprofile** | Profile bearbeiten, Vorschauen erstellen und Übertragungen starten. |
 | **Übertragungsverlauf** | Vorschauen und abgeschlossene Läufe prüfen. |
 | **Übersicht** | Ausgewählte rclone-Installation, WinFsp und Zustand der Konfiguration prüfen. |
-| **Aktivitäten (Strg+L)** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
+| **Aktivitäten** | Letzte Meldungen und Fehler nachlesen und bei Bedarf kopieren. |
 
 Das Kontextmenü einer Liste öffnen Sie per Rechtsklick, `Umschalt+F10` oder
-Menütaste. Die verfügbaren Befehle hängen vom ausgewählten Eintrag und vom
+der Taste "Anwendungen". Die verfügbaren Befehle sind Kontextabhängig, hängen also vom ausgewählten Eintrag und vom
 aktuellen Zustand ab. Die Menüleiste enthält **Datei**, **Extras** und
 **Hilfe**. Unter **Extras** finden Sie Installationen, Konfiguration und
 Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
-Handbuch der installierten Anwendung im Browser, auch ohne Internetverbindung.
+Handbuch im Standardbrowser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.
 
 Unter **Datei > Neu** legen Sie eine Verbindung, eine Einbindung oder ein
-Übertragungsprofil an. Das Kontextmenü der Einbindungsliste zeigt **Einhängen**
-für ein ausgehängtes Profil und **Aushängen** bei laufendem Einbindungsprozess. Derzeit nicht verfügbare Befehle
-sind deaktiviert.
+Übertragungsprofil an.
 
 ## Verbindungen verwalten
 
 Eine **Verbindung** ist ein benannter Zugang zu einem Speicherort. rclone nennt
-ihn *Remote*. Eine Verbindung kann beispielsweise zu einem Cloudkonto, einem
+ihn *Remote*. Eine Verbindung kann beispielsweise zu einem Cloudspeicher, einem
 SFTP-Server oder einem verschlüsselten Ordner führen.
 
 1. Wählen Sie **Datei > Neu > Verbindung** (`Strg+N`).
-2. Geben Sie einen Namen ein und wählen Sie **Weiter**. Einen bereits
-   vergebenen Namen können Sie im selben Dialog korrigieren. Suchen Sie
-   anschließend nach dem Namen oder Kürzel des Anbieters.
-3. Füllen Sie die Felder im Einstellungsdialog aus. Mit **Typ ändern** wählen
+2. Geben Sie einen Namen ein und wählen Sie **Weiter**. Ein bereits
+   vergebener Name wird vom Programm abgewiesen und kann im Anschluss korrigiert werden.
+3. Suchen Sie anschließend nach dem Namen oder Kürzel des Anbieters, zu welchem Sie eine Verbindung herstellen möchten.
+4. Füllen Sie die Felder im Einstellungsdialog aus. Mit **Typ ändern** wählen
    Sie bei Bedarf einen anderen Anbieter und behalten den Namen bei. Weitere
    Optionen finden Sie unter **Erweiterte Einstellungen anzeigen**.
-4. Wählen Sie **Weiter**, um die Einrichtung direkt in der ausgewählten Datei
-   zu starten. Beantworten Sie etwaige Fragen des Anbieters und prüfen Sie bei
+5. Wählen Sie **Weiter**, um die Einrichtung zu starten. Beantworten Sie etwaige Fragen des Anbieters und prüfen Sie bei
    einer Browseranmeldung, welches Konto Sie verwenden. Bei Erfolg erscheint
    **Verbindung hinzugefügt**. Der Dialog **Verbindungseinrichtung fehlgeschlagen**
    zeigt bei einem Fehler die Details. Rclone kann Einstellungen bereits
    während der Einrichtung speichern. Prüfen Sie nach einem Fehler oder Abbruch
    unter **Verbindungen**, ob ein unvollständiger Eintrag vorhanden ist. Dort
    können Sie ihn bearbeiten oder entfernen.
-5. Wählen Sie im Kontextmenü der Verbindung **Testen**, um ein Verzeichnis
+6. Wählen Sie im Kontextmenü der Verbindung **Testen**, um ein Verzeichnis
    aufzulisten. Ein leeres Verzeichnis kann den Test bestehen.
 
 Sie können Verbindungen bearbeiten, umbenennen, duplizieren oder bei Bedarf
 **Erneut autorisieren**. Wenn eine SFTP-Verbindung wegen eines unbekannten oder
 geänderten Hostschlüssels scheitert, kann btClone den Schlüssel zur Prüfung
 anzeigen. Wählen Sie dazu im Kontextmenü der Verbindung **SSH-Hostschlüssel
-vertrauen**, sofern der Befehl verfügbar ist. Prüfen Sie Server und Port
+vertrauen**. Prüfen Sie Server und Port
 und gleichen Sie den angezeigten Fingerabdruck über einen unabhängigen,
 vertrauenswürdigen Weg mit Ihrem Serverbetreiber ab. Speichern Sie den Schlüssel erst nach dieser Prüfung.
 Dabei ersetzt btClone die bisherige Einstellung für Hostschlüssel dieser
@@ -186,9 +181,7 @@ Ordner. Bereits vorhandene Dateien werden durch das Einrichten der
 Crypt-Verbindung nicht umgewandelt. Bewahren Sie die Crypt-Zugangsdaten sicher
 auf, da Sie sie zum späteren Lesen der verschlüsselten Dateien benötigen.
 
-Die Verschlüsselung der Konfigurationsdatei schützt die darin gespeicherten
-Verbindungsdaten. Die Verschlüsselung der Dateien am Speicherort richten Sie
-gesondert über Crypt ein.
+Beachten Sie folgenden wichtigen Unterschied: Die Verschlüsselung der Konfigurationsdatei schützt die darin gespeicherten Verbindungsdaten, Passwörter und Tokens. Die Dateien auf den mit Rclone verwalteten Servern werden hiermit jedoch nicht verschlüsselt. Zur Dateiverschlüsselung dient ausschließlich eine Crypt-Verbindung.
 
 ## Speicherorte einbinden
 
@@ -203,13 +196,12 @@ gesondert über Crypt ein.
    bestimmten freien Laufwerksbuchstaben. Für eine Ordnereinbindung wählen
    Sie **Ordner (darf noch nicht vorhanden sein)**. Geben Sie unter
    **Übergeordneter Ordner** einen vorhandenen Ordner auf einem lokalen
-   NTFS-Laufwerk an oder nutzen Sie **Übergeordneten Ordner wählen...**.
+   NTFS-Laufwerk an oder nutzen Sie **Übergeordneten Ordner wählen...**, um den Pfad nicht manuell eingeben zu müssen.
    Übernehmen Sie unter **Name des neuen Ordners** den Vorschlag aus dem
    Profilnamen oder geben Sie einen eigenen Namen ein. Der Zielordner darf noch
    nicht existieren. btClone verwendet für Ordnereinbindungen den Modus
    **Festplatte**. Beim Anlegen eines Profils zeigt **Status der Ordnereinbindung**
-   an, wenn Windows das Ordnerziel blockiert oder die Richtlinie nicht abgefragt
-   werden konnte. Wenn Ordner blockiert sind, wählen Sie einen automatischen oder
+   an, wenn Windows das Ordnerziel blockiert oder ein sonstiger Fehler vorliegt. Wenn Ordner blockiert sind, wählen Sie einen automatischen oder
    einen freien Laufwerksbuchstaben.
 4. Speichern Sie das Profil. Markieren Sie es auf der Registerkarte
    **Einbindungen** und wählen Sie im Kontextmenü **Einhängen**. Sobald der
@@ -221,10 +213,18 @@ durch Leerzeichen ersetzt, lange Namen werden gekürzt. Bleibt kein nutzbarer
 Name übrig, lautet die Bezeichnung **btClone**. Bei Netzlaufwerken zeigt der
 Explorer zusätzlich den Servernamen an.
 
-Neue Profile verwenden die **rclone-Standardwerte**. In den erweiterten
+btClone bietet differente Einbindungs-Einstellungen an, diese betreffen beispielsweise das Caching für bessere Zugriffsgeschwindigkeiten oder eine Verzögerungszeit für neu hochzuladende Dateien. Neue Profile verwenden die **rclone-Standardwerte**. In den erweiterten
 Einstellungen können Sie eine Voreinstellung oder einzelne Cache-Werte wählen.
-**Allgemeine Verwendung** puffert Lese- und Schreibzugriffe. **Konservativ**
-puffert Schreibzugriffe. **Schreibgeschützt** verhindert Schreibzugriffe.
+
+- **Allgemeine Verwendung** puffert Lese- und Schreibzugriffe.
+- **Konservativ** puffert Schreibzugriffe.
+- **Schreibgeschützt** verhindert Schreibzugriffe.
+
+Des Weiteren verändern die Voreinstellungen auch Cachegrößen und andere Werte. Verändern Sie die erweiterten Einstellungen nur, wenn Sie sich der möglichen Probleme und Auswirkungen bewusst sind.
+
+Damit btClone Einbindungen nach dem Windows-Start automatisch einhängt, aktivieren Sie das Kontrollfeld **Automatisch einhängen, wenn btClone mit Windows startet**. Beachten Sie, dass hierfür auch der automatische Start bei der Windows-Installation aktiviert sein muss. Wurde btClone ohne diese Einstellung installiert, können sie btClone beenden und die Installation mit der aktivierten Einstellung erneut durchführen. Eine vorherige Deinstallation ist nicht notwendig.
+
+Aktivieren Sie das Kontrollfeld **Automatische Wiederherstellung**, falls btClone eine unterbrochene Einbindung automatisch fortsetzen soll.
 
 ### Aushängen und nach einer Unterbrechung fortsetzen
 
@@ -254,11 +254,11 @@ btClone behält den Cache zur Wiederherstellung.
 
 ### Cache eines ausgehängten Profils löschen
 
-Wenn Sie mit einem leeren Cache starten möchten, markieren Sie das ausgehängte
+Wenn Sie mit einem leeren Cache starten möchten, selektieren Sie das ausgehängte
 Profil und wählen Sie im Kontextmenü **Cache löschen**. Mit Ihrer Bestätigung
 werden die bekannten lokalen Cache-Dateien des Profils und alle darin enthaltenen, noch nicht hochgeladenen Änderungen
 endgültig gelöscht. Nach erfolgreicher Bereinigung entfernt btClone den
-Wiederherstellungseintrag. Über **Einhängen** starten Sie dasselbe Profil mit
+Wiederherstellungseintrag. Über den Kontextmenüeintrag **Einhängen** starten Sie dasselbe Profil mit
 seinen gespeicherten Einstellungen und einem leeren Cache.
 
 Wenn Sie bei einem ausgehängten Profil mit Wiederherstellungseintrag auch das
@@ -273,7 +273,7 @@ mit den ausstehenden Schreibvorgängen gesperrt.
 
 btClone prüft laufende Einbindungen im Hintergrund. Wählen Sie bei einer
 Störung im Kontextmenü des Profils **Problem beheben** und im Dialog
-**Status prüfen**, um den Zustand zu aktualisieren. Läuft rclone noch, prüft
+den Schalter **Status prüfen**, um den Zustand zu aktualisieren. Kommt es hierbei zu Problemen oder einer Rclone spezifischen Sperre, wird der Vorgang automatisch mehrfach wiederholt. Schlägt dies mehrfach fehl, prüft
 **Erneut prüfen und Versuche zurücksetzen** den laufenden Prozess sofort, auch wenn alle automatischen
 Versuche aufgebraucht sind. Der Prozess läuft weiter. Die automatische
 Wiederherstellung pausiert für diese Einbindung. Wählen Sie im Kontextmenü
@@ -283,12 +283,11 @@ Bei einer von rclone bestätigten Wiederholung zeigt die Spalte **Status**
 **Wartet auf erneuten Upload** oder **Erneuter Upload läuft**. Die bisherigen
 Fehler bleiben unter **Schreibvorgänge** sichtbar.
 
-Die Spalte **Uploadfortschritt** steht rechts neben **Schreibvorgänge**. Der
-Prozentwert richtet sich nach der Gesamtgröße der wartenden, laufenden und
-abgeschlossenen Uploads des aktuellen Durchlaufs. Er kann sinken, wenn Dateien
-hinzukommen. Sobald alle Uploads erledigt sind, steht dort **Keine**. Neben dem
+Die Spalte **Uploadfortschritt** zeigt an, wie weit laufende Uploads bereits abgeschlossen wurden. Der Prozentwert richtet sich nach der Gesamtgröße der wartenden, laufenden und
+abgeschlossenen Uploads des aktuellen Durchlaufs. Er kann sinken, wenn neue Dateien
+hinzukommen. Sobald alle Uploads vollständig abgeschlossen sind, steht dort **Keine**. Neben dem
 Prozentwert steht die aktuelle Gesamtgeschwindigkeit der laufenden Uploads,
-soweit sie messbar ist. Sie kann auch erscheinen, wenn der Prozentwert
+soweit sie messbar ist. Dieser Wert  kann auch erscheinen, wenn der Prozentwert
 **Unbekannt** ist, etwa bei einem Streaming-Upload mit unbekannter Dateigröße.
 
 **VFS-Warteschlange und Fähigkeiten** im Kontextmenü des Einbindungsprofils zeigt
@@ -300,18 +299,6 @@ Verzeichnislisten neu einlesen. Schließen Sie vorher alle Programme, die die
 Einbindung verwenden. btClone prüft, ob Schreibvorgänge abgeschlossen sind,
 und behält zwischengespeicherte Dateiinhalte.
 
-### Automatisch einhängen
-
-Wählen Sie im btClone-Installationsprogramm **btClone bei der Anmeldung
-automatisch starten**. Lassen Sie diese Option bei einem Update ausgewählt,
-wenn der Anmeldestart weiter aktiv sein soll. Um die Verknüpfung später zu
-entfernen, führen Sie das Installationsprogramm erneut aus und wählen Sie die
-Option ab. Aktivieren Sie im gewünschten Profil
-**Automatisch einhängen, wenn btClone mit Windows startet**. Die **Automatische
-Wiederherstellung** ist eine eigene Option je Profil für bestimmte Störungen
-während des Betriebs. Beide Optionen stehen oberhalb von **Erweiterte
-Einstellungen anzeigen**.
-
 ## Dateien übertragen
 
 Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
@@ -319,10 +306,10 @@ Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
 Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
 Menütaste. Legen Sie die Übertragungsart fest. Wählen Sie für Quelle und Ziel
 jeweils einen lokalen Ordner oder eine Verbindung. Bei einer Verbindung geben Sie das
-Verzeichnis relativ zu deren Stammverzeichnis an, beispielsweise `Fotos/2026`.
+Verzeichnis relativ zu deren Stammverzeichnis an, beispielsweise `Rechnungen/2026`.
 Lassen Sie das Verzeichnisfeld leer, um das Stammverzeichnis zu wählen.
 rclone überträgt den Inhalt des Quellordners direkt in den Zielordner. Wenn in
-`Fotos/2026` die Datei `Bild.jpg` liegt und das Ziel `Archiv` ist, landet die
+`Rechnungen/2026` die Datei `Abrechnung.pdf` liegt und das Ziel `Archiv` ist, landet die
 Datei unter `Archiv/Bild.jpg`.
 
 | Typ | Wirkung |
@@ -359,17 +346,17 @@ Vorschau verwenden Sie die folgenden Schritte.
    Beim Kopieren, Verschieben und einseitigen Synchronisieren zeigt **Geplante
    Änderungen**, welche Dateien voraussichtlich angelegt, überschrieben oder
    entfernt werden. `Strg+F` öffnet dort die Suche nach Name oder Pfad. Bei
-   Bisync finden Sie den **Testlaufbericht** in der **Zusammenfassung** und auf
-   einem eigenen Reiter. Prüfen Sie dabei beide Seiten.
+   Bisync finden Sie den **Testlaufbericht** in der **Zusammenfassung** und in
+   einer eigenen Registerkarte. Prüfen Sie dabei beide Seiten.
 3. Wählen Sie **Diese Übertragung starten**, wenn die Vorschau Ihren
    Erwartungen entspricht. Einbindungen und Übertragungen können gleichzeitig
    laufen. Geöffnete Dateien und ausstehende Uploads können die Übertragung
    beeinflussen.
 4. Öffnen Sie im **Übertragungsverlauf** die **Laufdetails** des
-   ausgewählten Laufs, um Ergebnis und Meldungen zu prüfen.
+   ausgewählten Übertragungslaufs, um Ergebnis und Meldungen zu prüfen.
 
 btClone behält die neuesten 200 Einträge für Vorschauen und Übertragungen,
-auch fehlgeschlagene. Mit **Ältere Läufe** und **Neueste Läufe** blättern Sie im
+auch fehlgeschlagene. Mit **Ältere Läufe** und **Neuere Läufe** blättern Sie im
 Verlauf. Ältere Einträge werden automatisch entfernt. Der jeweils letzte Eintrag
 eines gespeicherten Profils bleibt erhalten.
 
@@ -394,7 +381,7 @@ Seite zurückgeholt werden. Sichern Sie wichtige Daten beider Seiten vorab und
 lesen Sie den **Testlaufbericht** vor der Bestätigung. Im Bisync-Testlauf kann
 rclone Änderungen auslassen oder offenlassen, welche Seite betroffen ist. Eine
 im Testlauf übersprungene Kopie kann außerdem eine scheinbare Löschung im
-Bericht erzeugen. Prüfen Sie die Pfade auf beiden Seiten, bevor Sie starten.
+Bericht erzeugen. Prüfen Sie die Pfade auf beiden Seiten, bevor Sie starten. Es handelt sich hierbei um Rclone-Limitierungen, welche momentan leider nicht in btClone lösbar sind.
 
 Nach erfolgreicher Initialisierung wählen Sie **Jetzt ausführen** für normale
 Läufe oder **Prüfen und starten** für eine Vorschau. btClone bewahrt den
@@ -440,7 +427,7 @@ Den Bericht finden Sie im **Übertragungsverlauf**.
    Rückfrage starten sollen, wählen Sie vorher zusätzlich **Übertragungen
    automatisch ohne Rückfrage ausführen**.
 
-btClone muss für Zeitpläne laufen. Das ausgeblendete Fenster im Infobereich
+btClone muss für Zeitpläne im Hintergrund weiterlaufen. Das ausgeblendete Fenster im Infobereich
 reicht dafür aus. Während einer laufenden Übertragung wartet ein fälliger
 Zeitplan. Mehrere verpasste Zeitpunkte eines täglichen oder wiederkehrenden
 Zeitplans können zu einem Lauf zusammengefasst werden. Fehler können den
@@ -451,15 +438,14 @@ aktivieren und speichern Sie den Zeitplan erneut.
 
 ## Einstellungen
 
-Öffnen Sie **Extras > Einstellungen** mit `Strg+,`.
+Öffnen Sie **Extras > Einstellungen** (`Strg+,`).
 
-- Unter **Allgemein** stellen Sie Oberflächensprache, Größendarstellung und das
+- Im Bereich **Allgemein** stellen Sie Oberflächensprache, Größendarstellung und das
   Verhalten beim Schließen ein. Unter **Benachrichtigungen für Einbindungen und
   Übertragungen** wählen Sie, wann btClone Sie benachrichtigt. **Nur Fehler**
   zeigt auch Windows-Benachrichtigungen bei Einbindungsproblemen. **Abschluss
   und Fehler** meldet zusätzlich, wenn eine Einbindung bereit ist oder sicher
-  ausgehängt wurde. Im Ruhemodus finden Sie Informationen unter **Einbindungen**,
-  **Aktivitäten** und im **Übertragungsverlauf**.
+  ausgehängt wurde. Im Ruhemodus werden keine Benachrichtigungen ausgegeben.
 - Unter **Design** wählen Sie eine helle oder dunkle Darstellung oder
   übernehmen die Windows-Einstellung.
 - Unter **Einbindungen** geben Sie als **Standardordner für Einbindungen** den
@@ -469,8 +455,8 @@ aktivieren und speichern Sie den Zeitplan erneut.
   Sie können den Vorschlag im Profil ändern. Wenn Sie die Einstellung leeren,
   bleibt das Feld für den übergeordneten Ordner bei neuen Profilen leer.
   Bestehende Profile behalten ihr gespeichertes Ziel.
-- Unter **Tastatur** ändern oder erfassen Sie das globale Kürzel zum
-  Ein- und Ausblenden. Die Vorgabe lautet `Strg+Alt+Umschalt+C`.
+- Unter **Tastatur** ändern oder erfassen Sie das globale Tastenkürzel zum
+  Ein- und Ausblenden des Hauptfensters von btClone. Die Vorgabe lautet `Strg+Alt+Umschalt+C`.
 
 Mit **Übernehmen** speichern Sie die Einstellungen und lassen den Dialog
 geöffnet. **OK** speichert und schließt den Dialog.
@@ -479,17 +465,16 @@ btClone erneut.
 
 ## Infobereich und Programmende
 
-Mit **Datei > In den Infobereich ausblenden** verbergen Sie das Hauptfenster.
-Wenn Sie die entsprechende Einstellung aktiviert haben, funktioniert auch das
-Schließen des Fensters so. Laufende Einbindungen und Zeitpläne bleiben dabei
-aktiv. Über das btClone-Symbol im Windows-Infobereich oder das globale Kürzel
+Mit dem Menüpunkt **Datei > In den Infobereich ausblenden** verbergen Sie das Hauptfenster.
+Wenn Sie die entsprechende Einstellung aktiviert haben, reicht  hierfür auch das
+simple Schließen des Fensters, etwa mit `ALT+f4`. Laufende Einbindungen und Zeitpläne bleiben dabei
+aktiv. Über das btClone-Symbol im Infobereich oder das globale Kürzel
 können Sie das Hauptfenster wieder öffnen.
 
-Mit **Datei > Anwendung beenden** (`Strg+Q`) beenden Sie btClone vollständig.
-Warten Sie bei einer laufenden Übertragung auf das Ergebnis oder wählen Sie
+Der Menüpunkt **Datei > Anwendung beenden** (`Strg+Q`) beendet btClone vollständig. Warten Sie bei einer laufenden Übertragung auf das Ergebnis oder wählen Sie
 im Kontextmenü der Liste **Übertragungsprofile** den Befehl **Übertragung
 abbrechen**. Warten Sie, bis der Abbruch abgeschlossen ist. Bei aktiven
-Einbindungen fragt btClone vor dem Aushängen nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
+Einbindungen fragt btClone vor dem Beenden und Aushängen nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
 Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start geplanter
@@ -515,20 +500,19 @@ Erzwungenes Herunterfahren kann Übertragungen und Uploads unterbrechen.
 
 ## Daten, Sicherungen und Deinstallation
 
-btClone speichert Einstellungen, Profile und Verläufe normalerweise unter
+btClone speichert Einstellungen, Profile und Verläufe standardmäßig im Ordner
 `%LOCALAPPDATA%\btClone`. Von btClone privat verwaltete Konfigurationen können
 unter `%APPDATA%\btClone` liegen. Den tatsächlichen Pfad der aktiven
 rclone-Datei finden Sie unter **Extras > Konfiguration**.
 
-Unter **Extras > Konfiguration > Sicherungen** können Sie die aktive
+Im Sicherungsdialog, erreichbar unter **Extras > Konfiguration > Sicherungen** können Sie die aktive
 rclone-Konfiguration sichern, eine Kopie exportieren oder eine Sicherung dieser
-Konfiguration wiederherstellen. Wenn Sie den bisherigen Stand vor Änderungen
-an Verbindungen behalten möchten, wählen Sie **Sicherung erstellen**. Vor
+Konfiguration wiederherstellen. Wenn Sie den bisherigen Stand vor Verbindungsänderungen behalten möchten, wählen Sie **Sicherung erstellen**. Vor
 einer Änderung des Dateischutzes oder dem Einspielen einer Sicherung über eine
 funktionsfähige Konfiguration sichert btClone die aktive Datei mit ihrem
 bisherigen Schutz.
 
-Für eine ältere verschlüsselte Sicherung kann das damals verwendete Passwort
+Für eine ältere verschlüsselte Sicherung kann eventuell ein älteres Passwort
 erforderlich sein. Die Wiederherstellung setzt die Verbindungsdefinitionen und
 Zugangsdaten auf den Stand der Sicherung zurück. Prüfen Sie vor der Bestätigung
 den angezeigten Pfad und das Datum der Sicherung.
@@ -542,11 +526,10 @@ sich sicher aushängen lassen, bevor btClone den Schutz ändern kann.
 
 1. Prüfen Sie, ob alle Uploads abgeschlossen sind. Beenden Sie btClone über
    **Datei > Anwendung beenden** und warten Sie, bis es geschlossen ist.
-2. Öffnen Sie in Windows **Einstellungen > Apps > Installierte Apps** und
-   deinstallieren Sie btClone. Dabei wird auch die vom Installationsprogramm
+2. Deinstallieren Sie btClone. Dabei wird auch die vom Installationsprogramm
    angelegte Autostart-Verknüpfung entfernt.
 
-Standardmäßig bleiben die Nutzerdaten erhalten. Die freiwillige Bereinigung
+Standardmäßig bleiben die Nutzerdaten erhalten. Die optionale Bereinigung
 entfernt Einstellungen, Profile, hinterlegte Konfigurationen in den btClone-
 AppData-Ordnern, Sicherungen, gespeicherte Konfigurationspasswörter und die
 btClone zugeordneten Caches. Dabei gehen ausstehende Schreibvorgänge in diesen
@@ -565,16 +548,18 @@ lassen sich mit der Tastatur auswählen und kopieren.
 
 | Taste | Aktion |
 | --- | --- |
-| `Umschalt+F10` oder Menütaste | Öffnet dasselbe Kontextmenü wie ein Rechtsklick. |
+| `Umschalt+F10` oder Menütaste | Öffnet das Kontextmenü. |
 | `Strg+N` | Fügt eine Verbindung hinzu. |
-| `Strg+E` / `F2` | Bearbeitet die ausgewählte Verbindung auf der Registerkarte **Verbindungen** oder benennt sie um. |
+| `Strg+E` | Bearbeitet die ausgewählte Verbindung. |
+| `F2` | Benennt die ausgewählte Verbindung um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
 | `Strg+T` | Erstellt ein Übertragungsprofil. |
 | `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
 | `Entf` | Entfernt den ausgewählten Eintrag nach Bestätigung, sofern die Aktion verfügbar ist. |
-| `Strg+L` / `Strg+,` | Öffnet Aktivitäten bzw. Einstellungen. |
+| `Strg+L` | Öffnet Aktivitäten bzw. Einstellungen. |
 | `F1` | Öffnet die Hilfe zum aktuellen Bereich. |
-| `Alt+F4` / `Strg+Q` | Schließt das Fenster gemäß Einstellung bzw. beendet btClone. |
+| `Alt+F4` | Beendet oder minimiert das Hauptfenster in den Infobereich, gemäß der jeweiligen Einstellung. |
+| `Strg+Q` | Beendet btClone vollständig |
 
 ## Fehlerbehebung
 
@@ -604,7 +589,7 @@ Wurde eine Passwortänderung unterbrochen, geben Sie das Passwort ein, mit dem
 sich die Datei aktuell öffnen lässt. Eine fertige Datei aus einer unterbrochenen
 Erstellung oder einem Import können Sie als vorhandene Konfiguration auswählen.
 
-Zur Prüfung zurückgebliebener temporärer Konfigurationsdateien öffnen Sie
+Zur Prüfung verbliebener temporärer Konfigurationsdateien öffnen Sie
 **Arbeitsdateien** in der Konfiguration. Mit **Nächste Seite** blättern Sie
 weiter, mit **Aktualisieren** kehren Sie zur ersten Seite zurück. **Nur
 löschbare Dateien anzeigen** filtert die Liste. Eine Seite kann leer sein,
