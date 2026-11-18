@@ -53,7 +53,16 @@ class ConfigurationController:
         ):
             self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
         self.view.recovery.Bind(wx.EVT_BUTTON, self.operations.recover)
-        self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
+        reload_id = self.view.buttons["reload"].GetId()
+        self.view.Bind(wx.EVT_MENU, self.reload, id=reload_id)
+        self.view.SetAcceleratorTable(
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_NORMAL, wx.WXK_F5, reload_id),
+                    (wx.ACCEL_CTRL, ord("R"), reload_id),
+                ]
+            )
+        )
         owner.frame.Bind(
             wx.EVT_MENU, self.open, id=owner.frame.actions["configuration"]
         )
@@ -65,20 +74,12 @@ class ConfigurationController:
     def rclone_ready(self) -> bool:
         return bool(self.owner.selected and self.owner.selected.state == State.READY)
 
-    def key(self, event: wx.KeyEvent) -> None:
-        if event.GetKeyCode() == wx.WXK_F5 or (
-            event.ControlDown() and event.GetKeyCode() == ord("R")
-        ):
-            self.reload()
-        else:
-            event.Skip()
-
     def dependency_changed(self) -> None:
         self.service.executable = self.owner.selected
         self.enable()
         if self.rclone_ready():
             self.owner.submit(
-                lambda: self.service.reload(startup=True),
+                lambda: self.service.reload(),
                 self._dependency_reloaded,
                 "configuration",
                 failed=lambda issue: self._initial_load_failed(),
@@ -123,7 +124,7 @@ class ConfigurationController:
         self.view.buttons["details"].Enable(idle and bool(self.view.details_text))
         self.view.recovery.Enable(available)
         self.location.enable()
-        self.operations.update_recovery_entries(ready)
+        self.operations.update_remote_recovery(ready)
 
     def render(self, view: ConfigView) -> None:
         self.current = view
@@ -429,8 +430,14 @@ class ConfigurationController:
                 )
                 % {"path": binding.path}
                 + "\n\n"
-                + self._(
-                    "Stop all independent editors and rclone token writers until completion. The manager will preserve the current file if available and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                + (
+                    self._(
+                        "Stop all independent editors and rclone token writers until completion. The manager will preserve the current file if available and reject observable conflicts. This also affects other clients; keep the required recovery passwords. Confirm a quiet write window."
+                    )
+                    if restore
+                    else self._(
+                        "Stop all independent editors and rclone token writers until completion. BtClone backs up the file before rclone rewrites it. On Windows the replacement can inherit broader access permissions from its folder. This also affects other clients. Keep the required recovery passwords."
+                    )
                 )
                 + "\n\n"
                 + self._(

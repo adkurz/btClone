@@ -9,9 +9,13 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from btclone.application.mounts import MountService
-from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    VfsDefaults,
+)
 from btclone.domain.remotes import Remote
 from btclone.infrastructure import mount_targets
 from btclone.infrastructure.mount_activity import MountActivity, MountActivityResult
@@ -53,6 +57,26 @@ class MountController:
         self.activity = MountActivity(owner.operation_activity)
         self.notifications = MountNotifications(owner)
         actions = MountActions(self)
+        self.captions = {
+            "create": self._("&Add mount...\tCtrl+M"),
+            "edit": self._("&Edit..."),
+            "delete": self._("&Remove..."),
+            "start": self._("&Mount"),
+            "stop": self._("&Unmount..."),
+            "remount": self._("Mount a&gain..."),
+            "refresh": self._("Refresh root dire&ctory"),
+            "vfs": self._("VFS &queue and capabilities..."),
+            "forget": self._("Forget d&irectory metadata..."),
+            "clear_cache": self._("De&lete cache..."),
+            "open": self._("Open in E&xplorer"),
+            "details": self._("Mount &details..."),
+            "resolve": self._("Resolve &problem..."),
+            "force": self._("&Force stop..."),
+            "cancel": self._("Cancel &start"),
+            "cancel_stop": self._("Ca&ncel unmount"),
+            "automatic": self._("Enable automatic rec&overy..."),
+            "disable": self._("Disable au&tomatic recovery"),
+        }
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
@@ -73,11 +97,9 @@ class MountController:
             "automatic": self.automatic,
             "disable": self.disable,
         }
-        for key, handler in self.handlers.items():
-            owner.frame.Bind(
-                wx.EVT_MENU, handler, id=owner.frame.actions["mount_" + key]
-            )
-        owner.frame.Bind(wx.EVT_MENU_OPEN, self.menu_opened)
+        owner.frame.Bind(
+            wx.EVT_MENU, self.create, id=owner.frame.actions["mount_create"]
+        )
         self.view.table.Bind(wx.EVT_LIST_ITEM_SELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
@@ -91,8 +113,9 @@ class MountController:
 
     def enable(self) -> None:
         frame = self.owner.frame
-        for key, enabled in self.availability(self.view.selected()).items():
-            frame.GetMenuBar().Enable(frame.actions["mount_" + key], enabled)
+        frame.GetMenuBar().Enable(
+            frame.actions["mount_create"], self.availability(None)["create"]
+        )
 
     def _has_owned_process(self, profile: MountProfile | None) -> bool:
         return profile is not None and profile.profile_id in self.service.processes
@@ -100,14 +123,8 @@ class MountController:
     def status_check_pending(self, profile: MountProfile | None) -> bool:
         return self._checking_status.is_set() and self._has_owned_process(profile)
 
-    def menu_opened(self, event: wx.MenuEvent) -> None:
-        """Refresh ownership and check availability before the menu is shown."""
-        if event.GetMenu() == self.owner.frame.mount_menu:
-            self.enable()
-        event.Skip()
-
     def availability(self, profile: MountProfile | None) -> dict[str, bool]:
-        """One permission snapshot for native main, context and tray menus."""
+        """Compute the current permissions for mount actions."""
         observation = (
             self.view.observations.get(profile.profile_id) if profile else None
         )
@@ -246,19 +263,10 @@ class MountController:
         """Mark an active check even if the worker cannot yet publish a result."""
         self._checking_status.set()
         try:
-            wx.CallAfter(self._status_check_started)
             self.service.reload_after_session_stop()
             return self.service.profiles(), self.service.supervisor.inspect_all()
         finally:
             self._checking_status.clear()
-
-    def _status_check_started(self) -> None:
-        if not self.owner.closing:
-            frame = self.owner.frame
-            frame.GetMenuBar().Enable(
-                frame.actions["mount_resolve"],
-                self.availability(self.view.selected())["resolve"],
-            )
 
     def observed(self, result: tuple[MountRows, MountActivityResult]) -> None:
         rows, activity = result
@@ -310,16 +318,21 @@ class MountController:
     def form(self, profile: MountProfile | None = None) -> None:
         previous_focus = wx.Window.FindFocus()
 
-        def load() -> tuple[tuple[Remote, ...], bool | None]:
+        def load() -> tuple[tuple[Remote, ...], bool | None, VfsDefaults | None]:
             remotes = self.service.remotes.list()
+            defaults = self.service.defaults() if remotes or profile else None
             if profile is not None or not remotes:
-                return remotes, False
+                return remotes, False, defaults
             try:
-                return remotes, mount_targets.folder_mounts_blocked()
+                return remotes, mount_targets.folder_mounts_blocked(), defaults
             except OperationError:
-                return remotes, None
+                return remotes, None, defaults
 
-        def ready(remotes: tuple[Remote, ...], folder_blocked: bool | None) -> None:
+        def ready(
+            remotes: tuple[Remote, ...],
+            folder_blocked: bool | None,
+            defaults: VfsDefaults | None,
+        ) -> None:
             if not remotes and profile is None:
                 show_details(
                     self.owner.frame,
@@ -337,6 +350,7 @@ class MountController:
                 self.owner.frame.remotes.selected(),
                 default_parent=self.owner.service.settings.default_mount_parent,
                 folder_blocked=folder_blocked,
+                vfs_defaults=defaults,
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:
@@ -382,12 +396,6 @@ class MountController:
         self, event: wx.Event | None = None, *, profile: MountProfile | None = None
     ) -> None:
         if profile := profile or self.view.selected():
-            observation = self.view.observations.get(profile.profile_id)
-            if observation and (
-                observation.retained or observation.issue == Issue.MOUNT_RECOVERY
-            ):
-                self.resume(profile)
-                return
             self.launch(profile)
 
     def retry_live(self, profile: MountProfile | None) -> None:
@@ -409,7 +417,7 @@ class MountController:
             self.owner.frame,
             self._("Enable automatic recovery"),
             self._(
-                "Save automatic recovery for this profile? It applies to the running mount and future regular mounts or confirmed resumes, with up to five attempts and increasing delays per run. Retained cached writes may overwrite newer cloud changes; interrupted writes may be incomplete. Changed configuration, write errors, low disk space or an uncertain target require review. After an application restart, interrupted mounts still require explicit resume. Enabling this setting never starts a stopped mount. This resets the running mount's retry budget."
+                "Enable automatic recovery for this profile? BtClone can retry an exited mount up to five times. Rclone uses the selected configuration and the existing cache each time."
             ),
         ):
 
@@ -448,48 +456,7 @@ class MountController:
         self.view.status.set_text(message + "\n" + recovery_text(observation, self._))
         self.reload()
 
-    def resume(self, profile: MountProfile) -> None:
-        """Review a fresh same-source configuration before explicit cache replay."""
-
-        def reviewed(view: ConfigView) -> None:
-            if self.owner.closing:
-                return
-            if self.owner.configuration:
-                self.owner.configuration.render(view)
-            remote = next(
-                (r for r in view.remote_rows or () if r.remote_id == profile.remote_id),
-                None,
-            )
-            if view.state != ConfigState.READY or view.binding is None:
-                self.notifications.problem(Issue.CONFIG_CONFLICT, profile.name)
-                self.owner.error(Issue.CONFIG_CONFLICT)
-                return
-            if view.binding.config_id != profile.config_id or remote is None:
-                self.notifications.problem(Issue.REMOTE_STALE, profile.name)
-                self.owner.error(Issue.REMOTE_STALE)
-                return
-            if confirmation(
-                self._dialog_parent(),
-                self._("Resume mount with retained writes"),
-                self._(
-                    "Resume profile %(profile)s using remote %(remote)s in %(path)s? Close all applications using the previous mount. Review that this is still the intended remote and cloud location. Retained cached writes may be uploaded again and overwrite cloud changes. Writes that were still open may be incomplete. The original target and cache must be free."
-                )
-                % {
-                    "profile": profile.name,
-                    "remote": remote.name,
-                    "path": view.binding.path,
-                },
-            ):
-                self.launch(profile, recover=True)
-
-        self.owner.submit(
-            self.service.configurations.reload,
-            lambda view: wx.CallAfter(reviewed, view),
-            "configuration",
-            failed=lambda issue: self.notifications.problem(issue, profile.name),
-        )
-
-    def launch(self, profile: MountProfile, *, recover: bool = False) -> None:
+    def launch(self, profile: MountProfile) -> None:
         self.starting = True
         self.service.cancel.clear()
         self.view.status.set_text(
@@ -499,7 +466,7 @@ class MountController:
         )
         self.owner.submit(
             lambda: self.service.supervisor.retry(
-                profile.profile_id, reset_cancel=False, recover=recover
+                profile.profile_id, reset_cancel=False
             ),
             self.completed,
             "mount",
@@ -577,21 +544,14 @@ class MountController:
             self._dialog_parent(),
             self._("Unmount safely"),
             self._(
-                "Save your changes and close all files and programs using this mount.\n\nRunning uploads keep the mount active. If writes are pending, failed or their status is unknown, btClone keeps the cache and offers recovery when you mount again. Unmount now?"
+                "Save your changes and close all files and programs using this mount.\n\nRunning uploads keep the mount active. If writes are pending, failed or their status is unknown, btClone keeps the cache for rclone to use when you mount again. Unmount now?"
             )
             + status,
         ):
             return
 
         def complete(result: MountObservation) -> None:
-            if remount and result.state == MountState.STOPPED and result.retained:
-                self.completed(result, refresh=False)
-                wx.CallAfter(self.resume, profile)
-            elif (
-                remount
-                and result.state == MountState.STOPPED
-                and result.issue == Issue.NONE
-            ):
+            if remount and result.state == MountState.STOPPED:
                 self._notify(result)
                 self.launch(profile)
             elif result.pid and result.state == MountState.BLOCKED:
@@ -626,7 +586,7 @@ class MountController:
         cancel = self.stop_cancel = Event()
         self.view.status.set_text(
             self._(
-                "Checking for running uploads. To cancel before the stop request, choose Mount > Cancel unmount."
+                "Checking for running uploads. To cancel before the stop request, choose Cancel unmount in the mount list context menu."
             )
         )
 
@@ -834,9 +794,7 @@ class MountController:
         if (
             event.GetKeyCode() == wx.WXK_DELETE
             and not self.owner.busy
-            and self.owner.frame.GetMenuBar().IsEnabled(
-                self.owner.frame.actions["mount_delete"]
-            )
+            and self.availability(self.view.selected())["delete"]
         ):
             self.delete()
         else:
@@ -861,13 +819,19 @@ class MountController:
                 table.Select(row)
         menu = wx.Menu()
         try:
-            self.enable()
-            frame = self.owner.frame
-            for key, caption in frame.mount_captions.items():
-                identity = frame.actions["mount_" + key]
-                menu.Append(identity, caption)
-                menu.Enable(identity, frame.GetMenuBar().IsEnabled(identity))
-                menu.Bind(wx.EVT_MENU, self.handlers[key], id=identity)
+            profile = self.view.selected()
+            availability = self.availability(profile)
+            observation = (
+                self.view.observations.get(profile.profile_id) if profile else None
+            )
+            active = availability["force"] or bool(observation and observation.pid)
+            toggle = "stop" if active else "start"
+            for key, caption in self.captions.items():
+                if key in {"start", "stop"} and (profile is None or key != toggle):
+                    continue
+                item = menu.Append(wx.ID_ANY, caption)
+                item.Enable(availability[key])
+                menu.Bind(wx.EVT_MENU, self.handlers[key], id=item.GetId())
             table.PopupMenu(menu)
         finally:
             menu.Destroy()

@@ -1,4 +1,4 @@
-"""Native recovery consent, budget reset, retained-run review and focus parity."""
+"""Native recovery preferences, retained cache use and focus restoration."""
 
 import time
 from pathlib import Path
@@ -91,7 +91,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         assert worker(service.profiles)[0].automatic_recovery
         assert not worker(service.supervisor.pending)
         assert not frame.mounts.observations[profile.profile_id].automatic
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
+        assert ui.availability(ui.view.selected())["disable"]
         assert (
             frame.translation.gettext(
                 "Automatic recovery is saved as enabled for this profile."
@@ -106,7 +106,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
             "Automatic recovery is active for this mount."
         )
         assert enabled_text in frame.mounts.status.text
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
+        assert ui.availability(ui.view.selected())["disable"]
         assert wx.Window.FindFocus() == frame.mounts.table
         ui.disable()
         pump(app, lambda: not owner.busy)
@@ -116,7 +116,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
             frame.translation.gettext("Automatic recovery is inactive for this mount.")
             in frame.mounts.status.text
         )
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_disable"])
+        assert not ui.availability(ui.view.selected())["disable"]
         assert not worker(service.profiles)[0].automatic_recovery
 
         # A partial save must invalidate even a loaded list instead of leaving
@@ -142,6 +142,7 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
 
         def crash():
             process = service.processes[profile.profile_id]
+            retained = service.store.previous(profile.profile_id)
             process.process.kill()
             process.process.wait(timeout=5)
             deadline = time.monotonic() + 10
@@ -149,28 +150,28 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
                 time.sleep(0.1)
             service.inspect(profile.profile_id)
             target_free(process.target)
+            return retained
 
-        worker(crash)
+        retained = worker(crash)
+        assert retained is not None
         ui.reload()
         pump(app, lambda: not owner.busy)
         accepted[0] = False
         previous_confirmations = len(confirmations)
         ui.handlers["start"](None)
         pump(
-            app, lambda: not owner.busy and len(confirmations) > previous_confirmations
-        )
-        assert not worker(service.active)
-        accepted[0] = True
-        ui.handlers["start"](None)
-        pump(
             app,
             lambda: (
-                not owner.busy
-                and bool(frame.mounts.observations.get(profile.profile_id).pid)
+                not owner.busy and frame.mounts.observations[profile.profile_id].ready
             ),
+            timeout=30,
         )
+        assert len(confirmations) == previous_confirmations
         assert worker(service.active)
-        assert Path(worker(lambda: str(service.processes[profile.profile_id].cache)))
+        assert worker(lambda: service.processes[profile.profile_id].cache) == Path(
+            retained[1]
+        )
+        assert not frame.mounts.observations[profile.profile_id].automatic
         assert wx.Window.FindFocus() == frame.mounts.table
     finally:
         if service.active():
@@ -297,8 +298,8 @@ def test_native_protection_change_coordinates_live_mounts(
         row = frame.mounts.observations[profile.profile_id]
         assert row.state == MountState.NEEDS_ACTION and row.issue == Issue.VERSION
         assert row.pid is None and not service.active() and not owner.mounts.starting
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_edit"])
+        assert not owner.mounts.availability(frame.mounts.selected())["cancel"]
+        assert owner.mounts.availability(frame.mounts.selected())["edit"]
         errors.clear()
     finally:
         if service.active():

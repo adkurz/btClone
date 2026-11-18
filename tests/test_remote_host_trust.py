@@ -1,4 +1,4 @@
-"""Explicit, revision-bound permanent SSH trust against a real rotating server."""
+"""Explicit, endpoint-bound permanent SSH trust against a real rotating server."""
 
 import threading
 from dataclasses import replace
@@ -15,6 +15,7 @@ from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import ConnectionState
 from btclone.domain.ssh_trust import fingerprint
+from btclone.infrastructure.owned_files import held_file
 
 
 @pytest.mark.integration
@@ -42,12 +43,7 @@ def test_permanent_trust_and_rotation_preserve_source_and_secrets(
         assert offer.public_key == f"ssh-rsa {keys[0].get_base64()}"
         assert not authenticated.is_set()  # Retrieval cannot send login credentials.
         assert original.read_bytes() == before  # Closing/cancelling changes nothing.
-        backup_count = len(service.repository.backups())
         result = trust_host_key(remotes, offer)
-        backups = service.repository.backups()
-        assert len(backups) == backup_count + 1
-        assert backups[0].binding.observation.protection == mode
-        assert Path(backups[0].path).read_bytes() == before
         assert result.config_view.binding.path == binding.path
         assert result.config_view.binding.config_id == binding.config_id
         assert result.config_view.binding.source == source
@@ -82,6 +78,7 @@ def test_permanent_trust_and_rotation_preserve_source_and_secrets(
         assert not authenticated.is_set()
         reviewed_key = keys[0]
         keys[0] = paramiko.RSAKey.generate(2048)
+        remotes.begin("independent-edit", "local", {})
         trust_host_key(remotes, offer2)
         assert not authenticated.is_set()
         assert (
@@ -99,7 +96,6 @@ def test_permanent_trust_and_rotation_preserve_source_and_secrets(
             == offer2.public_key
         )
         assert selected(remotes, "ssh").remote_id == identity
-        assert not service.repository.pending()
         assert remotes.setup is None
 
 
@@ -108,12 +104,12 @@ def test_permanent_trust_and_rotation_preserve_source_and_secrets(
     "fault,mode",
     [
         (fault, mode)
-        for fault in ("expired", "external", "busy", "missing_credential")
+        for fault in ("expired", "changed_host", "missing_credential")
         for mode in ConfigProtectionMode
         if fault != "missing_credential" or mode == ConfigProtectionMode.ENCRYPTED
     ],
 )
-def test_trust_refuses_stale_approval_or_unsafe_publication(
+def test_trust_refuses_expired_offer_changed_host_or_missing_credential(
     configs, monkeypatch, mode, fault
 ):
     service, remotes, root = ready(
@@ -124,22 +120,16 @@ def test_trust_refuses_stale_approval_or_unsafe_publication(
         offer = inspect_host_key(remotes, selected(remotes, "ssh"))
         if fault == "expired":
             offer = replace(offer, expires_at=0)
-        elif fault == "external":
+        elif fault == "changed_host":
             with remotes.controller(service.verified_active()).running() as rc:
                 rc.call(
                     "config/update",
                     {
                         "name": "ssh",
-                        "parameters": {"description": "external edit"},
+                        "parameters": {"host": "localhost"},
                         "opt": {"nonInteractive": True},
                     },
                 )
-        elif fault == "busy":
-
-            def busy(config, affected):
-                raise OperationError(Issue.REMOTE_CHANGE_MOUNT)
-
-            monkeypatch.setattr(service.guards, "require_remote_write", busy)
         else:
             service.secrets.delete(service.repository.active().credential)
         path = Path(service.repository.active().path)
@@ -147,15 +137,12 @@ def test_trust_refuses_stale_approval_or_unsafe_publication(
         with pytest.raises(OperationError):
             trust_host_key(remotes, offer)
         assert path.read_bytes() == before
-        assert not service.repository.pending()
         assert remotes.setup is None
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_failed_host_key_save_discards_draft_without_changing_trust(
-    configs, monkeypatch, mode
-):
+def test_failed_live_host_key_save_preserves_existing_trust(configs, monkeypatch, mode):
     service, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
@@ -164,18 +151,13 @@ def test_failed_host_key_save_discards_draft_without_changing_trust(
         offer = inspect_host_key(remotes, selected(remotes, "ssh"))
         config = Path(service.repository.active().path)
         before = config.read_bytes(), known.read_bytes()
-        drafts = service.repository.directory / "config-transactions" / "remote-drafts"
-
-        def fail_save():
-            assert remotes.setup is not None and tuple(drafts.iterdir())
-            raise OperationError(Issue.STATE_STORAGE)
-
-        monkeypatch.setattr(remotes, "save_setup", fail_save)
-        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        with (
+            held_file(config),
+            pytest.raises(OperationError, match=Issue.CONFIG_ACCESS),
+        ):
             trust_host_key(remotes, offer)
         assert (config.read_bytes(), known.read_bytes()) == before
-        assert remotes.setup is None and service.repository.pending() is None
-        assert not tuple(drafts.iterdir())
+        assert remotes.setup is None
 
 
 @pytest.mark.parametrize(

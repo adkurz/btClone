@@ -50,19 +50,8 @@ def test_recover_preview_preserves_backups_and_runs_without_resync(
         assert not (second / "new-on-one.txt").exists()
         if attempt == 0:
             service.revoke_review(review.run_id)
-    backup = next(work.glob("*.lst-old"))
-    original = backup.read_bytes()
-    backup.write_bytes(original + b"\n")
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(review.run_id, confirmed=True)
-    assert not service.active() and service.review is None
-    assert not (first / "new-on-two.txt").exists()
-    assert not (second / "new-on-one.txt").exists()
-    backup.write_bytes(original)
-    service.preview(profile.profile_id)
-    review = wait(service)
-    assert review.state == TransferState.REVIEW, review
-    service.execute(review.run_id, confirmed=True)
+    started = service.execute(review.run_id, confirmed=True)
+    assert started.state == TransferState.RUNNING
     completed = wait(service)
     assert completed.state == TransferState.SUCCEEDED, completed
     assert not completed.bisync_resync

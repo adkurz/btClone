@@ -45,7 +45,7 @@ artifact-specific evidence.
   switches the underlying SFTP remote to that pin and leaves shared known-host
   files untouched. Custom rclone algorithm restrictions may still reject the
   negotiated key; use the connection test after saving. Read-only configurations
-  cannot save trust changes; active workloads must finish before publication.
+  cannot save trust changes.
 
 - Ordinary state accepts usable local absolute directories with existing/default
   permissions, including chosen directory junctions, without requiring NTFS or
@@ -60,47 +60,45 @@ artifact-specific evidence.
   additional reparse points inside sensitive paths remain unsupported. Windows
   can independently reject junction traversal (error 448); affected positive
   junction tests skip when traversal is denied.
-  Existing permissions are never silently changed. Preserve bytes and backups
-  before explicit recovery.
+  btClone leaves existing storage-directory permissions as configured. Preserve
+  bytes and backups before explicit recovery.
+- When rclone saves an external configuration on Windows, it replaces the file
+  with one created in the same directory. The replacement can inherit broader
+  access permissions from that directory than the original file had. This can
+  expose credentials in an unencrypted configuration. The same save mechanism
+  applies to remote edits, token refreshes, **Rewrite configuration file...** and
+  changes to the active configuration's encryption or password.
+  [rclone configuration file handling](https://rclone.org/docs/#config-string)
 - Independent clients do not honor application locks. Stop other config writers
-  during mutation. Existing-file writes preserve permissions/link semantics but
-  are not crash-atomic; backups and durable intent support explicit recovery.
+  during mutation. Explicit in-place replacements by btClone preserve existing
+  ACLs and symbolic links. An interruption can leave a partial write, so
+  a verified backup supports explicit recovery. An interrupted password change
+  can require re-entering the current password.
   Shared fresh UI readback is revision-bound, not a persistent cache or an
   exclusion of external edits.
-- Private import and staged connection tests defer `RCLONE_CONFIG_DIR` references
-  when relocation would change their meaning. Direct use remains supported.
+- Private import defers `RCLONE_CONFIG_DIR` references when relocation would
+  change their meaning. Connection tests use the selected file in place.
 - Credentials remain in the same user's local Windows vault. Retain password
   generations needed by backups and external copies. No password transfer,
   automatic cross-account recovery or secure erasure of Python memory/old
   plaintext copies is promised. Plaintext operation needs no unlock store.
 - Configuration files and `configurations.sqlite3` are each bounded to 256 MiB;
   this is not a general limit on other application databases. Manager backups
-  rotate at 100 and closed configuration journals at 1,000 entries or 8 MiB of
-  payloads, deleting the oldest eligible owned files and metadata automatically. Live and
-  pending recovery paths and the selected restore source remain protected.
+  rotate at 100, deleting the oldest eligible owned files and metadata.
+  Bound configuration paths and the selected restore source remain protected.
   Changed/locked files or unrelated storage errors still require attention;
   deletion cannot guarantee secure erasure. Identity and credential-generation
   caps still require explicit review on exhaustion. No generic recursive cleanup
   or automatic vault retirement is provided. Config-scoped remote identities are
   bounded to 4,096. Schema-1 migration needs a verified recovery copy,
   with at most five retained migration copies.
-- An interrupted remote editor can leave a restricted draft under
-  config-transactions/remote-drafts. It does not block reading the active
-  configuration.
-  Preserve any candidate still referenced by the write journal.
-- New remotes can be created with active mounts. Save preserves changes to
-  independent remotes, including refreshed tokens. A name collision, a change
-  to the edited remote or its dependencies, changed file permissions, or
-  another write during final publication can still require a fresh attempt.
-  Applying a reviewed draft to a newer revision also depends on rclone
-  accepting the approved settings through its noninteractive RC API.
-- Remote changes can proceed with independent mounts running. Active transfers
-  block remote writes. Saved profile references block removal, and affected or
-  uncertain mount launch dependencies block changes to existing definitions.
-  An observed configuration change during publication requires a fresh read
-  and retry.
-- Connection tests use same-mode isolated snapshots and discard their token
-  updates. A successful listing proves neither mount readiness nor write authority.
+- Interrupted provider setup can leave a remote in the selected file. Reload
+  Remotes to inspect it or remove its definition. Legacy drafts remain visible
+  in Work files.
+- Routine configuration writes use rclone's own file handling. Independent
+  writers share that file. The setup and connection-test paths can write settings
+  and tokens during an operation. A connection test reports directory-listing
+  access.
 - Configuration > Work files offers confirmed batch removal of unused runtime
   files, editor drafts, test copies and transaction candidates. Recognized private
   entries with missing or stale receipts require explicit confirmation. Selection
@@ -108,7 +106,7 @@ artifact-specific evidence.
   remain. Refresh restarts the scan and picks up changes made while browsing.
   Each entry is rechecked and reported separately. Retained artifacts use local
   disk space. Unrecognized layouts, damaged receipts, links and unexpected
-  children are preserved. Active owners and configuration/backup/pending references
+  children are preserved. Active owners and configuration and backup references
   always block removal. No automatic sweep of retained work files or secure
   erasure is promised.
 - Unknown wrappers/relationships, inline backends, cycles and missing targets
@@ -141,7 +139,7 @@ artifact-specific evidence.
 - Save and close writers before unmounting. Running uploads block the normal
   stop. A waiting upload may resume from the original cache after remounting.
   An open file may have incomplete changes in the cache. Periodic status checks
-  can report unknown handles on large caches. Resume scans the full cache.
+  can report unknown handles on large caches.
   VFS caching is not a complete offline synchronization engine.
 - Windows can force session end and interrupt a transfer or mount. After a
   transfer veto, start shutdown again once the transfer has ended. If safe
@@ -155,7 +153,7 @@ artifact-specific evidence.
   released separately. See [Mounts](MOUNTS.md).
 - Automatic recovery is a saved per-profile choice with five attempts per run.
   It never adopts unknown processes. Manager restart preserves the preference
-  but interrupted writes require reviewed resume. Previously orphaned payloads
+  and the existing VFS cache. Previously orphaned payloads
   without recovery markers need investigation. Backend write failures can need
   user action because safe RC counters cannot classify every network/auth fault.
 - Cache limits are soft; concurrent writers can exhaust free space. Unknown VFS
@@ -164,9 +162,8 @@ artifact-specific evidence.
   per-file queue can be unavailable when the RC response exceeds the diagnostic
   limits.
   Metadata forgetting does not delete cached contents or remote data.
-- Transfers and independent writers can conflict with mounts. Explicit
-  concurrent-operation consent cannot guarantee upload ordering or prevent
-  external data changes; follow [Transfers](TRANSFERS.md).
+- Transfers, mounts and independent writers can modify the same files. Rclone
+  owns the resulting file operations. See [Transfers](TRANSFERS.md).
 
 ## Scheduling and Bisync
 
@@ -177,15 +174,14 @@ artifact-specific evidence.
   repeated times use the first occurrence. Backward clock changes can delay UTC
   interval deadlines. Events have one coalescing slot and are skipped on restart.
 - Exact saved-profile consent authorizes unattended COPY overwrites, MOVE source
-  removal and SYNC deletions, including alongside mounts. Changed/missing
-  authority pauses instead of retargeting or downgrading. Old additions-only
+  removal and SYNC deletions, including alongside mounts. Automatic runs use current remote settings from the selected file. Old additions-only
   consent does not authorize these effects. See [Scheduling](SCHEDULING.md).
 - Bisync uses upstream algorithms/defaults and separate private per-profile
   comparison state. Resync can restore deletions and is never selected by a
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.
-  Standalone rclone listings are not imported. Changed WebDAV URLs select a new
-  baseline scope. Repointing other remotes or changing server routing behind
-  an unchanged URL still requires underlying-data/baseline review. See
+  Standalone rclone listings are not imported. BtClone retains legacy work
+  directories and uses them when their original scope matches. Rclone decides
+  whether the supplied work directory has usable listings. See
   [Bisync](BISYNC.md).
 - Bisync dry-run events can omit the affected side or miss changes, including
   copies after a conflict rename. Missing copy events can leave apparent

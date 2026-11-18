@@ -154,41 +154,6 @@ def test_live_reader_prevents_normalizing_or_finalizing(catalog):
     assert owner.inspect().state == TransferState.REVIEW
 
 
-@pytest.mark.parametrize(
-    "fault",
-    ["none", "missing_match", "missing_deletes", "zero_deletes", "errors", "exit"],
-)
-def test_actual_move_pairs_need_successful_deletion_counters_and_are_disposed(
-    catalog, fault
-):
-    owner = process(catalog, preview=False)
-    report = (
-        b"= same.txt\n! same.txt\n" if fault != "missing_match" else b"! same.txt\n"
-    )
-    deletion_count = (
-        None if fault == "missing_deletes" else 0 if fault == "zero_deletes" else 1
-    )
-    owner._read(io.BytesIO(report), True)
-    owner._read(
-        io.BytesIO(
-            logs(
-                deletion=None,
-                errors=1 if fault == "errors" else 0,
-                deletes=deletion_count,
-            )
-        ),
-        False,
-    )
-    if fault == "exit":
-        owner.process.poll.return_value = 1
-    result = owner.inspect()
-    assert result.state == (
-        TransferState.SUCCEEDED if fault == "none" else TransferState.FAILED
-    )
-    assert result.report_errors == (0 if fault == "none" else 1)
-    assert owner.catalog is None and catalog.closed and not catalog.path.exists()
-
-
 @pytest.mark.parametrize("path", [b"../escape", b"bad\r", b"a\\b", b"\xff"])
 def test_invalid_error_paths_refuse_the_catalog(catalog, path):
     owner = process(catalog)

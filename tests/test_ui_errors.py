@@ -10,7 +10,6 @@ from transfer_link_helpers import junction
 from btclone.application.services import PreferencesService
 from btclone.application.transfer_safety import local_path
 from btclone.domain.models import Issue, Language, OperationError
-from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
@@ -63,8 +62,6 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
     try:
 
         def failed():
-            if issue == Issue.RC:
-                raise RemoteDraftCleanupError(issue)
             if issue == Issue.TRANSFER_INPUT:
                 local_path("\\\\?\\" + str(workspace), ())
                 pytest.fail("Unsupported namespace reached the success path")
@@ -93,10 +90,7 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
         wx.CallLater(5000, app.ExitMainLoop)
         app.MainLoop()
         assert inspected and inspected[0][0] == controller._("Error")
-        expected_issues = (issue, Issue.CLEANUP) if issue == Issue.RC else (issue,)
-        assert inspected[0][1][0] == "\n\n".join(
-            issue_text(expected, controller._) for expected in expected_issues
-        )
+        assert inspected[0][1][0] == issue_text(issue, controller._)
         assert issue.value in inspected[0][1][1]
         assert controller.events[-1].issue == issue
         if issue == Issue.STATE_STORAGE:

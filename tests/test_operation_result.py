@@ -21,7 +21,6 @@ from btclone.ui.operation_result import result_issue
         (ConfigState.INVALID, Issue.CONFIG_INVALID),
         (ConfigState.UNAVAILABLE, Issue.CONFIG_ACCESS),
         (ConfigState.CHANGED, Issue.CONFIG_CONFLICT),
-        (ConfigState.RECOVERY, Issue.CONFIG_RECOVERY),
     ],
 )
 def test_configuration_outcome_retains_its_safe_activity_issue(state, expected):

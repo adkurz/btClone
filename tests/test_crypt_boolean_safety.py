@@ -1,4 +1,4 @@
-"""Rclone owns Crypt semantics; btClone preserves data and requires consent."""
+"""Rclone owns Crypt semantics, including edits to live Crypt definitions."""
 
 from pathlib import Path
 
@@ -7,7 +7,7 @@ from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.remote_testing import test_connection as connection
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import OperationError
 from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_rc import ConfigController
 from btclone.infrastructure.config_runtime import command
@@ -21,7 +21,6 @@ def create_vault(remotes, root):
         "vault",
         "crypt",
         {"remote": f"base:{target}", "password": "Disposable-boolean-test-key!"},
-        acknowledge_crypt=True,
     )
     return target
 
@@ -40,7 +39,7 @@ def update(remotes, service, fields):
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_imported_crypt_options_remain_usable_and_changes_require_consent(
+def test_imported_crypt_options_remain_usable_after_live_changes(
     configs, monkeypatch, mode, source
 ):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -74,17 +73,11 @@ def test_imported_crypt_options_remain_usable_and_changes_require_consent(
     stored = list(target.iterdir())
     assert len(stored) == 1 and stored[0].read_bytes() == content
     for key in ("no_data_encryption", "pass_bad_blocks"):
-        before = original.read_bytes()
-        with pytest.raises(OperationError) as blocked:
-            remotes.begin("vault", "crypt", {key: "false"}, selected(remotes, "vault"))
-        assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-        assert original.read_bytes() == before and not service.repository.pending()
         remotes.begin(
             "vault",
             "crypt",
             {key: "false"},
             selected(remotes, "vault"),
-            acknowledge_crypt=True,
         )
     context = service.context(service.verified_active())
     command(
@@ -102,7 +95,6 @@ def test_imported_crypt_options_remain_usable_and_changes_require_consent(
     assert after.get("unrelated") == initial.get("unrelated")
     assert service.repository.active().path == str(original)
     assert service.repository.active().observation.protection == mode
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
@@ -134,12 +126,11 @@ def test_invalid_imported_crypt_values_reach_rclone_and_return_redacted_failure(
         update(remotes, service, {key: "false"})
     assert listings == ["vault:", "vault:"]
     assert service.repository.active().observation.protection == mode
-    assert not service.repository.pending()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
+def test_backend_changes_to_crypt_options_are_read_back_in_place(
     configs, monkeypatch, mode
 ):
     service, remotes, root = ready(
@@ -148,6 +139,7 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
     create_vault(remotes, root)
     original = Path(service.repository.active().path)
     real_call = ConfigController.call
+    expected = service.definitions(service.verified_active())
     for key in ("no_data_encryption", "pass_bad_blocks"):
         before = original.read_bytes()
         with monkeypatch.context() as patch:
@@ -167,32 +159,23 @@ def test_candidate_risk_changes_need_consent_instead_of_a_backend_option_ban(
                 return result
 
             patch.setattr(ConfigController, "call", call)
-            with pytest.raises(OperationError) as blocked:
-                remotes.begin(
-                    "vault",
-                    "crypt",
-                    {"description": "Backend changes"},
-                    selected(remotes, "vault"),
-                )
-            assert blocked.value.issue == Issue.REMOTE_CRYPT_CONFIRM
-            assert original.read_bytes() == before and not service.repository.pending()
-            remotes.begin(
+            result = remotes.begin(
                 "vault",
                 "crypt",
-                {"description": "Backend changes"},
+                {"description": f"Backend changes {key}"},
                 selected(remotes, "vault"),
-                acknowledge_crypt=True,
             )
-        assert service.definitions(service.verified_active())["vault"][key] == "t"
-        assert not service.repository.pending() and remotes.setup is None
+        expected["vault"].update({"description": f"Backend changes {key}", key: "t"})
+        assert result.question is None and result.remotes == remotes.list()
+        assert original.read_bytes() != before
+        assert service.definitions(service.verified_active()) == expected
+        assert remotes.setup is None
         assert service.repository.active().observation.protection == mode
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_real_crypt_continuation_accepts_confirmed_risky_options(
-    configs, monkeypatch, mode
-):
+def test_real_crypt_continuation_applies_submitted_options(configs, monkeypatch, mode):
     service, remotes, root = ready(
         configs,
         mode,
@@ -213,7 +196,6 @@ def test_real_crypt_continuation_accepts_confirmed_risky_options(
         "crypt",
         {key: value for key, value in answers.items() if key in {"remote", "password"}},
         ask_all=True,
-        acknowledge_crypt=True,
     )
     seen = set()
     for _ in range(50):

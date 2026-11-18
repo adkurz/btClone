@@ -30,7 +30,7 @@ def _layout(root: Path, entry: Path) -> tuple[Path, WorkKind]:
 
 
 def review_legacy(
-    root: Path, entry: Path, protected: set[Path], history: set[Path]
+    root: Path, entry: Path, protected: set[Path]
 ) -> ConfigWorkItem | None:
     """Review private legacy entries; registered entries are listed by receipt."""
     payload, kind = _layout(root, entry)
@@ -66,21 +66,18 @@ def review_legacy(
         WorkState.UNVERIFIED,
         modified,
         fingerprint=signature,
-        history=payload in history,
         directory_id=directory_id,
         payload=str(payload) if directory_id is not None and signature[0] else "",
     )
 
 
-def remove_legacy(
-    root: Path, selected: ConfigWorkItem, protected: set[Path], history: set[Path]
-) -> None:
+def remove_legacy(root: Path, selected: ConfigWorkItem, protected: set[Path]) -> None:
     """Revalidate the selected entry while the application's work lease is held."""
     entry = Path(selected.path)
     payload, _ = _layout(root, entry)
 
     def remove_payload() -> None:
-        if review_legacy(root, entry, protected, history) != selected:
+        if review_legacy(root, entry, protected) != selected:
             raise OperationError(Issue.CONFIG_CONFLICT)
         sha256, identity = selected.fingerprint
         if sha256:

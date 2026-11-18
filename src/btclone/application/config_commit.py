@@ -1,11 +1,12 @@
-"""Mode-preserving recovery transactions; no cached full-file rollback."""
+"""Prepare and validate explicit configuration copies and replacements."""
 
-from dataclasses import replace
+from collections.abc import Generator
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from btclone.application.config_cleanup import cleanup_committed, discard_draft_on_error
+from btclone.application.config_cleanup import cleanup_committed
 from btclone.application.configurations import ConfigBindingService
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import (
@@ -15,7 +16,6 @@ from btclone.domain.configuration import (
     ConfigState,
     ConfigView,
     CredentialReference,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_files import (
@@ -31,25 +31,33 @@ from btclone.infrastructure.config_files import (
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 from btclone.infrastructure.config_work import (
-    dispose_empty_rclone_backups,
     register,
     release,
 )
-from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 
-if TYPE_CHECKING:
-    from btclone.application.config_source_snapshot import SourceSnapshot
+
+@dataclass(frozen=True)
+class PreparedConfig:
+    """In-memory input for installing an explicitly requested copy."""
+
+    before: ConfigBinding | None
+    after: ConfigBinding
+    candidate: Path
+    candidate_hash: str
+    action: str
+    expected_hash: str = ""
 
 
 class ConfigCommit:
-    """Durable candidate preparation and checked live-file commit."""
+    """Prepare a private copy and validate each destination before adoption."""
 
     def __init__(self, service: ConfigBindingService) -> None:
         self.service = service
         self.repository = service.repository
         self.cancel = service.cancel
 
+    @contextmanager
     def prepare(
         self,
         source: ConfigBinding,
@@ -57,7 +65,7 @@ class ConfigCommit:
         mode: ConfigProtectionMode,
         password: str | None,
         action: str,
-    ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
+    ) -> Generator[tuple[PreparedConfig, dict[str, dict[str, str]]]]:
         if action != "export":
             self.service.require_quiescent()
         validate_components(destination)
@@ -88,7 +96,7 @@ class ConfigCommit:
             raise OperationError(Issue.CONFIG_CONFLICT)
         config_id = (
             source.config_id
-            if action in {"replace", "restore", "restore_missing", "export"}
+            if action in {"restore", "restore_missing", "export"}
             else str(uuid4())
         )
         new = (
@@ -114,7 +122,7 @@ class ConfigCommit:
             after = ConfigBinding(
                 config_id,
                 source.source
-                if action in {"replace", "restore", "restore_missing", "export"}
+                if action in {"restore", "restore_missing", "export"}
                 else ConfigSourceMode.MANAGED_PRIVATE,
                 str(destination),
                 source.cwd,
@@ -129,19 +137,9 @@ class ConfigCommit:
                     (key, value)
                     for key, value in source.location_context
                     if key != "RCLONE_CONFIG"
-                    or action in {"replace", "restore", "restore_missing", "export"}
+                    or action in {"restore", "restore_missing", "export"}
                 ),
             )
-            pending = PendingConfig(
-                operation,
-                old_active,
-                after,
-                str(path),
-                observation.sha256,
-                "prepared",
-                action,
-            )
-            self.repository.begin(pending)
             if new:
                 self.repository.retain_reference(new)
                 self.service.secrets.store(new, password or "")
@@ -175,144 +173,72 @@ class ConfigCommit:
                 raise OperationError(Issue.CONFIG_INVALID)
             if self.service.definitions(candidate) != definitions:
                 raise OperationError(Issue.CONFIG_INVALID)
-            pending = replace(
-                pending,
-                after=replace(
-                    after,
-                    observation=replace(
-                        candidate.observation,
-                        path=str(destination),
-                        target=str(destination),
+            yield (
+                PreparedConfig(
+                    old_active,
+                    replace(
+                        after,
+                        observation=replace(
+                            candidate.observation,
+                            path=str(destination),
+                            target=str(destination),
+                        ),
                     ),
+                    path,
+                    candidate.observation.sha256,
+                    action,
                 ),
-                candidate_hash=candidate.observation.sha256,
-                phase="validated",
+                definitions,
             )
-            self.repository.update(pending)
-            return pending, definitions
         finally:
-            release(self.repository.directory, path)
-
-    def prepare_remote(
-        self, source: SourceSnapshot
-    ) -> tuple[PendingConfig, dict[str, dict[str, str]]]:
-        """Stage same-mode bytes privately without recording live-write intent."""
-        binding = source.context.binding
-        definitions = source.reuse(self.service, binding)
-        data = read(Path(binding.path))
-        source.verify_copy(self.service, binding, data)
-        stage_root = self.repository.directory / "config-transactions"
-        prepare_private_directory(stage_root)
-        root = stage_root / "remote-drafts"
-        prepare_private_directory(root)
-        operation = str(uuid4())
-        stage = root / operation
-        path = stage / "candidate.conf"
-        with discard_draft_on_error(lambda: self._remove_remote_stage(path)):
-            register(self.repository.directory, path, WorkKind.DRAFT, contents=data)
-            observation = observe(path)
-            candidate = replace(binding, path=str(path), observation=observation)
-            if (
-                not observation.private
-                or observation.protection != binding.observation.protection
-                or self.service.definitions(candidate) != definitions
-            ):
-                raise OperationError(Issue.CONFIG_INVALID)
-        return PendingConfig(
-            operation, binding, binding, str(path), observation.sha256, "validated"
-        ), definitions
-
-    def discard_remote(self, draft: PendingConfig) -> None:
-        """Remove a draft only while its candidate is outside the live journal."""
-        pending = self.repository.pending()
-        if pending is None or pending.candidate != draft.candidate:
-            self._remove_remote_stage(Path(draft.candidate))
-        else:
-            release(self.repository.directory, Path(draft.candidate))
-
-    def _remove_remote_stage(self, path: Path) -> None:
-        try:
-            self._dispose_remote_stage(path)
-        finally:
-            release(self.repository.directory, path)
-
-    @staticmethod
-    def _dispose_remote_stage(path: Path) -> None:
-        try:
-            path.parent.lstat()
-        except FileNotFoundError:
-            return
-        dispose_empty_rclone_backups(path)
-        try:
-            path.lstat()
-        except FileNotFoundError:
-            pass
-        else:
-            dispose_leaf(path)
-        dispose_leaf(path.parent, directory=True)
+            release(self.repository.directory, path, owned_only=True)
 
     def commit(
         self,
-        pending: PendingConfig,
+        prepared: PreparedConfig,
         definitions: dict[str, dict[str, str]],
-        *,
-        remote_draft: bool = False,
     ) -> ConfigView:
         if self.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
-        data = read(Path(pending.candidate))
-        if digest(data) != pending.candidate_hash:
+        data = read(prepared.candidate)
+        if digest(data) != prepared.candidate_hash:
             raise OperationError(Issue.CONFIG_CONFLICT)
-        target = Path(pending.after.path)
-        pending = replace(pending, phase="commit_intent")
-        if remote_draft:
-            self.repository.begin(pending)
-        else:
-            self.repository.update(pending)
-        if pending.action in {"replace", "restore"}:
-            before = pending.before
+        target = Path(prepared.after.path)
+        if prepared.action == "restore":
+            before = prepared.before
             if before is None or target != Path(before.path):
-                raise OperationError(Issue.CONFIG_RECOVERY)
+                raise OperationError(Issue.CONFIG_INVALID)
             current_target = str(target_path(target))
             if current_target != before.observation.target:
                 raise OperationError(Issue.CONFIG_CONFLICT)
             commit_bytes(
-                target, pending.expected_hash or before.observation.sha256, data
+                target, prepared.expected_hash or before.observation.sha256, data
             )
         else:
             write_private(target, data)
-        binding = replace(pending.after, observation=observe(target))
+        binding = replace(prepared.after, observation=observe(target))
         if (
-            binding.observation.sha256 != pending.candidate_hash
+            binding.observation.sha256 != prepared.candidate_hash
             or self.service.definitions(binding) != definitions
         ):
-            raise OperationError(Issue.CONFIG_RECOVERY)
-        self.repository.update(replace(pending, phase="written", after=binding))
-        if pending.action == "export":
-            self.repository.abandon()
-        else:
-            self.repository.save(binding, pending.before, clear_pending=True)
+            raise OperationError(Issue.CONFIG_INVALID)
+        if prepared.action != "export":
+            self.repository.save(binding, prepared.before)
         # Cleanup only the exact application-owned candidate after durable commit.
-        candidate = Path(pending.candidate)
+        candidate = prepared.candidate
         cleanup_failed = cleanup_committed(
             self.repository.directory,
             candidate,
-            expected_sha256=pending.candidate_hash,
-            remove_directory=(
-                remote_draft
-                or candidate.parent
-                == self.repository.directory
-                / "config-transactions"
-                / pending.operation_id
-            ),
+            expected_sha256=prepared.candidate_hash,
+            remove_directory=True,
         )
         if (
             binding.source == ConfigSourceMode.RCLONE_DEFAULT
-            and pending.action != "export"
+            and prepared.action != "export"
         ):
             view = self.service.reload()
         else:
             view = ConfigView(binding, ConfigState.READY, metadata(definitions))
-            if pending.action != "export":
+            if prepared.action != "export":
                 view = self.service.with_remote_rows(view)
         return replace(view, cleanup_failed=cleanup_failed)

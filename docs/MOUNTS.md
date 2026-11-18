@@ -13,15 +13,13 @@ The profile editor shows **Mount automatically when btClone starts with Windows*
 and **Automatic recovery** above **Show advanced settings**.
 
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
-adding/editing a stopped profile, or select a profile in **Mounts** and use
-**Mount > Enable automatic recovery**. The same action is available through
-right-click, Shift+F10 or the Menu key, including while unmounted or awaiting
-interrupted-write review. Review the retained-write warning before enabling it.
+adding/editing a stopped profile, or choose **Enable automatic recovery** in
+the profile's context menu. Right-click, Shift+F10 or the Menu key opens the
+menu, including while the profile is unmounted or awaiting recovery. Review the retained-write warning before enabling it.
 The setting survives unmounting and application restarts. Existing profiles
 remain disabled until explicitly enabled; old session flags are not migrated.
 
-Each regular mount or confirmed resume applies the saved choice without another
-activation dialog. Recovery allows up to five attempts for that run, with
+Each new mount applies the saved choice. Recovery allows up to five attempts for that run, with
 increasing delays and jitter. Automatic restarts and healthy samples do not
 reset the budget. Details shows the saved preference separately from whether
 recovery is active for the current mount, plus desired state, attempts used and
@@ -29,22 +27,17 @@ the next UTC retry. **Disable automatic recovery** saves the disabled choice and
 cancels retries while preserving the running process and cache; it is also
 available while stopped or paused after a fault. Normal unmount cancels current
 retries while preserving the saved preference for the next regular mount.
-Saving the setting never mounts a profile. After an application restart, interrupted mounts still require
-explicit reviewed resume before cached writes can be replayed.
+Saving the setting leaves stopped profiles stopped. Mount and enabled login automount can reuse the existing cache after restart.
 
-For a mount with a reported problem and a running process, open **Mount > Resolve
-problem** and choose **Recheck and reset attempts**. This clears the health
+For a mount with a reported problem and a running process, choose **Resolve problem**
+in the profile's context menu. In the dialog, choose **Recheck and reset attempts**. This clears the health
 retry delay and attempt count and checks the running process immediately. It
 pauses automatic recovery for the current mount while preserving the saved
-profile setting. Use **Mount > Enable automatic recovery** to reactivate it.
+profile setting. Use **Enable automatic recovery** in the profile's context menu to reactivate it.
 **Check status** refreshes the mount state without resetting the attempt count.
-For a stopped profile, use **Mount > Mount** and confirm the recovery review
-when a retained run exists.
+For a stopped profile, choose **Mount** in its context menu.
 
-An owned process crash can be retried with its exact retained target/cache. A
-manager restart always requires explicit review before resuming writes. Configuration
-changes, unknown cache/target ownership, credential problems, failed writes or low
-cache free space require user action. A live degraded mount is retained for safe
+An owned process crash can be retried with the retained cache and current configuration. Missing credentials, unavailable targets and owned-cache conflicts are reported. A live degraded mount is retained for safe
 stopping; health retries never terminate it. Check Details, free disk space without
 deleting retained cache files, repair the source/credentials through Configuration,
 then check the running mount, mount the stopped profile, or explicitly enable
@@ -60,7 +53,8 @@ applies each profile's saved choice. Failed/interrupted maintenance leaves
 current recovery paused without changing that preference. Active profile/source
 changes still require stopped workloads, except for the recovery preference.
 
-Use **Mount > Add mount** (`Ctrl+M`) from a selected remote, or the Mounts page.
+Use **File > New > Mount** (`Ctrl+M`) or **Add mount** from the mount list
+context menu.
 Choose a name, remote, optional remote directory, and target. Automatic letters
 are reserved from Z: down to D:. Explicit letters must be free. For a folder
 target, enter or choose the existing **Parent folder** on a local NTFS drive,
@@ -84,12 +78,18 @@ remote requires removal of its referencing profiles. Both unencrypted and encryp
 configurations work in place. Only encrypted configurations use the unlock helper.
 
 VFS presets replace all visible VFS settings, including cache mode, read-only,
-limits, intervals, buffer and read ahead. **General purpose**, selected for new
-profiles, uses **full** to cache reads as well as writes. Conservative retains
-**writes** and Read-only retains **off**. Existing profiles keep their saved
-cache mode; an older General purpose profile using writes displays **Custom**
-until its settings match a current preset. Save records these actual values;
-reopening recognizes a preset only when every saved VFS value matches it.
+limits, intervals, buffer and read ahead. New profiles use **rclone defaults**.
+The preset and the inherited cache-mode choice show the cache mode reported
+by the selected rclone. Advanced settings show the individual tuning values.
+**General purpose** uses **full** to cache reads as well as writes, with a
+soft size limit of 10,240 MiB (10 GiB). Enter `-1` for an unlimited maximum
+cache size or for no minimum free-space reserve. Clear a numeric field to
+restore the selected rclone's default. Inherited fields are empty when the
+defaults cannot be read.
+Conservative retains **writes** and Read-only retains **off**. Existing profiles
+keep their saved cache mode. An older General purpose profile using writes
+displays **Custom** until its settings match a current preset. On reopening,
+the editor recognizes a preset when every saved VFS value matches it.
 Other combinations display **Custom** and retain their individual values.
 This also works for previously saved profiles without a database migration.
 Manual VFS edits mark the form **Custom**; choosing **Custom** itself preserves
@@ -122,9 +122,9 @@ status. Details contain no raw backend responses. **Open in Explorer** rechecks
 readiness before opening the path. Enter opens Details; Delete confirms profile
 deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 
-The **Mount** menu and the context menu list the same commands in the same
-order. Unavailable commands are disabled. **Mount** is available for a stopped
-profile when the launch or resume prerequisites are met. **Cancel start** is
+The mount list context menu starts with **Add mount**. Unavailable commands are disabled.
+**Mount** is available for a stopped profile when the launch or resume
+prerequisites are met. **Cancel start** is
 available during startup. **Unmount** and **Mount again** require an active
 owned process. Explorer and directory refresh require mount readiness, and
 directory refresh also requires RC access. Editing and ordinary removal require
@@ -141,7 +141,7 @@ Pending or failed uploads and unknown status appear in the mount details.
 When pending or uncertain writes remain, btClone can unmount and retain the
 cache and recovery record. **Mount again** opens the recovery review in this case.
 **Force stop** is available for every mount process owned by btClone, including
-during status checks, startup and unmount. Use the **Mount** menu, the row menu
+during status checks, startup and unmount. Use the **Mounts** menu, the row menu
 or the notification area. After separate data-loss confirmation, btClone stops
 that launch through Windows without waiting for the local rclone interface or
 the application worker. Profiles appear before the login automount batch starts
@@ -152,10 +152,7 @@ check is in progress.
 After the last clean unmount, btClone validates rclone's final configuration
 and updates the visible remote list before another action continues. This
 includes saved OAuth token changes; the same remote stays selected and Details
-uses the current revision. If validation finds a changed source/protection mode,
-missing credentials or an unreadable configuration, remote actions remain
-unavailable until configuration recovery/reload succeeds. Previously opened
-editors still require their original revision and cannot overwrite newer changes.
+uses the current observation. A missing source, unavailable credential or unreadable configuration needs attention.
 
 Rclone or Windows can hold cache files after an application closes them.
 **Cache still in use** reports an open handle. **Cache handles could not be
@@ -168,33 +165,25 @@ Mount details show the last measured counters after a stop. A successful stop
 can leave writes waiting for recovery. Errors from earlier attempts can remain
 in the failed count after a retry succeeds or a file is deleted during upload.
 The count alone requires no user action. Metadata forgetting
-still requires a verified clear write-back status. Reviewed resume checks the
-entire retained cache before restarting rclone.
+still requires a verified clear write-back status. Rclone reads retained data when the mount starts.
 
 **Force stop** terminates the owned mount process and can lose open or unuploaded
 writes. It preserves all cache files and marks the launch uncertain. The profile
 and retained run stay available for recovery.
 Select the preserved profile and choose **Mount** to resume after an interruption.
-btClone reloads the original configuration and asks you to review its current
-remote and cloud location. Accept only if those still match the interrupted
-operation. Retained cached writes may upload again and overwrite cloud changes;
-an interrupted write may be incomplete. Cancelling preserves the blocked profile.
-The original mountpoint must be free, including the previous letter for automatic
-drive selection. The exact retained cache must exist and pass both the exclusive
-manager reservation and native open-handle checks. Missing, occupied or uncertain
-locations remain blocked. **Cancel start** can interrupt the check. A cancelled
-or failed check retains the original target, cache and launch record. A verified
-normal stop clears the record.
+BtClone starts rclone with the selected configuration and the existing VFS cache.
+This also applies to **Remount** and enabled login automount. The drive letter or
+folder and cache are reserved for the owned process. Rclone decides how to upload
+pending writes, which can overwrite changes at the storage location.
 
-Select an unmounted profile and choose **Delete cache** from the **Mount** menu
-or the row's context menu. Confirming permanently deletes all known local cache
+Select an unmounted profile and choose **Delete cache** in its context menu. Confirming permanently deletes all known local cache
 files for the profile, including unuploaded changes. After successful deletion,
 choose **Mount** to start the same profile with an empty cache. If a file is
 locked, close the application using it and retry **Delete cache**. Cloud data
 is preserved.
 
-If recovery is impossible, select the inactive profile and choose **Mount >
-Resolve problem > Force remove profile**. The warning names the profile and
+If recovery is impossible, select the inactive profile and choose **Resolve problem** in
+its context menu, then **Force remove profile** in the dialog. The warning names the profile and
 explains that unuploaded changes will be lost. Confirming permanently deletes
 the profile's local cache files, including known previous locations, and
 removes the profile and its recovery record. Cloud data is preserved. If
@@ -209,15 +198,14 @@ tokens or executable fingerprints. A supported rclone update can be revalidated
 and used with the existing profile and retained cache. A version/path/hash change
 alone is no reason to reject recovery or ask you to rebuild a profile.
 
-Older schema-v1/v2 launch records use the same confirmed recovery action. Their
+Older schema-v1/v2 launch records use the same launch path. Their
 profile, target and cache are preserved; missing optional cache observations are
 learned from rclone on resume. No manual database edits or missing-history
 recovery procedure is required.
 
 Where actual inner cache paths were observed, they must still refer to the
 retained directories. A different namespace with zero counters cannot establish
-that older writes completed. Affected manager renames remain blocked until clean
-recovery. Actual missing/unreadable cache data, upload errors and unknown handle
+that older writes completed. Actual missing/unreadable cache data, upload errors and unknown handle
 state still need attention. No cache is deleted or moved as a shortcut. Previously
 orphaned files whose marker was already cleared by the older bug require separate
 investigation; missing payload cannot be reconstructed from a database record.

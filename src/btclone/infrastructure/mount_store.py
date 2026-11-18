@@ -26,7 +26,8 @@ def decode(value: str) -> MountProfile:
             raise ValueError
         raw = json.loads(value)
         settings = raw.pop("vfs")
-        settings["cache_mode"] = CacheMode(settings["cache_mode"])
+        if settings.get("cache_mode") is not None:
+            settings["cache_mode"] = CacheMode(settings["cache_mode"])
         raw["mode"] = MountMode(raw["mode"])
         return MountProfile(**raw, vfs=VfsSettings(**settings))
     except (ValueError, TypeError, KeyError, AttributeError, OperationError) as exc:
@@ -236,10 +237,15 @@ class MountStore:
             if previous is not None and previous[2] == _REMOVING:
                 raise OperationError(Issue.MOUNT_CACHE_REMOVAL)
             if previous is not None or recover:
-                if not recover or previous != (target, cache, _RETAINED):
+                if (
+                    not recover
+                    or previous is None
+                    or previous[1:] != (cache, _RETAINED)
+                ):
                     raise OperationError(Issue.MOUNT_RECOVERY)
-                # Recovery keeps the original durable intent through preflight,
-                # failed launches and another crash. Only a clean stop clears it.
+                connection.execute(
+                    "UPDATE runs SET target=? WHERE id=?", (target, identity)
+                )
             else:
                 connection.execute(
                     "INSERT INTO runs VALUES (?,?,?,?)",

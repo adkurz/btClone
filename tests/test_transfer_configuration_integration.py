@@ -1,17 +1,15 @@
 """Real same-mode configuration updates between review and confirmed execution."""
 
 import pytest
+from remote_servers import oauth_token as token
 from test_crypt_remotes_integration import ready
-from test_live_configuration import token
 from test_transfers_integration import wait
 
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import (
     ConfigProtectionMode,
     ConfigSourceMode,
-    ConfigState,
 )
-from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.infrastructure.config_runtime import command
 
@@ -64,26 +62,11 @@ def test_real_config_updates_before_confirmed_start(
             renewed = token(refresh_token="different-grant-canary")
         args = ("config", "update", "disk", "token", renewed)
     command(config.context(before), args, config.cancel)
-    if change == "grant":
-        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-            service.execute(reviewed.run_id, confirmed=True)
-        assert service.review is None and not service.active() and not dst.exists()
-        assert service.take_configuration_view().state == ConfigState.CHANGED
-        assert len(service.history()) == 1
-        result = service.poll()
-        assert result.state == TransferState.INTERRUPTED
-        assert (
-            result.preview
-            and result.exit_code == 0
-            and result.issue == Issue.TRANSFER_REVIEW
-        )
-        assert not result.diagnostics
-    else:
-        service.execute(reviewed.run_id, confirmed=True)
-        result = wait(service)
-        assert result.state == TransferState.SUCCEEDED and result.exit_code == 0
-        assert (dst / "content.txt").read_bytes() == payload
-        assert (src / "content.txt").read_bytes() == payload
-        assert config.repository.active().config_id == binding.config_id
-        assert config.repository.active().observation.protection == mode
-        assert config.repository.active().observation != before.observation
+    service.execute(reviewed.run_id, confirmed=True)
+    result = wait(service)
+    assert result.state == TransferState.SUCCEEDED and result.exit_code == 0
+    assert (dst / "content.txt").read_bytes() == payload
+    assert (src / "content.txt").read_bytes() == payload
+    assert config.repository.active().config_id == binding.config_id
+    assert config.repository.active().observation.protection == mode
+    assert config.repository.active().observation != before.observation

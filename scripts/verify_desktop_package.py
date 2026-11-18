@@ -22,7 +22,7 @@ from btclone.application.mounts import MountService
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Language
-from btclone.domain.mounts import MountProfile, VfsSettings
+from btclone.domain.mounts import CacheMode, MountProfile, VfsSettings
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -158,7 +158,12 @@ def verify(package: Path) -> Path:
                 "packaged login",
                 str(backend),
                 "auto",
-                vfs=VfsSettings(write_back_s=1, buffer_mib=4, min_free_mib=16),
+                vfs=VfsSettings(
+                    cache_mode=CacheMode.WRITES,
+                    write_back_s=1,
+                    buffer_mib=4,
+                    min_free_mib=16,
+                ),
                 automount=True,
             )
             mounts.save(profile)

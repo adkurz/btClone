@@ -63,8 +63,7 @@ class TransferRecovery:
     def available(self) -> bool:
         ui = self.controller
         owner = ui.owner
-        # Explicit refresh can queue behind background status work. Recovery
-        # must not depend on selection or configuration readiness.
+        # Recovery must not depend on selection or configuration readiness.
         return (
             not owner.closing
             and not ui.service.active()
@@ -84,15 +83,30 @@ class TransferRecovery:
             else ""
         )
 
-    def refresh(self) -> None:
+    def append_context_action(self, menu: wx.Menu) -> None:
+        """Expose the relevant Tools command when transfers lack a prerequisite."""
         ui = self.controller
-        if ui.service.active() or (ui.owner.remotes and ui.owner.remotes.ready):
-            ui.reload()
-        elif not ui.owner.selected or ui.owner.selected.state != State.READY:
-            if self.available():
-                ui.owner.open_installations()
-        else:
-            self.check()
+        owner = ui.owner
+        configuration = owner.configuration
+        if configuration is None:
+            return
+        ready = configuration.rclone_ready()
+        if ready and owner.remotes and owner.remotes.ready:
+            return
+        frame = owner.frame
+        key = "configuration" if ready else "installations"
+        command = frame.GetMenuBar().FindItemById(frame.actions[key])
+        menu.AppendSeparator()
+        item = menu.Append(wx.ID_ANY, command.GetItemLabel())
+        item.Enable(command.IsEnabled() and not owner.closing)
+        # Open after the context menu has returned focus to the profile list.
+        menu.Bind(
+            wx.EVT_MENU,
+            lambda event: wx.CallAfter(
+                configuration.operations.open_recovery, ui.view.table
+            ),
+            id=item.GetId(),
+        )
 
     def check(self) -> None:
         ui = self.controller
@@ -127,11 +141,38 @@ class TransferRecovery:
             ui.owner.frame,
             ui._("Transfer help"),
             ui._(
-                "Add or edit a profile from the Transfer menu. Review and start creates a fresh dry-run with a cancellable progress dialog, then opens the review automatically. Manual starts require explicit confirmation; previews expire after five minutes. Cancelling the preview or review never starts a transfer. Choose Review and start again for a fresh attempt. Copy can overwrite, move removes source files and one-way sync can delete destination-only files. New profiles start with defaults read from the selected rclone installation; saved profiles keep their values. 0 blocks sync deletions and -1 allows unlimited deletions. Changes completed before cancellation remain. Configuration problems trigger an automatic check when this page is active. If the problem remains, use the Configuration or Installations button next to the status. F5 / Ctrl+R refresh measured state and retry an unavailable configuration. Enter opens details; Delete removes only the selected profile after confirmation. Shift+F10 / Menu key opens row actions. For manual starts, running mounts require an additional Yes/No confirmation; No is the default. Parallel access can conflict with pending uploads or open files and delay visible changes.\n\nTransfer > Schedule provides interval, daily, login and successful-transfer triggers. Run transfers automatically without confirmation authorizes the saved copy, move or one-way sync profile, including overwrites, removal from the source and deletion of extra destination files. It also permits execution while mounts run. Fresh previews and safety checks run in the background; profile filters, backups and deletion limits still apply. Without automatic execution, a successful scheduled preview pauses for Review and start. btClone must stay running, including in the notification area. Errors, interruptions or changed profile, source or remote settings pause the schedule; review the problem and enable it again. Avoid editing the same files through other programs or mounts during a run."
+                "Create a profile with Ctrl+T or File > New > Transfer profile. "
+                "Edit profiles from the list context menu. Run now starts rclone "
+                "with the saved profile and the current configuration. Review and start "
+                "runs a cancellable dry-run and opens the review. Choose Start this transfer "
+                "in the review. Previews expire after five minutes. Cancelling the preview "
+                "or review never starts a transfer. Copy can overwrite files, move removes "
+                "source files, and one-way sync can delete files that exist only at the "
+                "destination. For one-way sync, a deletion limit of 0 blocks deletions "
+                "and -1 allows unlimited deletions. Changes completed before cancellation "
+                "remain.\n\n"
+                "If a configuration check leaves the transfer unavailable, open "
+                "Configuration or Installations from the profile list context menu "
+                "or the Tools menu. Enter opens "
+                "details. Delete removes the selected profile after confirmation. "
+                "Shift+F10 or the Menu key opens row actions."
             )
             + "\n\n"
             + ui._(
-                "Bisync synchronizes changes and deletions in both directions. Source is Path1 and destination is Path2. Initialize / resync Bisync performs a separate one-time baseline rebuild with a choice of winning version, followed by dry-run and review. Later manual and scheduled runs use ordinary Bisync. Missing listings, failures and interruptions never enable resync automatically. The Dry-run report tab contains rclone's sanitized report; directional counts and the one-way Planned changes list are unavailable for Bisync. Dry-run deletions may be apparent when a skipped copy would have created the file. Empty Bisync options preserve rclone defaults, including its deletion percentage, conflict handling and recovery policy. Force, recovery and conflict overrides are available in the profile. Optional version backups can be selected separately for each side. Private per-profile comparison state survives restart and profile deletion; changed paths or filters require a new baseline. After cancellation, rclone may retain a lock; verify that no job is running before using a deliberate lock-expiry override. Automatic schedules also authorize Bisync changes on both sides and pause on errors."
+                "Choose Schedule in the profile's context menu to run it at an interval, daily, at "
+                "Windows sign-in or after a successful transfer. Run transfers "
+                "automatically without confirmation starts the scheduled transfer directly "
+                "with the current configuration. Profile filters, backups and deletion "
+                "limits apply. With that option off, the schedule runs a dry-run. Inspect "
+                "its report in Transfer history. btClone must stay running, including in "
+                "the notification area. Failed or interrupted runs can pause the schedule. "
+                "Review the result before enabling it again. Transfers can run alongside "
+                "mounts. Parallel access can conflict with open files or pending uploads, "
+                "and changes may appear in the mount with a delay."
+            )
+            + "\n\n"
+            + ui._(
+                "Bisync synchronizes changes and deletions in both directions. Source is Path1 and destination is Path2. Initialize / resync Bisync starts a one-time baseline rebuild with your choice of winning version. Later manual and scheduled runs use ordinary Bisync. Missing listings, failures and interruptions never enable resync automatically. The Dry-run report tab contains rclone's sanitized report; directional counts and the one-way Planned changes list are unavailable for Bisync. Dry-run deletions may be apparent when a skipped copy would have created the file. Empty Bisync options preserve rclone defaults, including its deletion percentage, conflict handling and recovery policy. Force, recovery and conflict overrides are available in the profile. Optional version backups can be selected separately for each side. Private per-profile comparison state survives restart and profile deletion; changed paths or filters require a new baseline. After cancellation, rclone may retain a lock; verify that no job is running before using a deliberate lock-expiry override. Automatic schedules also authorize Bisync changes on both sides and pause on errors."
             )
             + "\n\n"
             + ui._(

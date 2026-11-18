@@ -50,6 +50,13 @@ def location_context(source: ConfigSourceMode) -> tuple[tuple[str, str], ...]:
 
 def operation_environment(context: tuple[tuple[str, str], ...]) -> dict[str, str]:
     environment = config_environment()
+    # Configured external SSH clients can be command names. OpenSSH also needs
+    # ProgramData for initialization, even with ssh -F.
+    for key in ("PATH", "PROGRAMDATA"):
+        if (value := os.environ.get(key)) is not None:
+            environment[key] = value
+    # A configuration directory cannot shadow tools found on PATH.
+    environment["NoDefaultCurrentDirectoryInExePath"] = "1"
     if context:
         for key in (
             "USERPROFILE",

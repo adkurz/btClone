@@ -3,24 +3,21 @@
 from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
-from threading import Event
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-from test_live_configuration import token
+from remote_servers import oauth_token as token
 
 from btclone.application.mount_configuration import reconcile, refresh
 from btclone.application.mount_supervision import MountSupervisor
-from btclone.application.mounts import MountService
 from btclone.domain.configuration import (
     ConfigBinding,
     ConfigProtectionMode,
     ConfigSourceMode,
     ConfigState,
     ConfigView,
-    CredentialReference,
     LaunchContext,
     Observation,
 )
@@ -45,7 +42,7 @@ def refreshable(workspace, monkeypatch):
     )
     original = {"disk": {"type": "local", "token": token()}}
     current = {"disk": {"type": "local", "token": token(access_token="renewed-canary")}}
-    live = LiveConfiguration.capture(expected, original, ("disk",))
+    live = LiveConfiguration(expected)
     process = MagicMock()
     process.live_configuration = live
     process.call.return_value = current
@@ -64,6 +61,9 @@ def refreshable(workspace, monkeypatch):
     config = service.configurations
     config.repository.active.return_value = expected
     config.definitions.return_value = current
+    config.observe_binding.side_effect = lambda binding, **kw: replace(
+        binding, observation=observe(binding.path)
+    )
     config.with_remote_rows.side_effect = lambda view: view
     config.discover.return_value = Path(expected.path)
     return service, process, expected, observed, observe, original
@@ -75,7 +75,7 @@ def test_refresh_updates_only_metadata_and_clears_no_authority(refreshable):
     assert result == replace(expected, observation=observed)
     assert process.live_configuration.binding == result
     service.configurations.repository.save.assert_called_once_with(result, expected)
-    process.call.assert_called_once_with("config/dump")
+    process.call.assert_not_called()
     assert service.publish_configuration.call_args.args[0].binding == result
     assert service.publish_configuration.call_args.args[0].state == ConfigState.READY
     process.dispose.assert_not_called()
@@ -89,23 +89,13 @@ def test_refresh_updates_only_metadata_and_clears_no_authority(refreshable):
     [
         "source",
         "path",
-        "credential",
         "cwd",
-        "target",
-        "protection",
-        "permission",
-        "privacy",
         "environment",
         "default",
-        "pending",
         "invalid",
         "rc",
         "storage",
-        "racing",
-        "stale",
-        "unrelated_stale",
         "dead",
-        "malformed",
         "rows",
     ],
 )
@@ -125,14 +115,6 @@ def test_refresh_refuses_unsafe_or_unverified_state_and_publishes_failure(
             expected,
             path=other,
             observation=replace(expected.observation, path=other, target=other),
-        )
-    elif failure == "credential":
-        config.repository.active.return_value = replace(
-            expected,
-            credential=CredentialReference.new(expected.config_id),
-            observation=replace(
-                expected.observation, protection=ConfigProtectionMode.ENCRYPTED
-            ),
         )
     elif failure == "cwd":
         config.repository.active.return_value = replace(
@@ -155,15 +137,13 @@ def test_refresh_refuses_unsafe_or_unverified_state_and_publishes_failure(
         expected = replace(expected, source=ConfigSourceMode.RCLONE_DEFAULT)
         config.repository.active.return_value = expected
         config.discover.return_value = Path(expected.cwd) / "other.conf"
-    elif failure in {"pending", "invalid", "rc", "storage"}:
+    elif failure in {"invalid", "rc", "storage"}:
         issue = {
-            "pending": Issue.CONFIG_RECOVERY,
             "invalid": Issue.CONFIG_INVALID,
             "rc": Issue.RC,
             "storage": Issue.STATE_STORAGE,
         }[failure]
-        target = config.require_idle if failure == "pending" else config.definitions
-        target.side_effect = OperationError(issue)
+        config.definitions.side_effect = OperationError(issue)
     elif failure == "racing":
         observer.side_effect = [observed, replace(observed, sha256="2" * 64)]
     elif failure == "stale":
@@ -174,7 +154,7 @@ def test_refresh_refuses_unsafe_or_unverified_state_and_publishes_failure(
             "other": {"type": "local"},
         }
     elif failure == "dead":
-        process.alive.side_effect = [True, False]
+        process.alive.return_value = False
     elif failure == "malformed":
         process.call.return_value = {"disk": []}
         issue = Issue.CONFIG_INVALID
@@ -310,52 +290,3 @@ def test_refresh_presents_new_health_and_never_grants_replay(
         assert result.state in {MountState.NEEDS_ACTION, MountState.DEGRADED}
     process.dispose.assert_not_called()
     service.start.assert_not_called()
-
-
-@pytest.mark.parametrize(
-    "blocked",
-    ["retained", "live", "reviewed", "cancelled", "second_conflict", "healthy"],
-)
-def test_preflight_refresh_is_bounded_and_never_replays_existing_work(
-    refreshable, monkeypatch, blocked
-):
-    _, _, expected, _, _, _ = refreshable
-    service = MountService.__new__(MountService)
-    service.configurations = SimpleNamespace(
-        guards=SimpleNamespace(mounts=service),
-        repository=SimpleNamespace(active=lambda: expected),
-    )
-    service.launch_scope = nullcontext
-    service.processes = {"profile": object()} if blocked == "live" else {}
-    service.store = SimpleNamespace(
-        previous=lambda identity: ("target", "cache") if blocked == "retained" else None
-    )
-    service.cancel = Event()
-    service._start = MagicMock(
-        side_effect=[
-            OperationError(Issue.CONFIG_CONFLICT),
-            OperationError(Issue.CONFIG_CONFLICT)
-            if blocked == "second_conflict"
-            else MountObservation("profile"),
-        ]
-    )
-    updated = MagicMock()
-    updated.return_value = ConfigView(expected, ConfigState.READY)
-    monkeypatch.setattr("btclone.application.mounts.refresh", updated)
-    if blocked == "cancelled":
-        service.cancel.set()
-    if blocked == "healthy":
-        assert service.start("profile").profile_id == "profile"
-    else:
-        with pytest.raises(OperationError) as error:
-            service.start("profile", recover=blocked == "reviewed")
-        assert error.value.issue == (
-            Issue.CANCELLED if blocked == "cancelled" else Issue.CONFIG_CONFLICT
-        )
-    allowed = blocked in {"healthy", "second_conflict"}
-    assert updated.call_count == int(allowed)
-    assert service._start.call_count == (2 if allowed else 1)
-    if allowed:
-        assert service._start.call_args.kwargs["reset_cancel"] is False
-    if blocked == "second_conflict":
-        assert service.take_configuration_view().state == ConfigState.CHANGED

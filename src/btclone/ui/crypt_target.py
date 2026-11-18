@@ -25,20 +25,22 @@ class CryptTarget(wx.Panel):
                 if self.preserve
                 else _("Choose an existing remote"),
                 *self.names,
+                _("Local path"),
             ],
         )
-        name, separator, path = self.initial.partition(":")
+        name, _separator, path = self.initial.partition(":")
+        self.initial_path = path if name in self.names else self.initial
         self.remote.SetSelection(
             self.names.index(name) + 1 if name in self.names else 0
         )
         layout.Add(self.remote, 0, wx.EXPAND | wx.ALL, 8)
         layout.Add(
-            wx.StaticText(self, label=_("&Directory within the underlying remote")),
+            wx.StaticText(self, label=_("&Path for the underlying storage")),
             0,
             wx.ALL,
             8,
         )
-        self.path = wx.TextCtrl(self, value=path)
+        self.path = wx.TextCtrl(self, value=self.initial_path)
         layout.Add(self.path, 0, wx.EXPAND | wx.ALL, 8)
         notice = wx.StaticText(
             self,
@@ -53,10 +55,14 @@ class CryptTarget(wx.Panel):
     def value(self) -> str:
         selected = self.remote.GetSelection()
         if selected <= 0:
-            if self.preserve and self.path.GetValue() == self.initial.partition(":")[2]:
+            if self.preserve and self.path.GetValue() == self.initial_path:
                 return self.initial
             raise OperationError(Issue.REMOTE_INPUT)
         path = self.path.GetValue()
         if len(path) > 32768 or any(ord(c) < 32 for c in path):
             raise OperationError(Issue.REMOTE_INPUT)
+        if selected == len(self.names) + 1:
+            if not path:
+                raise OperationError(Issue.REMOTE_INPUT)
+            return path
         return self.names[selected - 1] + ":" + path

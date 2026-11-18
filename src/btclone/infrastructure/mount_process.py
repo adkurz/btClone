@@ -173,20 +173,6 @@ class MountProcess:
                 str(self.auth),
                 "--log-level",
                 "NOTICE",
-                "--contimeout",
-                "5s",
-                "--timeout",
-                "3m",
-                "--retries",
-                "1",
-                "--low-level-retries",
-                "1",
-                "--file-perms",
-                "0600",
-                "--dir-perms",
-                "0700",
-                "--vfs-handle-caching",
-                "0s",
             ]
             self._launch(arguments)
         self.client = httpx.Client(
@@ -296,11 +282,11 @@ class MountProcess:
         if core is None:
             core = self.call("core/stats")
         vfs = self.profile.vfs
-        cached = vfs.cache_mode != CacheMode.OFF
+        cached = vfs.cache_mode not in {None, CacheMode.OFF}
         writes = write_status(stats, core, cached)
         buffered = (
             vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
-            and vfs.write_back_s > 0
+            and vfs.write_back_s != 0
         )
         errors = count(core.get("errors"))
         if errors == 0:

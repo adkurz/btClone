@@ -1,7 +1,9 @@
 """Actual wx labels, worker delivery and focus in English; no NVDA claim."""
 
 import threading
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import win32con
@@ -20,7 +22,7 @@ from btclone.domain.configuration import (
 )
 from btclone.domain.models import Assessment, Issue, Language, OperationError, State
 from btclone.infrastructure.activity import activity_logger
-from btclone.infrastructure.config_files import write_private
+from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
@@ -369,7 +371,14 @@ def test_startup_opens_configuration_only_without_an_active_binding(
 
         assert owner.selected.state == State.READY
         assert not owner.view.IsShown()
-        assert service.repository.active() == original
+        active = service.repository.active()
+        if changed:
+            assert replace(active, observation=original.observation) == original
+            assert active.observation.sha256 == digest(changed_bytes)
+            assert active.observation.target == original.observation.target
+            assert active.observation.protection == original.observation.protection
+        else:
+            assert active == original
         assert config.view.IsShown() is (original is None)
         if original is None:
             assert_status_row("No active configuration")
@@ -377,7 +386,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
             assert config.view.buttons["source"].IsEnabled()
             config.view.Close()
             owner.open_installations()
-            owner.refresh()
+            click(owner.view.buttons["refresh"])
             pump(app, lambda: not owner.busy)
             assert owner.view.IsShown() and not config.view.IsShown()
         else:
@@ -385,8 +394,8 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 "ready": ConfigState.READY,
                 "empty": ConfigState.READY,
                 "missing": ConfigState.MISSING,
-                "changed_plaintext": ConfigState.CHANGED,
-                "changed_encrypted": ConfigState.CHANGED,
+                "changed_plaintext": ConfigState.READY,
+                "changed_encrypted": ConfigState.READY,
                 "reload_error": ConfigState.MISSING,
             }[setup]
             assert config.current.state == expected
@@ -397,29 +406,31 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 assert table.GetFocusedItem() == table.GetFirstSelected() == 0
                 assert frame.remotes.selected().name == "local"
                 assert focused_rows[-1] == "local"
+                reload_config = Mock(wraps=service.reload)
+                monkeypatch.setattr(service, "reload", reload_config)
+                with keyboard_modifiers():
+                    post_key(table, win32con.VK_F5)
+                    pump(app, lambda: reload_config.called and not owner.busy)
+                reload_config.assert_called_once_with()
+                config.open()
+                app.Yield()
+                reload_button = config.view.buttons["reload"]
+                reload_button.SetFocus()
+                reload_config.reset_mock()
+                with keyboard_modifiers((win32con.VK_CONTROL,)):
+                    post_key(reload_button, ord("R"))
+                    pump(app, lambda: reload_config.called and not owner.busy)
+                reload_config.assert_called_once_with()
+                config.view.Close()
             elif setup == "empty":
                 assert table.GetItemCount() == 0
             elif changed:
-                # Screen readers need the reason in the focused native item.
-                row = "Configuration changed. Open Configuration."
-                assert_status_row(row)
-                assert focused_rows[-1] == row
-                assert config.current.revision_changed
-                assert "Reload" in frame.remotes.status.text
-                click(frame.remotes.configuration_action)
-                assert config.view.IsShown()
-                click(config.view.buttons["reload"])
-                pump(app, lambda: not owner.busy, timeout=30)
-                assert config.current.state == ConfigState.READY
-                assert config.current.binding.config_id == original.config_id
-                assert config.current.binding.observation.protection == mode
-                assert config.current.binding.credential == original.credential
+                assert config.current.binding == active
                 assert {remote.name for remote in frame.remotes.rows} == {
                     "unrelated",
                     "new-local",
                 }
                 assert Path(original.path).read_bytes() == changed_bytes
-                config.view.Close()
             else:
                 assert_status_row("Could not load remotes.")
                 assert focused_rows[-1] == "Could not load remotes."
@@ -465,9 +476,7 @@ def test_native_configuration_worker_labels_focus_and_localization(
             children[children.index(config.view.active_path) - 1], wx.StaticText
         )
         source = root / "native config ü.conf"
-        write_private(
-            source, b"[local]\ntype = local\nsecret = never-show-option-values\n"
-        )
+        write_private(source, b"[local]\ntype=local\nsecret=never-show-option-values\n")
         config.view.active_path.SetFocus()
         assert wx.Window.FindFocus() == config.view.active_path
         focus = config.view.active_path
@@ -498,14 +507,19 @@ def test_native_configuration_worker_labels_focus_and_localization(
             lambda caption: confirmations.append(caption) or False,
         )
         binding = service.repository.active()
+        backups = service.repository.backups()
         definitions = service.definitions(service.verified_active())
         config.operations.save()
         pump(app, lambda: not controller.busy)
         assert not confirmations and errors == []
-        assert service.repository.active().config_id == binding.config_id
-        assert service.repository.active().path == str(source)
+        rewritten = service.repository.active()
+        assert replace(rewritten, observation=binding.observation) == binding
+        assert rewritten.observation.sha256 != binding.observation.sha256
+        assert rewritten.observation.sha256 == digest(source.read_bytes())
+        assert rewritten.observation.protection == binding.observation.protection
+        assert config.current.binding == rewritten
         assert service.definitions(service.verified_active()) == definitions
-        assert service.repository.backups() and not service.repository.pending()
+        assert service.repository.backups() == backups
         assert wx.Window.FindFocus() == focus
 
         def inspect_details(dialog):

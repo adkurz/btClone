@@ -202,11 +202,11 @@ def test_default_transfer_delegates_tuning_to_rclone(kind, preview):
         "--filter",
     ):
         assert flag not in args
-    # Report safety is independent of user tuning: no automatic job replay.
-    if kind == TransferKind.BISYNC:
-        assert "--retries" not in args and "--combined" not in args
-    else:
+    if preview and kind != TransferKind.BISYNC:
         assert args[args.index("--retries") + 1] == "1"
+        assert "--combined" in args
+    else:
+        assert "--retries" not in args and "--combined" not in args
 
 
 @pytest.mark.parametrize(
@@ -419,9 +419,9 @@ def test_streams_discard_secret_diagnostics_and_bound_lines():
         ("preview", TransferState.REVIEW),
         ("failure", TransferState.FAILED),
         ("cancel", TransferState.CANCELLED),
-        ("timeout", TransferState.FAILED),
-        ("reports", TransferState.FAILED),
-        ("counters", TransferState.FAILED),
+        ("long_runtime", TransferState.SUCCEEDED),
+        ("reports", TransferState.SUCCEEDED),
+        ("counters", TransferState.SUCCEEDED),
     ],
 )
 def test_process_observed_terminal_states(case, expected):
@@ -434,7 +434,7 @@ def test_process_observed_terminal_states(case, expected):
         process.request_cancel()
         assert process.run.state == TransferState.CANCELLING
         process.process.poll.return_value = 0
-    if case == "timeout":
+    if case == "long_runtime":
         process.started -= 86401
     if case == "reports":
         process.run = replace(process.run, report_errors=1)
@@ -463,7 +463,6 @@ def test_process_running_and_start_failure_ownership(monkeypatch):
 
     monkeypatch.setattr(transfer_process, "verified_executable", executable)
     monkeypatch.setattr(transfer_process, "config_arguments", lambda *a, **k: ())
-    monkeypatch.setattr(transfer_process, "observe", lambda path: "observed")
     monkeypatch.setattr(transfer_process, "operation_environment", lambda c: {})
     monkeypatch.setattr(transfer_process, "PreviewCatalog", MagicMock())
     monkeypatch.setattr(transfer_process.subprocess, "Popen", lambda *a, **k: child)
@@ -515,7 +514,6 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         context=SimpleNamespace(), local_roots=(), protected_config_dirs=()
     )
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
-    monkeypatch.setattr("btclone.application.transfers.revalidate", lambda *a: prepared)
     p = profile()
     service.save(p)
     assert config.remote_referenced(p.config_id, "unrelated") is False

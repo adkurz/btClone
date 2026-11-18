@@ -1,4 +1,4 @@
-"""Native remote actions retain availability, dispatch and menu parity."""
+"""Native remote actions retain availability, dispatch and keyboard access."""
 
 from pprint import pformat
 from types import SimpleNamespace
@@ -38,11 +38,12 @@ def app():
         ("writable", "alias"),
         ("read_only", "sftp"),
         ("unavailable", "sftp"),
+        ("no_rclone", "sftp"),
         ("busy", "sftp"),
         ("closing", "sftp"),
     ],
 )
-def test_remote_menu_actions_and_context_parity(
+def test_remote_context_actions_and_keyboard_mouse_parity(
     app, monkeypatch, language, state, backend
 ):
     frame = MainFrame(Translation(language), language)
@@ -51,9 +52,10 @@ def test_remote_menu_actions_and_context_parity(
         _=frame.translation.gettext,
         busy=state == "busy",
         closing=state == "closing",
+        configuration=SimpleNamespace(rclone_ready=lambda: state != "no_rclone"),
     )
     controller = RemoteController(owner, SimpleNamespace())
-    controller.ready = state != "unavailable"
+    controller.ready = state not in {"unavailable", "no_rclone"}
     controller.writable = state != "read_only"
     config_id = str(uuid4())
     frame.remotes.render(
@@ -83,13 +85,13 @@ def test_remote_menu_actions_and_context_parity(
     enabled = [
         (state == "writable" and (key != "remote_trust" or backend != "local"))
         or (state == "read_only" and key in read_only_actions)
+        or (state == "unavailable" and key == "remote_refresh")
         for key in expected_actions
     ]
-    main_menu = frame.GetMenuBar().GetMenu(1)
     captured = []
     invoked = []
     controller.handlers = {
-        key: lambda event, key=key: invoked.append(key) for key in frame.remote_captions
+        key: lambda event, key=key: invoked.append(key) for key in controller.captions
     }
 
     def capture(menu):
@@ -104,20 +106,7 @@ def test_remote_menu_actions_and_context_parity(
     frame.Show()
     app.Yield()
     try:
-        assert [item.GetId() for item in main_menu.GetMenuItems()] == [
-            frame.actions[key] for key in expected_actions
-        ]
-        expected = [item.GetItemLabel() for item in main_menu.GetMenuItems()]
-        assert all(expected)
-        for action, accelerator in (
-            ("remote_create", "Ctrl+N"),
-            ("remote_edit", "Ctrl+E"),
-            ("remote_rename", "F2"),
-        ):
-            item = main_menu.FindItemById(frame.actions[action])
-            assert item.GetItemLabel().partition("\t")[2] == accelerator
-        assert [item.IsEnabled() for item in main_menu.GetMenuItems()] == enabled
-        assert frame.remote_captions["remote_delete"] == frame.mount_captions["delete"]
+        expected = [controller.captions[key] for key in expected_actions]
         controller.context(wx.ContextMenuEvent())
         rectangle = frame.remotes.table.GetItemRect(0)
         position = frame.remotes.table.ClientToScreen(
@@ -129,7 +118,7 @@ def test_remote_menu_actions_and_context_parity(
             for key, label, active in zip(
                 expected_actions, expected, enabled, strict=True
             )
-            if key != "remote_trust" or backend == "sftp"
+            if key != "remote_trust" or backend in {"sftp", "alias"}
         ]
         assert captured == [context_items, context_items]
         assert (
@@ -137,7 +126,7 @@ def test_remote_menu_actions_and_context_parity(
             == [
                 key
                 for key, active in zip(expected_actions, enabled, strict=True)
-                if active and (key != "remote_trust" or backend == "sftp")
+                if active and (key != "remote_trust" or backend in {"sftp", "alias"})
             ]
             * 2
         )
@@ -148,14 +137,11 @@ def test_remote_menu_actions_and_context_parity(
         assert frame.remotes.selected() is None
         empty_items = [(expected[0], enabled[0]), (expected[-1], enabled[-1])]
         assert captured[-1] == empty_items
-        assert invoked == (
-            ["remote_create", "remote_refresh"]
-            if state == "writable"
-            else ["remote_refresh"]
-            if state == "read_only"
-            else []
-        )
-        assert main_menu.FindItemById(frame.actions["remote_create"]) is not None
+        assert invoked == [
+            key
+            for key, active in zip(expected_actions, enabled, strict=True)
+            if active and key in {"remote_create", "remote_refresh"}
+        ]
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == captured[-2]
         assert frame.remotes.selected() is None
@@ -175,11 +161,13 @@ def test_remote_menu_actions_and_context_parity(
 )
 def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, state):
     frame = MainFrame(Translation(language), language)
+    submitted = []
     owner = SimpleNamespace(
         frame=frame,
         _=frame.translation.gettext,
         busy=state == "busy",
         closing=state == "closing",
+        submit=lambda *args, **kwargs: submitted.append(args),
     )
     controller = RemoteController(owner, SimpleNamespace())
     controller.ready = state != "unavailable"
@@ -191,7 +179,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         frame.remotes.table.Select(0)
     controller.enable()
     dialogs = []
-    reviews = []
     show_modal = wx.TextEntryDialog.ShowModal
 
     def cancel(dialog):
@@ -202,11 +189,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         return show_modal(dialog)
 
     monkeypatch.setattr(wx.TextEntryDialog, "ShowModal", cancel)
-    monkeypatch.setattr(
-        controller.workflows.advanced,
-        "review_change",
-        lambda *args: reviews.append(args),
-    )
     frame.Show()
     frame.Raise()
     app.Yield()
@@ -227,7 +209,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
             if state == "writable"
             else []
         )
-        assert not reviews, "Cancelling F2 rename must not start dependency review"
+        assert not submitted, "Cancelling F2 rename must not submit a config operation"
         if state == "writable":
             # Finish native destruction/focus restoration before system input.
             app.Yield()
@@ -250,13 +232,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
                 except AssertionError as exc:
                     raise AssertionError(pformat(focus_state(focus))) from exc
             assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
-            assert not reviews
-        elif state != "editor":
-            # Direct menu/accelerator dispatch must retain the same action guards.
-            frame.ProcessEvent(
-                wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["remote_rename"])
-            )
-            assert not dialogs
+            assert not submitted
     finally:
         frame.Destroy()
         app.Yield()
@@ -312,6 +288,65 @@ def test_native_modified_f2_does_not_rename(app, monkeypatch, language, modifier
             for row in observed
         )
         assert not actions
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize(
+    ("key", "modifiers"),
+    [
+        (win32con.VK_F2, ()),
+        (ord("E"), (win32con.VK_CONTROL, win32con.VK_LCONTROL)),
+    ],
+    ids=["f2", "ctrl-e"],
+)
+def test_remote_edit_shortcuts_follow_the_active_tab(app, monkeypatch, key, modifiers):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    owner = SimpleNamespace(
+        frame=frame, _=frame.translation.gettext, busy=False, closing=False
+    )
+    controller = RemoteController(owner, SimpleNamespace())
+    controller.ready = controller.writable = True
+    frame.remotes.render(
+        (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
+    )
+    frame.remotes.table.Select(0)
+    controller.enable()
+    invoked = []
+    monkeypatch.setattr(controller.workflows, "basic", invoked.append)
+    monkeypatch.setitem(
+        controller.handlers, "remote_edit", lambda event: invoked.append("edit")
+    )
+
+    def press(table):
+        released = []
+        wx_key = wx.WXK_F2 if key == win32con.VK_F2 else key
+
+        def on_key_up(event):
+            if event.GetKeyCode() == wx_key:
+                released.append(True)
+            event.Skip()
+
+        table.Bind(wx.EVT_KEY_UP, on_key_up)
+        with keyboard_modifiers(modifiers):
+            post_key(table, key)
+            pump(app, lambda: bool(released))
+
+    frame.Show()
+    try:
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        frame.mounts.table.SetFocus()
+        app.Yield()
+        assert frame.remotes.selected() is not None
+        press(frame.mounts.table)
+        assert not invoked
+
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        frame.remotes.table.SetFocus()
+        app.Yield()
+        press(frame.remotes.table)
+        assert invoked == (["rename"] if key == win32con.VK_F2 else ["edit"])
     finally:
         frame.Destroy()
         app.Yield()

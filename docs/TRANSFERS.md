@@ -3,7 +3,9 @@
 For initialization, two-way deletion/conflict rules, recovery and defaults, see
 the [Bisync safety and usage guide](BISYNC.md).
 
-Open **Transfer profiles** and choose **Add transfer**. Choose Copy, Move or
+Choose **File > New > Transfer profile** (`Ctrl+T`) or open **Add transfer** from
+the list context menu in **Transfer profiles**. Right-click, `Shift+F10` or the Menu key
+opens the context menu, including when the list is empty. Choose Copy, Move,
 One-way sync or Bisync, an absolute local source/destination or an existing named remote,
 and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. In the editor, `/test` and
@@ -21,8 +23,15 @@ reparse points, including dangling links and links inside excluded subdirectorie
 btClone also blocks hardlinks to its own configuration files, backups and work
 files. Hardlinks between ordinary transfer files are supported.
 Local backends reached through a named remote or wrapper must have `copy_links`
-and `links` disabled. The application refuses unsafe settings rather than changing
-your configuration. Correct the directory/settings and prepare a fresh preview.
+and `links` disabled. Correct the directory or settings before launching the job.
+The same checks apply through Alias, Crypt, Chunker, Combine and Union,
+including inline `:local:` paths and connection-string options. Combine checks
+the selected branch, or all branches when the transfer uses its root. When
+rclone filename encoding can change the selected subdirectory, btClone checks
+the entire affected branch. Union checks the effective directory in every
+upstream, including read-only, no-create and writeback entries. Use an
+unambiguous local directory in the upstream definition if filename encoding
+can reinterpret its root.
 Inspection is read-only and limited to 250,000 entries, 4,096 pending directories,
 256 directory levels and a 30-second budget checked between metadata operations.
 If a tree cannot be checked within those bounds, choose smaller directory trees
@@ -31,21 +40,17 @@ before launching rclone. Stop independent writers throughout the operation: thes
 checks do not lock out another program that creates links during a running job.
 
 Move previews include source removals for files already identical at the
-destination. Previewing preserves those files; only an explicitly confirmed
-Move removes the sources. Failed or ambiguous comparison/deletion reports still
-block approval or a successful result. Metadata updates to the filesystem root
-have no relative-path row; reported child-directory updates remain visible.
+destination. The source files are removed during the actual Move. A failed or
+incomplete preview cannot authorize a start from the review. Metadata updates
+to the filesystem root have no relative-path row. Reported child-directory
+updates remain visible.
 
-WinFsp is not required for transfers. Existing mounts may keep running while
-profiles are saved and previews are prepared. After you confirm the transfer
-review, a running mount triggers an additional **Yes/No** warning, with **No**
-as the default. **Yes** permits only this start; **No**, Escape or closing the
-warning starts no transfer. Stopped/retained profiles do not trigger the warning.
-Parallel access can conflict with open files or pending mount uploads;
-overwrites, moves and deletions can lose data, and mount listings may update
-with a delay. Avoid changing the same files through the mount during a transfer.
-The mount and its cache remain untouched. Configuration/source/protection changes
-remain guarded, and a second transfer or new mount cannot start during a transfer.
+WinFsp is not required for transfers. Transfers, previews and profile edits
+can run alongside mounts. Parallel access can conflict with open files or
+pending uploads, and changes may appear in the mount with a delay. Avoid changing
+the same files through the mount during a transfer. btClone runs one transfer at
+a time and coordinates changes to the selected config source and its protection
+with active workloads.
 
 If configuration-dependent actions are disabled, btClone automatically checks
 the configuration when either transfer tab is active, even without a selected
@@ -53,16 +58,12 @@ profile. Related errors during preparation or profile editing also trigger a
 check after the current dialog closes. Checks wait until no transfer or modal
 input is active.
 A worker reads and validates the same selected source; successful readback
-restores Add/Edit/Review and start as applicable. The separate **Check configuration**
-menu action and button have been removed. F5 / Ctrl+R deliberately retries a
-blocked configuration. Automatic recovery tries once per blocked episode, so
-closing an unresolved recovery dialog does not repeatedly reopen it.
-No job starts and no previous review authority is restored. If the source is
-missing, locked, changed to a different location/protection mode or otherwise
-unavailable, Configuration opens with its existing recovery/selection actions.
-If rclone itself is unavailable, Installations opens. Saved profiles and history
-are retained. Review and explicitly accept any source/protection change; the
-manager never silently follows another default configuration.
+restores Add/Edit/Review and start as applicable. Automatic recovery tries once
+per blocked episode. If the source remains unavailable, open **Configuration**
+from the profile list context menu or **Tools** to reload or resolve the
+problem. If rclone is unavailable, choose **Installations** from either menu.
+Saved profiles and history are retained.
+Review and confirm any change to the resolved configuration source.
 
 **OK** closes the editor only after validation and saving succeed. If an error
 appears, dismiss its separate selectable dialog to return to the same editor
@@ -73,8 +74,11 @@ Correct the fields and try **OK** again, or choose **Cancel** to discard the dra
 A failed or cancelled edit preserves the previously saved profile. While saving,
 inputs, OK, Cancel, Escape and window close are temporarily blocked.
 
-Save the profile, select it and choose **Review and start** from the Transfer menu
-or its matching context action. This runs a fresh rclone `--dry-run` and shows a
+Save and select the profile. **Run now** passes the saved options and current
+configuration to rclone immediately. To inspect a dry-run first, use **Review
+and start**.
+
+Save the profile, select it and choose **Review and start** in its context menu. This runs a fresh rclone `--dry-run` and shows a
 native progress dialog with observed comparison counts. The total comparison
 work is unknown, so the indicator is indeterminate. Cancel, Escape and window
 close request cancellation and keep the dialog open until completion is observed.
@@ -82,7 +86,7 @@ After a successful, validated preview the selectable review opens automatically;
 no transfer starts yet. Read the selectable source,
 destination, config file, operation, comparison counts and deletion limit. Start
 requires explicit confirmation; Cancel is the default. A preview expires after
-five minutes or when settings, configuration or executable identity change.
+five minutes. A Start from the review uses the current configuration.
 Cancelling either dialog never starts a transfer. Choosing **Review and start**
 again always creates a fresh preview, including after cancellation or failure.
 
@@ -221,7 +225,7 @@ details. Closing it, refreshing, retrying, deleting a profile or restarting does
 not remove the recorded error. Preparation and process-start failures also retain
 their safe error category. A failed configuration readback cannot consume the
 original completed result or authorize an old preview. Repeated polling does not
-reopen the same run's error dialog. Open **Transfer > Details** to read it again.
+reopen the same run's error dialog. Open **Transfer details** in the profile's context menu to read it again.
 The native read-only text is selectable and remains available after restart.
 The guidance and diagnostic categories are localized. The history records up
 to 12 distinct categories or recognized HTTP error status codes. It stores no
@@ -236,39 +240,19 @@ comparison errors and measured transfer errors still determine the result.
 Use **Cancel transfer** to request cancellation. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
-retrying. **Review and start** always creates a fresh preview; there is no automatic
-job replay: `--retries 1` keeps combined reports free of retry duplicates and
-requires a fresh review before another attempt. Rclone's low-level request
-retries use its defaults. Exit remains blocked until the transfer has stopped; hiding
-to the notification area keeps supervision active.
+retrying. **Run now** starts a new invocation. **Review and start** offers a
+fresh preview. Exit remains blocked until the transfer has stopped. Hiding to
+the notification area keeps supervision active.
 
-Each run has a 24-hour supervisor deadline. A run exceeding that deadline fails
-with its partial-result history preserved and requires a fresh preview. Split
-very large jobs into smaller scopes if necessary. Connection/idle timeouts and
-backlog size use rclone defaults. Required instrumentation (private JSON stats
-and combined reports) and the `DirMove` exclusion for observable per-file move
-reports remain application safety requirements, not editable tuning presets.
+Actual runs use rclone's retry and directory move behavior. The preview uses
+the combined comparison report and a single attempt. Actual status comes from
+rclone's exit code and measured JSON stats. Available status, history and
+context actions are labelled native controls.
 
-After a crash/restart, interrupted runs retain partial metrics and require review.
-They never restart automatically. Removing a profile preserves local/cloud content
-and history. Missing encrypted credentials require recovery in Configuration;
-plaintext profiles do not need a dummy password or Windows credential entry.
-Overlapping/link-based directories and application/configuration storage are
-refused. Crypt/chunker paths reserve their entire backing root for collision
-checks. All menus work with the keyboard, including the focused row's Shift+F10
-or Menu key. See [Scheduling](SCHEDULING.md) for automated transfers.
-
-For WebDAV, the overlap check includes the directory in the configured server
-URL as well as the profile directory. Different credentials, vendor settings,
-schemes or ports on the same host do not make overlapping paths safe. Backups
-must also be separate from both endpoints. Ambiguous URL paths are rejected.
-For backend types whose root mapping is not understood, different definitions
-of the same backend are conservatively unavailable for a direct transfer;
-use separate directories under one base remote for a shared filesystem, or
-explicit separate jobs through a local staging directory for distinct accounts.
-This does not change saved profiles. Server-side aliases, redirects and shared
-exports across different hostnames or backend types remain outside automatic
-collision detection.
+Application and configuration storage retain local path, link and filesystem
+safeguards. Rclone resolves remote backends and decides whether source,
+destination and backup paths overlap. Missing encrypted credentials require
+recovery in Configuration. See [Scheduling](SCHEDULING.md) for automated runs.
 
 Dry-runs do not perform transfer writes. After restart an expired/interrupted
 preview shows **New preview required**, with no uncertain-write warning. Select

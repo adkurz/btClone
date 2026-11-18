@@ -11,6 +11,11 @@ from native_keyboard_helpers import (
     post_key,
 )
 from test_native import app as app
+from test_native import pump
+
+from btclone.domain.models import Language
+from btclone.infrastructure.localization import Translation
+from btclone.ui.frame import MainFrame
 
 
 @pytest.mark.native
@@ -66,5 +71,38 @@ def test_native_check_runs_after_already_posted_keyboard_message(app):
         deadline.Stop()
         if pending is not None:
             pending.Stop()
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("state", ["ready", "disabled", "activity", "shift"])
+def test_ctrl_t_dispatches_only_when_transfer_creation_is_available(app, state):
+    language = Language.ENGLISH
+    frame = MainFrame(Translation(language), language)
+    action = frame.actions["transfer_create"]
+    frame.GetMenuBar().Enable(action, state != "disabled")
+    commands, processed = [], []
+    frame.Bind(wx.EVT_MENU, lambda event: commands.append(event.GetId()), id=action)
+    frame.Show()
+    frame.Raise()
+    focus = frame.remotes.table
+    if state == "activity":
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+        focus = frame.activity_text
+    app.Yield()
+    focus.SetFocus()
+    app.Yield()
+    try:
+        assert wx.Window.FindFocus() == focus
+        modifiers = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
+        if state == "shift":
+            modifiers += (win32con.VK_SHIFT, win32con.VK_LSHIFT)
+        with keyboard_modifiers(modifiers):
+            post_key(focus, ord("T"))
+            after_native_messages(lambda: processed.append(True))
+            pump(app, lambda: bool(processed))
+        assert commands == ([action] if state in {"ready", "activity"} else [])
+    finally:
         frame.Destroy()
         app.Yield()

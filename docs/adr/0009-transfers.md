@@ -1,5 +1,21 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Direct execution
+
+Run now sends the selected profile to rclone using current definitions.
+Review and start still offers a dry-run. A Start from that review resolves
+the current file and can run alongside owned mounts. Supersedes earlier
+mandatory preview, config revision comparison and parallel-mount consent
+rules below. Local checks continue protecting btClone's configuration and storage.
+
+Resolve local paths through Alias, Crypt, Chunker, Combine and Union before
+saving or launching a transfer, including inline local backends and named
+remotes with connection options. Apply the same protected-path and Windows tree
+checks to both transfer sides and their backups. Resolve relative local paths
+from the selected config's working directory. Rclone receives the original
+endpoint arguments and writes the selected config in place. Aggregate path
+checks do not enter legacy Bisync directory keys.
+
 Date: 2026-10-22. Use [Testing](../TESTING.md) for verification.
 
 ## Focus after asynchronous launch checks — 2026-11-09
@@ -463,12 +479,13 @@ Exit waits for an active transfer to be explicitly cancelled and observed stoppe
 closing to the tray keeps it supervised.
 
 The main window has adjacent native Transfer profiles and Transfer history
-tabs. Transfer profiles has direct Add transfer and Review and start buttons
-backed by the same actions as the Transfer menu. After saving, the profile is
-selected by its stable ID
-and scrolled into view. Transfer details uses the selected profile and its
+tabs. Transfer profiles shows the list and status. Create a profile through
+File > New > Transfer profile or Add transfer in the list context menu,
+including when the list is empty. Each list's context menu contains actions
+for the selected profile or run. After saving, the profile is selected by its stable ID and
+scrolled into view. Transfer details uses the selected profile and its
 latest result. Run details uses the selected history entry and is available
-from the history button, Transfer menu, context menu and Enter.
+from the history button, the history list context menu and Enter.
 Right-click, Shift+F10 and the Menu key use the same handlers.
 Polling preserves selection/focus and changes
 only observed values; failures stay reviewable with one modal notification per
@@ -483,7 +500,7 @@ minimum and GB the maximum displayed unit; throughput uses the same units per
 second. Unknown metrics stay unknown without an invented unit. This is a display
 conversion only: stored byte metrics and precise saved bandwidth settings remain
 unchanged.
-Failure status points to Transfer > Details. The existing selectable, read-only
+Failure status points to Transfer details in the profile's context menu. The existing selectable, read-only
 native details dialog includes localized error categories and indicates when
 diagnostic details are unavailable, including for older runs. Per the 2026-10-24
 clarification, the same safe details now appear automatically in a selectable
@@ -564,11 +581,13 @@ configuration menu/context action or button. Wait for startup discovery, loaded
 rows, idle worker/process state and dismissed modal inputs; do not interrupt a
 Configuration dialog, hidden/minimized window or another page. Attempt once per
 blocked episode; failed readback cannot schedule itself, and dismissing recovery
-does not reopen it every timer tick. A new operation failure or explicit F5/Ctrl+R
-can request another attempt. Successful recovery resets the episode guard.
+does not reopen it every timer tick. A new operation failure can request
+another attempt. Successful recovery resets the episode guard.
 The worker revokes review authority and uses the existing same-source reload,
 publishing its exact ConfigView before refreshing transfer actions. Changed
 default paths, location context or protection still require existing source
-confirmation. Missing/locked/unavailable states open Configuration, and missing
-rclone opens Installations. Recovery does not restart jobs, modify config bytes,
-clear caches, change credentials or bypass workload/executable/endpoint checks.
+confirmation. When the source or rclone is unavailable, the transfer page offers
+Configuration or Installations in the profile list context menu. Both commands
+are available from Tools. Recovery does not restart jobs,
+modify config bytes, clear caches, change credentials or bypass
+workload/executable/endpoint checks.

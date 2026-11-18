@@ -1,8 +1,9 @@
 """Inline native setup with real rclone and disposable OAuth HTTP peers."""
 
 import json
-import threading
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,7 +15,6 @@ from native_setup_helpers import click as click
 from native_setup_helpers import fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
 from remote_workflow_servers import oauth_endpoint
-from test_crypt_remotes_integration import external_remote_change
 from test_native import app as app
 from test_native import pump
 
@@ -26,14 +26,79 @@ from btclone.domain.remotes import (
     Question,
     RemoteEditor,
     RemoteResult,
+    SetupFailureReason,
 )
-from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.owned_files import held_file
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
+from btclone.ui.remote_text import setup_failure_text
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("locked", [False, True])
+def test_add_remote_displays_native_result_and_keeps_the_main_window(
+    app, native_setup, monkeypatch, mode, locked
+):
+    service, remotes, fixture_form, setup, _ = native_setup(
+        mode, ConfigSourceMode.EXPLICIT_PATH, backend="local"
+    )
+    frame = setup.owner.frame
+    fixture_form.Hide()
+    name = "new-native-remote"
+    path = Path(read_on_worker(app, setup, service.repository.active).path)
+    reports = []
+    show_modal = wx.Dialog.ShowModal
+
+    def inspect(dialog):
+        if isinstance(dialog, RemoteForm):
+            assert dialog.name == name
+            wx.CallAfter(click, dialog.next)
+            deadline = wx.CallLater(45000, dialog.EndModal, wx.ID_CANCEL)
+            try:
+                return show_modal(dialog)
+            finally:
+                deadline.Stop()
+
+        def acknowledge():
+            text = wx.Window.FindFocus()
+            reports.append(
+                (
+                    dialog.IsModal() and frame.IsShown(),
+                    dialog.GetParent(),
+                    text.GetValue() if isinstance(text, wx.TextCtrl) else "",
+                    isinstance(text, wx.TextCtrl) and not text.IsEditable(),
+                )
+            )
+            click(dialog.FindWindow(wx.ID_OK))
+
+        parent = dialog.GetParent()
+        wx.CallAfter(acknowledge)
+        response = show_modal(dialog)
+        if isinstance(parent, RemoteForm):
+            wx.CallAfter(click, parent.cancel)
+        return response
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", inspect)
+    with held_file(path) if locked else nullcontext():
+        setup.workflow.form(fixture_form.editor, initial_name=name)
+    pump(app, lambda: not setup.owner.busy)
+    assert len(reports) == 1 and frame.IsShown() and not setup.owner.closing
+    shown, parent, message, selectable = reports[0]
+    assert shown and selectable
+    rows = read_on_worker(app, setup, remotes.list)
+    if locked:
+        assert isinstance(parent, RemoteForm)
+        assert setup_failure_text(SetupFailureReason.CONFIG_SAVE, setup._) in message
+        assert all(row.name != name for row in rows)
+    else:
+        assert parent == frame and name in message
+        assert any(row.name == name for row in rows)
 
 
 def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
-    form.name.ChangeValue("inline-account")
+    assert form.name == "inline-account"
     values = {
         "auth_url": endpoint + "/authorize",
         "token_url": endpoint + "/token",
@@ -75,27 +140,34 @@ def test_cancel_dropbox_edit_with_another_cancel_button(app, native_setup, mode)
         )
         setup.authorize_again = False
         cancel = form.FindWindow(wx.ID_CANCEL)
-        original = Path(read_on_worker(app, setup, service.repository.active).path)
-        before = fixture_io(app, original.read_bytes)
         rows = setup.owner.remotes.view.rows
         assert len(rows) == 2
+
+        def definitions():
+            return service.definitions(service.verified_active())
+
+        expected = read_on_worker(app, setup, definitions)
+        url = "http://127.0.0.1:1/changed-authorization"
+        form.inputs["auth_url", ""].set_value(url)
+        expected["inline-account"]["auth_url"] = url
 
         click(form.next)
         cancel_blocked = not cancel.IsEnabled() and other_cancel.IsEnabled()
         pump(app, lambda: not setup.busy, timeout=45)
         assert cancel_blocked
         assert setup.question.option.name == "config_refresh_token"
-        assert read_on_worker(app, setup, service.repository.pending) is None
         reloaded = read_on_worker(app, setup, service.reload)
-        assert reloaded.remote_rows == rows
+        revision = reloaded.binding.observation.sha256
+        assert reloaded.remote_rows == tuple(
+            replace(row, revision=revision) for row in rows
+        )
+        assert read_on_worker(app, setup, definitions) == expected
 
         click(cancel)
         pump(app, lambda: bool(closed), timeout=45)
         assert closed == [wx.ID_CANCEL] and remotes.setup is None
-        assert read_on_worker(app, setup, service.repository.pending) is None
-        assert fixture_io(app, original.read_bytes) == before
-        reloaded = read_on_worker(app, setup, lambda: service.reload(startup=True))
-        assert reloaded.remote_rows == rows
+        assert setup.owner.remotes.view.rows == reloaded.remote_rows
+        assert read_on_worker(app, setup, definitions) == expected
     finally:
         other.Destroy()
         app.Yield()
@@ -131,7 +203,7 @@ def test_inline_oauth_real_source_protection_matrix(
             not {"client_id", "client_secret", "token"}
             & remotes.setup.parameters.keys()
         )
-        assert fixture_io(app, original.read_bytes) == before and not closed
+        assert fixture_io(app, original.read_bytes) != before and not closed
         assert launches and not consents and not form.pages[1].IsShownOnScreen()
         assert form.IsShown() and setup.busy and setup.open.IsEnabled()
         children = list(setup.page.GetChildren())
@@ -139,7 +211,7 @@ def test_inline_oauth_real_source_protection_matrix(
         assert "fixture-client-secret" not in setup.status.GetValue()
         click(setup.open)
         assert len(launches) == 2 and launches[0] == launches[1]
-        assert fixture_io(app, original.read_bytes) == before
+        assert fixture_io(app, original.read_bytes) != before
 
         def browser():
             with httpx.Client(
@@ -152,15 +224,8 @@ def test_inline_oauth_real_source_protection_matrix(
             pump(app, future.done, timeout=10)
             assert future.result() == 200
         pump(app, lambda: not setup.busy, timeout=45)
-        assert setup.ready and form.step == 1 and not closed and not consents
-        assert (
-            fixture_io(app, original.read_bytes) == before
-            and not remotes.auth_committing.is_set()
-        )
-        assert form.next.GetLabel() == form._("&Save remote")
-        assert "fixture-access-token" not in form.review.GetValue()
-        click(form.next)
-        pump(app, lambda: bool(closed), timeout=45)
+        assert fixture_io(app, original.read_bytes) != before
+        assert "fixture-access-token" not in setup.status.GetValue()
         assert not consents
         assert closed == [wx.ID_OK] and setup.result.question is None
         definitions = read_on_worker(
@@ -192,10 +257,8 @@ def test_inline_oauth_real_source_protection_matrix(
         "cancel",
         "close",
         "denied",
-        "external_write",
         "expiry",
         "manual",
-        "cancel_after_login",
     ],
 )
 def test_inline_oauth_original_preserved_and_selectable_failure(
@@ -207,6 +270,10 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
     original = Path(read_on_worker(app, setup, service.repository.active).path)
     before = fixture_io(app, original.read_bytes)
     launches = []
+    reports = []
+    monkeypatch.setattr(
+        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+    )
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
     )
@@ -233,20 +300,11 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
                 else:
                     click(setup.cancel)
                 assert not closed and setup.busy and not setup.cancel.IsEnabled()
-            elif fault in {"denied", "external_write", "cancel_after_login"}:
-                if fault == "external_write":
-                    before = fixture_io(
-                        app,
-                        lambda: external_remote_change(
-                            remotes, "create", "inline-account", {}, type="local"
-                        ),
-                    )
-                url = launches[0]
-                if fault == "denied":
-                    url = (
-                        "http://127.0.0.1:53682/?error=access_denied&state="
-                        + url.split("state=", 1)[1]
-                    )
+            elif fault == "denied":
+                url = (
+                    "http://127.0.0.1:53682/?error=access_denied&state="
+                    + launches[0].split("state=", 1)[1]
+                )
                 with ThreadPoolExecutor(max_workers=1) as workers:
 
                     def browser():
@@ -259,25 +317,30 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
                     pump(app, future.done, timeout=10)
                     future.result()
         pump(app, lambda: not setup.busy, timeout=45)
-        if fault in {"external_write", "cancel_after_login"}:
-            assert setup.ready and not closed and form.step == 1
-            click(setup.cancel if fault == "cancel_after_login" else form.next)
-            pump(app, lambda: not setup.busy, timeout=45)
-        if fault in {"cancel", "close", "manual", "cancel_after_login"}:
+        if fault in {"cancel", "close", "manual"}:
             assert closed == [wx.ID_CANCEL]
+            assert not reports
         else:
             assert not closed and form.IsShown() and not form.next.IsEnabled()
             assert setup.status.GetValue() and wx.Window.FindFocus() == setup.status
             assert "fixture-client-secret" not in setup.status.GetValue()
             assert "fixture-access-token" not in setup.status.GetValue()
+            assert len(reports) == 1 and reports[0][0] == form
+            assert reports[0][2] == setup.status.GetValue()
             if fault == "expiry":
                 assert setup.status.GetValue() == setup.failure_message(Issue.TIMEOUT)
+            else:
+                assert (
+                    setup_failure_text(SetupFailureReason.AUTHORIZATION_DENIED, setup._)
+                    in reports[0][2]
+                )
             click(setup.cancel)
             assert closed == [wx.ID_CANCEL]
-        assert fixture_io(app, original.read_bytes) == before and remotes.setup is None
-        assert len(exchanges) == (
-            1 if fault in {"external_write", "cancel_after_login"} else 0
-        )
+        assert fixture_io(app, original.read_bytes) != before and remotes.setup is None
+        assert not exchanges
+        assert "inline-account" in {
+            r.name for r in read_on_worker(app, setup, remotes.list)
+        }
 
 
 @pytest.mark.native
@@ -319,55 +382,6 @@ def test_optional_overrides_are_advanced_but_required_credentials_stay_visible(a
 
 
 @pytest.mark.native
-@pytest.mark.integration
-def test_non_oauth_next_prepares_draft_and_back_or_cancel_discards_it(
-    app, native_setup, monkeypatch
-):
-    service, remotes, form, setup, closed = native_setup(
-        ConfigProtectionMode.PLAINTEXT, ConfigSourceMode.EXPLICIT_PATH, backend="local"
-    )
-    path = Path(read_on_worker(app, setup, service.repository.active).path)
-    before = fixture_io(app, path.read_bytes)
-    launches, consents = [], []
-    monkeypatch.setattr(
-        wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
-    )
-    monkeypatch.setattr(
-        setup.owner.configuration,
-        "shared_confirmation",
-        lambda message: consents.append(message) or False,
-    )
-    form.name.ChangeValue("native-draft")
-    form.advanced.SetValue(True)
-    form.variants()
-    form.inputs["nounc", ""].set_value("true")
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert (
-        setup.ready and form.step == 1 and not closed and not launches and not consents
-    )
-    assert fixture_io(app, path.read_bytes) == before and remotes.setup is not None
-    click(form.back)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert form.step == 0 and not setup.started and remotes.setup is None
-    assert form.inputs["nounc", ""].value() == "true"
-    assert fixture_io(app, path.read_bytes) == before and not read_on_worker(
-        app, setup, service.repository.pending
-    )
-    click(form.next)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert setup.ready and not launches
-    assert fixture_io(app, path.read_bytes) == before and not closed
-    click(setup.cancel)
-    pump(app, lambda: not setup.busy, timeout=45)
-    assert closed == [wx.ID_CANCEL] and remotes.setup is None
-    assert fixture_io(app, path.read_bytes) == before and not read_on_worker(
-        app, setup, service.repository.pending
-    )
-    assert not consents
-
-
-@pytest.mark.native
 def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
     app, monkeypatch
 ):
@@ -376,15 +390,20 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         frame, RemoteEditor(None, Provider("unknown", "", ()), {}), lambda text: text
     )
     delivered, answers = [], []
-    service = SimpleNamespace(auth_committing=threading.Event(), setup=None)
+    service = SimpleNamespace(setup=None)
     owner = SimpleNamespace(
+        configuration=None,
         submit=lambda work, completed, code, **kwargs: delivered.append(
             (work, completed)
-        )
+        ),
     )
     workflow = SimpleNamespace(service=service, owner=owner, _=lambda text: text)
     setup = RemoteSetup(form, workflow)
     monkeypatch.setattr(form, "EndModal", lambda code: None)
+    reports = []
+    monkeypatch.setattr(
+        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+    )
     try:
         form.Show()
         setup.show_question(
@@ -434,50 +453,9 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         work, completed = delivered.pop()
         completed(work())
         assert "private-code" not in setup.status.GetValue()
-        assert "could not be validated" in setup.status.GetValue()
+        assert len(reports) == 1 and reports[0][0] == form
+        assert reports[0][2] == setup.failure_message(Issue.REMOTE_SETUP)
         assert wx.Window.FindFocus() == setup.status
-    finally:
-        setup.dispose()
-        form.dispose()
-        frame.Destroy()
-        app.Yield()
-
-
-@pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("poll_first", [False, True])
-def test_inline_commit_waits_for_outcome_without_cancelling(
-    app, monkeypatch, language, poll_first
-):
-    translation = Translation(language)
-    frame = wx.Frame(None)
-    form = RemoteForm(
-        frame,
-        RemoteEditor(None, Provider("unknown", "", ()), {}),
-        translation.gettext,
-    )
-    service = SimpleNamespace(
-        auth_committing=threading.Event(),
-        auth_cancel=threading.Event(),
-        auth_gate=threading.Lock(),
-    )
-    workflow = SimpleNamespace(service=service, owner=None, _=translation.gettext)
-    setup = RemoteSetup(form, workflow)
-    closed = []
-    monkeypatch.setattr(form, "EndModal", closed.append)
-    try:
-        form.Show()
-        setup.started = setup.busy = setup.authorizing = True
-        service.auth_committing.set()
-        if poll_first:
-            setup.poll(None)
-        setup.close(wx.CommandEvent())
-        assert not setup.cancel.IsEnabled() and not setup.open.IsEnabled()
-        assert setup.status.GetValue() == translation.gettext(
-            "Setup validation has finished and saving has started. Waiting for the verified save outcome; cancellation is no longer available."
-        )
-        assert not service.auth_cancel.is_set() and not setup.cancelled and not closed
-        assert setup.busy and form.IsShown()
     finally:
         setup.dispose()
         form.dispose()

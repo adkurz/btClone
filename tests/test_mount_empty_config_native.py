@@ -70,6 +70,10 @@ def test_mount_creation_before_and_after_first_remote(
 
     def modal(dialog):
         if isinstance(dialog, MountForm):
+            assert dialog.fields["max_age_s"].GetValue() == "3600"
+            assert dialog.fields["max_size_mib"].GetValue() == "-1"
+            assert dialog.fields["min_free_mib"].GetValue() == "-1"
+            assert dialog.fields["buffer_mib"].GetValue() == "16"
             dialog.target_type.SetSelection(2)
             dialog.target_changed()
             assert dialog.folder_policy_notice is not None

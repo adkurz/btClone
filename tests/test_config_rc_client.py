@@ -160,6 +160,35 @@ def test_one_client_includes_readiness_without_cookie_or_auth_reuse(lifetime):
 
 
 @pytest.mark.parametrize(
+    "route,values,read_timeout",
+    [
+        ("config/create", {}, 20),
+        ("config/update", {}, 20),
+        ("config/password", {}, 20),
+        ("config/delete", {}, 20),
+        ("config/unset", {}, 20),
+        ("operations/list", {}, 20),
+        ("config/update", {"_async": True}, 10),
+        ("config/dump", {}, 10),
+        ("job/status", {}, 10),
+    ],
+)
+def test_config_save_response_timeout_is_scoped(
+    lifetime, monkeypatch, route, values, read_timeout
+):
+    target = lifetime.controller()
+    with target.running():
+        monkeypatch.setattr(rc, "drain_diagnostics", lambda target, total: total)
+        target.call(route, values)
+        assert lifetime.requests[-1].extensions["timeout"] == {
+            "connect": 2,
+            "read": read_timeout,
+            "write": 10,
+            "pool": 10,
+        }
+
+
+@pytest.mark.parametrize(
     "fault,issue",
     [
         ("constructor", Issue.RC),

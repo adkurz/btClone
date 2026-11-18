@@ -27,15 +27,8 @@ class TransferProfilesPanel(wx.Panel):
         self.latest_runs: tuple[TransferRun, ...] = ()
         self.schedules: tuple[Schedule, ...] = ()
         profiles = wx.BoxSizer(wx.VERTICAL)
-        actions = wx.BoxSizer(wx.HORIZONTAL)
-        self.add = wx.Button(self, label=_("&Add transfer..."))
-        self.start = wx.Button(self, label=_("Review and &start..."))
-        for button in (self.add, self.start):
-            button.Disable()
-            actions.Add(button, 0, wx.RIGHT, 8)
-        profiles.Add(actions, 0, wx.ALL, 8)
         caption = _("Transfer profiles")
-        profiles.Add(wx.StaticText(self, label=caption), 0, wx.LEFT, 8)
+        profiles.Add(wx.StaticText(self, label=caption), 0, wx.TOP | wx.LEFT, 8)
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for i, (label, width) in enumerate(
             (
@@ -53,14 +46,9 @@ class TransferProfilesPanel(wx.Panel):
         profiles.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
         self.status = Summary(
             self,
-            _(
-                "Add a transfer profile to get started. Review and start first creates a preview."
-            ),
+            _("Add a transfer profile to run it or preview its changes."),
         )
         profiles.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-        self.configuration_action = wx.Button(self)
-        self.configuration_action.Hide()
-        profiles.Add(self.configuration_action, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.SetSizer(profiles)
 
     def selected(self) -> TransferProfile | None:

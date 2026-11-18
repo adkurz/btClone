@@ -80,7 +80,7 @@ def test_start_holds_exit_guard_before_backend_preflight(monkeypatch, failure):
     assert not service.launch_pending()
 
 
-@pytest.mark.parametrize("mode", list(CacheMode))
+@pytest.mark.parametrize("mode", [None, *CacheMode])
 @pytest.mark.parametrize(
     "read_only,writers_closed", [(False, False), (True, False), (False, True)]
 )
@@ -107,7 +107,7 @@ def test_session_stop_requires_confirmation_for_writable_streams(
     if (
         not read_only
         and not writers_closed
-        and mode in {CacheMode.OFF, CacheMode.MINIMAL}
+        and mode in {None, CacheMode.OFF, CacheMode.MINIMAL}
     ):
         assert result.issue == Issue.MOUNT_WRITES
         update.assert_called_once_with(

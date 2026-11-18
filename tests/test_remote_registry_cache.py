@@ -6,14 +6,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from test_crypt_remotes_integration import ready
+from test_crypt_remotes_integration import external_remote_change, ready
 
 from btclone.application import remotes as remote_module
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_rc import ConfigController
-from btclone.infrastructure.provider_metadata import providers
 
 
 @pytest.fixture
@@ -196,24 +195,31 @@ def test_real_schema_cache_keeps_source_revisions_and_credentials_authoritative(
     first = remotes.registry(binding)
     assert remotes.registry(binding) is first
     remotes.begin("new-local", "local", {})
-    assert remotes.catalog().providers == first
+    previous = remotes.catalog()
+    assert previous.providers is first
     assert calls.count("config/providers") == 1
     active = service.repository.active()
-    with remotes.controller(active).running() as controller:
-        assert providers(controller.call("config/providers", {})) == first
     path = Path(active.path)
     before = path.read_bytes()
-    # A cached public schema cannot make a stale live configuration current.
-    path.write_bytes(before + b"\n")
-    with pytest.raises(OperationError) as failure:
-        remotes.list()
-    assert failure.value.issue == Issue.CONFIG_CONFLICT
-    path.write_bytes(before)
-    # A real reload acknowledges the restored disposable file's new observation.
-    active = service.reload().binding
+    edited = external_remote_change(
+        remotes, "create", "external-local", {}, type="local"
+    )
+    assert edited != before
+    assert service.repository.active() == active
+    current = remotes.catalog()
+    assert current.providers is first and current.config_id == active.config_id
+    assert {row.name for row in current.remotes} == {
+        *(row.name for row in previous.remotes),
+        "external-local",
+    }
+    assert calls.count("config/providers") == 1
+    refreshed = service.verified_active()
+    assert refreshed.observation != active.observation
+    assert refreshed.observation.protection == mode
+    assert {row.revision for row in current.remotes} == {refreshed.observation.sha256}
     if mode == ConfigProtectionMode.ENCRYPTED:
-        service.secrets.delete(active.credential)
+        service.secrets.delete(refreshed.credential)
         with pytest.raises(OperationError) as failure:
             remotes.list()
         assert failure.value.issue == Issue.CONFIG_LOCKED
-    assert path.read_bytes() == before
+    assert path.read_bytes() == edited

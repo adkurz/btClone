@@ -7,13 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Language, SizeUnit
+from btclone.domain.configuration import ConfigState, ConfigView
+from btclone.domain.models import Language, SizeUnit, State
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
@@ -132,16 +134,22 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
 
     monkeypatch.setattr(TransferForm, "ShowModal", edited)
 
+    def choose(key):
+        context_command(monkeypatch, frame.transfers.table, ui.captions[key])
+
     def click(button):
         assert button.IsEnabled() and button.IsShownOnScreen()
         event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
         event.SetEventObject(button)
         assert button.ProcessWindowEvent(event)
 
-    assert not frame.transfers.start.IsEnabled()
+    assert not ui.availability()["start"]
+    assert not any(
+        isinstance(child, wx.Button) for child in frame.transfers.GetChildren()
+    )
     assert frame.transfers.table.IsShownOnScreen()
     assert not frame.transfer_history.table.IsShownOnScreen()
-    click(frame.transfers.add)
+    choose("create")
     pump(app, lambda: not owner.busy and len(frame.transfers.rows) == 1)
     p = frame.transfers.rows[0]
     assert p.max_delete == defaults.max_delete
@@ -170,14 +178,14 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         "btclone.ui.transfer_controller.confirm_transfer",
         lambda *args: reviews.append(args[2]) or False,
     )
-    click(frame.transfers.start)
+    choose("start")
     pump(app, lambda: not owner.busy and not ui.preparing)
     assert reviews and not ui.review_id
     assert service.review is None
     assert ui.current.state == TransferState.REVIEW
     first_preview = ui.current.run_id
     assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert ui.availability()["start"]
     assert not service.active()
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
@@ -217,30 +225,26 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     frame.notebook.SetSelection(frame.notebook.FindPage(history))
     assert not table.IsShownOnScreen()
     assert history.table.IsShownOnScreen()
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
+    assert not history.run_details.IsEnabled()
     history.table.Select(1)
+    history.table.Focus(1)
     history.table.SetFocus()
     try:
         pump(app, lambda: wx.Window.FindFocus() == history.table)
     except AssertionError as exc:
         raise AssertionError(pformat(focus_state(history.table))) from exc
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_details"])
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
+    assert history.run_details.IsEnabled()
     history.run_details.SetFocus()
     click(history.run_details)
     assert captured[-1] == detail_text(
         history.runs[1], owner._, frame.translation.language, unit
     )
     assert history.runs[1].run_id not in captured[-1]
-    menu_event = wx.CommandEvent(
-        wx.EVT_MENU.typeId, frame.actions["transfer_run_details"]
-    )
-    assert frame.ProcessWindowEvent(menu_event)
+    context_command(monkeypatch, history.table, owner._("Run detai&ls..."))
     assert captured[-1] == captured[-2]
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
-    assert frame.transfers.selected() == p and frame.transfers.start.IsEnabled()
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_run_details"])
+    assert frame.transfers.selected() == p
+    assert ui.availability()["start"]
     # A real second read preserves complete profile settings; retry is a new
     # preview and never silently replays the historical destructive operation.
     assert state.read_on_worker(lambda: TransferService(state.config).profiles()) == (
@@ -418,9 +422,11 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("state", ["ready", "busy", "active", "unavailable", "other"])
+@pytest.mark.parametrize(
+    "state", ["ready", "busy", "active", "unavailable", "missing_rclone", "other"]
+)
 @pytest.mark.parametrize("kind", list(TransferKind))
-def test_native_transfer_context_parity_and_empty_space(
+def test_native_transfer_context_actions_and_empty_space(
     language, state, kind, monkeypatch
 ):
     from types import SimpleNamespace
@@ -434,14 +440,23 @@ def test_native_transfer_context_parity_and_empty_space(
     translation = Translation(language)
     frame = MainFrame(translation, language)
     p = replace(profile(), kind=kind)
+    recoveries = []
     owner = SimpleNamespace(
         frame=frame,
         _=translation.gettext,
         busy=state == "busy",
         closing=False,
+        selected=None
+        if state == "missing_rclone"
+        else SimpleNamespace(state=State.READY),
         remotes=SimpleNamespace(
-            ready=state != "unavailable",
+            ready=state not in {"unavailable", "missing_rclone"},
             config_id="other" if state == "other" else p.config_id,
+        ),
+        configuration=SimpleNamespace(
+            current=ConfigView(None, ConfigState.MISSING),
+            rclone_ready=lambda: state != "missing_rclone",
+            operations=SimpleNamespace(open_recovery=recoveries.append),
         ),
     )
     ui = TransferController(owner, SimpleNamespace(active=lambda: state == "active"))
@@ -461,10 +476,14 @@ def test_native_transfer_context_parity_and_empty_space(
 
     def capture(menu):
         menus.append(
-            [(item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()]
+            [
+                (item.GetItemLabel(), item.IsEnabled())
+                for item in menu.GetMenuItems()
+                if not item.IsSeparator()
+            ]
         )
         for item in menu.GetMenuItems():
-            if item.IsEnabled():
+            if not item.IsSeparator() and item.IsEnabled():
                 menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
 
     monkeypatch.setattr(
@@ -479,41 +498,61 @@ def test_native_transfer_context_parity_and_empty_space(
         ui.context(event)
 
     try:
+        system_action = []
+        if state in {"unavailable", "missing_rclone"}:
+            key = "configuration" if state == "unavailable" else "installations"
+            item = frame.GetMenuBar().FindItemById(frame.actions[key])
+            system_action = [(item.GetItemLabel(), item.IsEnabled())]
         context(wx.DefaultPosition)
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
         order = [
             "start",
             *(["resync"] if kind == TransferKind.BISYNC else []),
-            *(key for key in frame.transfer_captions if key not in {"start", "resync"}),
+            *(key for key in ui.captions if key not in {"start", "resync"}),
         ]
-        assert menus[0] == [
-            (
-                frame.transfer_captions[key],
-                frame.GetMenuBar().IsEnabled(frame.actions["transfer_" + key]),
-            )
-            for key in order
-        ]
-        assert (
-            invoked
-            == [
-                key
-                for key in order
-                if frame.GetMenuBar().IsEnabled(frame.actions["transfer_" + key])
-            ]
-            * 2
+        enabled = (
+            {"details", "delete", "create", "edit", "start", "run"}
+            if state == "ready"
+            else {"details"}
         )
+        if state in {"other", "unavailable", "missing_rclone"}:
+            enabled.add("delete")
+        if state == "other":
+            enabled.add("create")
+        if state == "ready" and kind == TransferKind.BISYNC:
+            enabled.add("resync")
+        if state == "active":
+            enabled.add("cancel")
+        assert (
+            menus[0]
+            == [
+                (
+                    ui.captions[key],
+                    key in enabled,
+                )
+                for key in order
+            ]
+            + system_action
+        )
+        assert invoked == [key for key in order if key in enabled] * 2
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
-        assert menus[-1] == [
-            (frame.transfer_captions["create"], state in {"ready", "other"}),
-        ]
+        assert (
+            menus[-1]
+            == [
+                (ui.captions["create"], state in {"ready", "other"}),
+            ]
+            + ([(ui.captions["cancel"], True)] if state == "active" else [])
+            + system_action
+        )
         context(wx.DefaultPosition)
         assert menus[-1] == menus[-2]
         assert frame.transfers.selected() is None
         frame.transfers.render((), ())
         context(wx.DefaultPosition)
         assert menus[-1] == menus[-2]
-        assert "transfer_resolve" not in frame.actions
+        app.Yield()
+        assert recoveries == ([table] * 5 if system_action else [])
         assert not hasattr(frame.transfers, "resolve")
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         frame.transfers.render((p,), (run(profile=p),))
@@ -532,7 +571,7 @@ def test_native_transfer_context_parity_and_empty_space(
         table.Select(0)
         table.Focus(0)
         context(wx.DefaultPosition)
-        assert menus[-1] == [(frame.transfer_run_details_caption, True)]
+        assert menus[-1] == [(translation.gettext("Run detai&ls..."), True)]
         assert run_details == [history.runs[0]]
         table.Select(0, False)
         count = len(menus)
@@ -540,7 +579,7 @@ def test_native_transfer_context_parity_and_empty_space(
         assert len(menus) == count
         assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
-        assert menus[-1] == [(frame.transfer_run_details_caption, True)]
+        assert menus[-1] == [(translation.gettext("Run detai&ls..."), True)]
         assert run_details == [history.runs[0]] * 2
         count = len(menus)
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))

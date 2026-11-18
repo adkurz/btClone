@@ -23,7 +23,7 @@ from btclone.ui.frame import MainFrame
 
 @pytest.mark.native
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
-@pytest.mark.parametrize("operation", ["save", "remote", "export"])
+@pytest.mark.parametrize("operation", ["restore", "export"])
 def test_native_cleanup_warning_preserves_saved_state_and_focus(
     app, configs, monkeypatch, source, mode, language, operation
 ):
@@ -39,6 +39,7 @@ def test_native_cleanup_warning_preserves_saved_state_and_focus(
         frame, preferences, logger, service.cancel, (), configurations=service
     )
     config = owner.configuration
+    backup = config.transactions.backup() if operation == "restore" else None
     errors = []
     owner.error = errors.append
     shown = []
@@ -76,14 +77,14 @@ def test_native_cleanup_warning_preserves_saved_state_and_focus(
                 config, "picker", lambda *args, **kwargs: root / "export.conf"
             )
             config.operations.export()
-        elif operation == "remote":
+        else:
             owner.submit(
-                lambda: owner.remotes.service.begin("saved", "local", {}),
-                owner.remotes.workflows.completed,
+                lambda: config.transactions.restore(
+                    config.transactions.backup_source(backup)
+                ),
+                config.render,
                 "configuration",
             )
-        else:
-            config.operations.save()
         pump(
             app,
             lambda: (
@@ -98,7 +99,6 @@ def test_native_cleanup_warning_preserves_saved_state_and_focus(
         )
         assert not errors
         assert config.current.state == ConfigState.READY
-        assert service.repository.pending() is None
         assert wx.Window.FindFocus() == config.view.active_path
         if operation == "export":
             assert Path(root / "export.conf").is_file()

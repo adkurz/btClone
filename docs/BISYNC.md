@@ -6,19 +6,17 @@ overwrites, renames and deletions. The same source/configuration UUID, remote
 UUID, transport trust, local-tree protection and encrypted/plaintext launch rules
 as other transfers apply. WinFsp is not required.
 
-For the first run, choose **Transfer > Initialize / resync Bisync** (also in the
-profile context menu, including Shift+F10/Menu). The context action appears only
-for Bisync profiles, immediately after **Review and start**. Choose the version
-preference, then read the summary and **Dry-run report** before explicitly starting. The
-default preference delegates to rclone; currently resync prefers Path1. Resync
-merges the trees and rebuilds the baseline; it can resurrect deleted files.
-It is a one-time property of that reviewed run, never a saved recurring option.
-Cancel starts nothing. Refreshing a resync preview preserves its selected mode.
+For the first run, choose **Initialize / resync Bisync** in the profile's context
+menu. Choose the version preference and confirm to start rclone. Resync merges the
+trees and rebuilds the baseline. It can restore deleted files. The default
+choice shows the preference reported by the selected rclone for `--resync`.
+If it cannot be read, the dialog shows it as unknown. Choosing the default
+delegates the preference to rclone.
 
-Use ordinary **Review and start** for subsequent runs. Schedules support ordinary
-Bisync with the existing explicit automatic-execution consent. They never run
-an initialization/resync automatically. Missing state, errors or interruption
-pause the schedule; review the error, recover deliberately and re-enable it.
+Use **Run now** for subsequent runs, or **Review and start** to preview the
+operation. Enabled automatic schedules run ordinary Bisync with the saved
+options and the selected file's current contents. Use the separate resync
+action to initialize or rebuild the comparison state.
 
 ## Defaults and overrides
 
@@ -95,48 +93,32 @@ isolated by configuration/profile UUID and endpoint/filter/comparison scope.
 This `--workdir` routing prevents distinct profiles/configurations from sharing
 baselines and protects listing filenames; it does not alter Bisync algorithms.
 Existing standalone rclone work directories are not imported or modified.
-State survives restart, cancellation and profile deletion. Changed endpoint
-paths or filters get a distinct scope. The scope includes effective local roots
-and the configured WebDAV location on either side, including behind wrappers.
-Changing a WebDAV URL, including its port or base directory, therefore selects
-a distinct scope even when the remote name and profile stay the same. A scope
-without a baseline requires deliberate resync. Listings in earlier scopes are
-preserved. Changes to server routing or account access behind an unchanged
-location still require reviewing the underlying data and refreshing the baseline
-when the data tree changed.
-
-Profiles with WebDAV on either side need one fresh baseline on upgrade from a
-version that did not record the WebDAV location in the work scope. This also
-applies to profiles with both kinds of filter when upgrading from a version that
-could let an include pattern override an exclude pattern. Use **Initialize /
-resync Bisync**, review the dry-run and explicitly start the resync. If the
-schedule paused, enable it again after resync succeeds.
+State survives restart, cancellation and profile deletion. New work
+directories are scoped by the endpoint arguments, filters and comparison
+options. BtClone continues using existing directories when it can resolve
+their legacy scope. Rclone chooses the applicable listings and reports when
+initialization or recovery is needed. Earlier listings stay on disk.
 
 Before ordinary previews, only disposable `*.lst-dry*` files from previous previews
 are retired, and not when a session lock is present. This avoids a real rclone
 edge case: a resync preview can leave dry listings that make a later ordinary
 preview appear initialized despite absent actual listings. Real `.lst` files,
-recovery files and locks are never cleared as a repair. The worker fingerprints
-retained state before preview and refuses Start if it changed during review.
-This is a preflight check, not a lock against every independent writer.
+recovery files and locks remain with rclone. Start uses the current state.
 
 The **Check only** final-listing option uses an isolated private copy for its preview.
 Rclone can rename comparison listings when that check fails, even with dry-run
 enabled; only the disposable copy may be changed. Original listings, backups,
 locks and existing dry files remain untouched. Copies are removed after the
 preview exits, including failure/cancellation, or at startup after an interrupted
-application. Start still requires unchanged original state and explicit approval;
-actual check-only execution uses the original state. Other comparison and
-recovery options retain their existing behavior.
+application. Actual check-only execution uses the current retained listings.
 
 When **Recover** is explicitly enabled, a preview also creates private disposable
 dry-run copies of the retained `.lst-old` backups. This supplies rclone's dry-run
 recovery names without restoring or changing the actual comparison baseline.
 A valid pair can therefore be reviewed even when one or both current listings
-are missing. Missing/corrupt backups still fail; cancelling or refreshing does
-not authorize recovery. A changed retained backup revokes Start, and only the
-confirmed actual run performs recovery without resync. These copies follow the
-same session-lock and stale-dry-file policy above.
+are missing. Missing or corrupt backups can cause rclone to fail. When you start
+the actual run, rclone uses the retained backups available at that time. These
+copies follow the same session-lock and stale-dry-file policy above.
 
 Cancellation terminates only the owned process tree and waits for observed exit;
 completed changes cannot be undone. Rclone can retain a lock after forced

@@ -48,6 +48,7 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
         picker.filter()
         assert picker.providers.GetCount() == 0
         assert picker.selected is None and not picker.ok.IsEnabled()
+        assert picker.ok.GetParent() == picker
         for control in (picker.search, picker.providers):
             assert_native_label(control)
     finally:

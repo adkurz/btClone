@@ -31,9 +31,7 @@ def arguments(
     for flag, value in (("--transfers", p.transfers), ("--checkers", p.checkers)):
         if value is not None:
             result += [flag, str(value)]
-    if p.kind == TransferKind.MOVE:
-        # Whole-directory server moves bypass per-file combined reports. Keep
-        # both preview and execution on rclone's observable per-file path.
+    if run.preview and p.kind == TransferKind.MOVE:
         result += ["--disable", "DirMove"]
     if run.preview:
         result.append("--dry-run")
@@ -78,6 +76,6 @@ def _kind_arguments(run: TransferRun, source_backup: str) -> list[str]:
                 result += ["--resync-mode", run.bisync_resync]
         if source_backup:
             result += ["--backup-dir1", source_backup.rstrip("/\\") + "/" + run.run_id]
-    else:
+    elif run.preview:
         result += ["--combined", "-", "--retries", "1"]
     return result

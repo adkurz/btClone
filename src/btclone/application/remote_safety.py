@@ -14,7 +14,7 @@ def validate_parameters(
     *,
     ask_all: bool,
 ) -> None:
-    """Validate submitted and required options before opening a draft."""
+    """Validate submitted and required options before sending them to rclone."""
     variant = effective.get("provider", provider.option("provider").default)
     options = {o.name: o for o in provider.options if o.applies_to(variant)}
     if (
@@ -30,10 +30,11 @@ def validate_parameters(
     for o in options.values():
         if o.required and not ask_all and not effective.get(o.name, o.default):
             raise OperationError(Issue.REMOTE_INPUT)
-    secure_options(provider, effective)
 
 
-def secure_options(provider: Provider, fields: dict[str, str]) -> None:
+def secure_options(
+    provider: Provider, fields: dict[str, str], *, allow_external_ssh: bool = False
+) -> None:
     """Keep command/TLS boundaries; rclone owns SFTP host-key policy."""
     if any(
         parse_rclone_boolean(fields.get(key, "") or "false")
@@ -45,7 +46,9 @@ def secure_options(provider: Provider, fields: dict[str, str]) -> None:
         )
     ):
         raise OperationError(Issue.REMOTE_INPUT)
-    if any(fields.get(key) for key in ("password_command", "ssh", "server_command")):
+    if any(fields.get(key) for key in ("password_command", "server_command")) or (
+        fields.get("ssh") and not (allow_external_ssh and provider.name == "sftp")
+    ):
         raise OperationError(Issue.REMOTE_UNSUPPORTED)
     for key in ("auth_url", "token_url"):
         if fields.get(key):

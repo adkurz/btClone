@@ -171,7 +171,7 @@ class SessionShutdown:
                 parent,
                 self._("Windows shutdown paused"),
                 self._(
-                    "btClone is still running a transfer. Wait for it to finish or use Transfer > Cancel transfer and wait for cancellation to finish. Then start Windows shutdown again."
+                    "btClone is still running a transfer. Wait for it to finish or choose Cancel transfer in the Transfer profiles list context menu and wait for cancellation to finish. Then start Windows shutdown again."
                 ),
             )
         finally:

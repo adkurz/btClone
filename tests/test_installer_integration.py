@@ -16,6 +16,10 @@ from packaging.version import Version
 from win32com.client import Dispatch
 from win32com.shell import shell, shellcon
 
+from btclone.domain.configuration import ConfigBinding, ConfigSourceMode
+from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_repository import ConfigRepository
+
 pytestmark = [pytest.mark.integration, pytest.mark.usefixtures("installer_temp")]
 
 THEME_PROBE = """
@@ -249,6 +253,22 @@ def test_installer_runs_consented_purge_before_removing_program(
     pending = state / "mount-cache" / "pending.dat"
     pending.parent.mkdir(parents=True)
     pending.write_bytes(b"not uploaded")
+    selected = state / "selected.conf"
+    external = tmp_path / "external.conf"
+    contents = b"[example]\ntype = local\n"
+    repository = ConfigRepository(state)
+    previous = None
+    for path in (external, selected):
+        path.write_bytes(contents)
+        binding = ConfigBinding(
+            str(uuid.uuid4()),
+            ConfigSourceMode.EXPLICIT_PATH,
+            str(path),
+            str(path.parent),
+            observe(path),
+        )
+        repository.save(binding, previous)
+        previous = binding
     helper = tmp_path / "purge.py"
     helper.write_text(
         "from pathlib import Path\n"
@@ -349,5 +369,7 @@ def test_installer_runs_consented_purge_before_removing_program(
                 handle.Close()
     assert_windows_entries_removed()
     assert not menu_link.parent.exists()
+    assert external.read_bytes() == contents
     if not missing_uninstaller:
         assert not installed.exists() and not state.exists()
+        assert not selected.exists()

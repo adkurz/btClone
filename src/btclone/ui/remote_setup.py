@@ -1,4 +1,4 @@
-"""One native assistant owns provider questions and candidate authorization."""
+"""One native assistant owns provider questions and live authorization."""
 
 import queue
 from collections.abc import Callable
@@ -7,16 +7,19 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.remote_oauth import reauthorize, request_cancel
+from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import (
     Question,
-    RemoteDraftCleanupError,
-    RemoteDraftCleanupFailure,
     RemoteResult,
+    RemoteSetupError,
+    SetupFailureReason,
+    SetupOutcome,
 )
-from btclone.ui.config_dialog import confirmation
+from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.option_input import OptionInput
+from btclone.ui.remote_text import setup_failure_text
 
 if TYPE_CHECKING:
     from btclone.ui.remote_form import RemoteForm
@@ -45,7 +48,6 @@ class RemoteSetup:
         self.question: Question | None = None
         self.input: OptionInput | None = None
         self.started = self.busy = self.cancelled = self.authorizing = False
-        self.ready = self.returning = False
         self.url = ""
         self.page = wx.ScrolledWindow(form)
         self.page.SetScrollRate(0, 12)
@@ -57,7 +59,7 @@ class RemoteSetup:
         expiry = wx.StaticText(
             self.page,
             label=self._(
-                "Setup expires ten minutes after the first request. Cancelling preserves the original configuration."
+                "Setup expires ten minutes after the first request. Rclone can save changes before setup finishes. Cancelling stops setup and keeps changes already written."
             ),
         )
         expiry.Wrap(form.FromDIP(560))
@@ -94,30 +96,20 @@ class RemoteSetup:
         notice = wx.StaticText(
             form.pages[0],
             label=self._(
-                "Next prepares the remote and starts browser sign-in when enabled and supported. You can review and save afterward."
+                "Next starts setup in the selected configuration. Rclone may write to the file while asking questions or signing in."
             ),
         )
         notice.Wrap(form.FromDIP(560))
         form.pages[0].GetSizer().Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         form.pages[0].FitInside()
-        form.on_prepare, form.on_submit = self.start, self.save
-        form.on_continue, form.on_back = self.continue_setup, self.back
+        form.on_prepare = self.start
+        form.on_continue = self.continue_setup
         self.timer = wx.Timer(form)
         form.Bind(wx.EVT_TIMER, self.poll, self.timer)
         self.timer.Start(100)
 
     def start(self) -> None:
-        acknowledged = self.form.editor.provider.name == "crypt"
-        if acknowledged and not confirmation(
-            self.form,
-            self._("Crypt configuration"),
-            self._(
-                "Rclone applies the selected Crypt options. no_data_encryption can store file contents unencrypted; pass_bad_blocks can return damaged data instead of failing. Use a dedicated empty target: existing files are not converted. Losing passwords or changing keys, paths or filename settings can make existing files inaccessible. Keep a secure backup of your keys. Continue with these settings?"
-            ),
-        ):
-            return
         self.service.auth_cancel.clear()
-        self.service.auth_committing.clear()
         while True:
             try:
                 self.service.auth_urls.get_nowait()
@@ -125,14 +117,12 @@ class RemoteSetup:
                 break
         editor = self.form.editor
         name, parameters, removed, ask_all = (
-            self.form.name.GetValue(),
+            self.form.name,
             dict(self.form.parameters),
             self.form.removed,
             self.form.ask_all.GetValue(),
         )
 
-        # begin resets cancellation when it creates a candidate. During that
-        # first request close waits for the result rather than racing the reset.
         def prepare() -> RemoteResult:
             if self.authorize_again and editor.remote is not None:
                 return reauthorize(
@@ -140,7 +130,6 @@ class RemoteSetup:
                     editor.remote,
                     parameters,
                     removed,
-                    defer_save=True,
                 )
             return self.service.begin(
                 name,
@@ -149,24 +138,11 @@ class RemoteSetup:
                 editor.remote,
                 removed,
                 ask_all,
-                editor.scope,
-                acknowledge_crypt=acknowledged,
-                defer_save=True,
+                expected_config_id=editor.config_id,
             )
 
-        self.run(prepare, cancellable=False)
         self.started = True
-
-    def save(self) -> None:
-        if self.ready and not self.busy:
-            self.ready = False
-            self.run(self.service.save_setup)
-
-    def back(self) -> None:
-        if self.ready and not self.busy:
-            self.returning = True
-            self.ready = False
-            self.run(self.service.abort, cancellable=False)
+        self.run(prepare, cancellable=False)
 
     def display(self, message: str) -> None:
         self.form.step = 2
@@ -175,6 +151,7 @@ class RemoteSetup:
             page.Show(page is self.page)
         self.form.back.Disable()
         self.form.error.Hide()
+        self.status.SetName(self._("Setup status"))
         self.form.error_label.Hide()
         self.status.ChangeValue(message)
         self.form.Layout()
@@ -191,67 +168,73 @@ class RemoteSetup:
         self.open.Disable()
         self.display(
             self._(
-                "Checking remote setup. The configuration is saved only after all provider steps and validation finish."
+                "Waiting for rclone. Changes may already be present in the configuration."
             )
         )
         self.status.SetFocus()
 
-        def guarded() -> RemoteResult | RemoteDraftCleanupFailure | Issue | None:
+        def guarded() -> SetupOutcome:
             try:
-                return work()
-            except RemoteDraftCleanupError as exc:
-                return RemoteDraftCleanupFailure(exc.issue)
+                return SetupOutcome(result=work())
             except Exception as exc:
-                # Never expose exception strings or provider output to the form.
-                return (
+                issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
+                reason = exc.reason if isinstance(exc, RemoteSetupError) else None
+                try:
+                    view = self.service.service.reload()
+                except Exception:
+                    # A readback failure must not replace the setup failure.
+                    view = ConfigView(None, ConfigState.UNAVAILABLE)
+                return SetupOutcome(issue=issue, reason=reason, config_view=view)
 
-        self.owner.submit(guarded, self.completed, "configuration", failed=self.failed)
+        def delivered(outcome: SetupOutcome) -> None:
+            view = outcome.config_view
+            result = outcome.result if outcome.issue == Issue.NONE else outcome.issue
+            if self.cancelled and view is None and isinstance(result, RemoteResult):
+                view = result.config_view
+            try:
+                if view is not None and self.owner.configuration is not None:
+                    self.owner.configuration.render(view)
+            finally:
+                self.completed(result, outcome.reason)
+
+        self.owner.submit(guarded, delivered, "configuration", failed=self.failed)
 
     def failed(self, issue: Issue) -> None:
-        """Release a rejected step without automatically retrying draft cleanup.
-
-        Submission can fail before guarded runs. Keep any candidate owned by the
-        service so an explicit Cancel can request cleanup on the worker again.
-        """
-        self.cancelled = self.returning = self.ready = False
-        self.completed(issue)
+        """A rejected submission leaves the active provider question available."""
+        self.cancelled = False
+        self.completed(issue, notify=False)
 
     def completed(
-        self, result: RemoteResult | RemoteDraftCleanupFailure | Issue | None
+        self,
+        result: RemoteResult | Issue | None,
+        reason: SetupFailureReason | None = None,
+        *,
+        notify: bool = True,
     ) -> None:
-        cleanup_failed = False
-        if isinstance(result, RemoteDraftCleanupFailure):
-            cleanup_failed = True
-            result = result.issue
         self.busy = self.authorizing = False
         self.url = ""
         self.open.Hide()
         self.manual.Hide()
         self.cancel.Enable()
-        if self.returning:
-            self.returning = False
-            if not isinstance(result, Issue):
-                self.started = False
-                self.question = None
-                self.form.next.Enable()
-                self.form.show_step(0)
-                return
         if self.cancelled:
             if self.service.setup is not None:
-                self.run(self.service.abort)
+                self.run(self.service.abort, cancellable=False)
                 return
-            if not isinstance(result, Issue) or (
-                result == Issue.CANCELLED and not cleanup_failed
-            ):
+            if not isinstance(result, Issue) or result == Issue.CANCELLED:
                 self.form.EndModal(wx.ID_CANCEL)
                 return
             self.cancelled = False
         if isinstance(result, Issue):
             self.question = None
-            self.display(self.failure_message(result, cleanup_failed=cleanup_failed))
+            message = self.failure_message(result)
+            if reason is not None:
+                message = setup_failure_text(reason, self._) + "\n\n" + message
+            self.display(message)
             self.status.SetFocus()
+            if notify:
+                show_details(self.form, self._("Remote setup failed"), message)
         elif result is not None and result.question is not None:
             self.show_question(result.question)
             if (
@@ -260,32 +243,17 @@ class RemoteSetup:
                 and self.browser.GetValue()
             ):
                 self.answer("true")
-        elif result is not None and result.ready_to_save:
-            self.ready = True
-            self.question = None
-            if self.input:
-                self.input.clear()
-            self.form.review.AppendText(
-                "\n\n"
-                + self._(
-                    "Setup is complete. Save to apply the remote to the configuration. Back or Cancel discards the draft; the current configuration is unchanged."
-                )
-            )
-            self.form.next.Enable()
-            self.form.show_step(1)
         elif result is not None:
             self.result = result
             self.form.EndModal(wx.ID_OK)
 
-    def failure_message(self, issue: Issue, *, cleanup_failed: bool = False) -> str:
+    def failure_message(self, issue: Issue) -> str:
         if issue == Issue.TIMEOUT:
             message = self._(
-                "Remote setup timed out. Close this dialog and review the configuration and any pending recovery before trying again."
+                "Remote setup timed out. Review the current remote definition before trying again."
             )
         else:
             message = issue_text(issue, self._)
-        if cleanup_failed and issue != Issue.CLEANUP:
-            message += "\n\n" + issue_text(Issue.CLEANUP, self._)
         return message
 
     def show_question(self, question: Question) -> None:
@@ -304,7 +272,7 @@ class RemoteSetup:
         self.manual.Enable()
         self.display(
             self._(
-                "Open the provider's sign-in in your browser? Tokens are saved only after rclone completes authorization and the original configuration is checked for external changes. Cancellation or timeout before saving preserves the original."
+                "Open the provider's sign-in in your browser? Rclone saves authorization to the selected configuration as part of setup."
             )
             if browser
             else self._(
@@ -372,7 +340,7 @@ class RemoteSetup:
         if self.authorizing:
             self.display(
                 self._(
-                    "Waiting for rclone to start browser authorization. Complete the provider's sign-in in your browser, then return here. Provider pages may have their own accessibility limitations. The original configuration remains unchanged until validation and save finish."
+                    "Waiting for rclone to start browser authorization. Complete the provider's sign-in in your browser, then return here. Provider pages may have their own accessibility limitations."
                 )
             )
             self.status.SetFocus()
@@ -385,23 +353,15 @@ class RemoteSetup:
         elif not self.cancel.IsEnabled():
             return
         elif self.busy:
-            if request_cancel(self.service):
-                self.cancelled = True
-                self.cancel.Disable()
-                self.open.Disable()
-                self.status.ChangeValue(
-                    self._(
-                        "Cancellation requested. Waiting for the owned authorization process to stop."
-                    )
+            request_cancel(self.service)
+            self.cancelled = True
+            self.cancel.Disable()
+            self.open.Disable()
+            self.status.ChangeValue(
+                self._(
+                    "Cancellation requested. Waiting for rclone to stop and reloading the configuration."
                 )
-            else:
-                self.cancel.Disable()
-                self.open.Disable()
-                self.status.ChangeValue(
-                    self._(
-                        "Setup validation has finished and saving has started. Waiting for the verified save outcome; cancellation is no longer available."
-                    )
-                )
+            )
         elif self.service.setup is not None:
             self.cancelled = True
             self.run(self.service.abort, cancellable=False)
@@ -411,15 +371,7 @@ class RemoteSetup:
     def poll(self, event: wx.TimerEvent) -> None:
         if not self.started or not self.busy:
             return
-        if self.service.auth_committing.is_set():
-            self.cancel.Disable()
-            self.open.Disable()
-            message = self._(
-                "Setup validation has finished and saving has started. Waiting for the verified save outcome; cancellation is no longer available."
-            )
-            if self.status.GetValue() != message:
-                self.status.ChangeValue(message)
-        elif self.authorizing and not self.cancelled:
+        if self.authorizing and not self.cancelled:
             try:
                 self.url = self.service.auth_urls.get_nowait()
             except queue.Empty:

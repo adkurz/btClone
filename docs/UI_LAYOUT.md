@@ -73,25 +73,33 @@ involved. See [Testing](TESTING.md) for native and package verification.
 
 The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
 Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
-has an Installation details button. File offers Hide to notification area and
-Exit application (Ctrl+Q).
+has an Installation details button. The menu bar contains File, Tools and Help.
+File offers New, Hide to notification area and Exit application (Ctrl+Q).
 
 Remotes, Mounts and Transfer profiles are listed by name from A to Z. Case
 differences do not affect the alphabetical grouping, and accented letters sort
 with their base letters. Selection follows the entry when its position changes.
 
+Transfer profiles shows the native list and status. Open profile actions from
+the list context menu using right-click, Shift+F10 or the
+Menu key. Create profiles through File > New > Transfer profile or Add
+transfer in the list context menu, including when the list is empty. A blocked
+prerequisite adds Configuration or Installations to the context menu, with the
+same command also available under Tools.
+
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. General contains interface language, size display unit,
-close to notification area and notifications for mounts and transfers. Mounts contains the
-optional default parent folder and its native picker. New folder mount profiles
-use the saved parent as an editable suggestion. The Keyboard shortcuts tab
-(Tastenkürzel in German) contains the global shortcut field, Record shortcut,
-Use default shortcut and shortcut status. Left/Right changes pages with focus
-on the native tab headers. Tab enters page controls and Shift+Tab returns to
-the headers. Ctrl+Tab retains
-native behavior. Leaving a page cancels recording; drafts survive page switches.
+resizable native dialog. The tabs are General, Design, Mounts and Keyboard
+(Allgemein, Design, Einbindungen and Tastatur in German), in that order.
+General contains interface language, size display unit, close to notification
+area and notifications for mounts and transfers. Mounts contains the optional
+default parent folder and its native picker. New folder mount profiles use the
+saved parent as an editable suggestion. Keyboard contains the global shortcut
+field, Record shortcut, Use default shortcut and shortcut status. Left/Right
+changes pages with focus on the native tab headers. Tab enters page controls and
+Shift+Tab returns to the headers. Ctrl+Tab retains native behavior. Leaving a
+page cancels recording and preserves the draft.
 Validation and registration errors reveal the shortcut page and focus the field.
 The editable shortcut uses translated key names in the running interface
 language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and
@@ -133,9 +141,10 @@ A changed message receives row focus. When the list fills, focus goes to the
 first remote or returns to the previous selection after same-source recovery.
 These updates leave keyboard focus on its current control.
 The Remotes tab provides Add and Details buttons. Reload is available through
-the Remote menu, the native context menu and F5 or Ctrl+R. Right-click,
-Shift+F10 and the Menu key open the same context menu. Reload entry points
-share the worker handler and availability checks.
+the native context menu and F5 or Ctrl+R on the Remotes tab. Right-click,
+Shift+F10 and the Menu key open the same context menu. Reload stays available
+after a configuration load error while the selected rclone is ready and the
+application is idle.
 
 ## Saved rclone selection at startup (2026-10-13)
 

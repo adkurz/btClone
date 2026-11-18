@@ -4,11 +4,7 @@ from btclone.application.login_mounts import LoginResult
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Discovery, Issue
 from btclone.domain.mounts import MountObservation
-from btclone.domain.remotes import (
-    ConnectionResult,
-    ConnectionState,
-    RemoteDraftCleanupFailure,
-)
+from btclone.domain.remotes import ConnectionResult, ConnectionState, SetupOutcome
 
 
 def result_issue(value: object) -> Issue:
@@ -28,7 +24,6 @@ def result_issue(value: object) -> Issue:
             ConfigState.INVALID: Issue.CONFIG_INVALID,
             ConfigState.UNAVAILABLE: Issue.CONFIG_ACCESS,
             ConfigState.CHANGED: Issue.CONFIG_CONFLICT,
-            ConfigState.RECOVERY: Issue.CONFIG_RECOVERY,
         }.get(value.state, Issue.NONE)
     if isinstance(value, ConnectionResult):
         return (
@@ -38,7 +33,7 @@ def result_issue(value: object) -> Issue:
         )
     if isinstance(value, Issue):
         return value
-    if isinstance(value, RemoteDraftCleanupFailure):
+    if isinstance(value, SetupOutcome):
         return value.issue
     if isinstance(value, MountObservation):
         return value.issue

@@ -29,7 +29,11 @@ def test_reauthorization_answers_only_initial_boolean_refresh(
     calls, answers = [], []
     remote = SimpleNamespace(name="account", backend="metadata-provider")
     service = SimpleNamespace(
-        snapshot=lambda: ("binding", {}, (remote,)),
+        snapshot=lambda: (
+            "binding",
+            {remote.name: {"type": remote.backend}},
+            (remote,),
+        ),
         selected=lambda selected, binding: None,
         provider=lambda binding, backend: SimpleNamespace(
             options=(Option("token", ""),)
@@ -37,9 +41,7 @@ def test_reauthorization_answers_only_initial_boolean_refresh(
         begin=lambda *args, **kwargs: calls.append((args, kwargs)) or initial,
         answer=lambda question, value: answers.append((question, value)) or continued,
     )
-    result = reauthorize(
-        service, remote, {"client_id": "changed"}, ("old_option",), defer_save=True
-    )
+    result = reauthorize(service, remote, {"client_id": "changed"}, ("old_option",))
     assert result is (continued if answered else initial)
     assert answers == ([(question, "true")] if answered else [])
     assert calls == [
@@ -51,21 +53,25 @@ def test_reauthorization_answers_only_initial_boolean_refresh(
                 remote,
                 ("old_option",),
             ),
-            {"defer_save": True},
+            {},
         )
     ]
 
 
-def test_unsupported_reauthorization_does_not_prepare_candidate():
+def test_unsupported_reauthorization_does_not_start_setup():
     remote = SimpleNamespace(name="local", backend="local")
     service = SimpleNamespace(
-        snapshot=lambda: ("binding", {}, (remote,)),
+        snapshot=lambda: (
+            "binding",
+            {remote.name: {"type": remote.backend}},
+            (remote,),
+        ),
         selected=lambda selected, binding: None,
         provider=lambda binding, backend: SimpleNamespace(options=()),
-        begin=lambda *args, **kwargs: pytest.fail("Unsupported candidate created"),
+        begin=lambda *args, **kwargs: pytest.fail("Unsupported setup started"),
     )
     with pytest.raises(OperationError) as error:
-        reauthorize(service, remote, defer_save=True)
+        reauthorize(service, remote)
     assert error.value.issue == Issue.REMOTE_UNSUPPORTED
 
 
@@ -73,7 +79,6 @@ def test_unsupported_reauthorization_does_not_prepare_candidate():
     "result",
     [
         RemoteResult(question=Question(Option("provider_choice", ""))),
-        RemoteResult(ready_to_save=True),
     ],
 )
 def test_incomplete_setup_cannot_replace_committed_rows(result):

@@ -1,5 +1,13 @@
 # 0010: Durable schedules, VFS diagnostics and portable upgrades
 
+### Scheduled execution
+
+An enabled automatic schedule runs its operation directly using current
+definitions from the same selected configuration. Preview-only schedules
+still run dry-runs. Durable occurrence claims remain. This supersedes the
+earlier approved revision, semantic signature and automatic preview gate
+below. A schedule already paused keeps its saved state.
+
 Date: 2026-10-27. Current verification: [Testing](../TESTING.md).
 
 ## Scheduling authority
@@ -71,6 +79,13 @@ continues to defer scheduling; an occurrence-owned automatic preview is guarded
 by the current claim and keeps its original expiry and intervention policy.
 Scheduled previews also run alongside mounts. A review-only schedule records
 the preview for review and keeps the usual confirmation for a later manual start.
+
+An edit revokes the enabled schedule's authority before the profile write,
+using the schedule database's existing idle-claim check. If the pause cannot be
+saved, the profile write is blocked. If the profile write fails after a
+successful pause, the schedule remains paused. Startup and idle dispatch
+reconcile older mismatched profiles, and dispatch rechecks the saved profile
+after claiming before it can launch.
 
 No expiring lease replays uncertain work. Startup marks unfinished intent
 Interrupted and pauses its schedule. Failures, source/profile changes
@@ -186,9 +201,9 @@ uploads or backend files. Existing nonrecursive root refresh remains. Unknown,
 failed or pending writes block forgetting. No purge or arbitrary RC is exposed.
 API contract reference: [official rclone RC documentation](https://rclone.org/rc/).
 
-Native Transfer menu and row context menu expose Schedule, with persistent labels,
+The transfer profile context menu exposes Schedule, with persistent labels,
 validation, pending-save exclusion, cancellation without writes and selectable
-history. The table exposes schedule state without modals. Mount menus expose VFS
+history. The table exposes schedule state without modals. The mount context menu exposes VFS
 diagnosis/forget; Tools exposes dependency detection and existing-rclone selection.
 Mounts and transfers share the saved notification preference. Choose errors
 (default), completion and errors, or quiet (status/history only). Quiet suppresses

@@ -41,6 +41,7 @@ def visible_value(value: str) -> bool:
 def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteEditor:
     binding, definitions, remotes = service.snapshot()
     service.selected(remote, binding, read_only=diagnostics)
+    remote = next(row for row in remotes if row.remote_id == remote.remote_id)
     fields = definitions[remote.name]
     if diagnostics:
         return RemoteEditor(

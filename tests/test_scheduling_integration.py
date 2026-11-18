@@ -75,7 +75,6 @@ def test_real_daily_windows_time_and_restart(configs, monkeypatch, source, mode)
     assert scheduler.tick(NOW) is None
     due = utc(saved.next_at)
     assert scheduler.tick(due)
-    assert scheduler.advance(wait(service))
     completed = wait(service)
     scheduler.advance(completed)
     assert completed.state == TransferState.SUCCEEDED
@@ -95,12 +94,8 @@ def test_real_scheduled_copy_overwrite_and_restart(configs, monkeypatch, source,
     )
     before = Path(schedule.path).read_bytes()
     assert scheduler.tick(NOW) is None
-    preview = scheduler.tick(NOW + timedelta(hours=20))
-    assert preview.preview
-    result = wait(service)
-    assert result.state == TransferState.REVIEW
     (dst / "new.txt").write_bytes(b"old destination content")
-    started = scheduler.advance(result)
+    started = scheduler.tick(NOW + timedelta(hours=20))
     assert not started.preview and not started.additions_only
     result = wait(service)
     assert scheduler.advance(result) == result
@@ -116,9 +111,6 @@ def test_real_scheduled_copy_overwrite_and_restart(configs, monkeypatch, source,
     (src / "another.txt").write_bytes(b"second actual scheduled payload")
     (src / "new.txt").write_bytes(b"changed source payload")
     restarted.tick(NOW + timedelta(hours=22))
-    result = wait(restarted.transfers)
-    assert result.changed == 1
-    assert not restarted.advance(result).preview
     result = wait(restarted.transfers)
     restarted.advance(result)
     assert result.state == TransferState.SUCCEEDED
@@ -154,10 +146,6 @@ def test_scheduled_move_and_sync_execute_automatically(
     (src / "private source.txt").write_bytes(b"preserve excluded source")
     (dst / "unmatched.md").write_bytes(b"preserve outside include")
     scheduler.tick(NOW + timedelta(hours=2))
-    result = wait(service)
-    assert result.state == TransferState.REVIEW
-    assert result.added == 0 and result.changed == 1 and result.removed == 1
-    assert not scheduler.advance(result).preview
     completed = wait(service)
     scheduler.advance(completed)
     assert completed.state == TransferState.SUCCEEDED
@@ -230,7 +218,7 @@ def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode
         assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
         assert not list(dst.iterdir())
         with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-            service.execute(preview.run_id, confirmed=True, mounts_confirmed=True)
+            service.execute(preview.run_id, confirmed=True)
         assert (
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED
@@ -244,52 +232,119 @@ def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode
 
 
 @pytest.mark.integration
-def test_completed_preview_waits_for_modal_then_runs_without_review(
-    configs, monkeypatch
-):
-    scheduler, service, schedule, _, dst, _ = configured(
+def test_automatic_dispatch_waits_until_ui_allows_new_work(configs, monkeypatch):
+    scheduler, service, _, _, dst, _ = configured(
         configs,
         monkeypatch,
         ConfigSourceMode.EXPLICIT_PATH,
         ConfigProtectionMode.PLAINTEXT,
     )
-    scheduler.tick(NOW + timedelta(hours=2))
-    preview = wait(service)
-    assert preview.state == TransferState.REVIEW
-    assert scheduler.advance(preview, allow_launch=False) is None
+    due = NOW + timedelta(hours=2)
+    before = scheduler.store.schedules()
+    assert scheduler.tick(due, dispatch=False) is None
     assert not service.active() and not list(dst.iterdir())
-    assert scheduler.advance(service.poll(), allow_launch=False) is None
-    assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
-    execution = scheduler.advance(service.poll())
-    assert not execution.preview
+    assert scheduler.current is None and scheduler.store.history() == ()
+    assert scheduler.store.schedules() == before
+    started = scheduler.tick(due)
+    assert started.state == TransferState.RUNNING and not started.preview
     completed = wait(service)
-    scheduler.advance(completed)
-    assert completed.state == TransferState.SUCCEEDED
+    assert scheduler.advance(completed, allow_launch=False) == completed
+    assert (
+        completed.state == TransferState.SUCCEEDED
+        and completed.run_id == started.run_id
+    )
     assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
-    assert scheduler.pending_preview is None and scheduler.current is None
+    assert scheduler.current is None and service.history() == (completed,)
     assert scheduler.store.schedules()[0].state == ScheduleState.ENABLED
 
 
 @pytest.mark.integration
-def test_changed_profile_and_missing_source_pause(configs, monkeypatch):
-    scheduler, service, schedule, src, dst, config = configured(
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_profile_edit_pauses_schedule_until_reenabled(
+    configs, monkeypatch, source, mode
+):
+    scheduler, service, schedule, src, old_destination, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    original = scheduler.store.schedules()[0]
+    service.save(schedule.profile)
+    assert scheduler.store.schedules() == (original,)
+    due = NOW + timedelta(hours=2)
+    assert scheduler.tick(due)
+    initial_run = wait(service)
+    assert initial_run.state == TransferState.SUCCEEDED
+    scheduler.advance(initial_run)
+    history = scheduler.store.history()
+    (src / "new.txt").write_bytes(b"profile edited after first run")
+
+    new_destination = old_destination.with_name("new-scheduled-target")
+    edited = replace(schedule.profile, destination=Endpoint(str(new_destination)))
+    service.save(edited)
+    paused = scheduler.store.schedules()[0]
+    assert paused.state == ScheduleState.PAUSED
+    assert paused.issue == Issue.SCHEDULE_PROFILE_CHANGED
+    assert not paused.automatic_run and not paused.next_at
+    assert scheduler.store.history() == history
+    assert scheduler.tick(due + timedelta(hours=2)) is None
+    assert not service.active() and not new_destination.exists()
+    assert (old_destination / "new.txt").read_bytes() == b"scheduled exact payload"
+
+    service = TransferService(config)
+    scheduler = Scheduler(service)
+    assert scheduler.store.schedules() == (paused,)
+    assert scheduler.tick(due + timedelta(hours=2)) is None
+    with pytest.raises(OperationError, match=Issue.SCHEDULE_PROFILE_CHANGED):
+        scheduler.save(schedule, due)
+    scheduler.save(replace(schedule, profile=edited), due)
+    started = scheduler.tick(due + timedelta(hours=2))
+    completed = wait(service)
+    scheduler.advance(completed)
+    assert started.profile == completed.profile == edited
+    assert completed.state == TransferState.SUCCEEDED
+    assert (new_destination / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert (old_destination / "new.txt").read_bytes() == b"scheduled exact payload"
+
+
+@pytest.mark.integration
+def test_profile_edit_fails_if_schedule_pause_cannot_be_saved(configs, monkeypatch):
+    scheduler, service, schedule, *_ = configured(
         configs,
         monkeypatch,
         ConfigSourceMode.EXPLICIT_PATH,
         ConfigProtectionMode.PLAINTEXT,
     )
-    service.save(replace(schedule.profile, name="edited after consent"))
-    with pytest.raises(OperationError):
-        scheduler.tick(NOW + timedelta(hours=2))
+    original = scheduler.store.schedules()
+    edited = replace(schedule.profile, name="profile save must wait for pause")
+    with scheduler.store.connect() as db:
+        db.execute(
+            "CREATE TRIGGER refuse_pause BEFORE UPDATE ON schedules "
+            "BEGIN SELECT RAISE(ABORT, 'injected pause failure'); END"
+        )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        service.save(edited)
+    assert service.profile(edited.profile_id) == schedule.profile
+    assert scheduler.store.schedules() == original
+    with scheduler.store.connect() as db:
+        db.execute("DROP TRIGGER refuse_pause")
+    service.save(edited)
+    assert service.profile(edited.profile_id) == edited
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
-    assert not list(dst.iterdir())
-    service.save(schedule.profile)
-    scheduler.save(schedule, NOW + timedelta(hours=2))
+
+
+@pytest.mark.integration
+def test_pauses_for_missing_source(configs, monkeypatch):
+    scheduler, service, schedule, *_ = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
     Path(schedule.path).rename(Path(schedule.path).with_suffix(".retained"))
-    with pytest.raises(OperationError):
+    with pytest.raises(OperationError, match=Issue.CONFIG_MISSING):
         scheduler.tick(NOW + timedelta(hours=4))
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
-    assert scheduler.store.history()[0].issue != Issue.NONE
+    assert scheduler.store.history()[0].issue == Issue.CONFIG_MISSING
     assert not service.active()
 
 
@@ -304,12 +359,9 @@ def test_automatic_sync_failure_pauses_without_retry(configs, monkeypatch):
     profile = replace(schedule.profile, kind=TransferKind.SYNC, max_delete=0)
     service.save(profile)
     scheduler.save(replace(schedule, profile=profile), NOW)
-    scheduler.tick(NOW + timedelta(hours=2))
-    preview = wait(service)
-    assert preview.state == TransferState.REVIEW
-    # A destination change after preview must still respect rclone's live limit.
     (dst / "retain.txt").write_bytes(b"deletion limit still applies")
-    scheduler.advance(preview)
+    started = scheduler.tick(NOW + timedelta(hours=2))
+    assert started.state == TransferState.RUNNING and not started.preview
     failed = wait(service)
     scheduler.advance(failed)
     assert failed.state == TransferState.FAILED and failed.issue != Issue.NONE
@@ -336,9 +388,7 @@ def test_current_protection_conversion_and_missing_credential_pause(
             "btclone.infrastructure.credentials.backend",
             lambda: pytest.fail("Plaintext scheduled run accessed keyring"),
         )
-        scheduler.tick(NOW + timedelta(hours=2))
-        preview = wait(service)
-        execution = scheduler.advance(preview)
+        execution = scheduler.tick(NOW + timedelta(hours=2))
         assert not execution.preview and not execution.additions_only
         completed = wait(service)
         assert completed.state == TransferState.SUCCEEDED
@@ -349,7 +399,7 @@ def test_current_protection_conversion_and_missing_credential_pause(
     )
     original = Path(schedule.path).read_bytes()
     config.secrets.delete(encrypted.binding.credential)
-    with pytest.raises(OperationError):
+    with pytest.raises(OperationError, match=Issue.CONFIG_LOCKED):
         scheduler.tick(NOW + timedelta(hours=4))
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
     assert (
@@ -376,8 +426,10 @@ def test_restart_after_reserved_preview_never_replays(configs, monkeypatch):
         ConfigSourceMode.EXPLICIT_PATH,
         ConfigProtectionMode.PLAINTEXT,
     )
-    scheduler.tick(NOW + timedelta(hours=2))
-    wait(service)
+    scheduler.save(replace(schedule, automatic_run=False), NOW)
+    preview = scheduler.tick(NOW + timedelta(hours=2))
+    assert preview.state == TransferState.PREVIEWING and preview.preview
+    assert wait(service).state == TransferState.REVIEW
     # Simulate restart after the real preview exited, before advancing intent.
     restarted = Scheduler(TransferService(config))
     assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
@@ -395,11 +447,13 @@ def test_deleted_profile_removes_schedule_without_touching_files_or_history(
         configs, monkeypatch, ConfigSourceMode.EXPLICIT_PATH, mode
     )
     scheduler.tick(NOW + timedelta(hours=2))
-    scheduler.advance(wait(service))
-    scheduler.advance(wait(service))
+    completed = wait(service)
+    assert completed.state == TransferState.SUCCEEDED and not completed.preview
+    assert scheduler.advance(completed) == completed
     history = scheduler.store.history()
     before = Path(schedule.path).read_bytes()
     assert history[0].state == OccurrenceState.SUCCEEDED
+    assert history[0].run_id == completed.run_id
     service.delete(schedule.schedule_id)
     scheduler.reconcile_profiles()
     assert service.profiles() == () and scheduler.store.schedules() == ()

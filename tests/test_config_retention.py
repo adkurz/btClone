@@ -4,7 +4,6 @@ import sqlite3
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 import test_config_storage
@@ -14,9 +13,8 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure import config_retention
-from btclone.infrastructure.config_files import digest, observe, write_private
-from btclone.infrastructure.config_repository import ConfigRepository, encode
-from btclone.infrastructure.paths import prepare_private_directory
+from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_repository import ConfigRepository
 
 
 @pytest.fixture(name="storage")
@@ -24,189 +22,11 @@ def retention_storage(workspace):
     return test_config_storage.storage.__wrapped__(workspace)
 
 
-def private_stage(repository, identity, remote=False):
-    root = repository.directory / "config-transactions"
-    prepare_private_directory(root)
-    if remote:
-        root /= "remote-drafts"
-        prepare_private_directory(root)
-    stage = root / identity
-    prepare_private_directory(stage)
-    return stage
-
-
-def history(repository):
-    with repository.connect() as connection:
-        return dict(connection.execute("SELECT id,value FROM history ORDER BY rowid"))
-
-
-def fill_history(repository, pending, count=1000):
-    rows = [
-        (item.operation_id, encode(item))
-        for item in (replace(pending, operation_id=str(uuid4())) for _ in range(count))
-    ]
-    with repository.connect() as connection:
-        connection.executemany("INSERT INTO history VALUES(?,?)", rows)
-    return dict(rows)
-
-
-@pytest.mark.parametrize("operation", ["save", "abandon"])
-def test_count_limit_rotates_oldest_and_preserves_pending_on_restart(
-    storage, operation
-):
-    repository, binding, pending = storage
-    retained = fill_history(repository, pending)
-    repository.begin(pending)
-    assert history(repository) == dict(list(retained.items())[1:])
-    reopened = ConfigRepository(repository.directory)
-    assert reopened.pending() == pending
-    if operation == "save":
-        reopened.save(binding, binding, clear_pending=True)
-    else:
-        reopened.abandon()
-    expected = dict(list(retained.items())[1:]) | {
-        pending.operation_id: encode(pending)
-    }
-    assert history(reopened) == expected
-    assert reopened.pending() is None and reopened.active() == binding
-    assert Path(binding.path).read_bytes() == b"[local]\ntype = local\n"
-
-
-def test_pending_cannot_be_displaced_by_new_transaction(storage):
-    repository, _, pending = storage
-    repository.begin(pending)
-    retained = fill_history(repository, pending)
-    with pytest.raises(OperationError, match=Issue.CONFIG_RECOVERY):
-        repository.begin(replace(pending, operation_id=str(uuid4())))
-    assert repository.pending() == pending and history(repository) == retained
-
-
-@pytest.mark.parametrize(
-    "kind",
-    [
-        "candidate",
-        "remote-draft",
-        "missing",
-        "external",
-        "changed",
-        "bad-hash",
-        "stat-error",
-    ],
-)
-def test_history_prunes_only_verified_owned_files(storage, monkeypatch, kind):
-    repository, binding, pending = storage
-    monkeypatch.setattr(config_retention, "HISTORY_LIMIT", 1)
-    old_id = str(uuid4())
-    stage = private_stage(repository, old_id, kind == "remote-draft")
-    candidate = stage / "candidate.conf"
-    if kind == "external":
-        candidate = Path(binding.path)
-    elif kind != "missing":
-        write_private(candidate, b"old candidate")
-    old = replace(
-        pending,
-        operation_id=old_id,
-        candidate=str(candidate),
-        candidate_hash="not a digest"
-        if kind == "bad-hash"
-        else digest(b"old candidate"),
-    )
-    if kind == "changed":
-        candidate.write_bytes(b"new independent bytes")
-    if kind == "stat-error":
-        original_lstat = Path.lstat
-
-        def lstat(path):
-            if path == candidate:
-                raise PermissionError("test stat denial")
-            return original_lstat(path)
-
-        monkeypatch.setattr(Path, "lstat", lstat)
-    with repository.connect() as connection:
-        connection.execute("INSERT INTO history VALUES(?,?)", (old_id, encode(old)))
-    rejected = {
-        "changed": Issue.CONFIG_CONFLICT,
-        "bad-hash": Issue.CONFIG_INVALID,
-        "stat-error": Issue.CLEANUP,
-    }
-    if kind in rejected:
-        with pytest.raises(OperationError, match=rejected[kind]):
-            repository.begin(pending)
-        assert history(repository) == {old_id: encode(old)}
-        assert repository.pending() is None
-        assert candidate.read_bytes() == (
-            b"new independent bytes" if kind == "changed" else b"old candidate"
-        )
-    else:
-        repository.begin(pending)
-        assert history(repository) == {} and repository.pending() == pending
-        if kind == "external":
-            assert candidate.read_bytes() == b"[local]\ntype = local\n"
-        else:
-            assert not stage.exists()
-
-
-def test_history_preserves_pending_candidate_and_unknown_children(storage, monkeypatch):
-    repository, _, pending = storage
-    monkeypatch.setattr(config_retention, "HISTORY_LIMIT", 1)
-    stage = private_stage(repository, pending.operation_id)
-    candidate = stage / "candidate.conf"
-    write_private(candidate, b"retained")
-    extra = stage / "unknown.txt"
-    extra.write_bytes(b"unknown")
-    old = replace(pending, candidate=str(candidate), candidate_hash=digest(b"retained"))
-    with repository.connect() as connection:
-        connection.execute(
-            "INSERT INTO history VALUES(?,?)", (old.operation_id, encode(old))
-        )
-    repository.begin(replace(old, operation_id=str(uuid4())))
-    assert candidate.read_bytes() == b"retained" and extra.read_bytes() == b"unknown"
-    repository.abandon()
-    with repository.connect() as connection:
-        connection.execute(
-            "INSERT INTO history VALUES(?,?)", (old.operation_id, encode(old))
-        )
-    repository.begin(pending)
-    assert not candidate.exists() and extra.read_bytes() == b"unknown"
-
-
-def test_archival_rotation_rollback_preserves_pending(storage, monkeypatch):
-    repository, _, pending = storage
-    repository.begin(pending)
-    retained = fill_history(repository, pending)
-    # Duplicate newest ID fails after pruning; both metadata changes roll back.
-    with repository.connect() as connection:
-        connection.execute(
-            "INSERT INTO history VALUES(?,?)", (pending.operation_id, encode(pending))
-        )
-    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
-        repository.abandon()
-    assert repository.pending() == pending
-    assert history(repository) == retained | {pending.operation_id: encode(pending)}
-
-
-def test_history_cleanup_rejects_hardlinks(storage, monkeypatch):
-    repository, binding, pending = storage
-    monkeypatch.setattr(config_retention, "HISTORY_LIMIT", 1)
-    old_id = str(uuid4())
-    stage = private_stage(repository, old_id)
-    candidate = stage / "candidate.conf"
-    candidate.hardlink_to(Path(binding.path))
-    old = replace(pending, operation_id=old_id, candidate=str(candidate))
-    with repository.connect() as connection:
-        connection.execute("INSERT INTO history VALUES(?,?)", (old_id, encode(old)))
-    with pytest.raises(OperationError, match=Issue.CLEANUP):
-        repository.begin(pending)
-    assert history(repository) == {old_id: encode(old)}
-    assert repository.pending() is None
-    assert Path(binding.path).read_bytes() == b"[local]\ntype = local\n"
-
-
 def test_backup_rotation_removes_files_oldest_first_and_keeps_newest(
     storage, unit_configs
 ):
     service, _ = unit_configs
-    _, binding, _ = storage
+    _, binding = storage
     transactions = ConfigTransactions(service)
     backups = [transactions.backup(binding) for _ in range(103)]
     assert service.repository.backups() == tuple(reversed(backups[3:]))
@@ -225,7 +45,7 @@ def test_backup_deletion_can_resume_after_file_removal_and_sql_rollback(
     storage, unit_configs, monkeypatch
 ):
     service, _ = unit_configs
-    repository, binding, _ = storage
+    repository, binding = storage
     transactions = ConfigTransactions(service)
     backup = transactions.backup(binding)
     path = Path(backup.path)
@@ -259,7 +79,7 @@ def test_backup_deletion_can_resume_after_file_removal_and_sql_rollback(
 
 def test_missing_backup_remains_protected_as_an_active_source(storage, unit_configs):
     service, _ = unit_configs
-    repository, binding, _ = storage
+    repository, binding = storage
     transactions = ConfigTransactions(service)
     backup = transactions.backup(binding)
     path = Path(backup.path)
@@ -274,7 +94,7 @@ def test_missing_backup_remains_protected_as_an_active_source(storage, unit_conf
 
 def test_backup_deletion_preserves_dangling_junction(storage, unit_configs):
     service, root = unit_configs
-    repository, binding, _ = storage
+    repository, binding = storage
     transactions = ConfigTransactions(service)
     backup = transactions.backup(binding)
     path = Path(backup.path)
@@ -288,12 +108,12 @@ def test_backup_deletion_preserves_dangling_junction(storage, unit_configs):
         assert path.is_junction() and repository.backups() == (backup,)
 
 
-@pytest.mark.parametrize("fault", ["changed", "missing", "sql", "pending", "active"])
+@pytest.mark.parametrize("fault", ["changed", "missing", "sql", "active"])
 def test_backup_rotation_failures_and_protected_sources(
     storage, unit_configs, monkeypatch, fault
 ):
     service, _ = unit_configs
-    _, binding, pending = storage
+    _, binding = storage
     transactions = ConfigTransactions(service)
     monkeypatch.setattr(config_retention, "BACKUP_LIMIT", 1)
     backup = transactions.backup(binding)
@@ -307,8 +127,6 @@ def test_backup_rotation_failures_and_protected_sources(
             connection.execute(
                 "CREATE TRIGGER reject_backup BEFORE INSERT ON backups BEGIN SELECT RAISE(ABORT, 'test'); END"
             )
-    elif fault == "pending":
-        service.repository.begin(pending)
     elif fault == "active":
         bound_backup = replace(binding, path=str(path), observation=observe(path))
         service.repository.save(bound_backup, binding)
@@ -328,6 +146,57 @@ def test_backup_rotation_failures_and_protected_sources(
             if fault == "changed"
             else Path(binding.path).read_bytes()
         )
+
+
+@pytest.mark.parametrize(
+    "fault,issue",
+    [
+        ("digest", Issue.CONFIG_INVALID),
+        ("path", Issue.CONFIG_INVALID),
+        ("unreadable", Issue.CLEANUP),
+    ],
+)
+def test_rotation_keeps_files_and_inventory_when_oldest_cannot_be_validated(
+    storage, unit_configs, monkeypatch, fault, issue
+):
+    service, root = unit_configs
+    repository, binding = storage
+    transactions = ConfigTransactions(service)
+    monkeypatch.setattr(config_retention, "BACKUP_LIMIT", 1)
+    backup = transactions.backup(binding)
+    path = Path(backup.path)
+    data = path.read_bytes()
+    unrelated = root / "unrelated.conf"
+    unrelated.write_bytes(b"unrelated bytes")
+    with repository.connect() as connection:
+        if fault in {"path", "digest"}:
+            key, value = (
+                ("$.path", str(unrelated))
+                if fault == "path"
+                else ("$.sha256", "invalid")
+            )
+            connection.execute(
+                "UPDATE backups SET value=json_set(value, ?, ?) WHERE id=?",
+                (key, value, backup.backup_id),
+            )
+        before = connection.execute("SELECT id,value FROM backups").fetchall()
+    original_lstat = Path.lstat
+
+    def lstat(candidate):
+        if candidate == path:
+            raise PermissionError("test backup access denied")
+        return original_lstat(candidate)
+
+    with monkeypatch.context() as patch:
+        if fault == "unreadable":
+            patch.setattr(Path, "lstat", lstat)
+        with pytest.raises(OperationError, match=issue):
+            transactions.backup(binding)
+    with repository.connect() as connection:
+        assert connection.execute("SELECT id,value FROM backups").fetchall() == before
+    assert tuple(path.parent.glob("*.conf")) == (path,)
+    assert path.read_bytes() == data
+    assert unrelated.read_bytes() == b"unrelated bytes"
 
 
 @pytest.mark.integration
@@ -352,5 +221,5 @@ def test_real_same_mode_rotation_restore_and_restart(
         assert service.secrets.retrieve(reference) == "Disposable-config-unlock!"
     transactions.restore(transactions.backup_source(backups[1]))
     assert len(service.repository.backups()) == 100
-    assert service.reload(startup=True).binding == service.repository.active()
+    assert service.reload().binding == service.repository.active()
     assert Path(binding.path).read_bytes() == original

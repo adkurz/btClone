@@ -23,7 +23,7 @@ import win32pipe
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import safe_backend
+from btclone.domain.remotes import RemoteSetupError, SetupFailureReason, safe_backend
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -34,6 +34,21 @@ from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.remote_setup_errors import setup_response_error
+
+_CONFIG_WRITE_ROUTES = frozenset(
+    {
+        "config/create",
+        "config/update",
+        "config/password",
+        "config/delete",
+        "config/unset",
+    }
+)
+_RC_TIMEOUT = httpx.Timeout(10, connect=2)
+# SaveConfig reports failures after its own retries, which can outlast a normal
+# RC request on Windows. Leave time for the diagnostic before closing the child.
+_CONFIG_SAVE_TIMEOUT = httpx.Timeout(10, connect=2, read=20)
 
 
 class ConfigController:
@@ -101,7 +116,7 @@ class ConfigController:
                 self.tree = ProcessTree(self.process.pid)
                 with httpx.Client(
                     trust_env=False,
-                    timeout=httpx.Timeout(10, connect=2),
+                    timeout=_RC_TIMEOUT,
                     auth=("manager", self.password),
                     follow_redirects=False,
                     limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
@@ -188,11 +203,7 @@ class ConfigController:
             "config/listremotes",
             "config/providers",
             "options/info",
-            "config/create",
-            "config/update",
-            "config/password",
-            "config/delete",
-            "config/unset",
+            *_CONFIG_WRITE_ROUTES,
             "operations/list",
             "operations/fsinfo",
             "job/status",
@@ -207,6 +218,10 @@ class ConfigController:
         client = self._client
         if client is None or not self.url:
             raise OperationError(Issue.RC)
+        # A connection test can also save refreshed credentials or backend state.
+        check_save = not values.get("_async") and (
+            route in _CONFIG_WRITE_ROUTES or route == "operations/list"
+        )
         try:
             payload = json.dumps(values, allow_nan=False).encode("utf-8")
             if len(payload) > LIMIT:
@@ -229,6 +244,7 @@ class ConfigController:
                 self.url + "/" + route,
                 content=payload,
                 headers={"Content-Type": "application/json"},
+                timeout=_CONFIG_SAVE_TIMEOUT if check_save else _RC_TIMEOUT,
             ) as response:
                 buffer = bytearray()
                 deadline = time.monotonic() + 15
@@ -239,6 +255,8 @@ class ConfigController:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 self._check_response(route, response.status_code, buffer)
+                if check_save and self.process is not None:
+                    drain_diagnostics(self, 0)
                 result = json.loads(buffer)
                 if not isinstance(result, dict):
                     raise OperationError(Issue.RC)
@@ -264,21 +282,64 @@ class ConfigController:
                 and status == 404
             ):
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)
-            if route in {
-                "config/create",
-                "config/update",
-                "config/password",
-                "config/delete",
-                "config/unset",
-                "core/obscure",
-            }:
-                raise OperationError(Issue.REMOTE_SETUP)
+            if route in _CONFIG_WRITE_ROUTES or route == "core/obscure":
+                raise setup_response_error(buffer)
             raise OperationError(
                 Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC
             )
 
     def definitions(self) -> dict[str, dict[str, str]]:
-        return parse_definitions(self.call("config/dump", {}))
+        try:
+            return parse_definitions(self.call("config/dump", {}))
+        except OperationError as exc:
+            if exc.issue == Issue.RC and self._unlock_failed():
+                raise OperationError(Issue.CONFIG_LOCKED) from exc
+            raise
+
+    def _unlock_failed(self) -> bool:
+        """Recognize a rejected password when rclone exits during config/dump."""
+        if self.context.binding.credential is None or self.process is None:
+            return False
+        try:
+            diagnostic = _read_diagnostics(self.process)
+        except OSError, pywintypes.error:
+            return False  # Preserve the original RC failure if stderr is unavailable.
+        return (
+            b"using --password-command derived password, unable to decrypt configuration"
+            in diagnostic
+            or b"Couldn't decrypt configuration, most likely wrong password"
+            in diagnostic
+        )
+
+
+def check_config_save_log(data: bytes) -> None:
+    """Rclone's save helper reports exhausted retries on stderr, including over RC."""
+    if b"ERROR : Failed to save config after " in data:
+        raise RemoteSetupError(SetupFailureReason.CONFIG_SAVE, Issue.CONFIG_ACCESS)
+
+
+def drain_diagnostics(rc: ConfigController, total: int) -> int:
+    """Check rclone's config-save diagnostic and discard the remaining raw log."""
+    process = rc.process
+    if process is None:
+        raise OperationError(Issue.RC)
+    try:
+        data = _read_diagnostics(process)
+        check_config_save_log(data)
+        total += len(data)
+    except (OSError, pywintypes.error) as exc:
+        raise OperationError(Issue.RC) from exc
+    if total > 1024 * 1024:
+        raise OperationError(Issue.OUTPUT_LIMIT)
+    return total
+
+
+def _read_diagnostics(process: subprocess.Popen[bytes]) -> bytes:
+    if process.stderr is None:
+        raise OSError("Missing rclone diagnostics pipe")
+    fd = process.stderr.fileno()
+    _, available, _ = win32pipe.PeekNamedPipe(msvcrt.get_osfhandle(fd), 0)
+    return os.read(fd, min(available, 65536)) if available else b""
 
 
 def parse_definitions(raw: dict[str, Any]) -> dict[str, dict[str, str]]:

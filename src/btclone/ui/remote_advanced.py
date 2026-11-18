@@ -5,8 +5,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.remotes import Remote, RemoteEditor
-from btclone.ui.config_dialog import confirmation
+from btclone.domain.remotes import RemoteEditor
 from btclone.ui.dialogs import show_details
 
 if TYPE_CHECKING:
@@ -63,31 +62,3 @@ class RemoteAdvanced:
             self.owner.submit(
                 lambda: self.service.dependents(remote), completed, "configuration"
             )
-
-    def review_change(self, action: str, remote: Remote, name: str) -> None:
-        def completed(names: tuple[str, ...]) -> None:
-            if action == "delete" and names:
-                self.owner.error(Issue.REMOTE_DEPENDENCY)
-                return
-            if (
-                action == "rename"
-                and names
-                and not confirmation(
-                    self.view,
-                    self._("Rename dependent remote graph"),
-                    self._(
-                        "Renaming %(name)s also updates references in these dependent remotes:\n%(remotes)s\n\nDefinitions and manager identities are committed together. Cloud files and encryption keys are preserved. Continue?"
-                    )
-                    % {"name": remote.name, "remotes": "\n".join(names)},
-                )
-            ):
-                return
-            self.owner.submit(
-                lambda: self.service.basic(action, remote, name),
-                self.workflow.completed,
-                "configuration",
-            )
-
-        self.owner.submit(
-            lambda: self.service.dependents(remote), completed, "configuration"
-        )

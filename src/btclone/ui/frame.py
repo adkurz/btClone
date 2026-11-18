@@ -49,72 +49,21 @@ class MainFrame(wx.Frame):
         self.actions: dict[str, int] = {"activity": int(self._activity_id)}
         menu_bar = wx.MenuBar()
         file_menu = wx.Menu()
+        self.new_menu = wx.Menu()
+        file_menu.AppendSubMenu(self.new_menu, _("&New"))
+        for key, caption in (
+            ("remote_create", _("&Remote...\tCtrl+N")),
+            ("mount_create", _("&Mount...\tCtrl+M")),
+            ("transfer_create", _("&Transfer profile...\tCtrl+T")),
+        ):
+            self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
         tools_menu = wx.Menu()
-        remote_menu = wx.Menu()
-        mount_menu = self.mount_menu = wx.Menu()
-        transfer_menu = wx.Menu()
-        self.transfer_captions = {
-            "create": _("&Add transfer..."),
-            "edit": _("&Edit..."),
-            "delete": _("&Remove..."),
-            "start": _("Review and &start..."),
-            "resync": _("&Initialize / resync Bisync..."),
-            "cancel": _("&Cancel transfer"),
-            "details": _("Transfer &details..."),
-            "schedule": _("Sc&hedule..."),
-        }
-        for key, caption in self.transfer_captions.items():
-            self.actions["transfer_" + key] = transfer_menu.Append(
-                wx.ID_ANY, caption
-            ).GetId()
-        self.transfer_run_details_caption = _("Run detai&ls...")
-        self.actions["transfer_run_details"] = transfer_menu.Append(
-            wx.ID_ANY, self.transfer_run_details_caption
-        ).GetId()
-        self.mount_captions = {
-            "create": _("&Add mount...\tCtrl+M"),
-            "edit": _("&Edit..."),
-            "delete": _("&Remove..."),
-            "start": _("&Mount"),
-            "stop": _("&Unmount..."),
-            "remount": _("Mount a&gain..."),
-            "refresh": _("Refresh root dire&ctory"),
-            "vfs": _("VFS &queue and capabilities..."),
-            "forget": _("Forget d&irectory metadata..."),
-            "clear_cache": _("De&lete cache..."),
-            "open": _("Open in E&xplorer"),
-            "details": _("Mount &details..."),
-            "resolve": _("Resolve &problem..."),
-            "force": _("&Force stop..."),
-            "cancel": _("Cancel &start"),
-            "cancel_stop": _("Ca&ncel unmount"),
-            "automatic": _("Enable automatic rec&overy..."),
-            "disable": _("Disable au&tomatic recovery"),
-        }
-        for key, caption in self.mount_captions.items():
-            self.actions["mount_" + key] = mount_menu.Append(wx.ID_ANY, caption).GetId()
-        self.remote_captions = {
-            "remote_create": _("&Add...\tCtrl+N"),
-            "remote_edit": _("&Edit...\tCtrl+E"),
-            "remote_test": _("&Test..."),
-            "remote_trust": _("Trust SSH &host key..."),
-            "remote_authorize": _("Authori&ze again..."),
-            "remote_dependencies": _("Dependent re&motes..."),
-            "remote_duplicate": _("D&uplicate..."),
-            "remote_rename": _("Re&name...\tF2"),
-            "remote_delete": _("&Remove..."),
-            "remote_details": _("&Details..."),
-            "remote_refresh": _("Re&load remotes"),
-        }
-        for key, caption in self.remote_captions.items():
-            self.actions[key] = remote_menu.Append(wx.ID_ANY, caption).GetId()
         for menu, key, caption in (
             (file_menu, "hide", _("Hide to notification a&rea")),
             (file_menu, "exit", _("E&xit application\tCtrl+Q")),
             (tools_menu, "installations", _("&Installations...")),
             (tools_menu, "configuration", _("Con&figuration...")),
-            (tools_menu, "refresh", _("Check &again\tF5")),
             (tools_menu, "preferences", _("&Preferences...\tCtrl+,")),
         ):
             item = menu.Append(wx.ID_ANY, caption)
@@ -139,9 +88,6 @@ class MainFrame(wx.Frame):
                 changelog_item,
             )
         menu_bar.Append(file_menu, _("&File"))
-        menu_bar.Append(remote_menu, _("&Remote"))
-        menu_bar.Append(mount_menu, _("&Mount"))
-        menu_bar.Append(transfer_menu, _("Tra&nsfer"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
         self.SetMenuBar(menu_bar)
@@ -149,15 +95,12 @@ class MainFrame(wx.Frame):
             wx.AcceleratorTable(
                 [
                     (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
-                    (wx.ACCEL_CTRL, ord("R"), self.actions["refresh"]),
-                    (wx.ACCEL_NORMAL, wx.WXK_F5, self.actions["refresh"]),
                     (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),
                     (wx.ACCEL_CTRL, ord(","), self.actions["preferences"]),
                     (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["help"]),
                     (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
-                    (wx.ACCEL_CTRL, ord("E"), self.actions["remote_edit"]),
-                    (wx.ACCEL_NORMAL, wx.WXK_F2, self.actions["remote_rename"]),
                     (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
+                    (wx.ACCEL_CTRL, ord("T"), self.actions["transfer_create"]),
                 ]
             )
         )
@@ -188,11 +131,7 @@ class MainFrame(wx.Frame):
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()
         if isinstance(focus, (wx.TextCtrl, wx.ComboBox)) and (
-            event.GetKeyCode() == wx.WXK_F2
-            or (
-                event.ControlDown()
-                and event.GetKeyCode() in (ord("E"), ord("N"), ord("R"), ord("M"))
-            )
+            event.ControlDown() and event.GetKeyCode() in (ord("N"), ord("M"))
         ):
             # Handle the hook before frame accelerators, while allowing the
             # native editor's normal key events to follow.

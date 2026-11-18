@@ -13,6 +13,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_setup import RemoteSetup
 
 if TYPE_CHECKING:
@@ -35,24 +36,39 @@ class RemoteWorkflows:
             return
         self.owner.submit(
             self.service.catalog,
-            self.choose_provider,
+            self.choose_name,
             "configuration",
         )
 
-    def choose_provider(self, catalog: ProviderCatalog) -> None:
+    def choose_name(self, catalog: ProviderCatalog) -> None:
+        focus = wx.Window.FindFocus()
+        dialog = RemoteNameDialog(
+            wx.GetTopLevelParent(self.view),
+            {remote.name for remote in catalog.remotes},
+            self._,
+        )
+        try:
+            name = dialog.name if dialog.ShowModal() == wx.ID_OK else ""
+        finally:
+            dialog.Destroy()
+            self._restore_focus(focus)
+        if name:
+            self.choose_provider(catalog, name)
+
+    def choose_provider(self, catalog: ProviderCatalog, name: str) -> None:
         if provider := self.pick_provider(wx.GetTopLevelParent(self.view), catalog):
             # Let the result timer return before the assistant needs worker results.
-            wx.CallAfter(self.create_form, catalog, provider)
+            wx.CallAfter(self.create_form, catalog, provider, name)
 
     def create_form(
-        self, catalog: ProviderCatalog, provider: Provider, name: str = ""
+        self, catalog: ProviderCatalog, provider: Provider, name: str
     ) -> None:
         self.form(
             RemoteEditor(
                 None,
                 provider,
                 {},
-                scope=(catalog.config_id, catalog.revision),
+                config_id=catalog.config_id,
                 targets=catalog.remotes,
             ),
             catalog=catalog,
@@ -78,15 +94,18 @@ class RemoteWorkflows:
             return dialog.selected if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
-            # Global Ctrl+N can originate on any notebook page. Never focus
-            # the hidden Remotes list or change the user's selected page.
-            if (
-                focus
-                and not focus.IsBeingDeleted()
-                and focus.IsShownOnScreen()
-                and focus.IsEnabled()
-            ):
-                focus.SetFocus()
+            self._restore_focus(focus)
+
+    @staticmethod
+    def _restore_focus(focus: wx.Window | None) -> None:
+        # Ctrl+N can originate on any notebook page.
+        if (
+            focus
+            and not focus.IsBeingDeleted()
+            and focus.IsShownOnScreen()
+            and focus.IsEnabled()
+        ):
+            focus.SetFocus()
 
     def edit(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_edit"):
@@ -114,7 +133,7 @@ class RemoteWorkflows:
             nonlocal replacement
             provider = self.pick_provider(form, catalog, editor.provider)
             if provider is not None and provider != editor.provider:
-                replacement = provider, form.name.GetValue()
+                replacement = provider, form.name
                 form.EndModal(wx.ID_CANCEL)
 
         form = RemoteForm(
@@ -133,26 +152,30 @@ class RemoteWorkflows:
         try:
             response = form.ShowModal()
             result = setup.result
+            name = form.name
         finally:
             setup.dispose()
             form.dispose()
-            if (
-                focus
-                and not focus.IsBeingDeleted()
-                and focus.IsShownOnScreen()
-                and focus.IsEnabled()
-            ):
-                focus.SetFocus()
+            self._restore_focus(focus)
         if replacement is not None and catalog is not None:
             wx.CallAfter(self.create_form, catalog, *replacement)
         elif response == wx.ID_OK and result is not None:
             self.completed(result)
+            if editor.remote is None:
+                show_details(
+                    wx.GetTopLevelParent(self.view),
+                    self._("Remote added"),
+                    self._(
+                        "Rclone added the remote %(name)s to the selected configuration."
+                    )
+                    % {"name": name},
+                )
         elif setup.started:
             self.controller.refresh()
 
     def completed(self, result: RemoteResult) -> None:
-        """Render committed results; continuations belong to the shared assistant."""
-        if result.question is not None or result.ready_to_save:
+        """Render live results; continuations belong to the shared assistant."""
+        if result.question is not None:
             self.owner.error(Issue.REMOTE_SETUP)
             return
         new = {r.remote_id for r in result.remotes} - {
@@ -198,31 +221,21 @@ class RemoteWorkflows:
             self.view,
             self._("Remove remote definition"),
             self._(
-                "Remove the definition %(name)s from this configuration? Cloud files are not deleted. Dependent or uncertain configurations are blocked; a same-mode backup is retained."
+                "Remove the definition %(name)s from this configuration? Remotes that reference this name may stop working."
             )
             % {"name": remote.name},
         ):
             return
-        if (
-            action == "duplicate"
-            and remote.backend == "crypt"
-            and not confirmation(
-                self.view,
-                self._("Duplicate crypt remote"),
-                self._(
-                    "The duplicate will use the same target, passwords and encryption keys. It does not create an independent encrypted store. Continue?"
-                ),
-            )
-        ):
-            return
-        if action in {"rename", "delete"}:
-            self.advanced.review_change(action, remote, name)
-        else:
-            self.owner.submit(
-                lambda: self.service.basic(action, remote, name),
-                self.completed,
-                "configuration",
-            )
+
+        def refresh_after_failure(issue: Issue) -> None:
+            self.controller.refresh()
+
+        self.owner.submit(
+            lambda: self.service.basic(action, remote, name),
+            self.completed,
+            "configuration",
+            failed=refresh_after_failure,
+        )
 
     def details(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_details"):

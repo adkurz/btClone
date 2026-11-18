@@ -6,13 +6,14 @@ from pathlib import Path
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from test_native import pump
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.services import PreferencesService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import (
     ConnectionState,
     Option,
@@ -26,8 +27,10 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.messages import issue_text
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_text import connection_status, connection_text
 
 
@@ -65,6 +68,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     )
     remote_controller, panel = owner.remotes, frame.remotes
     errors, diagnostics, test_results = [], [], []
+    show_operation_error = owner.error
     owner.error = errors.append
     frame.Show()
     app.Yield()
@@ -103,6 +107,18 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     monkeypatch.setattr(ProviderPicker, "ShowModal", choose_local)
 
+    show_name = RemoteNameDialog.ShowModal
+
+    def enter_new_name(dialog):
+        name = "native-created"
+        if name in dialog.existing:
+            name = "native-cancelled"
+        dialog.entry.SetValue(name)
+        wx.CallAfter(dialog.accept, wx.CommandEvent())
+        return show_name(dialog)
+
+    monkeypatch.setattr(RemoteNameDialog, "ShowModal", enter_new_name)
+
     def enter_name(dialog):
         if dialog.GetTitle() == frame.translation.gettext("Rename remote"):
             assert dialog.GetValue() == panel.selected().name
@@ -136,8 +152,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
 
     def change_boolean(form):
         assert threading.get_ident() == gui_thread
-        if not form.editor.remote:
-            form.name.ChangeValue("native-created")
+        assert form.name == "native-created"
         assert form.step == 0
         option = form.inputs["nounc", ""]
         assert isinstance(option.control, wx.CheckBox)
@@ -154,9 +169,13 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 children = list(control.GetParent().GetChildren())
                 assert isinstance(children[children.index(control) - 1], wx.StaticText)
             assert isinstance(input_.details, wx.Button)
-        from native_setup_helpers import save_when_ready
-
-        return save_when_ready(form, show_modal)
+        deadline = wx.CallLater(60000, form.EndModal, wx.ID_CANCEL)
+        try:
+            result = show_modal(form)
+        finally:
+            deadline.Stop()
+        assert result == wx.ID_OK
+        return result
 
     monkeypatch.setattr(RemoteForm, "ShowModal", change_boolean)
     completed_forms = 0
@@ -183,9 +202,9 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     reload_events = []
     reload_service = service.reload
 
-    def counted_reload(*, startup=False):
+    def counted_reload():
         reload_events.append(threading.get_ident())
-        return reload_service(startup=startup)
+        return reload_service()
 
     monkeypatch.setattr(service, "reload", counted_reload)
     monkeypatch.setattr(
@@ -197,8 +216,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     )
 
     def completed(after_forms=0):
-        # Waiting for the user's final Save is idle worker time, but the modal
-        # workflow has not finished. Do not exit its event loop at that point.
+        # Worker idleness can precede the modal result and its readback.
         pump(
             app,
             lambda: (
@@ -224,13 +242,16 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     def menu(key):
         first = len(route_threads)
         # The worker becomes idle before CallAfter opens the setup form. Wait
-        # for that workflow to return, including modal disposal and publication.
+        # for that workflow to return, including modal disposal and readback.
         after_forms = completed_forms + int(
             key in {"remote_create", "remote_edit"} and remote_controller.allowed(key)
         )
-        frame.GetEventHandler().ProcessEvent(
-            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
-        )
+        if key == "remote_create":
+            frame.ProcessWindowEvent(
+                wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[key])
+            )
+        else:
+            context_command(monkeypatch, panel.table, remote_controller.captions[key])
         completed(after_forms)
         assert all(thread != gui_thread for thread in route_threads[first:])
 
@@ -279,6 +300,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             for child in panel.GetChildren()
             if isinstance(child, wx.Button) and child.IsShown()
         } == set(panel.buttons.values())
+        reload_events.clear()
         menu("remote_create")
         assert panel.selected().name == "native-created"
         assert len(reload_events) == 1
@@ -298,7 +320,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 item = next(
                     item
                     for item in context_menu.GetMenuItems()
-                    if item.GetItemLabel() == frame.remote_captions["remote_create"]
+                    if item.GetItemLabel()
+                    == remote_controller.captions["remote_create"]
                 )
                 assert item.IsEnabled()
                 assert context_menu.ProcessEvent(
@@ -318,6 +341,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 )
                 == before
             )
+        reload_events.clear()
         menu("remote_edit")
         assert panel.selected().remote_id == initial
         assert owner.configuration.current.remote_rows == panel.rows
@@ -385,6 +409,30 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.selected().name == "native-copy"
         assert panel.selected().remote_id != initial
         select("native-created")
+        with monkeypatch.context() as collision:
+            dialogs = []
+
+            def use_occupied_name(dialog):
+                dialog.SetValue("native-copy")
+                return wx.ID_OK
+
+            def dismiss_error(parent, title, message, diagnostic, details_label):
+                dialogs.append((message, diagnostic))
+
+            collision.setattr(wx.TextEntryDialog, "ShowModal", use_occupied_name)
+            collision.setattr(owner, "error", show_operation_error)
+            collision.setattr("btclone.ui.controller.show_error", dismiss_error)
+            rename_with_f2()
+            issue = Issue.REMOTE_NAME_EXISTS
+            assert dialogs == [
+                (
+                    issue_text(issue, owner._),
+                    owner._("Safe diagnostic code: %(code)s") % {"code": issue.value},
+                )
+            ]
+            assert panel.selected().remote_id == initial
+            assert {row.name for row in panel.rows} == {"native-created", "native-copy"}
+            assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         rename_with_f2()
         assert panel.selected().remote_id == initial
         select("native-renamed")
@@ -410,7 +458,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
                 refresh = next(
                     item
                     for item in menu.GetMenuItems()
-                    if item.GetItemLabel() == frame.remote_captions["remote_refresh"]
+                    if item.GetItemLabel()
+                    == remote_controller.captions["remote_refresh"]
                 )
                 assert refresh.IsEnabled()
                 menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, refresh.GetId()))
@@ -419,14 +468,8 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         remote_controller.context(wx.ContextMenuEvent())
         remote_controller.context()
         assert menus[0] == menus[1]
-        remote_menu = frame.GetMenuBar().GetMenu(1)
-        trust = remote_menu.FindItemById(frame.actions["remote_trust"])
-        assert trust is not None and not trust.IsEnabled()
-        assert menus[0] == tuple(
-            (item.GetItemLabelText(), item.IsEnabled())
-            for item in remote_menu.GetMenuItems()
-            if item.GetId() != trust.GetId()
-        )
+        create = frame.new_menu.FindItemById(frame.actions["remote_create"])
+        assert create.IsEnabled() and menus[0][0][1]
         refresh_from_context = True
         panel.table.Select(panel.table.GetFirstSelected(), False)
         remote_controller.context(
@@ -527,17 +570,11 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         for action in ("remote_details", "remote_test", "remote_refresh"):
             assert remote_controller.allowed(action)
         remote_controller.context()
-        assert not trust.IsEnabled()
-        assert menus[-1] == tuple(
-            (item.GetItemLabelText(), item.IsEnabled())
-            for item in remote_menu.GetMenuItems()
-            if item.GetId() != trust.GetId()
-        )
+        assert not create.IsEnabled() and not menus[-1][0][1]
         owner.busy = True
         remote_controller.enable()
         remote_controller.context()
         assert not any(enabled for _, enabled in menus[-1])
-        assert not any(item.IsEnabled() for item in remote_menu.GetMenuItems())
         owner.busy = False
         remote_controller.enable()
         menu("remote_create")
@@ -577,6 +614,8 @@ def test_native_variant_fields_follow_provider_choice(app, exclusive):
         field = form.inputs["provider", ""]
         choice = field.control if exclusive else field.suggestions
         assert isinstance(choice, wx.Choice)
+        assert choice.GetString(0).endswith(f"({field.option.default})")
+        assert field.choices[0] == ""
         choice.SetSelection(2)
         event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId())
         event.SetInt(2)

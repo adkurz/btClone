@@ -5,7 +5,7 @@ import threading
 import pytest
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
-from test_live_configuration import token
+from remote_servers import oauth_token as token
 from test_native import pump
 
 from btclone.application.transfers import TransferService
@@ -21,7 +21,7 @@ from btclone.ui.transfer_text import run_state_text
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
 @pytest.mark.parametrize("change", ["token", "path"])
-def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
+def test_real_preview_reads_current_config_after_external_write(
     native_mount, monkeypatch, change
 ):
     state = native_mount
@@ -100,26 +100,20 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     ui.next_poll = float("inf")
     finished = ui.current
     assert changes == [True]
-    assert finished.state == (
-        TransferState.REVIEW if change == "token" else TransferState.INTERRUPTED
-    )
-    assert finished.issue == (
-        Issue.NONE if change == "token" else Issue.TRANSFER_REVIEW
-    )
+    assert finished.state == TransferState.REVIEW
+    assert finished.issue == Issue.NONE
     assert finished.preview and finished.exit_code == 0 and finished.finished_at
     assert not service.active() and not ui.review_id
-    # A compatible renewal can produce a review, but cancelling that review
-    # releases its authority too. Incompatible changes never grant it at all.
+    # Cancelling the optional review releases it regardless of external edits.
     assert service.review is None
     assert frame.transfer_history.runs[0] == finished
     caption = run_state_text(finished, ui._)
     assert frame.transfers.table.GetItemText(0, 2) == caption
     assert frame.transfer_history.table.GetItemText(0, 1) == caption
     assert ui.view.status.text.startswith(caption)
-    assert len(reviews) == (1 if change == "token" else 0)
+    assert len(reviews) == 1
     assert ui.preview_dialog is None and not errors
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-    assert "transfer_preview" not in frame.actions
+    assert ui.availability()["start"]
     assert owner.remotes.ready and not state.errors
     refreshed = state.read_on_worker(state.config.repository.active)
     assert refreshed.config_id == original_binding.config_id
@@ -130,8 +124,7 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
         with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
             service.execute(finished.run_id, confirmed=True)
 
-    if change == "path":
-        state.read_on_worker(reject_old_review)
+    state.read_on_worker(reject_old_review)
     ui.start()
     pump(
         app,
@@ -143,7 +136,7 @@ def test_real_preview_reconciles_renewal_and_requires_review_for_changed_paths(
     )
     ui.next_poll = float("inf")
     assert ui.current.run_id != finished.run_id and not ui.review_id
-    assert len(reviews) == (2 if change == "token" else 1)
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert len(reviews) == 2
+    assert ui.availability()["start"]
     assert len(frame.transfer_history.runs) == 2 and not state.errors
     assert not state.read_on_worker(lambda: (state.root / "empty-destination").exists())

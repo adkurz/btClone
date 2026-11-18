@@ -1,6 +1,5 @@
 """Bounded rclone-led refreshes without writes to the configuration or live remounts."""
 
-from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,7 +13,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_environment import location_context
 from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.config_lock import config_lease
-from btclone.infrastructure.config_rc import metadata, parse_definitions
+from btclone.infrastructure.config_rc import metadata
 
 if TYPE_CHECKING:
     from btclone.application.configurations import ConfigBindingService
@@ -28,7 +27,6 @@ def failed_configuration(binding: ConfigBinding | None, issue: Issue) -> ConfigV
         Issue.CONFIG_MISSING: ConfigState.MISSING,
         Issue.CONFIG_LOCKED: ConfigState.LOCKED,
         Issue.CREDENTIAL: ConfigState.LOCKED,
-        Issue.CONFIG_RECOVERY: ConfigState.RECOVERY,
         Issue.CONFIG_INVALID: ConfigState.INVALID,
         Issue.CONFIG_CONFLICT: ConfigState.CHANGED,
         Issue.CONFIG_CONTEXT: ConfigState.CHANGED,
@@ -63,26 +61,23 @@ def _read(
 ) -> ConfigView:
     """Validate the same source through rclone, then publish only public metadata.
 
-    New ordinary mounts may use fresh definitions. A live process additionally
-    requires compatible launch semantics and its own authenticated readback.
-    No draft/transaction write or retained-write resume is ever replayed here.
+    Read the live file through the selected rclone. If a process is being
+    observed, publish the view only while that owned process is still alive.
     """
     with config_lease(expected.config_id):
-        service.require_idle()
+        service.check_cancelled()
         before = service.repository.active()
         if before is None or (
             before.config_id,
             before.source,
             before.path,
             before.cwd,
-            before.credential,
             before.location_context,
         ) != (
             expected.config_id,
             expected.source,
             expected.path,
             expected.cwd,
-            expected.credential,
             expected.location_context,
         ):
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -97,32 +92,9 @@ def _read(
             != expected.path.casefold()
         ):
             raise OperationError(Issue.CONFIG_CONFLICT)
-        current = observe(Path(expected.path))
-        if (
-            replace(
-                current,
-                sha256=expected.observation.sha256,
-                identity=expected.observation.identity,
-            )
-            != expected.observation
-        ):
-            raise OperationError(Issue.CONFIG_CONFLICT)
-        binding = replace(before, observation=current)
+        binding = service.observe_binding(before, check_default=False)
         definitions = service.definitions(binding)
-        if process is not None:
-            live = process.live_configuration
-            if live is None or not process.alive():
-                raise OperationError(Issue.CONFIG_CONFLICT)
-            live.require_compatible(definitions)
-            # rclone's config/dump checks its file storage for external changes.
-            # A failed reload can retain old data: compare its actual readback
-            # against a fresh controller, never assume RC success proves reload.
-            running = parse_definitions(process.call("config/dump"))
-            if running != definitions:
-                raise OperationError(Issue.CONFIG_CONFLICT)
-            if not process.alive():
-                raise OperationError(Issue.CONFIG_CONFLICT)
-        if observe(Path(expected.path)) != current:
+        if process is not None and not process.alive():
             raise OperationError(Issue.CONFIG_CONFLICT)
         service.repository.save(binding, before)
         return service.with_remote_rows(

@@ -1,7 +1,8 @@
-"""Provider-driven forms and config-scoped, revision-bound remote selections."""
+"""Provider-driven forms and configuration-scoped remote identities."""
 
 import math
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING
@@ -11,6 +12,34 @@ from btclone.domain.models import Issue, OperationError
 
 if TYPE_CHECKING:
     from btclone.domain.configuration import ConfigView
+
+
+class SetupFailureReason(StrEnum):
+    AUTHORIZATION_DENIED = "authorization_denied"
+    TOKEN_EXCHANGE = "token_exchange"
+    AUTHENTICATION = "authentication"
+    PERMISSION = "permission"
+    TLS = "tls"
+    SSH_HOST_KEY = "ssh_host_key"
+    DNS = "dns"
+    CONNECTION = "connection"
+    TIMEOUT = "timeout"
+    PORT_IN_USE = "port_in_use"
+    PATH = "path"
+    INVALID_OPTION = "invalid_option"
+    RATE_LIMIT = "rate_limit"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+    CONFIG_SAVE = "config_save"
+
+
+class RemoteSetupError(OperationError):
+    """Carry a known cause only. Provider response text stays on the worker."""
+
+    def __init__(
+        self, reason: SetupFailureReason | None, issue: Issue = Issue.REMOTE_SETUP
+    ) -> None:
+        super().__init__(issue)
+        self.reason = reason
 
 
 def safe_backend(value: str) -> str:
@@ -34,6 +63,14 @@ def remote_name(value: str) -> str:
     ):
         raise OperationError(Issue.REMOTE_INPUT)
     return value
+
+
+def new_remote_name(value: str, existing: Collection[str]) -> str:
+    """Validate a new name against rclone's case-sensitive section names."""
+    name = remote_name(value)
+    if name in existing:
+        raise OperationError(Issue.REMOTE_NAME_EXISTS)
+    return name
 
 
 def parse_rclone_boolean(value: str) -> bool:
@@ -174,7 +211,7 @@ class RemoteEditor:
     provider: Provider
     values: dict[str, str] = field(repr=False)
     present: frozenset[str] = frozenset()
-    scope: tuple[str, str] | None = None
+    config_id: str | None = None
     targets: tuple[Remote, ...] = ()
     # Memory-only native password inputs, never ordinary values or diagnostics.
     passwords: dict[str, str | None] = field(
@@ -185,7 +222,6 @@ class RemoteEditor:
 @dataclass(frozen=True)
 class ProviderCatalog:
     config_id: str
-    revision: str
     providers: tuple[Provider, ...]
     remotes: tuple[Remote, ...] = ()
 
@@ -217,16 +253,14 @@ class ConnectionResult:
 class RemoteResult:
     remotes: tuple[Remote, ...] = ()
     question: Question | None = None
-    ready_to_save: bool = False
     config_view: ConfigView | None = None
 
 
 @dataclass(frozen=True)
-class RemoteDraftCleanupFailure:
-    """Safe worker result when both the draft operation and its cleanup fail."""
+class SetupOutcome:
+    """Remote setup result and safe presentation data from the worker."""
 
-    issue: Issue
-
-
-class RemoteDraftCleanupError(OperationError):
-    """Keep the draft operation's issue when discarding its files fails too."""
+    result: RemoteResult | None = None
+    issue: Issue = Issue.NONE
+    reason: SetupFailureReason | None = None
+    config_view: ConfigView | None = None

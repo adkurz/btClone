@@ -87,7 +87,6 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
     parent.translation = translation
     catalog = ProviderCatalog(
         "fixture-config",
-        "a" * 64,
         (Provider("local", "Local Disk", ()), Provider("fixture", "Cloud Storage", ())),
     )
     opened = []
@@ -116,12 +115,12 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
     monkeypatch.setattr(ProviderPicker, "ShowModal", choose)
     try:
         parent.Show()
-        workflow.choose_provider(catalog)
+        workflow.choose_provider(catalog, "my-storage")
         app.Yield()
         if result == wx.ID_OK:
             assert len(opened) == 1
             assert opened[0].provider == catalog.providers[1]
-            assert opened[0].scope == (catalog.config_id, catalog.revision)
+            assert opened[0].config_id == catalog.config_id
         else:
             assert opened == []
         assert wx.Window.FindFocus() == table
@@ -141,7 +140,7 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
     )
     first = editor().provider
     second = Provider("sftp", "SFTP", (Option("pass", "Password", password=True),))
-    catalog = ProviderCatalog("fixture-config", "a" * 64, (second, first))
+    catalog = ProviderCatalog("fixture-config", (second, first))
     choices = iter((wx.ID_CANCEL, wx.ID_OK, wx.ID_OK))
     opened, ended, failures = [], [], []
     show = RemoteForm.ShowModal
@@ -164,12 +163,16 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
 
         def interact():
             try:
-                assert wx.Window.FindFocus() == form.name
+                first_input = (
+                    form.inputs["url", ""].control
+                    if form.editor.provider == first
+                    else form.inputs["pass", ""].control
+                )
+                assert wx.Window.FindFocus() == first_input
                 password = form.inputs["pass", ""]
                 assert password.control.IsShownOnScreen()
-                assert form.editor.scope == (catalog.config_id, catalog.revision)
+                assert form.editor.config_id == catalog.config_id
                 if form.editor.provider == first:
-                    form.name.ChangeValue("my-storage")
                     password.control.ChangeValue("test-secret")
                     change_type = next(
                         child
@@ -185,7 +188,7 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
                     click(change_type)
                 else:
                     assert form.editor.provider == second
-                    assert form.name.GetValue() == "my-storage"
+                    assert form.name == "my-storage"
                     assert password.value() == ""
                     click(form.cancel)
             except BaseException as exc:
@@ -206,7 +209,7 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
     try:
         parent.Show()
         origin.SetFocus()
-        workflow.create_form(catalog, first)
+        workflow.create_form(catalog, first, "my-storage")
         app.Yield()
         if failures:
             raise failures[0]
@@ -222,16 +225,15 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_assistant_navigation_review_and_validation(app, language, monkeypatch):
     parent = wx.Frame(None)
-    form = RemoteForm(parent, editor(), Translation(language).gettext)
+    form = RemoteForm(
+        parent, editor(), Translation(language).gettext, initial_name="my-storage"
+    )
     try:
         form.Show()
         app.Yield()
         assert form.GetTitle()
         assert form.step == 0 and not form.back.IsEnabled()
         assert form.pages[0].IsShown() and not form.pages[1].IsShown()
-        click(form.next)
-        assert form.step == 0 and form.error.IsShown()
-        form.name.ChangeValue("my-storage")
         assert not form.advanced.GetValue()
         assert not form.inputs["port", ""].control.IsShownOnScreen()
         assert all(input_.control.IsEnabled() for input_ in form.inputs.values())
@@ -301,9 +303,8 @@ def test_edit_keeps_redacted_values_and_only_submits_changes(app):
 @pytest.mark.native
 def test_advanced_invalid_value_and_cancel(app):
     parent = wx.Frame(None)
-    form = RemoteForm(parent, editor(), lambda text: text)
+    form = RemoteForm(parent, editor(), lambda text: text, initial_name="new-storage")
     try:
-        form.name.ChangeValue("new-storage")
         form.inputs["url", ""].control.ChangeValue("https://example.invalid")
         form.show_step(0)
         form.inputs["port", ""].control.ChangeValue("70000")
@@ -330,10 +331,13 @@ def test_advanced_invalid_value_and_cancel(app):
 @pytest.mark.parametrize("editing", [False, True])
 def test_native_advanced_checkbox_visibility_and_retained_input(app, language, editing):
     parent = wx.Frame(None)
-    form = RemoteForm(parent, editor(editing=editing), Translation(language).gettext)
+    form = RemoteForm(
+        parent,
+        editor(editing=editing),
+        Translation(language).gettext,
+        initial_name="new-storage",
+    )
     try:
-        if not editing:
-            form.name.ChangeValue("new-storage")
         form.Show()
         form.show_step(0)
         app.Yield()
@@ -475,10 +479,6 @@ def test_boolean_checkbox_uses_default_or_saved_value(app, editing, default):
         assert win32gui.SendMessage(handle, win32con.BM_GETCHECK, 0, 0) == (
             win32con.BST_CHECKED if initial else win32con.BST_UNCHECKED
         )
-        if not editing:
-            assert wx.Window.FindFocus() == form.name
-            assert form.name.Navigate(wx.NavigationKeyEvent.IsForward)
-            app.Yield()
         assert wx.Window.FindFocus() == checkbox
         form.collect()
         assert not form.parameters and not form.removed

@@ -1,26 +1,69 @@
-"""Read-only transfer preflight, wrapper trust and conservative collision checks."""
+"""Resolve transfer arguments and protect local btClone storage."""
 
 import json
+import re
 import threading
-from dataclasses import dataclass, field, replace
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
-from btclone.application.transfer_configuration import refresh
+from btclone.application.transfer_upstreams import (
+    AGGREGATE_BACKENDS,
+    aggregate_targets,
+    require_unambiguous_local_root,
+)
 from btclone.domain.configuration import ConfigBinding, LaunchContext
-from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_graph import RemoteGraph
-from btclone.domain.remotes import Provider, Remote, remote_name
-from btclone.domain.transfer_paths import StoragePath, overlap, remote_path
+from btclone.domain.remote_graph import SINGLE_TARGET
+from btclone.domain.remotes import Remote, remote_name
+from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
-from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.transfer_local import (
     local_root,
     require_local_options,
     validate_trees,
 )
+
+_REMOTE_START = re.compile(r"^(:?[^,:/\\]+)([:,])")
+_REMOTE_OPTION = re.compile(
+    r""",([A-Za-z0-9_.]+)(?:=("(?:[^"]|"")*+"|'(?:[^']|'')*+'|[^'",:][^,:]*+|))?(?=[:,])"""
+)
+
+
+def _wrapper_target(value: str) -> tuple[str, dict[str, str], str]:
+    """Read an rclone wrapper target with optional connection-string options."""
+    prefix = _REMOTE_START.match(value) if ":" in value else None
+    if prefix is None:
+        return "", {}, value
+    name, separator = prefix.groups()
+    if separator == ":" and len(name) == 1 and name.isascii() and name.isalpha():
+        return "", {}, value
+    options: dict[str, str] = {}
+    end = prefix.end() - 1
+    # rclone allows flag options and quoted values with doubled quotes. A
+    # colon inside a quoted value is data, including in nested targets.
+    while value[end] == ",":
+        option = _REMOTE_OPTION.match(value, end)
+        if option is None:
+            raise OperationError(Issue.TRANSFER_INPUT)
+        key, setting = option.groups()
+        if setting is None:
+            setting = "true"
+        elif setting.startswith(("'", '"')):
+            quote = setting[0]
+            setting = setting[1:-1].replace(quote * 2, quote)
+        options[key] = setting
+        end = option.end()
+    return name, options, value[end + 1 :]
+
+
+def _join_wrapper_path(root: str, child: str) -> str:
+    # rclone joins child paths beneath the configured root, including when
+    # a child has a leading slash. Path.__truediv__ can discard the root.
+    if not root or not child:
+        return root or child
+    return root.rstrip("/\\") + "/" + child.lstrip("/\\")
 
 
 @dataclass(frozen=True)
@@ -30,9 +73,6 @@ class PreparedTransfer:
     destination: str
     backup: str
     local_roots: tuple[str, ...] = ()
-    configuration: LiveConfiguration | None = field(
-        default=None, compare=False, repr=False
-    )
     source_backup: str = ""
     bisync_roots: tuple[str, ...] = field(default=(), repr=False)
     protected_config_dirs: tuple[Path, ...] = ()
@@ -58,6 +98,14 @@ def local_path(value: str, protected: tuple[str, ...]) -> str:
         raise OperationError(Issue.TRANSFER_INPUT) from exc
 
 
+@dataclass(frozen=True, repr=False)
+class _StorageTarget:
+    value: str
+    suffix: str
+    legacy_scope: bool
+    union_upstream: bool = False
+
+
 @dataclass(repr=False)
 class _EndpointResolver:
     """Per-preflight endpoint evidence, shared only across this profile's endpoints."""
@@ -66,82 +114,127 @@ class _EndpointResolver:
     binding: ConfigBinding
     definitions: dict[str, dict[str, str]]
     rows: tuple[Remote, ...]
-    graph: RemoteGraph
-    providers: dict[str, Provider]
     protected: tuple[str, ...]
+    cancel: threading.Event
     local_roots: list[str] = field(default_factory=list[str])
     data_roots: list[str] = field(default_factory=list[str])
-    names: set[str] = field(default_factory=set[str])
 
-    def local(self, value: str) -> StoragePath:
+    def local(self, value: str, *, legacy_scope: bool = True) -> None:
         path = local_path(value, self.protected)
         self.local_roots.append(path)
-        self.data_roots.append(path)
-        return StoragePath("local", "", path)
+        if legacy_scope:
+            self.data_roots.append(path)
 
-    def endpoint(self, endpoint: Endpoint) -> tuple[str, StoragePath, bool]:
+    def endpoint(self, endpoint: Endpoint) -> str:
         if not endpoint.remote_id:
-            return (
-                endpoint.path,
-                self.local(endpoint.path),
-                False,
-            )
+            self.local(endpoint.path)
+            return endpoint.path
         remote = next((r for r in self.rows if r.remote_id == endpoint.remote_id), None)
         if remote is None:
             raise OperationError(Issue.REMOTE_STALE)
         self.remotes.selected(remote, self.binding)
         name = remote_name(remote.name)
-        lineage = self.graph.lineage(name)
-        self.names.update(lineage)
-        suffix = endpoint.path
-        transformed = False
-        for node in lineage:
-            fields = self.definitions[node]
-            secure_options(self.providers[fields["type"]], fields)
-            if fields["type"] in {"crypt", "chunker"}:
-                transformed = True
-                # The selected subpath no longer names a literal backend path.
-                # Reserve the whole configured backing root for collision checks.
-                suffix = ""
-            if fields["type"] in {"crypt", "chunker", "alias"}:
-                target = fields["remote"]
-                if self.graph.edges[node] is None:
-                    return (
-                        name + ":" + endpoint.path,
-                        # Check before joining too: an absolute wrapper suffix
-                        # can discard a drive/namespace in pathlib's join.
-                        self.local(
-                            str(local_root(target, allow_drive_root=True) / suffix)
-                        ),
-                        transformed,
+        self.wrapped_storage(name, endpoint.path)
+        return name + ":" + endpoint.path
+
+    def wrapped_storage(self, name: str, suffix: str) -> None:
+        """Walk branches iteratively and reuse evidence for identical targets."""
+        type Wrapper = tuple[str, tuple[tuple[str, str], ...]]
+        stack: list[tuple[Wrapper | None, Iterator[_StorageTarget]]] = [
+            (None, iter((_StorageTarget(name + ":", suffix, True),)))
+        ]
+        active: set[Wrapper] = set()
+        seen: set[_StorageTarget] = set()
+        while stack:
+            if self.cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
+            wrapper, targets = stack[-1]
+            target = next(targets, None)
+            if target is None:
+                stack.pop()
+                if wrapper is not None:
+                    active.remove(wrapper)
+                continue
+            if target in seen:
+                continue
+            seen.add(target)
+            remote, options, path = _wrapper_target(target.value)
+            if target.union_upstream:
+                for tag in (":ro", ":nc", ":writeback"):
+                    if path.endswith(tag):
+                        path = path.removesuffix(tag)
+                        break
+            if not remote:
+                # Validate the backing root before joining any child path.
+                if not target.legacy_scope:
+                    require_unambiguous_local_root(
+                        _join_wrapper_path(path, target.suffix)
                     )
-                suffix = "/".join(
-                    part
-                    for part in (target.split(":", 1)[1].rstrip("/"), suffix)
-                    if part
+                root = Path(path)
+                if not root.anchor:
+                    root = Path(self.binding.cwd) / root
+                root = local_root(str(root), allow_drive_root=True)
+                self.local(
+                    _join_wrapper_path(str(root), target.suffix),
+                    legacy_scope=target.legacy_scope,
                 )
-        terminal = self.definitions[lineage[-1]]
-        if terminal["type"] == "local":
-            require_local_options(terminal)
-            path = Path(suffix)
-            if not path.is_absolute():
-                path = Path(self.binding.cwd) / path
-            return (
-                name + ":" + endpoint.path,
-                self.local(str(path)),
-                transformed,
+                continue
+            fields = (
+                {**options, "type": remote[1:]}
+                if remote.startswith(":")
+                else {**self.definitions.get(remote, {}), **options}
             )
-        storage = remote_path(terminal, suffix)
-        if storage.backend == "webdav":
-            # Collision checks intentionally ignore scheme and port. For Bisync
-            # either can select a different tree, so use the full validated URL.
+            backend = fields.get("type", "")
+            child = _join_wrapper_path(
+                path if backend == "local" else path.rstrip("/"), target.suffix
+            )
+            if backend not in SINGLE_TARGET | AGGREGATE_BACKENDS:
+                self._inspect_leaf(name, fields, child, target.legacy_scope)
+                continue
+            key = (remote, tuple(sorted(options.items())))
+            if key in active:
+                continue  # rclone owns cyclic configuration errors.
+            active.add(key)
+            stack.append((key, _children(backend, fields, child, target.legacy_scope)))
+
+    def _inspect_leaf(
+        self, name: str, fields: dict[str, str], suffix: str, legacy_scope: bool
+    ) -> None:
+        if fields.get("type") == "local":
+            require_local_options(fields)
+            if not legacy_scope:
+                require_unambiguous_local_root(suffix, fields.get("encoding", ""))
+            local = Path(suffix)
+            if not local.drive:
+                local = Path(self.binding.cwd) / local
+            self.local(str(local), legacy_scope=legacy_scope)
+        elif fields.get("type") == "webdav" and legacy_scope:
+            # Keep access to work directories created by earlier versions.
             self.data_roots.append(
                 json.dumps(
-                    (name, terminal["url"], suffix, terminal.get("unix_socket", "")),
+                    (
+                        name,
+                        fields.get("url", ""),
+                        suffix,
+                        fields.get("unix_socket", ""),
+                    ),
                     ensure_ascii=False,
                 )
             )
-        return name + ":" + endpoint.path, storage, transformed
+
+
+def _children(
+    backend: str, fields: dict[str, str], suffix: str, legacy_scope: bool
+) -> Iterator[_StorageTarget]:
+    if backend in AGGREGATE_BACKENDS:
+        for value, child in aggregate_targets(backend, fields, suffix):
+            # These backends never contributed to legacy Bisync directory keys.
+            yield _StorageTarget(value, child, False, backend == "union")
+    elif upstream := fields.get("remote"):
+        # An encoded suffix need not correspond to a local path.
+        yield _StorageTarget(
+            upstream, suffix if backend == "alias" else "", legacy_scope
+        )
 
 
 def prepare(
@@ -149,13 +242,10 @@ def prepare(
     profile: TransferProfile,
     cancel: threading.Event | None = None,
 ) -> PreparedTransfer:
-    """Validate identity/trust before either dry-run or any mutating child launch."""
+    """Resolve selected endpoints before a dry-run or transfer."""
     binding, definitions, rows = remotes.snapshot()
     if profile.config_id != binding.config_id:
         raise OperationError(Issue.REMOTE_STALE)
-    registry = remotes.registry(binding)
-    providers = {p.name: p for p in registry}
-    graph = RemoteGraph.build(definitions, registry)
     protected = (
         binding.path,
         # External bindings retain their approved link path. Local endpoints
@@ -164,9 +254,8 @@ def prepare(
         str(remotes.repository.directory),
         str(remotes.service.private_directory),
     )
-    resolver = _EndpointResolver(
-        remotes, binding, definitions, rows, graph, providers, protected
-    )
+    cancel = cancel if cancel is not None else remotes.service.cancel
+    resolver = _EndpointResolver(remotes, binding, definitions, rows, protected, cancel)
 
     source, destination = (
         resolver.endpoint(profile.source),
@@ -181,24 +270,6 @@ def prepare(
     source_backup = (
         resolver.endpoint(profile.source_backup) if profile.source_backup else None
     )
-    pairs = [(source, destination)]
-    if backup:
-        pairs.extend(((source, backup), (destination, backup)))
-    if source_backup:
-        pairs.extend(((source, source_backup), (destination, source_backup)))
-        if backup:
-            pairs.append((backup, source_backup))
-    for a, b in pairs:
-        if a[1].conflicts(b[1]):
-            raise OperationError(Issue.TRANSFER_INPUT)
-    if (
-        source[1].backend == "local"
-        and not source[2]
-        and not Path(source[1].path).is_dir()
-    ):
-        raise OperationError(Issue.TRANSFER_INPUT)
-    if observe(Path(binding.path)) != binding.observation:
-        raise OperationError(Issue.CONFIG_CONFLICT)
     state = remotes.repository.directory
     protected_config_dirs = (
         remotes.service.private_directory,
@@ -211,36 +282,16 @@ def prepare(
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
     validate_trees(
         local_roots,
-        cancel if cancel is not None else remotes.service.cancel,
+        cancel,
         protected_config_dirs=protected_config_dirs,
     )
     return PreparedTransfer(
         remotes.service.context(binding),
-        source[0],
-        destination[0],
-        backup[0] if backup else "",
+        source,
+        destination,
+        backup or "",
         local_roots,
-        LiveConfiguration.capture(binding, definitions, tuple(sorted(resolver.names))),
-        source_backup[0] if source_backup else "",
+        source_backup or "",
         bisync_roots,
         protected_config_dirs,
     )
-
-
-def revalidate(
-    remotes: RemoteService,
-    profile: TransferProfile,
-    previous: PreparedTransfer,
-    cancel: threading.Event | None = None,
-) -> PreparedTransfer:
-    """Renew read-only evidence without changing the reviewed transfer semantics."""
-    if previous.configuration is None:
-        raise OperationError(Issue.TRANSFER_REVIEW)
-    refresh(remotes.service, previous.context, previous.configuration)
-    current = prepare(remotes, profile, cancel)
-    if (
-        replace(current, context=previous.context) != previous
-        or replace(previous.context, binding=current.context.binding) != current.context
-    ):
-        raise OperationError(Issue.TRANSFER_REVIEW)
-    return current

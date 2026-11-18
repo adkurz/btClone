@@ -53,24 +53,10 @@ def test_password_edits_save_exact_values_and_cancel_preserves_config(
                 form.collect()
                 assert form.parameters == {"pass": replacement}
                 before = path.read_bytes()
-                remotes.begin(
-                    remote.name,
-                    remote.backend,
-                    form.parameters,
-                    remote,
-                    defer_save=True,
+                result = remotes.begin(
+                    remote.name, remote.backend, form.parameters, remote
                 )
-                assert path.read_bytes() == before
-                remotes.abort()
-                assert path.read_bytes() == before
-                remotes.begin(
-                    remote.name,
-                    remote.backend,
-                    form.parameters,
-                    remote,
-                    defer_save=True,
-                )
-                result = remotes.save_setup()
+                assert path.read_bytes() != before
                 remote = next(r for r in result.remotes if r.name == remote.name)
                 assert remotes.editor(remote).passwords["pass"] == replacement
                 assert service.repository.active().observation.protection == mode

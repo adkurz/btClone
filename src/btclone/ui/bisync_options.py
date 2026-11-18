@@ -1,9 +1,11 @@
 """Native, labelled Bisync overrides without overriding rclone defaults."""
 
+from collections.abc import Callable
+
 import wx
 from wx.lib.wordwrap import wordwrap
 
-from btclone.domain.bisync import PREFERENCES, BisyncOptions
+from btclone.domain.bisync import PREFERENCES, RESYNC_MODES, BisyncOptions
 from btclone.ui.bisync_text import access_check_notice
 
 
@@ -151,29 +153,35 @@ class BisyncOptionsPanel(wx.Panel):
         return BisyncOptions(**values)
 
 
-def choose_resync(parent, _) -> str:
+def choose_resync(
+    parent: wx.Window, _: Callable[[str], str], default: str | None
+) -> str:
     """One-shot preference; rclone's default is used unless explicitly changed."""
+    labels = {
+        "path1": _("Path1"),
+        "path2": _("Path2"),
+        "newer": _("Newer"),
+        "older": _("Older"),
+        "larger": _("Larger"),
+        "smaller": _("Smaller"),
+    }
+    default_label = labels[default] if default is not None else _("Unknown")
     dialog = wx.SingleChoiceDialog(
         parent,
         _(
-            "Resync rebuilds the comparison baseline and can restore previously deleted files. Source is Path1; destination is Path2. Choose which version wins when a file exists on both sides. A dry-run and review follow; nothing starts when you cancel."
+            "Resync rebuilds the comparison baseline and can restore previously deleted files. Source is Path1; destination is Path2. Choose which version wins when a file exists on both sides. Choose OK to start rclone with this resync mode."
         ),
         _("Initialize / resync Bisync"),
         [
-            _("rclone default"),
-            _("Path1"),
-            _("Path2"),
-            _("Newer"),
-            _("Older"),
-            _("Larger"),
-            _("Smaller"),
+            _("rclone default (%(value)s)") % {"value": default_label},
+            *(labels[mode] for mode in RESYNC_MODES[1:]),
         ],
     )
     try:
         dialog.SetSelection(0)
         dialog.FindWindowById(wx.ID_CANCEL).SetDefault()
         return (
-            ("default", *PREFERENCES[1:])[dialog.GetSelection()]
+            RESYNC_MODES[dialog.GetSelection()]
             if dialog.ShowModal() == wx.ID_OK
             else ""
         )

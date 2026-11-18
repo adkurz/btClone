@@ -52,7 +52,7 @@ def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
         result += "\n" + _run_issue_text(run, _)
     if run.state == TransferState.FAILED or run.diagnostics:
         result += "\n" + _(
-            "Open Transfer > Details to review the recorded error messages."
+            "Open Transfer details from the profile's context menu to review the recorded error messages."
         )
     return result
 

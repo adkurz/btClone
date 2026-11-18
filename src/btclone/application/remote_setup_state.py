@@ -1,33 +1,24 @@
-"""In-memory continuation state for a private, mode-preserving draft."""
+"""In-memory continuation state for rclone provider questions."""
 
 import time
 from dataclasses import dataclass, field, replace
 
-from btclone.domain.configuration import LaunchContext, PendingConfig
 from btclone.domain.remotes import Provider, Question
 from btclone.infrastructure.provider_metadata import option
 
 
 @dataclass
 class Setup:
-    pending: PendingConfig
     provider: Provider
     name: str
-    before: dict[str, dict[str, str]] = field(repr=False)
     parameters: dict[str, str] = field(repr=False)
     removed: tuple[str, ...]
-    identities: tuple[tuple[str, str, str], ...]
-    launch: LaunchContext = field(repr=False)
+    config_id: str
     ask_all: bool = False
     question: Question | None = None
     state: str = field(default="", repr=False)
     started: float = field(default_factory=time.monotonic)
     steps: int = 0
-    changed_by_backend: set[str] = field(default_factory=lambda: set[str](), repr=False)
-    authorizing: bool = False
-    defer_save: bool = False
-    validated_hash: str = ""
-    acknowledge_crypt: bool = False
     answered_options: set[str] = field(default_factory=lambda: set[str](), repr=False)
     provider_variant: str | None = None
 

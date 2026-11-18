@@ -21,6 +21,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.uninstall_inventory import (
     configuration_inventory,
+    current_configuration_targets,
     mount_cache_inventory,
 )
 from btclone.infrastructure.user_data_access import user_data_access
@@ -77,10 +78,33 @@ def remove_user_data(state: Path, private: Path, *, namespace: str = "btClone") 
         _remove(state, private, namespace)
 
 
+def _configuration_purge_paths(
+    configured: set[tuple[Path, Path]], state: Path, private: Path
+) -> tuple[set[Path], set[Path]]:
+    """Delete registered files inside AppData and protect paths outside it."""
+
+    def in_appdata(path: Path) -> bool:
+        return path.is_relative_to(state) or path.is_relative_to(private)
+
+    targets = current_configuration_targets(configured)
+    protected = {path for pair in configured for path in pair} | set(targets.values())
+    removable = {
+        targets[path]
+        for path, observed in configured
+        if path in targets
+        and (in_appdata(path) or in_appdata(observed))
+        and in_appdata(targets[path])
+    }
+    return removable, protected - removable
+
+
 def _remove(state: Path, private: Path, namespace: str) -> None:
     protected: set[Path] = set()
     if owned_entry(state) is not None:
-        protected, references = configuration_inventory(state, namespace)
+        configured, references = configuration_inventory(state, namespace)
+        removable, protected = _configuration_purge_paths(configured, state, private)
+        for path in sorted(removable):
+            remove_owned_tree(path, protected, directory=False)
         for cache in sorted(mount_cache_inventory(state)):
             if cache.is_relative_to(state / "mount-cache"):
                 continue
@@ -112,8 +136,7 @@ def _remove(state: Path, private: Path, namespace: str) -> None:
                     remove_owned_tree(
                         state / (database + suffix), protected, directory=False
                     )
-    if not any(path.is_relative_to(state) for path in protected):
-        _remove_empty_directory(state)
+    _remove_empty_directory(state)
 
 
 def run() -> int:

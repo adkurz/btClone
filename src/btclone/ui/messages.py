@@ -13,6 +13,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.SCHEDULE_CHANGED: _(
             "The schedule's approved remote settings changed or could not be verified. Review the source, destination and backup remote settings, then explicitly enable and save the schedule again. Existing automatic schedules need this approval once after the upgrade."
         ),
+        Issue.SCHEDULE_PROFILE_CHANGED: _(
+            "The transfer profile changed. Open Schedule, review the current profile, then enable and save the schedule again."
+        ),
         Issue.SCHEDULE_CLOCK: _(
             "Windows local time settings could not be read. Check the Windows date and time settings, then try again. No transfer was started."
         ),
@@ -74,10 +77,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "An upload is running. Wait for it to finish, then choose Unmount again."
         ),
         Issue.MOUNT_RECOVERY: _(
-            "The previous mount has a retained cache that may contain unuploaded writes. Select Mount to review the current configuration and resume. The original target and cache must be free. If recovery is impossible, choose Mount > Resolve problem to force removal of the profile and permanently delete its cache. Unuploaded changes will be lost."
+            "The previous mount left a VFS cache. Choose Mount to start rclone with that cache."
         ),
         Issue.MOUNT_CACHE_REMOVAL: _(
-            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. Choose Delete cache in the Mount menu to retry."
+            "Cache removal could not be completed safely. Close applications using the cache and check its location and permissions. To retry, choose Delete cache in the mount profile's context menu."
         ),
         Issue.MOUNT_IDENTITY: _(
             "A retained mount still needs its original rclone cache. Complete recovery before renaming its remote. If cache locations are missing, changed or unreadable, review mount details and restore the retained cache before retrying. Cache files and the launch record are preserved."
@@ -96,6 +99,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         ),
         Issue.REMOTE_INPUT: _(
             "A remote name or option is invalid. Review required values, secure transport, choices and ports. No unsafe fallback was used."
+        ),
+        Issue.REMOTE_NAME_EXISTS: _(
+            "This name is already used in the selected configuration. Choose a different name."
         ),
         Issue.REMOTE_CREATE_TRANSFER: _(
             "A transfer is active. Wait for it to finish before adding a remote."
@@ -128,10 +134,10 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected backend or rclone API does not support this operation safely. External-command setup and unknown dependency semantics remain unavailable. The original configuration was preserved."
         ),
         Issue.REMOTE_SETUP: _(
-            "Backend setup could not be validated. The original configuration is preserved; reconcile any retained transaction before retrying."
+            "Rclone could not complete backend setup. Review the current definition in Remotes."
         ),
         Issue.REMOTE_STALE: _(
-            "The selected remote belongs to another configuration or an earlier file revision. Reload remotes and review the current selection before changing it."
+            "The selected remote could not be found in this configuration. Reload Remotes and select an available remote."
         ),
         Issue.CONFIG_CONTEXT: _(
             "This private copy would change configuration-directory references. Use the original in place, or review and explicitly adjust those references in rclone before importing. The source was preserved."
@@ -155,7 +161,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Rclone reported a memory-only or unsupported configuration location. Choose a persistent existing local file explicitly; shell profiles are never executed for discovery."
         ),
         Issue.CONFIG_RECOVERY: _(
-            "Configuration recovery is required. Preserve configurations.sqlite3, config-backups and config-transactions. Reconcile the transaction or explicitly restore a verified manager backup; no write is automatically repeated."
+            "This configuration or recovery reference cannot be changed. Review the selected configuration, its saved passwords and backups before trying again."
         ),
         Issue.CREDENTIAL: _(
             "Windows Credential Manager could not complete the requested operation. Repair same-user access and retry or register the existing password. No alternate backend or password file is used; plaintext operation remains available."
@@ -237,7 +243,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Temporary operation files could not be cleaned safely. They were retained. Close other programs using them and review the operation details; do not delete unrelated files."
         ),
         Issue.BACKUP_IN_USE: _(
-            "This backup is referenced by a configuration source or a pending transaction. Choose a different backup to delete."
+            "This backup is referenced by an active or previously selected configuration. Choose a different backup to delete."
         ),
         Issue.WORK_FILES_FULL: _(
             "An earlier operation reached the former limit for configuration work files."

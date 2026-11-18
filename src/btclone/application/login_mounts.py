@@ -1,4 +1,4 @@
-"""One login batch, using the ordinary validated services and no retained replay."""
+"""One login batch using the ordinary mount launch path."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -16,7 +16,7 @@ class LoginResult:
 
 
 class LoginMounts:
-    """Serialized worker operation; login consent does not authorize crash replay."""
+    """Start enabled profiles on the serialized worker."""
 
     def __init__(self, mounts: MountService) -> None:
         self.mounts = mounts
@@ -43,7 +43,7 @@ class LoginMounts:
         configurations = self.mounts.configurations
         # Rediscover in the actual inherited login environment. Never replay the
         # terminal's saved environment or accept a newly resolved default file.
-        view = configurations.reload(startup=True)
+        view = configurations.reload()
         self.mounts.publish_configuration(view)
         if view.state != ConfigState.READY or view.binding is None:
             return LoginResult(view)
@@ -65,8 +65,6 @@ class LoginMounts:
                 if configurations.cancel.is_set() or self.mounts.cancel.is_set():
                     break
                 try:
-                    if self.mounts.store.previous(profile.profile_id) is not None:
-                        raise OperationError(Issue.MOUNT_RECOVERY)
                     self.mounts.start(profile.profile_id, reset_cancel=False)
                     observation = self.mounts.supervisor.inspect(profile.profile_id)
                 except OperationError as exc:

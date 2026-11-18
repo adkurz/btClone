@@ -30,11 +30,9 @@ def test_failed_sync_storage_fault_and_restart_preserve_files_and_pause(
     service.save(profile)
     scheduler.save(replace(schedule, profile=profile), NOW)
     original = Path(schedule.path).read_bytes()
-    scheduler.tick(NOW + timedelta(hours=2))
-    preview = wait(service)
-    assert preview.state == TransferState.REVIEW
     (dst / "retain.txt").write_bytes(b"extra destination file must survive")
-    scheduler.advance(preview)
+    started = scheduler.tick(NOW + timedelta(hours=2))
+    assert started.state == TransferState.RUNNING and not started.preview
     failed = wait(service)
     assert failed.state == TransferState.FAILED and failed.issue != Issue.NONE
     assert not service.active()

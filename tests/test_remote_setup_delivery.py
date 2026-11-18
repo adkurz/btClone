@@ -1,4 +1,4 @@
-"""Rejected setup steps release UI ownership without retrying draft operations."""
+"""Rejected setup steps release UI ownership without retrying live operations."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -22,7 +22,6 @@ def setup(polling):
     session.service = SimpleNamespace(setup=None, abort=MagicMock())
     session.started = True
     session.busy = session.authorizing = session.cancelled = False
-    session.returning = session.ready = False
     session.question = object()
     session.url = "private-url-canary"
     session.display = MagicMock()
@@ -49,22 +48,21 @@ def reject(setup, polling, failure):
 
 
 @pytest.mark.parametrize("failure", ["queue", "executor"])
-@pytest.mark.parametrize("step", ["prepare", "answer", "save", "back", "cancel"])
+@pytest.mark.parametrize("step", ["prepare", "answer", "cancel"])
 def test_rejected_step_restores_cancel_without_replaying_work(
     setup, polling, failure, step
 ):
     setup.authorizing = step == "answer"
-    setup.returning = step == "back"
     setup.cancelled = step == "cancel"
-    draft = object() if step != "prepare" else None
-    setup.service.setup = draft
+    continuation = object() if step != "prepare" else None
+    setup.service.setup = continuation
     issue = reject(setup, polling, failure)
     work = MagicMock()
-    setup.run(work, cancellable=step in {"answer", "save"})
+    setup.run(work, cancellable=step == "answer")
     if failure == "executor":
         setup.owner._drain(None)
     assert not setup.busy and not setup.authorizing
-    assert not setup.cancelled and not setup.returning and not setup.ready
+    assert not setup.cancelled
     assert setup.question is None and not setup.url
     assert setup.cancel.IsEnabled()
     setup.status.SetFocus.assert_called()
@@ -75,11 +73,11 @@ def test_rejected_step_restores_cancel_without_replaying_work(
     setup.service.abort.assert_not_called()
     work.assert_not_called()
     setup.form.EndModal.assert_not_called()
-    assert setup.service.setup is draft
+    assert setup.service.setup is continuation
     assert "canary" not in repr(setup.display.call_args)
     if failure == "queue":
         assert len(setup.owner.after_background) == MAX_PENDING_ACTIONS
-    if draft is None:
+    if continuation is None:
         setup.close(wx.CommandEvent())
         setup.form.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
@@ -88,7 +86,7 @@ def test_rejected_step_restores_cancel_without_replaying_work(
 def test_rejected_cleanup_can_be_requested_again_without_recursive_submission(
     setup, polling, failure
 ):
-    setup.service.setup = draft = object()
+    setup.service.setup = continuation = object()
     issue = reject(setup, polling, failure)
     for attempt in range(2):
         setup.close(wx.CommandEvent())
@@ -97,6 +95,6 @@ def test_rejected_cleanup_can_be_requested_again_without_recursive_submission(
         assert not setup.busy and not setup.cancelled and setup.cancel.IsEnabled()
         assert setup.owner.error.call_count == attempt + 1
         assert setup.owner.error.call_args.args == (issue,)
-        assert setup.service.setup is draft
+        assert setup.service.setup is continuation
         setup.service.abort.assert_not_called()
         setup.form.EndModal.assert_not_called()

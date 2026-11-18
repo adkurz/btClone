@@ -227,7 +227,7 @@ def test_native_bisync_form_defaults_options_and_report(
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES[:2])
-def test_native_real_bisync_resync_review_start_and_cancel(
+def test_native_real_bisync_resync_start_and_cancel(
     native_mount, monkeypatch, source, mode, language
 ):
     state = native_mount
@@ -257,35 +257,32 @@ def test_native_real_bisync_resync_review_start_and_cancel(
     pump(app, lambda: not owner.busy and ui.loaded)
     frame.transfers.table.Select(0)
     ui.enable()
-    assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_resync"])
-    monkeypatch.setattr("btclone.ui.bisync_options.choose_resync", lambda *_: "default")
-    original = TransferReviewDialog.ShowModal
-    reviews = []
-    accept = [False]
+    assert ui.availability()["resync"]
+    probe_defaults = []
+    choices = iter(("", "default"))
 
-    def show(dialog):
-        def inspect():
-            assert dialog.run.bisync_resync == "default"
-            assert dialog.valid() and dialog.browser is None
-            assert dialog.summary.GetValue()
-            assert "one.txt" in dialog.summary.GetValue()
-            assert "two.txt" in dialog.summary.GetValue()
-            assert wx.Window.FindFocus() == dialog.summary
-            reviews.append(dialog.report.text)
-            dialog.EndModal(wx.ID_YES if accept[0] else wx.ID_CANCEL)
+    def choose(parent, _, default):
+        probe_defaults.append(default)
+        return next(choices)
 
-        wx.CallAfter(inspect)
-        return original(dialog)
-
-    monkeypatch.setattr(TransferReviewDialog, "ShowModal", show)
+    monkeypatch.setattr("btclone.ui.bisync_options.choose_resync", choose)
+    ui.view.table.SetFocus()
     ui.resync()
     pump(app, lambda: not owner.busy and not ui.preparing)
-    assert reviews and service.review is None
+    assert probe_defaults == ["path1"] and service.review is None
     assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
     assert not state.read_on_worker(lambda: (second / "one.txt").exists())
-    accept[0] = True
     ui.resync()
-    pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
+    pump(
+        app,
+        lambda: (
+            not owner.busy
+            and ui.current is not None
+            and ui.current.state == TransferState.SUCCEEDED
+        ),
+    )
+    assert probe_defaults == ["path1", "path1"]
+    assert ui.current.bisync_resync == "default" and not ui.current.preview
     assert (
         state.read_on_worker(lambda: (second / "one.txt").read_bytes())
         == b"native path1"
@@ -299,14 +296,25 @@ def test_native_real_bisync_resync_review_start_and_cancel(
 
 
 @pytest.mark.native
-def test_resync_choice_cancel_and_default(monkeypatch):
+@pytest.mark.parametrize("default", ["larger", None])
+def test_resync_choice_cancel_and_default(monkeypatch, default):
     app = wx.App(False)
     parent = wx.Frame(None)
     results = iter((wx.ID_CANCEL, wx.ID_OK))
-    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", lambda self: next(results))
+    _ = Translation(Language.ENGLISH).gettext
+
+    def show(dialog):
+        control = next(c for c in dialog.GetChildren() if isinstance(c, wx.ListBox))
+        assert control.GetString(0).endswith(
+            f"({_('Larger') if default else _('Unknown')})"
+        )
+        assert dialog.GetSelection() == 0
+        return next(results)
+
+    monkeypatch.setattr(wx.SingleChoiceDialog, "ShowModal", show)
     try:
-        assert choose_resync(parent, lambda s: s) == ""
-        assert choose_resync(parent, lambda s: s) == "default"
+        assert choose_resync(parent, _, default) == ""
+        assert choose_resync(parent, _, default) == "default"
     finally:
         parent.Destroy()
         app.Yield()

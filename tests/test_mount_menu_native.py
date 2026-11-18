@@ -1,4 +1,4 @@
-"""Native mount menus share their entries and enable applicable operations."""
+"""Native mount context actions follow runtime availability."""
 
 from dataclasses import replace
 from logging import Logger
@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from native_context_helpers import context_command
 
 from btclone.domain.models import Issue, Language
 from btclone.domain.mounts import (
@@ -33,9 +34,10 @@ ACTIVE_ACTIONS = {
 }
 
 
-def menu_items(menu: wx.Menu) -> list[tuple[int, bool, str]]:
+def menu_items(menu: wx.Menu, ui: MountController) -> list[tuple[str, bool, str]]:
+    keys = {label: key for key, label in ui.captions.items()}
     return [
-        (item.GetId(), item.IsEnabled(), item.GetItemLabel())
+        (keys[item.GetItemLabel()], item.IsEnabled(), item.GetItemLabel())
         for item in menu.GetMenuItems()
     ]
 
@@ -76,7 +78,7 @@ def menu_ui(app, request, monkeypatch):
     captured = []
 
     def capture(menu):
-        captured[:] = menu_items(menu)
+        captured[:] = menu_items(menu, controller)
 
     monkeypatch.setattr(frame.mounts.table, "PopupMenu", capture)
     frame.Show()
@@ -192,7 +194,7 @@ def menu_ui(app, request, monkeypatch):
         (MountState.MOUNTED, 123, True, True, Issue.NONE, True, False, set()),
     ],
 )
-def test_mount_menus_match_and_follow_runtime_availability(
+def test_mount_context_actions_follow_runtime_availability(
     menu_ui, state, pid, ready, rc, issue, busy, starting, enabled
 ):
     ui, owner, profile, captured = menu_ui
@@ -218,15 +220,12 @@ def test_mount_menus_match_and_follow_runtime_availability(
         )
     owner.busy = busy
     ui.starting = starting
+    hidden = "start" if pid else "stop"
     ui.context(wx.ContextMenuEvent())
-    actions = owner.frame.actions
-    assert captured == menu_items(owner.frame.mount_menu)
-    assert {identity for identity, _, _ in captured} == {
-        actions["mount_" + key] for key in ui.handlers
-    }
-    assert {identity for identity, available, _ in captured if available} == {
-        actions["mount_" + key] for key in enabled
-    }
+    assert [key for key, _, _ in captured] == [
+        key for key in ui.captions if key != hidden
+    ]
+    assert {key for key, available, _ in captured if available} == enabled
     assert wx.Window.FindFocus() == ui.view.table
 
 
@@ -249,11 +248,11 @@ def test_pending_recovery_can_be_disabled_and_requires_review(
     )
     ui.context(wx.ContextMenuEvent())
     actual = {identity for identity, available, _ in captured if available}
-    assert (owner.frame.actions["mount_disable"] in actual) == automatic
-    assert owner.frame.actions["mount_start"] in actual
-    assert owner.frame.actions["mount_clear_cache"] in actual
-    assert owner.frame.actions["mount_edit"] not in actual
-    assert owner.frame.actions["mount_delete"] not in actual
+    assert ("disable" in actual) == automatic
+    assert "start" in actual
+    assert "clear_cache" in actual
+    assert "edit" not in actual
+    assert "delete" not in actual
 
 
 @pytest.mark.parametrize("pid", [None, 123])
@@ -266,17 +265,8 @@ def test_saved_preference_can_be_disabled_while_stopped_or_paused(menu_ui, pid):
     ui.view.table.Focus(0)
     ui.context(wx.ContextMenuEvent())
     enabled = {identity for identity, available, _ in captured if available}
-    assert owner.frame.actions["mount_disable"] in enabled
-    assert (owner.frame.actions["mount_automatic"] in enabled) == bool(pid)
-
-
-def test_mount_tab_uses_menus_without_action_buttons(menu_ui):
-    ui, owner, _profile, _captured = menu_ui
-    assert not any(isinstance(child, wx.Button) for child in ui.view.GetChildren())
-    menu = owner.frame.GetMenuBar()
-    assert "mount_retry" not in owner.frame.actions
-    for key in ("create", "start", "stop", "details", "cancel"):
-        assert menu.FindItemById(owner.frame.actions["mount_" + key]) is not None
+    assert "disable" in enabled
+    assert ("automatic" in enabled) == bool(pid)
 
 
 def test_owned_mount_can_stop_during_configuration_readback_failure(menu_ui):
@@ -287,9 +277,8 @@ def test_owned_mount_can_stop_during_configuration_readback_failure(menu_ui):
     ui.service.processes[profile.profile_id] = object()
     ui.context(wx.ContextMenuEvent())
 
-    assert captured == menu_items(owner.frame.mount_menu)
-    assert owner.frame.GetMenuBar().IsEnabled(owner.frame.actions["mount_stop"])
-    assert not owner.frame.GetMenuBar().IsEnabled(owner.frame.actions["mount_start"])
+    items = {key: enabled for key, enabled, _ in captured}
+    assert "start" not in items and items["stop"]
 
 
 @pytest.mark.parametrize("background", [False, True])
@@ -322,8 +311,7 @@ def test_edit_stopped_profile_during_other_mount_observation(
         table.Select(index)
         table.Focus(index)
         ui.context(wx.ContextMenuEvent())
-        identity = owner.frame.actions["mount_edit"]
-        assert owner.frame.GetMenuBar().IsEnabled(identity) == editable
+        identity = "edit"
         assert (
             dict((item, enabled) for item, enabled, _ in captured)[identity] == editable
         )
@@ -334,19 +322,15 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     ui.render(((), ()))
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
-    assert captured == menu_items(owner.frame.mount_menu)
-    assert {identity for identity, enabled, _ in captured if enabled} == {
-        owner.frame.actions["mount_create"]
-    }
+    assert not {"start", "stop"}.intersection(key for key, _, _ in captured)
+    assert {identity for identity, enabled, _ in captured if enabled} == {"create"}
 
 
 @pytest.mark.parametrize("selected", [False, True])
 @pytest.mark.parametrize(
     "state", ["ready", "configuration", "busy", "closing", "loading", "winfsp"]
 )
-def test_add_remains_visible_with_shared_caption_and_availability(
-    menu_ui, selected, state
-):
+def test_add_keeps_context_caption_and_shares_availability(menu_ui, selected, state):
     ui, owner, _profile, captured = menu_ui
     if not selected:
         ui.render(((), ()))
@@ -360,13 +344,14 @@ def test_add_remains_visible_with_shared_caption_and_availability(
         ui.loaded = False
     elif state == "winfsp":
         owner.winfsp_ready = False
-    ui.context(wx.ContextMenuEvent())
     identity = owner.frame.actions["mount_create"]
-    item = next(item for item in captured if item[0] == identity)
-    expected_caption = "&Add mount...\tCtrl+M"
-    assert item == (identity, state in {"ready", "winfsp"}, expected_caption)
-    main_item = owner.frame.GetMenuBar().FindItemById(identity)
-    assert (main_item.IsEnabled(), main_item.GetItemLabel()) == item[1:]
+    expected_enabled = state in {"ready", "winfsp"}
+    ui.enable()
+    main_item = owner.frame.new_menu.FindItemById(identity)
+    assert main_item.IsEnabled() == expected_enabled
+    assert main_item.GetItemLabel().partition("\t")[2] == "Ctrl+M"
+    ui.context(wx.ContextMenuEvent())
+    assert captured[0][:2] == ("create", expected_enabled)
     assert wx.Window.FindFocus() == ui.view.table
 
 
@@ -377,11 +362,11 @@ def test_context_add_dispatches_new_profile_with_or_without_selection(
     ui, owner, _profile, _captured = menu_ui
     opened = []
     monkeypatch.setattr(ui, "form", lambda profile=None: opened.append(profile))
-    identity = owner.frame.actions["mount_create"]
 
     def dispatch(menu):
-        assert menu.FindItemById(identity).IsEnabled()
-        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, identity))
+        item = menu.GetMenuItems()[0]
+        assert item.GetItemLabel() == ui.captions["create"] and item.IsEnabled()
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
 
     monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
     event = wx.ContextMenuEvent()
@@ -399,11 +384,10 @@ def test_context_add_dispatches_new_profile_with_or_without_selection(
     assert wx.Window.FindFocus() == ui.view.table
 
 
-@pytest.mark.parametrize("surface", ["main", "context"])
 @pytest.mark.parametrize("action", ["cancel", "cancel_stop"])
 @pytest.mark.parametrize("selected", [False, True])
-def test_mount_cancellation_remains_reachable_through_menus(
-    menu_ui, monkeypatch, surface, action, selected
+def test_mount_cancellation_remains_reachable_in_context_menu(
+    menu_ui, monkeypatch, action, selected
 ):
     ui, owner, _profile, _captured = menu_ui
     if not selected:
@@ -414,23 +398,8 @@ def test_mount_cancellation_remains_reachable_through_menus(
         cancel = ui.service.cancel
     else:
         cancel = ui.stop_cancel = Event()
-    ui.enable()
-    identity = owner.frame.actions["mount_" + action]
-    assert owner.frame.GetMenuBar().IsEnabled(identity)
     assert not cancel.is_set()
-    ui.view.table.SetFocus()
-
-    def dispatch(target):
-        if isinstance(target, wx.Menu):
-            assert target.IsEnabled(identity)
-        event = wx.CommandEvent(wx.EVT_MENU.typeId, identity)
-        assert target.ProcessEvent(event)
-
-    if surface == "context":
-        monkeypatch.setattr(ui.view.table, "PopupMenu", dispatch)
-        ui.context(wx.ContextMenuEvent())
-    else:
-        dispatch(owner.frame.GetEventHandler())
+    context_command(monkeypatch, ui.view.table, ui.captions[action])
     assert cancel.is_set()
     if action == "cancel_stop":
         assert not ui.service.cancel.is_set()
@@ -447,10 +416,10 @@ def test_unavailable_prerequisites_disable_start(menu_ui, unavailable):
     else:
         owner.closing = True
     ui.context(wx.ContextMenuEvent())
-    assert captured == menu_items(owner.frame.mount_menu)
     availability = {identity: enabled for identity, enabled, _ in captured}
-    for key in ("start", "cancel", "stop"):
-        assert not availability[owner.frame.actions["mount_" + key]]
+    for key in ("start", "cancel"):
+        assert not availability[key]
+    assert "stop" not in availability
 
 
 def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
@@ -471,13 +440,14 @@ def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
     table.Focus(1)
     ui.context(wx.ContextMenuEvent())
     keyboard = list(captured)
-    assert dict((identity, enabled) for identity, enabled, _ in keyboard)[
-        owner.frame.actions["mount_stop"]
-    ]
+    assert dict((identity, enabled) for identity, enabled, _ in keyboard)["stop"]
     assert ui.view.selected() == second
     table.Select(1, False)
     table.Select(0)
     table.Focus(0)
+    ui.context(wx.ContextMenuEvent())
+    items = {key: enabled for key, enabled, _ in captured}
+    assert "stop" not in items and items["start"]
     rectangle = table.GetItemRect(1)
     position = table.ClientToScreen(wx.Point(rectangle.x + 8, rectangle.y + 8))
     ui.context(wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId(), position))
@@ -486,11 +456,8 @@ def test_mouse_and_keyboard_target_the_same_row_and_ignore_empty_space(menu_ui):
     position = table.ClientToScreen(wx.Point(8, table.GetClientSize().height - 8))
     ui.context(wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId(), position))
     assert ui.view.selected() is None
-    assert {identity for identity, enabled, _ in captured if enabled} == {
-        owner.frame.actions["mount_create"]
-    }
+    assert {identity for identity, enabled, _ in captured if enabled} == {"create"}
     empty = list(captured)
-    assert empty == menu_items(owner.frame.mount_menu)
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
     assert captured == empty
@@ -503,9 +470,8 @@ def test_unselected_focused_mount_disables_row_actions(menu_ui, busy):
     ui.view.table.Select(0, False)
     assert ui.view.table.GetFocusedItem() == 0
     ui.context(wx.ContextMenuEvent())
-    assert captured == menu_items(owner.frame.mount_menu)
     assert {identity for identity, enabled, _ in captured if enabled} == (
-        set() if busy else {owner.frame.actions["mount_create"]}
+        set() if busy else {"create"}
     )
     assert ui.view.selected() is None
 
@@ -515,9 +481,7 @@ def test_force_uses_owned_launch_even_without_an_observed_pid(menu_ui):
     owner.busy = True
     ui.loaded = False
     ui.service.processes[profile.profile_id] = object()
-    action = owner.frame.actions["mount_force"]
-    ui.menu_opened(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu))
-    assert owner.frame.GetMenuBar().IsEnabled(action)
+    action = "force"
     ui.context(wx.ContextMenuEvent())
     assert any(identity == action and enabled for identity, enabled, _ in captured)
 
@@ -525,8 +489,8 @@ def test_force_uses_owned_launch_even_without_an_observed_pid(menu_ui):
     ui.view.observations[profile.profile_id] = MountObservation(
         profile.profile_id, MountState.DEGRADED, pid=123, issue=Issue.RC
     )
-    ui.menu_opened(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu))
-    assert not owner.frame.GetMenuBar().IsEnabled(action)
+    ui.context(wx.ContextMenuEvent())
+    assert not dict((key, enabled) for key, enabled, _ in captured)[action]
 
 
 @pytest.mark.parametrize("state", ["ready", "busy", "closing", "loading"])
@@ -535,7 +499,7 @@ def test_problem_action_availability_tracks_measured_issue(menu_ui, state):
     owner.busy = state == "busy"
     owner.closing = state == "closing"
     ui.loaded = state != "loading"
-    identity = owner.frame.actions["mount_resolve"]
+    identity = "resolve"
     for issue in (
         None,
         Issue.NONE,
@@ -554,7 +518,6 @@ def test_problem_action_availability_tracks_measured_issue(menu_ui, state):
         )
         ui.context(wx.ContextMenuEvent())
         problem = issue is not None and issue != Issue.NONE
-        assert captured == menu_items(owner.frame.mount_menu)
         availability = {key: enabled for key, enabled, _ in captured}
         assert availability[identity] == (problem and state != "closing")
         assert ui.view.selected() == profile
@@ -590,7 +553,6 @@ def test_vfs_actions_require_live_control_and_observed_clear_writes(
     ui.context(wx.ContextMenuEvent())
     context = {identity: enabled for identity, enabled, _ in captured}
     for action, expected in (("vfs", rc), ("forget", forget)):
-        identity = owner.frame.actions["mount_" + action]
+        identity = action
         assert context[identity] == expected
-        assert owner.frame.GetMenuBar().IsEnabled(identity) == expected
     assert wx.Window.FindFocus() == ui.view.table

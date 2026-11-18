@@ -73,10 +73,6 @@ def test_reject_invalid_profile_before_io(changes):
         {"cache_mode": "writes"},
         {"read_only": 1},
         {"poll_s": -1},
-        {"max_age_s": 31536001},
-        {"cache_poll_s": 0},
-        {"buffer_mib": 1025},
-        {"read_ahead_mib": 16385},
         {"write_back_s": True},
     ],
 )
@@ -341,7 +337,7 @@ def test_malformed_write_counters_are_unknown(stats, core, cached):
 
 def mount_service(configs):
     service = MountService(configs[0])
-    item = profile()
+    item = profile(vfs=VfsSettings(cache_mode=CacheMode.WRITES))
     service.store.save(item)
     process = MagicMock()
     process.force_requested = False

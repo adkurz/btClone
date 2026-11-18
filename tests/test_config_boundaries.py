@@ -122,8 +122,10 @@ def test_reload_changed_source_retains_previous_identity(configs, monkeypatch, c
     path = Path(binding.path)
     state = ConfigState.CHANGED
     if change == "protection":
+        state = ConfigState.LOCKED
         path.write_bytes(b"RCLONE_ENCRYPT_V0:\nlocked-fixture\n")
     elif change == "startup_bytes":
+        state = ConfigState.READY
         path.write_bytes(b"[local]\ntype = local\nunknown = newer\n")
     elif change == "location":
         monkeypatch.setenv("HOME", str(root / "changed-home"))
@@ -134,10 +136,10 @@ def test_reload_changed_source_retains_previous_identity(configs, monkeypatch, c
             raise OperationError(Issue.STATE_STORAGE)
 
         monkeypatch.setattr(service, "definitions", fail)
-    view = service.reload(startup=True)
+    view = service.reload()
     assert view.state == state
-    assert view.revision_changed == (change == "startup_bytes")
-    assert service.repository.active() == binding
+    assert service.repository.active().config_id == binding.config_id
+    assert service.repository.active().path == binding.path
 
 
 @pytest.mark.integration
@@ -201,10 +203,13 @@ def test_candidate_validation_failure_never_writes_live_file(
                     else real(item)
                 ),
             )
-    with pytest.raises(OperationError) as failure:
+    with (
+        pytest.raises(OperationError) as failure,
         transactions.commit.prepare(
-            binding, Path(binding.path), mode, password, "replace"
-        )
+            binding, Path(binding.path), mode, password, "restore"
+        ),
+    ):
+        pytest.fail("The invalid candidate was prepared")
     assert failure.value.issue == (
         Issue.VERSION if fault == "unsupported" else Issue.CONFIG_INVALID
     )
@@ -217,49 +222,48 @@ def test_candidate_validation_failure_never_writes_live_file(
     "fault",
     ["cancel", "candidate_bytes", "missing_before", "resolved_target", "readback"],
 )
-def test_commit_guards_and_failed_readback_retain_recovery_intent(
+def test_commit_guards_and_failed_readback_keep_active_binding(
     configs, monkeypatch, fault
 ):
     service, root = configs
     binding, transactions = selected(service, root)
     transactions.backup()
     original = Path(binding.path).read_bytes()
-    pending, definitions = transactions.commit.prepare(
-        binding, Path(binding.path), Mode.PLAINTEXT, None, "replace"
-    )
-    expected = Issue.CONFIG_CONFLICT
-    if fault == "cancel":
-        service.cancel.set()
-        expected = Issue.CANCELLED
-    elif fault == "candidate_bytes":
-        Path(pending.candidate).write_bytes(b"[other]\ntype = local\n")
-    elif fault == "missing_before":
-        pending = replace(pending, before=None)
-        expected = Issue.CONFIG_RECOVERY
-    elif fault == "resolved_target":
-        monkeypatch.setattr(
-            "btclone.application.config_commit.target_path",
-            lambda path: root / "different.conf",
-        )
-    else:
-        monkeypatch.setattr(
-            service, "definitions", lambda value: {"unexpected": {"type": "local"}}
-        )
-        expected = Issue.CONFIG_RECOVERY
-    try:
-        with pytest.raises(OperationError) as failure:
-            transactions.commit.commit(pending, definitions)
-        assert failure.value.issue == expected
-    finally:
-        service.cancel.clear()
-    assert service.repository.pending() is not None
+    with transactions.commit.prepare(
+        binding, Path(binding.path), Mode.PLAINTEXT, None, "restore"
+    ) as (pending, definitions):
+        expected = Issue.CONFIG_CONFLICT
+        if fault == "cancel":
+            service.cancel.set()
+            expected = Issue.CANCELLED
+        elif fault == "candidate_bytes":
+            Path(pending.candidate).write_bytes(b"[other]\ntype = local\n")
+        elif fault == "missing_before":
+            pending = replace(pending, before=None)
+            expected = Issue.CONFIG_INVALID
+        elif fault == "resolved_target":
+            monkeypatch.setattr(
+                "btclone.application.config_commit.target_path",
+                lambda path: root / "different.conf",
+            )
+        else:
+            monkeypatch.setattr(
+                service, "definitions", lambda value: {"unexpected": {"type": "local"}}
+            )
+            expected = Issue.CONFIG_INVALID
+        try:
+            with pytest.raises(OperationError) as failure:
+                transactions.commit.commit(pending, definitions)
+            assert failure.value.issue == expected
+        finally:
+            service.cancel.clear()
     assert service.repository.active() == binding
     assert Path(binding.path).read_bytes() == original
     assert Path(pending.candidate).exists()
 
 
 @pytest.mark.integration
-def test_failed_save_validation_and_backup_bounds_preserve_state(configs, monkeypatch):
+def test_backup_bounds_preserve_state(configs, monkeypatch):
     service, root = configs
     binding, transactions = selected(service, root)
     original = Path(binding.path).read_bytes()
@@ -279,22 +283,8 @@ def test_failed_save_validation_and_backup_bounds_preserve_state(configs, monkey
     assert service.repository.backups() == (backup,)
     assert tuple(retained.parent.iterdir()) == (retained,)
     assert retained.read_bytes() == original
-    real = service.definitions
-    count = 0
-
-    def definitions(value):
-        nonlocal count
-        count += 1
-        result = real(value)
-        return {"changed": {"type": "local"}} if count == 3 else result
-
-    monkeypatch.setattr(service, "definitions", definitions)
-    with pytest.raises(OperationError) as failure:
-        transactions.save()
-    assert failure.value.issue == Issue.CONFIG_INVALID
     assert Path(binding.path).read_bytes() == original
     assert service.repository.active() == binding
-    assert service.repository.pending().phase == "validated"
 
 
 @pytest.mark.integration

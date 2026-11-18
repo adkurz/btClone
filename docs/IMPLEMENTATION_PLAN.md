@@ -29,7 +29,7 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 1. **Python and wxPython only for the main desktop application.** Do not use .NET, WinForms, WinUI, Electron, browser-based UI frameworks, or custom-drawn primary controls.
 2. **Native Windows UI.** Use standard wx controls, dialogs, menu bars, context menus, keyboard accelerators, and system-tray integration. Favor a reliable Windows accessibility tree over visual novelty.
 3. **Keyboard and screen-reader access.** Every shipped workflow must be executable with the keyboard and a screen reader, including security prompts, failures, first-run setup, settings, and recovery.
-4. **Both unencrypted and encrypted rclone configurations.** Existing files must be usable in place, with rclone itself resolving the default source. A private application copy is optional, never a prerequisite. Recommend encryption for newly created configs without requiring it; preserve existing protection and passwords unless an explicit change is chosen. Neither source nor protection choice may remove remote-management, mounting, automount, or transfer features. Both modes also support creating and managing `crypt` remotes.
+4. **Both unencrypted and encrypted rclone configurations.** Existing files must be usable in place, with rclone itself resolving the default source. A private application copy is optional, never a prerequisite. Recommend encryption for newly created configs without requiring it. Opening an existing file preserves its protection and password. Neither source nor protection choice may remove remote-management, mounting, automount, or transfer features. Both modes also support creating and managing `crypt` remotes.
 5. **Windows Credential Manager through Python `keyring` for config-unlock passwords.** Use the explicitly selected current-user Windows backend when an encrypted config or encrypted backup requires a saved unlock password. An unencrypted active config has no unlock password or active credential reference and must work without credential-store access. Do not implement direct DPAPI, application-managed password blobs, or fallback credential stores. See Section 6.
 6. **No secrets in logs, manager settings/SQLite, command-line arguments, diagnostics, or crash reports.** The deliberately selected unencrypted `rclone.conf` and explicitly authorized same-mode backup/export/transaction files are narrowly defined exceptions for rclone-managed backend settings, not a general plaintext credential store. Apply Section 6's path, permission, warning, and cleanup rules. Never store a config-unlock password in these files.
 7. **No destructive action without explicit, intelligible confirmation.** Deleting remotes, purging caches with pending writes, replacing files, or destructive synchronization must have appropriate safeguards.
@@ -40,6 +40,13 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 12. **English source plus German translation.** Use Python `gettext` at runtime and Babel for catalog extraction, update, validation, compilation, and locale-aware formatting. Deliver both languages with each change.
 13. **WinFsp is a separately installed dependency.** Detect its installed runtime and report absence or validation failures. Installation and maintenance happen outside btClone. Missing WinFsp blocks mounting, not configuration management or later non-mount transfers.
 14. **Existing configuration reuse.** Prefer `Use rclone configuration` with discovery by the selected rclone, plus `Choose configuration file` and optional private create/import. Do not force `%APPDATA%/btClone/rclone.conf`, silently copy a live config, rewrite the user's environment, or switch configuration identity without confirmation. See Section 6.
+
+### Rclone execution
+
+The selected rclone command defines the effect of a routine operation. BtClone
+presents native controls, passes the selected file and options, and displays
+observed status and errors. The user's action or enabled schedule authorizes
+the invocation. File revisions are descriptive information only.
 
 ### Production functionality and truthful progress contract
 
@@ -101,10 +108,15 @@ unchecked on first install and launches `btClone.exe --login`. Clearing the
 task on update removes the shortcut. Windows Installed apps removes the
 installed files and shortcuts, including autostart. Interactive
 uninstall offers an explicit, default-No choice to purge owned current-user data.
-The choice covers btClone state, managed configurations and backups, exact owned
-unlock credentials and owned VFS caches,
-including pending cache writes. Silent uninstall keeps user data. External rclone
-configurations, cloud data and dependencies remain outside the purge scope.
+The choice covers btClone state, registered configurations stored in btClone's
+local or roaming AppData folders, backups, exact owned unlock credentials and
+owned VFS caches, including pending cache writes. Silent uninstall keeps user
+data. The purge preserves configurations outside those folders, cloud data and
+dependencies.
+
+On the final interactive setup page, the option to launch btClone is selected
+by default and can be cleared.
+
 The installer includes the offline English and German user manuals and
 changelogs. **Help > User manual** and **Help > View changelog** open the
 corresponding HTML document in the interface language, with English as the
@@ -200,27 +212,30 @@ Run catalog and locale checks for English and German. Check focus and accessible
 **Remote management**
 
 - Discover and edit existing remotes, and create, test, rename, duplicate, and delete remotes.
+- Start remote creation with a name prompt before provider selection. Keep the prompt open for correction if the name is invalid or already used. Check for a name collision in the live file again before calling rclone to create the remote.
 - Present all backend types exposed by the selected compatible rclone version, not a hard-coded service list. Support dynamically defined field types, defaults, allowed values, secrets, validations, help text, and advanced options.
 - Drive backend setup from `rclone config providers` and rclone's documented **noninteractive** config create/update continuation protocol, implemented primarily via **authenticated local RC JSON calls** so that plaintext backend credentials never appear in process arguments. Support OAuth browser-based authorization and reauthorization without displaying tokens.
-- Provide a backend connection test (a safe, read-only operation, such as `lsd`/`about` where supported); clearly distinguish authentication failure from an unsupported capability or an empty remote.
+- Provide a backend connection test (a safe, read-only operation, such as `lsd`/`about` where supported); clearly distinguish authentication failure from an unsupported capability or an empty remote. For SFTP, let rclone use the external SSH client configured on the remote.
 - **Use existing configs in place:** default to `Use rclone configuration`, obtaining its path from the selected binary's `rclone config file`. Also offer a native file picker for another existing file. Display the actual path/protection and, after initial consent, load and manage that same file. No import, copying, relocation, encryption conversion, or password rotation is required. `Import a private copy` remains a separate optional operation that leaves its source unchanged. Follow Section 6 for changed paths, shared writers, and permissions.
 - Keep a normalized view of standard backend settings, with clearly marked advanced options and a raw-configuration *read-only, redacted* diagnostic view.
 
 **Configuration protection and secrets**
 
 - Create, detect, validate, edit, use, back up, export, and restore **both unencrypted and encrypted rclone configuration files**. Show the actual protection mode and distinguish it from validation/unlock status. Encryption is optional; support it fully without making it a prerequisite for normal unencrypted operation.
-- Directly open a plaintext or encrypted existing file **without conversion or copying**, preserving its current password and backend settings. Optional imports preserve protection by default; protection changes in either direction require explicit consent and verification. Distinguish a live file intentionally edited in place from an import source that must remain unchanged. Never promise secure deletion of old plaintext files/backups.
+- Directly open a plaintext or encrypted existing file **without conversion or copying**, preserving its current password and backend settings. Optional imports preserve protection by default. Conversions performed by btClone require explicit consent and verification in either direction. Distinguish a live file intentionally edited in place from an import source that must remain unchanged. Never promise secure deletion of old plaintext files/backups.
 - For encrypted configs, store the config-unlock password in Windows Credential Manager through `keyring` and support same-user, same-computer login autounlock. Missing credentials require recovery, not a silently generated replacement. Unencrypted configs use no unlock password, helper, or credential entry; credential-store failures must not block their routine operation.
 - Provide mode-aware **export/backup**, restore, and recovery guidance. Unencrypted copies need no config-unlock password but contain sensitive backend settings. Encrypted copies require the corresponding password; manager settings/credential identifiers do not transfer it to another computer. Register a recovered password with the destination Credential Manager only for encrypted use and after consent/validation.
 - Create, edit, validate, rename, and delete `crypt` remotes; choose an underlying remote/path; configure filename/directory-name encryption and password/password2 options offered by the pinned version.
 - Warn before reconfiguring an existing crypt remote's passwords or filename encryption: changing these values can make existing remote content inaccessible.
 - Distinguish **configuration encryption** (protects secrets in `rclone.conf`) from **crypt backend encryption** (encrypts cloud file content/names). `rclone obscure` is **not** secure encryption.
-- Check for dependency chains when renaming or deleting a base remote used by `crypt`, `alias`, `chunker`, etc. Prevent silent breakage and show dependent remotes.
+- Offer a view of dependent remotes. Rename and delete follow rclone's configuration actions, with dependent definitions left as entered.
 
 **Mount management**
 
 - Detect the presence, version and runtime files of WinFsp as specified in Section 2.2. Explain that a missing or invalid runtime must be installed/repaired outside btClone, then rechecked. Runtime detection is not a mount-readiness test.
 - Mount/unmount/remount individual remotes to free drive letters, automatically assigned letters, or valid local **folder mountpoints**.
+- Show **Mount** for the selected unmounted profile and **Unmount** for a
+  profile with an active mount process in the mount list context menu.
 - For a manual drive-letter target, show a native list of currently free D:–Z:
   letters instead of a text field. Refresh on entering this mode and on explicit
   request, preserve still-free selections, and require a new choice when a saved
@@ -240,7 +255,9 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Check target collisions, reserved drives, path validation, duplicates, invalid characters, and permissions **before** attempting a mount.
 - Explicitly display that the Windows mount is created in the **current unelevated user's session**, since an elevated mount may not appear in ordinary Explorer.
 - Support `off`, `minimal`, `writes`, and `full` VFS cache modes; cache directory, maximum size, maximum age, minimum disk-free reserve, cache polling, write-back delay, directory cache time, poll interval, buffer and advanced options.
-- Offer sensible, tested presets (`Conservative`, `General purpose`, `Read-only`, `Custom`); never silently override the user's choices.
+- Offer `rclone defaults`, `Conservative`, `General purpose`, `Read-only` and `Custom`. Omit unset options and forward explicit values.
+- Display the selected rclone's effective defaults alongside saved VFS overrides. Include the inherited cache mode in both the rclone preset and the cache-mode choice. Refresh the displayed values when a preset is selected. Clearing a numeric field restores its inherited default.
+- General purpose sets a soft maximum cache size of 10,240 MiB (10 GiB). Use `-1` for an unlimited maximum size or for no minimum free-space reserve.
 - Keep the profile name, remote, target, mount mode and VFS preset in the main form. Put detailed cache, login and recovery settings behind a native advanced-settings control. Choosing Custom opens that section. Collapsing it preserves the draft.
 - Maintain a unique per-mount cache hierarchy; never run two overlapping writable mounts with the same VFS cache path.
 - Start at user login, selectively auto-mount profiles, and recover from process failures/network interruptions with capped exponential backoff and no restart storm.
@@ -262,7 +279,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 
 - Rclone `copy`, `move`, and **one-way `sync`** with source/destination selection, local-to-remote, remote-to-local, and remote-to-remote operations.
 - Per-job progress, throughput, ETA where actually available, cancel, result, retry, history and errors.
-- Mandatory preview / `--dry-run` option with deletion summary before destructive sync or move; conservative defaults and explicit confirmation.
+- Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
 - Exclude patterns take precedence over include patterns in previews and actual runs, including scheduled jobs.
@@ -295,14 +312,14 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   Show generic dependency setup guidance only for unselected/missing rclone or
   missing WinFsp; omit it while initially checking and when both are ready.
 
-- **Preferences pages (2026-10-21 refinement):** place the global shortcut field,
-  recording/default actions and shortcut status on a dedicated native
-  `Keyboard shortcuts` tab (`Tastenkürzel` in German). Keep language and
-  close behavior on `General`. Preserve drafts across page changes
-  and shared OK/Cancel/Apply semantics. Use native notebook focus/navigation:
-  Left/Right changes tabs while focus stays on the headers; Tab enters page
-  controls. Leaving the shortcut page cancels recording. Validation errors reveal
-  the shortcut page and field; save status stays visible on either page.
+- **Preferences pages:** order the native tabs `General`, `Design`, `Mounts`,
+  `Keyboard` (`Allgemein`, `Design`, `Einbindungen`, `Tastatur` in German).
+  Place the global shortcut field, recording/default actions and shortcut
+  status on `Keyboard`. Keep language and close behavior on `General`.
+  Preserve drafts across page changes and share OK/Cancel/Apply across tabs.
+  Left/Right changes tabs while focus stays on the native headers. Tab enters
+  page controls. Leaving the shortcut page cancels recording. Validation errors
+  reveal the shortcut page and field. Save status stays visible on every page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`,
   `Transfer profiles`, `Transfer history`, and `Activity` only when their
   corresponding workflows are implemented.
@@ -312,8 +329,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
 - **Configuration setup at startup:** on a visible interactive launch, once the selected rclone is ready and the configuration check confirms there is no active binding, continue from Installations to Configuration. Offer the existing native source actions and leave the choice explicit. Prompt once per launch and allow dismissal. A saved binding with a missing or locked file remains a recovery case.
 - **Configuration work files:** provide an explicit native review from Configuration,
-  with purpose, modification time, path, active/recovery state and completed-journal
-  reference. Review bounded pages on the background worker, with a filter for
+  with purpose, modification time, path and ownership or protection status. Review bounded pages on the background worker, with a filter for
   entries eligible for removal and refresh from the first page. The accumulated
   count of drafts, test copies or receipts does not block new operations. Keep the
   actions above the list within the available display area. Explain when removal
@@ -327,33 +343,33 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   bindings and pending recovery. No recursive deletion, automatic cleanup or
   secret display.
 - **Configuration recovery from the main window:** show the current file state
-  in Remotes independently of connection test results. When Remotes or Transfer
-  profiles lack a usable configuration, offer a native action to open Configuration
-  or Installations if rclone needs attention. Leave focus in the current view
-  during automatic checks.
+  in Remotes independently of connection test results. When Remotes lacks a
+  usable configuration, offer a button to open Configuration or Installations
+  if rclone needs attention. In Transfer profiles, offer the relevant command in
+  the list context menu. Both commands are available from Tools. Leave focus in
+  the current view during automatic checks.
 - **Unavailable profile remotes:** When editing a mount or transfer profile,
   show unavailable saved remotes in their native choices. Require an explicit
   replacement for each endpoint still in use before saving. Clearing an
   optional backup directory remains an explicit way to disable that backup.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back summary, Upload progress, Autostart. Upload progress shows a byte-weighted percentage that includes successful uploads since the last observed empty queue. The same cell shows the current combined rate of active uploads when available, even if the percentage is **Unknown**. It shows **None** for unmounted profiles and when no uploads remain pending or active.
-- List actions use native main/context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details through the menus or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
-- Standard **File**, **Remote**, **Mount**, **Transfer**, **Tools**, and **Help** menus. File offers **Hide to notification area** and **Exit application**. Every toolbar/context-menu action has a conventional menu or keyboard alternative.
+- List actions use native context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details from the context menu or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
+- Standard **File**, **Tools**, and **Help** menus. **File > New** offers **Remote**, **Mount**, and **Transfer profile**. File also offers **Hide to notification area** and **Exit application**. Context-menu actions are accessible by keyboard.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
 - Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
-- The **Mount** menu and the mount list context menu show the same commands in
-  the same order, including when no profile is selected. Each menu disables
-  commands that are unavailable for the current selection or operation.
+- The mount list context menu starts with **Add mount** and disables commands
+  that are unavailable for the current selection or operation.
 
 ### Required shortcuts (do not override standard editing keys)
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl+N` | Create remote |
-| `Ctrl+E` | Edit selected remote |
-| `F2` | Rename selected remote |
+| `Ctrl+E` | Edit the selected remote on the Remotes tab |
+| `F2` | Rename the selected remote on the Remotes tab |
 | `Ctrl+M` | Create mount from selected remote |
-| `Ctrl+R` | Refresh selected list / remote metadata (not a destructive full rescan) |
-| `F5` | Refresh status of active view |
+| `Ctrl+T` | Create transfer profile |
+| `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
 | `Enter` | Open details / default action, never silently delete or unmount |
 | `Shift+F10` / Menu key | Selection context menu |
@@ -418,13 +434,8 @@ All three source modes support plaintext and encrypted files. btClone has **one 
 - `RCLONE_DEFAULT` and `EXPLICIT_PATH` designate externally shared configurations, even when the manager explicitly creates a new file there. `MANAGED_PRIVATE` designates an application-private live file. Selecting an external file does not transfer ownership, authorize deletion during cleanup, or permit unsolicited permission changes. Detaching a binding removes neither its file nor its cloud content. Private copies are independent, not automatically synchronized replicas.
 - Report read access, write/replace capability, containing-directory access, and risky ACLs honestly. Do not elevate or rewrite an existing file's ACLs without explicit permission. Inadequate permissions should lead to repair guidance, safe nonmutating inspection, or an optional private copy; a private copy must not become the compulsory normal path. A filesystem-readable file is not necessarily safely writable.
 - Disclose that live edits and rclone token updates affect the shared original. A read-only cloud mount is **not** a guarantee that its local configuration never changes. Token-based backends may need config writes [R17]. Do not advertise generic read-only-config operation without verifying the backend; block affected writes/refresh-dependent operations when they cannot work, while preserving safe inspection.
-- `Reload configuration` re-reads the actual file through rclone, preserves selection where possible, revalidates protection and dependency/profile references, and flags removed/renamed remotes instead of inventing empty lists or silently retargeting profiles. Check the approved source and protection before manager-requested mutations. For a reviewed remote draft, use fresh definitions to check the selected remote and its underlying dependencies and preserve other changes. Pin the exact source revision used for the final write. Active mounts do not automatically adopt externally edited settings. Indicate restart/revalidation requirements and obtain consent before interruption.
-- Serialize manager-owned writes, coordinate controller/mount token writers where required, and keep mode-preserving backups for manager-requested changes. An application mutex or file watcher does **not** provide universal locking of external editors, other rclone processes, or their automatic token refresh. Test observable conflicts, recheck after a write, report residual race limits, and stop/defer operations whose safety cannot be established. Never promise conflict-free concurrent editing. External changes are not automatically attributable to an error or to the manager.
-- Routine configuration/remote Save authorizes writing to the selected binding without another configuration-path confirmation. Keep binding/revision checks, mode-preserving backups and conflict-aware publication. Full-file restore, password/protection changes, or replacing an external file outside routine Save require an explicit shared-file-impact confirmation and a verified quiet write window. Safely quiesce manager-owned writers, ask the user to stop independent writers when necessary, and defer rather than kill unrelated processes or overwrite newer state. Preserve unrelated fields and current tokens. Do not claim a file hash makes a multi-process commit atomic.
-- Allow backups and exports to new files from a verified active revision while mounts run. Allow management of backup-only passwords and verified unused work files during mounts, subject to their credential-reference, ownership and recovery checks. Protect a backup selected as a configuration source from both deletion and retention cleanup.
-- Keep the existing confirmed binding, profiles, backups, and credential generations until a replacement binding is validated. Switching the active source requires a safe idle boundary: no new launches; gracefully stop affected manager-owned workloads with consent and pending-write checks; then validate and commit the selected binding. Cancel/failure leaves the previous binding intact. Bind remote/mount/job IDs to config UUIDs; matching remote names across configs are not interchangeable. Do not discard old profiles or credentials simply because the active source changes.
-- Preserve relative paths, external key-file references, and rclone-provided config-directory semantics. Do not normalize a live file by reconstructing it from only GUI-known fields. Backups capture its existing bytes/protection; source files remain byte-unchanged on mere selection. Explicit rclone saves can affect formatting/comments depending on the selected version, so verify preservation behavior and do not promise byte-identical edits. Symlink/reparse targets and replacement semantics require tests; never replace a link with an unrelated plain file as a shortcut.
-- Existing installations of the manager keep their already-working private config and credential UUIDs on upgrade. Migrate metadata to `MANAGED_PRIVATE`, expose the new default/explicit choices, and let the user switch. Do not silently redirect an established installation to a newly discovered external config, delete its private file, or merge two configs automatically.
+- When rclone saves the selected file on Windows, including remote edits, token refreshes and **Rewrite configuration file...**, the replacement can inherit access permissions from its containing directory. Those permissions can be broader than the previous file's ACL. Take the directory permissions into account when using an unencrypted external configuration in place [R17].
+- Startup and Reload read the selected live file through rclone. Preserve the chosen source, selection and UUIDs, and report missing remotes, credentials or files. A new launch uses current definitions. A running mount retains its launch context until remount.
 
 ### Active configuration, ownership, and paths
 
@@ -454,7 +465,7 @@ Use an explicit `ConfigProtectionMode` with `PLAINTEXT` and `ENCRYPTED`. Keep va
 
 - **Choice:** select the source first, then validate its actual protection. New-config setup offers `Encrypted (recommended)` and `Unencrypted`; opening an existing file preserves its current mode/password without forcing a new encryption choice. Optional imports default to the source mode. Explain plaintext exposure once when the user first confirms use and retain an accessible status, not repeated prompts on every save/mount/login. Translate source controls, warnings, and protection changes through Babel.
 - **Detection:** validate the actual file using bounded, noninteractive rclone operations and narrowly scoped format recognition verified against the selected binary. Never infer plaintext merely from a nonzero `rclone config encryption check` exit: that also occurs on decryption failure [R13]. Recognize corruption, denied access, unsupported formats, and legitimate explicitly initialized empty configs separately. Prevent hidden console password prompts and unbounded waits.
-- **External changes:** compare the active binding, observed file identity/generation, and protection to stored metadata before use/mutation. Revalidate source changes separately from protection changes; an unexpected downgrade or different resolved file needs explicit confirmation. Normal rclone replacement saves may change file identity without changing the logical config UUID. Never trust a toggle, overwrite fresher data, silently rewrite protection, or replace a missing/locked/corrupt source with an empty config. Follow the live-change rules above.
+- **External changes:** at startup, on Reload and before new operations, use the actual protection of the file at the approved source. If the file was decrypted externally, use the same binding in plaintext mode without separate confirmation, an active credential reference or a password helper. If the file is encrypted, require a usable unlock credential. Normal rclone replacement saves may change file identity without changing the logical config UUID. A changed resolved source still requires confirmation under the source rules above. Treat a missing, locked or invalid file according to its actual state.
 - **Execution:** normal plaintext operations omit `--password-command` and strip inherited config-password/password-command/password-change overrides. They neither initialize/probe keyring nor create/read/delete unlock credentials. Enabling encryption, restoring an encrypted backup, or explicit credential maintenance are separate operations with their own prerequisites. A keyring failure in those operations must not globally disable the unchanged plaintext config.
 - **Feature parity:** CRUD, OAuth/token refresh, crypt, connection tests, mounts, automount, and later transfers/schedules use the same real services in both modes. Authentication, redaction, backend TLS/SSH validation, permissions, cancellation, and write-safety requirements are unchanged. Plaintext mode is not a demo, unsupported override, or excuse to use unauthenticated RC.
 
@@ -473,7 +484,7 @@ The selected integration is Python `keyring`'s **`keyring.backends.Windows.WinVa
 
 **Application design:** assign each accepted logical config binding a stable random UUID in either protection mode, independent of remote names, mount profiles, translated labels, executable paths, and installation versions. Only encrypted password generations need credential entries. Every saved generation has its own random UUID and unique service name, for example `btClone/config/<config-uuid>/unlock/v1/<generation-uuid>`, with the fixed keyring username `config-unlock`. This avoids sharing service targets between usernames/generations. Never include a password, email address, cloud account name, or remote path in these identifiers.
 
-- `CredentialReference` contains only validated nonsecret fields: namespace/schema version, config UUID, generation UUID, service name, and username. An active plaintext config has no active reference. Multiple mounts of the same encrypted active binding reuse its active reference rather than creating separate passwords. References needed only by retained encrypted backups or pending transactions remain separately tracked; routine plaintext operation does not access them.
+- `CredentialReference` contains only validated nonsecret fields: namespace/schema version, config UUID, generation UUID, service name, and username. An active plaintext config has no active reference. Multiple mounts of the same encrypted active binding reuse its active reference rather than creating separate passwords. References needed by retained encrypted backups are tracked independently of the active protection mode. Routine plaintext operation leaves those references alone.
 - Build service names from validated IDs in the adapter. The helper must not accept arbitrary service names, backend module paths, or unrelated credential identifiers from its caller. Keep production and tests in separate namespaces; tests use unique run IDs and delete only entries they created.
 - Bind each credential generation to its verified config UUID, not merely the default-source label, pathname, or a remote name. Reuse it for validated normal saves of that same logical config; do not automatically try/rebind it to a different discovered file. Opening an externally encrypted config stores its existing password after validation/consent without changing the file. Keep earlier generations needed by backups or inactive bindings until recovery-aware cleanup is explicitly authorized.
 - Create a new entry, read it back, and verify the encrypted config can be opened with it before declaring setup or rebinding successful. Only then commit the active nonsecret reference. A successful API call alone is not proof of a working rclone unlock path.
@@ -501,26 +512,17 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
 - **Plaintext source → encrypted managed copy:** perform only when explicitly chosen. Prefer loading the existing source through a controlled rclone process and writing through supported APIs into an already encrypted private destination; no persisted decrypted dictionaries or additional plaintext snapshots. Stop unsupported imports without losing fields or damaging the source. Existing source plaintext remains sensitive after a successful import.
 - **Encrypted import source:** retain its mode/password by default. Request the existing password and consent to store it; verify a candidate reference and the private copy before adoption. Preserve the source and any working credential on failure. Choosing an unencrypted private destination requires the same downgrade/conversion safeguards below, applied only to the candidate. This import workflow is distinct from using the encrypted source directly in place.
 - **Backups before manager-requested mutation:** create and verify a restricted backup of the active binding in its actual protection mode, with bounded retention and metadata recording config UUID, original path/ownership, generation/hash, and optional password reference. Store automatic backups in the manager-owned per-config backup hierarchy, not as an undisclosed second live config. Plaintext backups follow the disclosed plaintext policy and do not require keyring. Encrypted backups never become plaintext for validation. Automatic writes by independent clients cannot be promised a manager-created pre-write backup; disclose this limit. Recheck backup permissions and never log contents.
-- **User export and restore:** show the file's actual mode; default exports to the current mode. A chosen different protection mode uses the same guarded conversion service. Plaintext export requires explicit sensitive-file confirmation. For restore, validate the selected backup and preserve its mode unless the user explicitly requests conversion; replacing an encrypted active config with a plaintext backup is a downgrade and requires confirmation. Protect the current config first, then validate and commit. A same-mode plaintext backup can be restored without an unlock password; backend authentication, external key files, and machine-specific paths may still need attention.
-- **Automatic retention (2026-11-08):** keep at most 100 manager backups and
-  1,000 closed configuration transactions across all bindings. Creating a new
-  verified backup automatically deletes the oldest eligible backup files and
-  metadata. Reserve room before recording/archiving new transactions, removing
-  the oldest closed journals and their verified owned candidates/empty operation
-  directories. Limit closed-journal payloads to 8 MiB as well, so large snapshots
-  rotate before the 256-MiB database bound. Protect live/inactive binding paths,
-  pending recovery and the selected restore source. Keep password generations;
-  this policy does not authorize vault deletion, external-file deletion or
-  generic recursive cleanup. Failures remain visible and never authorize a live
-  write without a verified new backup.
-- **Transactions and conflicts:** use the Section 6 shared-file policy and a same-user lock keyed to config identity. Runtime work uses the verified active binding; optional import/validation processes use explicit scoped paths and may not mutate the import source. Apply backup → mutate → validate → commit metadata → recover, with a fresh rclone view, conflict checks, and safe writer coordination. Account for external editors and token refreshes. Never restore an old full-file snapshot over newer state; defer unsafe operations. Detach and cleanup must not delete an external config or arbitrary files in its directory.
+- **User export and restore:** show the file's actual mode; default exports to the current mode. An explicitly chosen different mode is applied to the restricted export or restore candidate with rclone. Plaintext export requires explicit sensitive-file confirmation. For restore, validate the selected backup and preserve its mode unless the user explicitly requests conversion; replacing an encrypted active config with a plaintext backup is a downgrade and requires confirmation. Protect the current config first, then validate and commit. A same-mode plaintext backup can be restored without an unlock password; backend authentication, external key files, and machine-specific paths may still need attention.
+- **Automatic retention:** keep at most 100 verified manager backups across all bindings. Delete the oldest eligible owned backup files before removing their metadata. Protect live and inactive binding paths and the selected restore source. Retain password generations for explicit management.
+
+- **Transactions and conflicts:** use the Section 6 shared-file policy and a same-user lock keyed to config identity. Runtime work uses the verified active binding; optional import/validation processes use explicit scoped paths and may not mutate the import source. Use backup and checked writes for explicit replacement and protection changes. After an interruption, inspect the actual file and offer explicit password registration or backup restore. Ignore historical configuration journals during normal operations and retain existing databases and profile identities. Routine rclone writes operate directly against the selected file. Account for external editors and token refreshes. Never restore an old full-file snapshot over newer state; defer unsafe operations. Detach and cleanup must not delete an external config or arbitrary files in its directory.
 - **Encrypted credential recovery:** preserve a locked config and offer manual password recovery/re-registration. If keyring is unavailable, repair/retry the affected credential operation; other functions and any separately valid plaintext work remain usable. Verify a candidate password/reference before committing it. Never claim to remove encryption without unlocking the source, automatically downgrade protection on an error, or use a file/environment password fallback.
-- **Encrypted password rotation:** use a recoverable multi-resource transaction, not a claimed atomic update of SQLite, Credential Manager, and `rclone.conf`. Store/read back a candidate, journal the operation without secrets, preserve old/new references, change the password through rclone, verify, then commit the active reference. Reconcile interrupted steps before deleting anything. Rotation remains encrypted throughout; it is not remove-then-enable encryption.
+- **Encrypted password rotation:** register and verify the new credential generation, pass both generations to rclone, and save the new active reference after validating the file. If interrupted between the write and the metadata save, accept the current password through the existing registration workflow. Retain earlier generations needed by backups.
 - **Backup credentials:** retain or explicitly retire the password generation each encrypted backup needs, even when the active config is now plaintext. A backup with no usable password/recovery path must be marked accordingly. Cross-machine encrypted recovery requires the corresponding password and consent-based local registration; copied UUIDs/settings do not carry credentials. Plaintext recovery must not demand a dummy credential. Report optional old-entry cleanup failures without blocking normal plaintext operation.
 - **Existing implementations:** preserve current private or externally bound files, their protection, backups, profiles, and keyring identities. Migrate legacy private configurations to an explicit `MANAGED_PRIVATE` binding; do not auto-switch to rclone's discovered default or auto-decrypt. Inspect actual mode rather than assigning plaintext by default. If superseded DPAPI code remains, retain its data and use explicit password-based re-registration rather than a permanent legacy fallback.
 
-- **Post-commit cleanup:** once the destination is verified and its metadata and
-  journal are durably committed, report failed disposable-file cleanup separately
+- **Post-commit cleanup:** once the destination is verified and its applicable metadata
+  is durably committed, report failed disposable-file cleanup separately
   from the successful save/export. Keep the actual readiness state, preserve
   cleanup evidence and offer Work files for review. Do not suggest repeating the
   write or entering recovery for a cleanup warning. Failures before durable commit
@@ -530,17 +532,16 @@ For an encrypted config or an explicitly authorized encryption/rotation operatio
 
 Provide real `Enable configuration encryption` and `Remove configuration encryption` actions, with current/target protection, backup consequences, safe cancellation, and English/German confirmations. Only offer an action when the actual rclone capability has been verified; a label change is not a conversion.
 
-For an externally shared active file, show its exact path and warn that other clients will need the resulting protection/password. Apply the same verified conversion service in place only after explicit consent and safe writer coordination; no implicit migration to a private copy. A protection change preserves the logical config UUID and does not transfer file ownership. Existing links/ACLs and destination-filesystem replacement semantics must be respected.
+Show the exact active path and explain the effect on other clients. Rclone applies the change directly to that path and owns how the file is saved. On Windows its replacement can inherit permissions from the parent directory. The logical config UUID stays the same.
 
-1. Validate the source, obtain consent, and record a nonsecret pending-operation journal containing source/target mode, file generation, candidate paths, and relevant old/new credential references. Before changing protection, safely quiesce all manager-owned config writers, including the config controller and mounts that may refresh tokens. Block new writes/launches; require user-approved graceful unmount where needed, preserving pending writes. Defer if writers cannot be safely quiesced; do not promise hot conversion or stop unrelated processes.
-2. Preserve a verified source-mode recovery copy and prepare a restricted candidate. For plaintext → encrypted, establish/verify the candidate keyring entry first, then use supported rclone operations. A necessary plaintext candidate starts from deliberately unencrypted data and is allowed only as a tracked restricted transaction file; avoid additional copies where an already encrypted destination preserves all fields. Do not change the live mode until validation succeeds.
-3. For encrypted → plaintext, unlock with the existing valid credential, warn that backend secrets will be stored without config encryption, and use rclone's supported removal operation on the candidate. `rclone config encryption remove` supports the old password-command path [R14]. Plaintext output is permitted **only after consent**. A missing password cannot be bypassed by selecting unencrypted mode. Do not use a plaintext stage for encrypted → encrypted rotation.
-4. Verify actual target protection, all retained definitions, and a real load through the correct launch path: helper for encrypted, no helper for plaintext. Commit the validated candidate and metadata using tested replacement/rollback logic with ACL preservation, then reconcile interrupted steps on restart. Report `Changing protection` until the file and state agree. Preserve the last working config on cancellation/failure and never overwrite concurrent changes.
-5. After a successful plaintext commit, set the active credential reference to `None`; do not delete old entries still needed by encrypted backups, recovery, or pending processes. Restart authorized workloads only with fresh mode-correct arguments. Clean only owned temporary candidates and report failures. Explain that enabling encryption now does not encrypt earlier plaintext sources/backups and deletion cannot guarantee secure erasure. The user controls retention/cleanup of those copies.
+1. Validate the source, obtain consent, and preserve a verified backup in the current protection mode. Safely quiesce manager-owned config writers, including mounts that may refresh tokens. Require user-approved graceful unmount where needed and defer if pending writes prevent quiescence.
+2. To enable encryption or rotate its password, store and verify the new credential generation first. Invoke `rclone config encryption set` on the active file. Rotation passes both generations through the scoped password helper. Validate the resulting file by loading it with the new reference before publishing it as active. After an interruption, a locked file can be opened by registering its current password.
+3. To remove encryption, pass the existing credential to `rclone config encryption remove` on the active file [R14]. Require explicit plaintext consent. Read the result through rclone in plaintext mode and clear the active credential reference. Startup also adopts plaintext protection observed at the approved file.
+4. Preserve passwords needed by retained backups or recovery. Restart authorized workloads with fresh mode-correct arguments. Explain that earlier plaintext copies and backups remain sensitive after encryption.
 
 ### Crypt-specific safeguards
 
-- Model crypt remotes as normal rclone remotes with **additional relationship validation** and guarded editing UX. Password and salt are not interchangeable.
+- Model crypt remotes as normal rclone remotes with native target and password fields. Password and salt are not interchangeable.
 - `crypt` works with either config protection mode. In plaintext mode, its obscured passwords/salt remain sensitive within the authorized rclone config and mode-preserving backups; never describe them as securely protected or copy them into manager metadata. Changing config protection must not change crypt keys, filename settings, or remote content.
 - Warn when choosing a nonempty target path that may contain existing **unencrypted** data. Never automatically migrate or overwrite such data.
 - Include `cryptcheck`/verification capabilities later where useful, and clearly distinguish compatibility checks from end-to-end authenticity guarantees.
@@ -582,7 +583,7 @@ Use **one supervised `rclone mount` subprocess per active mount**. This provides
 
 - Maintain `BackendCapabilities` with values `SUPPORTED`, `UNSUPPORTED`, `UNKNOWN`. Never equate `UNKNOWN` to supported.
 - Cache capabilities per rclone version and backend kind, then validate remote-specific capabilities where necessary.
-- Polling options are presented only when supported; otherwise offer lower `dir-cache-time` (with performance caveat), manual refresh, or explicit status caveat.
+- Pass a polling interval when the profile specifies one. Rclone determines whether polling applies to the selected backend.
 - No guarantees of atomic replacement, server-side move, checksums, modtimes or directory semantics across all providers.
 - For write-back caching, explain that the local close of a file does not necessarily mean the cloud upload has completed; report pending/failed writes when the API exposes them.
 - Default read-write behavior should be documented and safe; offer explicit `Read-only` mode for unreliable backends and testing.
@@ -601,7 +602,7 @@ Define immutable/typed models where practical:
 - `ConfigSourceMode` / `ConfigBinding`: `RCLONE_DEFAULT`, `EXPLICIT_PATH`, or `MANAGED_PRIVATE`; stable config UUID; confirmed absolute path and last rclone-resolved path; external/private ownership; safe nonsecret resolution context and working directory; access status; observed generation; selection/impact consent; and pending source-change state. Preserve missing/unknown separately from ready. A binding is not a copy of rclone settings.
 - `ConfigOperationContext`: immutable config UUID, verified absolute path, protection/credential reference, executable identity, sanitized environment policy, working directory, and observed generation for a single controller/mount/job. Do not persist secret environment values.
 - `ConfigProtectionMode`: `PLAINTEXT` or `ENCRYPTED`, separate from validation/unlock/runtime state; unknown/invalid/missing is not plaintext.
-- `ConfigSecurityState`: stable config UUID, requested and verified protection, observed file generation/hash, optional active credential reference, warning acknowledgment, and pending conversion/rotation/rebinding metadata. A ready plaintext config requires `active_credential_reference = None`; keep any old backup references separately. Never infer mode from whether a credential is present.
+- Configuration protection records the observed file state and the optional active credential reference. Plaintext has no active reference. Backups record the generation required to open them. Determine the mode from the file.
 - `CredentialReference` / `ConfigBackupDescriptor`: nonsecret credential namespace/generation and backup path, verified protection, content generation/hash, optional required credential generation, and recovery availability. Never persist password values or application-managed password blobs.
 - `DependencyAssessment`: observed dependency detection/compatibility, separate from whether a mount has been verified. No installation journal is read, created or resumed.
 - `OperationProgress`: operation ID, observed stage, optional completed/total units, data timestamp, and terminal result. Optional metrics remain `None`/unknown when unavailable, not synthetic zero values.
@@ -655,7 +656,7 @@ Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 
 **Windows integration tests:** real external rclone discovery/selection, changed-binary checks, existing-installation selection and WinFsp states, and real Windows `keyring` store/read/delete/type and persistence with isolated cleanup. Exercise both plaintext/encrypted create/import/save/restart/backup/restore, both conversion directions, failed conversion recovery, and source/packaged helper access only where needed. Prove plaintext operation when the credential store is unavailable, with no helper/password prompts or store calls. Exercise actual provider CRUD, token refresh, crypt, mounts/unmount/VFS refresh, process supervision, and automount across both modes. Use disposable local fixtures and isolated backend test accounts, never production cloud accounts; driver installation/removal is outside btClone. Credential tests use per-run namespaces and report cleanup; mocks are not a Windows integration pass.
 
-**Security tests:** scan logs/SQLite/arguments/environments/diagnostics and generated files for secrets; permit only exact authorized plaintext config/backup/export/transaction artifacts, validating recorded mode, contents, and cleanup. Verify restrictive ACLs for new application-owned sensitive artifacts and accurate permission assessment/consent for existing external files; opening a source must not silently rewrite its ACLs. Do not exempt entire directories or disable leak checks for plaintext mode. Exercise unknown/corrupt/locked config classification, protection mismatches, no automatic downgrades, missing/deleted/invalid credential references, unexpected backend/environment overrides, credential read/write/delete failures, wrong-user access, interrupted rotation/conversion/rebinding, backup credential retention, and conflict-aware rollback. Keep existing hostile name/path/JSON, RC authentication/loopback, command injection, executable identity/path discovery, selection and dependency audit coverage. Developer fixture download/hash/archive checks remain separate from product behavior. Encrypted-mode operations must not create unapproved decrypted snapshots.
+**Security tests:** scan logs/SQLite/arguments/environments/diagnostics and generated files for secrets; permit only exact authorized plaintext config/backup/export/transaction artifacts, validating recorded mode, contents, and cleanup. Verify restrictive ACLs for new application-owned sensitive artifacts and accurate permission assessment/consent for existing external files; opening a source must not silently rewrite its ACLs. Do not exempt entire directories or disable leak checks for plaintext mode. Exercise unknown/corrupt/locked config classification, conversion target-mode mismatches, recovery that preserves the last verified protection mode, missing/deleted/invalid credential references, unexpected backend/environment overrides, credential read/write/delete failures, wrong-user access, interrupted rotation/conversion/rebinding, backup credential retention, and conflict-aware rollback. Keep existing hostile name/path/JSON, RC authentication/loopback, command injection, executable identity/path discovery, selection and dependency audit coverage. Developer fixture download/hash/archive checks remain separate from product behavior. Encrypted-mode operations must not create unapproved decrypted snapshots.
 
 **Accessibility tests:** automated assertions for assigned labels and shortcut bindings wherever possible.
 
@@ -728,66 +729,53 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 
 - The real `ConfigLocator`/`ConfigBindingService` and the complete source/discovery contract in Section 6: `rclone config file` without a manager path override for default discovery, safe location-environment preservation, parsed/validated result, explicit picker, optional private setup, stable identity, migration, and immutable runtime context. Include missing/read-only/special paths, changed defaults, guarded switching, real Reload, and external-write conflicts; no home-grown search order or fake result.
 - Ownership-aware active/staging/backup paths, new-artifact ACLs and existing-file permission inspection, explicit protection/validation states, bounded noninteractive detection, real initialization in both modes only after consent, mode-aware launch arguments, serialized writes, and conflict-aware backup/restore. A failed encryption check, bad password, unreadable file, or missing credential is never valid plaintext.
-- The real typed `SecretStore` / `WindowsCredentialStore`, explicit `WinVaultKeyring`, verified same-user local persistence, immutable credential generations, and packaged helper. Initialize them only for required credential operations; no fallback backend, dummy password, or plaintext-mode keyring prerequisite. Retain encrypted rotation/rebinding and recoverable credential/config transactions.
+- The real typed `SecretStore` / `WindowsCredentialStore`, explicit `WinVaultKeyring`, verified same-user local persistence, immutable credential generations, and packaged helper. Initialize them only for required credential operations; no fallback backend, dummy password, or plaintext-mode keyring prerequisite. Retain encrypted rotation/rebinding and explicit recovery from the current file.
 - Accessible source-first setup: `Use rclone configuration` (default), direct file selection, optional private create/import, and full selectable path/status. Existing files retain their protection/password and remain byte-unchanged on opening; no forced copy. New files offer `Encrypted (recommended)` / `Unencrypted`. Translate source/ownership/shared-write warnings, mode choices, errors, and recovery. Preserve unknown fields, token values, and external references using supported rclone operations.
 - The minimal real authenticated loopback RC controller for secure import/read/write in both modes, with JSON validation, output redaction, timeouts, cleanup, and no unauthenticated fallback. Verify empty-config initialization and failed operations before building the complete dialogs.
 - Mode-preserving automatic backups, user exports, verified restore, and recovery instructions. Plaintext backups need no config-unlock password; encrypted backups track the required credential generation. Handle missing/deleted/wrong credentials without changing protection. Optional password recovery/re-registration remains scoped to encrypted material.
-- Real `Enable configuration encryption` / `Remove configuration encryption` actions with confirmation, source-mode backup, private candidate, safe writer coordination, actual target-mode/field validation, commit/rollback journal, and cancellation/crash recovery as specified in Section 6. Do not change crypt secrets, lose tokens, delete needed old backup passwords, or leak a decrypted copy when rotating an encrypted password.
+- Real `Enable configuration encryption` / `Remove configuration encryption` actions with direct rclone writes, confirmation, source-mode backup, safe writer coordination, target-mode readback and explicit password registration as specified in Section 6. Preserve crypt secrets, tokens and required backup passwords.
 - Source and PyInstaller tests for both paths, including spaces/Unicode, lazy backend availability, no-GUI encrypted helper access, process restart, and no-secret diagnostics. No rclone/WinFsp bundling. Credential tests create and clean only their own entries.
 
 **Verification:**
 
 1. With a real existing plaintext config outside application data, rclone-led discovery → consent → load → exit/restart → load works without copying, changing source bytes on opening, or calling keyring/helper. After explicit edits, confirm that rclone reloads the changes from that same original path; prove backup/restore. Also test direct picker use and the retained optional private create/import path with an unavailable credential store.
 2. The equivalent existing encrypted path uses the original file/password through real Windows keyring and source/packaged helpers, without automatic rotation/relocation. Include credential persistence, missing/wrong/deleted entries and failed store/read/delete. Retain encrypted private create/import tests. Discovery alone does not request the password; use/validation does. All states are truthful and accessible.
-3. Plaintext → encrypted → plaintext preserves definitions, crypt settings, and backend credentials. Test failed conversion, permission/full-disk/conflict/cancel/crash paths, metadata/file reconciliation, retained encrypted-backup passwords, and restore across modes with explicit downgrade confirmation. Never treat a changed UI label as completion.
+3. Plaintext → encrypted → plaintext preserves definitions, crypt settings, and backend credentials. Test failed conversion, permission/full-disk/conflict/cancel/crash paths, password re-registration after a failed metadata commit, retained encrypted-backup passwords, and restore across modes with explicit downgrade confirmation. Never treat a changed UI label as completion.
 4. Negative detection tests do not confuse locked/corrupt/unreadable/missing configs with plaintext. Leak scans find no secrets outside exact authorized plaintext artifacts; those files have verified permissions and cleanup/retention records. Plaintext mode does not relax RC authentication or logging protections.
 5. Complete the Section 10 discovery/source matrix with real CLI evidence, including `RCLONE_CONFIG`, portable/default/manual paths, absent/read-only sources, an external edit and reload, a conflicting write, changed default resolution, same-name remote isolation, and legacy private-config migration. Prove source switching never redirects workloads silently and does not delete external files or required old credentials.
 
 Support one active configuration at a time.
 
-### Dynamic remote configuration and safe basic CRUD
+### Dynamic remote configuration, Crypt and OAuth
 
-**Working outcome:** real remotes can be created, edited, tested, duplicated, renamed, and removed where the operation is dependency-safe, using native provider-driven forms rather than hard-coded demo providers.
+Use provider metadata and rclone's noninteractive continuation protocol over
+authenticated loopback RC for create, update, unset and reauthorization. Each
+step uses the selected live file. The first request can write before asking
+provider questions. Browser sign-in continues the same setup. Review the actual
+live definitions after success, error or cancellation. A partially configured
+remote remains available for removal via `config/delete`. The user can make
+a separate mode-preserving backup from Configuration.
 
-**Requirements**
+Use rclone's interactive configuration operations for copy and rename with
+bounded hidden I/O. Preserve stored fields and rclone's naming rules. Rename
+carries the btClone remote identity to the new name for saved profiles. It leaves
+references in other rclone definitions as entered.
 
-- Discover provider/option metadata from the actual selected rclone version. Implement typed fields, defaults, validation, secrets, choices, advanced options, and the documented noninteractive continuation state machine over authenticated RC JSON.
-- Filter the native provider list by rclone abbreviation or displayed name. The new-remote settings page contains the name, selected type and provider fields. Change type reopens the picker. Selecting another type keeps the name and starts with fresh provider fields. Creation and editing proceed to Review and save after provider setup. Keep advanced settings collapsed initially; track direct field edits automatically, preserve unchanged secrets and concealed unsupported values, and provide intentional removal through on-demand field details. Loaded password fields additionally support deliberate clearing as specified below. Back retains input and Cancel never submits changes. Provider setup and review stay on a private candidate. The connection list continues to read the active file through rclone. The durable remote journal starts with live-write intent on Save.
-- Allow remote creation and duplication while mounts are active. Allow editing, reauthorization, renaming and removal when affected remotes are outside the dependency chains captured when owned mounts started. Check current incoming references for rename and removal, and protect saved profile references on removal. Defer remote writes during active transfers. If the configuration changed during setup, use the current revision with the same source and protection, check name availability and the selected dependencies, and preserve fresh settings such as other remotes' OAuth tokens. Reject a change during final publication.
-- Populate existing `IsPassword` values directly in native protected password
-  fields masked with asterisks, without a separate saved-password display.
-  Preserve unchanged/reverted values and save real replacements. Clearing a
-  loaded optional password removes it; required passwords remain validated.
-  Decode in the worker, retain values only in memory for protected editing, and
-  exclude them from repr, review, diagnostics, logs and application persistence.
-  Unknown/unsupported values remain blank and preserved with explicit guidance.
-- Treat WebDAV `headers` as a protected native input, including in provider
-  questions. Preserve a saved value when the field is left blank and use the
-  ordinary rclone CSV format for deliberate replacements.
-- Use native checkboxes for Boolean fields and native dropdowns for exclusive choices. Initialize each checkbox from the saved Boolean or the rclone default. Keep unchanged values and offer removal of saved overrides through field Details. For fields with nonexclusive examples, put the labelled suggestions dropdown before the labelled editable field in both layout and keyboard order.
-- A functional Remotes view, create/edit dialogs, redacted details, read-only diagnostics, real safe connection tests, and correct error distinctions. Preserve untouched fields and existing secrets when editing; do not overwrite a secret with a mask or blank field by accident.
-- Backed-by-tests create/read/update/delete and duplicate/rename services using actual supported commands/APIs, **mode-preserving transactional backups**, config-scoped persistent manager IDs, the active binding's original path, current-file conflict checks, and partial-write protection. Do not invent a `config/rename` API, force encryption during edits, or decrypt an encrypted config to simplify a mutation.
-- Backend-aware verification for local, WebDAV, SFTP, and FTP fixtures, including credential/key-file handling and meaningful server responses. SFTP host-key checking follows the selected rclone's defaults and configured options, including optional known-host files and host-key pinning; btClone imposes no additional host-key requirement. Explicitly configured checks remain effective. Keep existing TLS verification boundaries; do not disable verification merely to pass a test.
-- Offer native SSH host-key review from the Remotes menu and trust-failure results. Show it in the context menu only for remotes with the SFTP backend. Retrieve a public key without login, show its full value and SHA256 fingerprint, and require explicit verification/consent before permanent pinning. Support repeating this workflow after a host-key change. Bind consent to the source/remote revision, preserve protection and backups, reject concurrent edits and coordinate active workloads. Explain any switch from a known-hosts setting to a per-remote pin; never edit a shared known-hosts file or keep automatic first-use acceptance enabled. See ADR 0004.
-- Block unsafe renames and deletions when wrapper or dependency semantics are uncertain. Never claim a remote has no dependents merely because its wrapper metadata is not yet understood.
-- German application text plus curated common-field translations, with explicit original-English fallback for unknown upstream metadata.
+Keep native labelled controls, Boolean checkboxes, provider suggestions,
+protected password and token fields, and selectable status text. Edit only
+submitted fields. Display public metadata and redacted diagnostics. Connection
+tests use the live file and can include ordinary rclone token writes. Preserve
+initial source selection and encrypted unlock consent. Keep SSH host-key
+approval bound to the endpoint whose key the user actually reviewed.
 
-**Verification:** in both config protection modes and with external in-place and private bindings, create/edit/test/restart/reload/duplicate/rename/delete disposable independent remotes, including real WebDAV/SFTP/FTP fixtures and keyboard-only UI. Bad credentials genuinely fail; supported empty remotes succeed; cancelled continuations leave no unintended changes; untouched settings/secrets and the chosen protection survive edits. Plaintext operations use no keyring or helper; dependent/uncertain mutations are blocked safely.
+Show a native confirmation after verified remote creation and a native,
+selectable error dialog on terminal setup failure. Show the recognizable
+cause reported by rclone without including raw provider responses or
+credentials. Keep the assistant open on failure and reload the live file.
 
-Report unsupported setup flows without fabricating a remote or authorization result.
-
-### Crypt, OAuth, and dependency-aware remote changes
-
-**Working outcome:** btClone supports Crypt remotes, browser authorization and guarded changes to dependent remote graphs.
-
-**Requirements**
-
-- A `crypt` workflow selecting an existing underlying remote/path, supported filename/directory options, password/password2, validation, and warnings about nonempty/unencrypted targets and loss of access after key/filename-setting changes. Keep configuration encryption and cloud-content encryption clearly separate. Rclone owns backend option semantics via authenticated HTTP RC; do not add blanket bans for valid Crypt settings or duplicate backend allowlists. Warn and require explicit acknowledgement for creation and changes to content/integrity protection (`no_data_encryption`, `pass_bad_blocks`) as well as keys/path/filename settings, including actual candidate changes before publication. Preserve existing values during unrelated edits and report backend errors without secrets. See [the clarified option-authority decision](adr/0005-crypt-oauth-and-dependencies.md).
-- Graph-based relationships for the wrappers exposed by the selected binary, including tested crypt/alias/chunker cases; nested dependencies, cycles, rename propagation, delete restrictions, profile references, and consistent rollback. Unknown dependency semantics block destructive changes rather than guessing.
-- Complete the provider-driven multi-step/OAuth flow using documented mechanisms, real browser authorization and reauthorization, cancellation/timeouts, and token-safe diagnostics. Do not claim provider login pages are accessible solely because the native app is accessible; record provider-specific limitations.
-- Cover crypt edits, clone/rename/delete, credential preservation, backend extensions, and shared-file concurrent changes **in both config protection modes**, with in-place source bindings as well as private configs. Do not require config encryption merely to create/use crypt. Tests verify unrelated fresh tokens/fields survive failures, config protection is preserved during token refresh, and plaintext mode does not access the config-unlock store.
-
-**Verification:** crypt over at least two fixture backends, including WebDAV, writes encrypted remote content and reads it back through rclone. Run crypt configuration/read-write regression in both config protection modes; converting config protection does not change keys or existing content. Wrong secrets fail, unsafe edits warn, and dependency changes preserve references or block safely. OAuth integration tests cover completion, cancellation, expiry and reauthorization. Token persistence preserves protection. Store no test tokens in the repository.
+Verify these paths with the selected rclone binary, all source modes and both
+protection modes. Include a successful provider continuation, a cancellation
+after a write, independent edits, secret masking, and a fresh read after failure.
 
 ### Real mounts, VFS settings, and safe unmounting
 
@@ -798,32 +786,23 @@ Report unsupported setup flows without fabricating a remote or authorization res
 - Functional Mounts view, profile persistence, real preflight, target reservation/collision checking, fixed/network mode for drive letters, fixed-only folder mounts, and correct same-user/unelevated behavior.
 - In the profile editor, show login automount and automatic recovery above the advanced settings checkbox, with both options visible when advanced settings are collapsed.
 - One supervised foreground external-rclone subprocess per mount; hidden console, scoped environment, the immutable verified binding's original absolute config path and mode-correct helper policy (encrypted: helper; plaintext: none), owned-process identity, bounded pipe draining, real ready/failed/stopping/stopped transitions, and background-safe UI events. Plaintext mounts need no config-unlock credential-store access.
-- Validated VFS `off`/`minimal`/`writes`/`full` settings, unique cache hierarchy, limits and presets, and remote-specific polling capability checks. Implement settings together with their real command/API effect, not as unused form fields.
+- Validated VFS `off`/`minimal`/`writes`/`full` settings, unique cache hierarchy, explicit options and presets, and rclone defaults for omitted flags. Implement settings together with their real command/API effect, not as unused form fields.
 - Secure per-mount RC where supported/needed, actual manual directory refresh, actionable sanitized logs/details, `Open in Explorer`, and authenticated status/queue inspection needed for safe stopping. If secure RC is unavailable, disable only those diagnostics/actions and show uncertainty; do not start no-auth RC.
 - Start/stop/remount, bounded graceful stop, pending/failed/unknown write-back handling, safe cancellation, and explicit warned force-stop. Never equate process termination with successful cloud upload or clear caches during stop.
-- Normal unmount uses fresh rclone evidence of active uploads and the user's confirmation that files and applications are closed. Confirmed active uploads keep the mount running. Display queued writes, reported errors and unknown status. Preserve the cache and retain the launch for reviewed resume if writes are pending or uncertain, including cache errors or a namespace mismatch. Historical transfer errors, including an upload cancelled by deleting its file, remain visible in the failed count without requesting user action.
-- Normal unmount uses aggregate counters without enumerating the queue or scanning the cache. Status observations and metadata forgetting retain their cache/queue checks. Retained-run resume streams the entire native cache-handle check with cancellation between entries.
+- Normal unmount uses fresh rclone evidence of active uploads and the user's confirmation that files and applications are closed. Confirmed active uploads keep the mount running. Display queued writes, reported errors and unknown status. Preserve the cache and retain the cache for the next mount if writes are pending or uncertain, including cache errors or a namespace mismatch. Historical transfer errors, including an upload cancelled by deleting its file, remain visible in the failed count without requesting user action.
+- Normal unmount uses aggregate counters without enumerating the queue or scanning the cache. Status observations and metadata forgetting retain their cache/queue checks.
 - When the VFS queue and counters confirm an upload retry on an otherwise healthy live mount, the Status column distinguishes a queued retry from a retry in progress. Keep reporting the failed count and preserve the normal retained-write safeguards.
-- The Mount menu and row context menu offer **Delete cache** for an unmounted profile. A default-No warning names the profile and explains that unuploaded changes will be lost. Confirmation deletes its verified local caches, including known previous locations. Successful cleanup clears retained launch and retry state and preserves the profile and its settings for a fresh mount.
+- The mount list context menu offers **Delete cache** for an unmounted profile. A default-No warning names the profile and explains that unuploaded changes will be lost. Confirmation deletes its verified local caches, including known previous locations. Successful cleanup clears retained launch and retry state and preserves the profile and its settings for a fresh mount.
 - If a requested safe unmount is blocked, offer force stop with a separate confirmation that warns about unuploaded changes. An inactive profile with an unrecoverable retained run can be forcibly removed via problem review, with its own confirmation that all local profile caches and unuploaded changes will be lost. Durably block resume before deleting verified default and custom profile caches, including known previous locations. Remove the profile, recovery metadata and custom-cache inventory transactionally after cleanup succeeds. Failed cleanup can be retried. Preserve cloud data, unrelated files and other profiles' caches.
-- Show **Unmounted (resume)** for an inactive profile awaiting reviewed resume of its retained run. After mounting, show the current health and upload status.
+- Show **Unmounted (resume)** for an inactive profile with retained cache data. After mounting, show the current health and upload status.
 - Safe exit: ask before stopping active mounts, retain the application if stop is blocked/cancelled, and preserve caches.
 
 **Verification:** mount disposable local, WebDAV/SFTP, and crypt fixtures using both protection modes and an existing external config; verify the launched config path, real Explorer access, a test write at the backend, independent mounts, both drive modes, and folder mounts. Plaintext mounting works without the unlock store/helper. Reject folder/network combinations and collisions; test failed starts/blocked unmounts, report unknown queue data honestly, and verify every state against observations. A fixture-backed GUI screenshot is not a mount test.
 
-An interrupted run can be resumed explicitly after a warning and fresh configuration validation, using its original reserved target and cache.
-
-User-directed recovery policy revision on 2026-10-18: backend definitions,
-tokens and their compatibility are handled by rclone using the reviewed current
-configuration. Do not gate resume on historical definition/token/executable
-fingerprints, and do not require missing historical identity for schema-v1 runs.
-Preserve their profiles, recorded target and cache; learn optional actual cache
-paths from rclone. A supported, revalidated rclone update must remain usable for
-pending-write recovery without a new profile, cache deletion or database edits.
-Retain affected-rename guards and checks against actual cache/queue/handle
-evidence so a different empty namespace cannot falsely complete a run with
-recorded prior cache paths. Old runs without those observations rely on rclone's
-cache reload.
+Mount, Remount and enabled login automount all use the current configuration.
+BtClone passes the profile's existing VFS cache to rclone, including legacy
+retained caches. The target must be available and btClone reserves it and the
+cache before starting. Rclone decides whether and where to upload retained writes.
 
 ### Mount resilience, recovery, and external-dependency changes
 
@@ -832,21 +811,20 @@ cache reload.
 **Requirements**
 
 - Desired-versus-actual mount state, `Degraded`/`Recovering`/`Needs user action`, measured health, bounded exponential backoff/jitter, persistent retry accounting, and authentication/config failures that require user intervention.
-- **Mount > Resolve problem** stays available for an owned mount while a status
+- **Resolve problem** in the mount profile's context menu stays available for an owned mount while a status
   check is in progress. Describe an incomplete status check or a failed local
   rclone response at the top of the dialog, including that rclone may still
   be writing or uploading data.
-- **Mount > Resolve problem > Recheck and reset attempts** is available for a
+- The **Resolve problem** dialog offers **Recheck and reset attempts** for a
   running mount with a reported issue. It resets health retry accounting and
-  checks the owned process immediately. **Mount > Mount** starts stopped profiles
-  and opens the required resume review for retained runs.
+  checks the owned process immediately. **Mount** in the profile's context menu starts stopped profiles
+  with their existing caches.
 - Automatic recovery is an explicitly chosen, durable per-profile preference,
   editable while mounted, stopped or awaiting retained-write review. Apply it to
-  each regular mount or confirmed resume without repeated activation. Each new
+  each mount without repeated activation. Each new
   run has at most five attempts; automatic relaunches retain consumed attempts.
   Saving the preference never starts a mount, adopts a process or authorizes
-  replay after a manager restart. Interrupted writes still require explicit
-  reviewed resume. Existing profiles default to disabled without rewriting or
+  a launch after a manager restart. A normal Mount or enabled automount can use retained writes. Existing profiles default to disabled without rewriting or
   migrating previous session flags.
 - App/rclone crash and restart reconciliation, PID reuse/ownership checks, stale target handling, suspended/offline sessions, full cache disk, and preserved VFS write-back state. Reconcile live manager-owned processes conservatively; never kill arbitrary rclone instances by name.
 - Safe external executable-change detection before new launches, invalidated capability/provider caches, compatibility re-probing, and explicit behavior when a configured binary disappears or becomes unsupported. Running mounts retain their current process identity; do not force a global restart.
@@ -858,16 +836,9 @@ cache reload.
 - Coordinate active-profile edits and configuration/protection/password changes with mounted workloads. Safely quiesce config writers and obtain consent for any required graceful stop/restart before a protection change; defer if pending writes or other writers make this unsafe. Preserve backup credential generations. Never silently apply a new cache path, remote, key, mode, or binary to a running process; after conversion, rebuild launches from verified mode instead of reusing stale helper arguments.
 - Structured diagnostics and practical recovery actions for the above cases, without automatic cache deletion or optimistic zero-pending-write claims.
 
-User-directed focused revision (2026-10-20): before presenting a mount config
-conflict, attempt bounded read-only validation of the same approved source through
-rclone. Normal OAuth access-token/expiry renewal under an unchanged authorization
-grant and unchanged mounted settings may be reconciled without restarting the
-process. Verify the owned process's actual config readback as well as a fresh
-controller; do not assume an RC response proves a successful file reload.
-Source/context/protection changes, changed grants/keys/options, unresolved reads
-and remaining health/write failures still require action. Keep launch contexts
-immutable, retry budgets unchanged and retained-write consent explicit. No
-persistent compatibility fingerprint or automatic transaction replay is added.
+Refresh public configuration metadata from the selected live file. Configuration
+changes take effect on a new mount. Running process health, readiness and upload
+status come from the owned process and filesystem probes.
 
 **Verification:** in both protection modes, kill an owned mount process, interrupt network access, invalidate backend credentials, crash/restart the manager, fill a test cache volume, remove/replace the external binary, and interrupt write-back on disposable data. Exercise protection changes with active mounts, blocked quiescence, and post-change restart; plaintext recovery must not require an old unlock credential. Confirm bounded retries, ownership, cache retention, accurate stale/unknown status, and verified recovery where possible.
 Also prove a real supported rclone version update at the same selected path with
@@ -923,8 +894,11 @@ shutdown, tray and pending-write safety.
   Activity I/O cannot delay that result. Readback/presentation errors are
   reported separately without replaying the write or retaining stale readiness.
 - **Transfer navigation:** Use adjacent native Transfer profiles and Transfer
-  history tabs in the main window. Transfer profiles offers direct Add transfer
-  and Review and start actions with the same availability as the Transfer menu.
+  history tabs in the main window. The Transfer profiles tab shows the profile
+  list and status. Profile commands are available from the list context menu.
+  **Cancel transfer** is available during an active transfer or preparation
+  even without a selected profile. Use **File > New > Transfer profile** or **Add transfer**
+  from the list context menu, including when the list is empty.
   Select and reveal the saved profile after creating or editing it. Transfer
   history provides its own Run details action and paging controls. Enter and the
   context menu open details for the selected row in the corresponding list.
@@ -942,7 +916,7 @@ shutdown, tray and pending-write safety.
   updates measured sizes and rates in lists and subsequent review/history details.
   Cancel and failed saves retain the last applied display; preserve existing
   preference values, raw byte counters and precise bandwidth settings.
-- Mandatory safe preview/review flow for destructive move/one-way sync, deletion/overwrite information, explicit confirmation, and conservative defaults. A dry-run is not a transaction or an immutable snapshot: detect invalidated settings and explain that remote data may change before execution.
+- Run now invokes the saved operation directly. The optional dry-run lists deletion and overwrite information. Starting from its review uses the file as it exists at launch.
 - **Preview preparation (user clarification, 2026-10-24):** omit the stationary
   indeterminate gauge and animation timer when comparison totals are unknown.
   Keep persistent English/German status, selectable observed counts and safe
@@ -986,8 +960,7 @@ shutdown, tray and pending-write safety.
   filters/backup match rclone defaults. Remove fixed low-level retries,
   connection/idle timeouts, backlog and deletion timing. Explain the upstream
   origin, `-1` (unlimited) and `0` (block deletions) in English/German. Preserve explicit
-  saved values and finite deletion enforcement. Mandatory preview, confirmation,
-  single-attempt job policy and observable move reports remain safety requirements.
+  saved values and finite deletion enforcement. Use rclone's retry and directory move defaults for real runs.
 - Safe cancellation and retry, retained partial-result information, job locking and collision prevention, and no automatic destructive retries. Deleting a remote configuration remains distinct from deleting its content.
 - **Failure dialogs and retention:** failed
   previews and transfers open a selectable native error dialog. Retain safe
@@ -1008,14 +981,11 @@ shutdown, tray and pending-write safety.
   Check configuration from transfer menus and the page. Reuse same-source
   read-only recovery automatically for blocked configuration or related operation
   failures when either transfer tab is active. Defer during transfers/modal input;
-  bound automatic attempts and let the user open recovery from the blocked status. Keep
-  deliberate F5/Ctrl+R retry and fresh explicit transfer review/start authority.
-- **Concurrent mounts (user clarification, 2026-10-22):** allow profile edits,
-  previews and transfers with existing mounts. After explicit review, warn only
-  when an owned mount process is running; require Yes for that start, with No as
-  the default. Explain pending-upload/open-file conflicts, possible data loss and
-  delayed mount visibility. Recheck at execution; preserve configuration mutation,
-  single-transfer, endpoint and new-mount/recovery guards.
+  bound automatic attempts and let the user open Configuration or Installations
+  from the profile list context menu or Tools. Keep fresh explicit transfer
+  review/start authority.
+- Mounts and transfers can run concurrently. Each owned child retains its own
+  lifecycle and status. BtClone protects its configuration and state storage.
 
 **Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. The UI exposes genuine progress to keyboard and screen-reader users without excessive announcements. Catalog and package checks cover new UI.
 
@@ -1031,26 +1001,24 @@ Keep the total unknown when the backend cannot report it.
   due time in local Windows time. Show only the fields for the chosen trigger.
   Keep the automatic-execution warning beside its checkbox, and put the saved
   profile and occurrence history on separate, keyboard-accessible tabs.
-- Persistent scheduler with supported login/time/interval/event triggers, collision/deduplication locks, history, missed-run/restart policy, local Windows time/DST tests, and explicit automatic-execution consent. **Local-time clarification, 2026-10-27:** remove per-schedule time-zone selection; daily HH:MM uses current Windows yearly/DST settings. Recalculate future deadlines when those settings change and when migrating old zones, without executing an overdue deadline from the old zone. **User clarification, 2026-10-27:** the checkbox authorizes unattended COPY/MOVE/SYNC, including overwrites, moves, deletions and execution alongside mounts. Explain those effects briefly in EN/DE. Successful automatic runs need no human review; internal previews and safety validation remain. Only errors, interruptions or invalidated settings require intervention. Former additions-only consent must not silently grant this broader authority. Revalidate each job's bound config UUID/path and its current protection at execution time; pause a missing/changed source rather than following a new default; plaintext jobs have no unlock-store prerequisite and encrypted credential failures require action, not a downgrade. Pause launches during protection changes. In-process schedules run only while the app/tray supervisor runs; any OS scheduler integration must be explicitly implemented and separately tested.
+- Persistent scheduler with supported login/time/interval/event triggers, collision/deduplication locks, history, missed-run/restart policy, local Windows time/DST tests, and explicit automatic-execution consent. **Local-time clarification, 2026-10-27:** remove per-schedule time-zone selection; daily HH:MM uses current Windows yearly/DST settings. Recalculate future deadlines when those settings change and when migrating old zones, without executing an overdue deadline from the old zone. **User clarification, 2026-10-27:** the checkbox authorizes unattended COPY/MOVE/SYNC, including overwrites, moves, deletions and execution alongside mounts. Explain those effects briefly in EN/DE. Automatic dispatch runs the selected transfer directly. Preview-only schedules invoke a dry-run. Only errors, interruptions or invalidated settings require intervention. Former additions-only consent must not silently grant this broader authority. Revalidate each job's bound config UUID/path and its current protection at execution time; pause a missing/changed source rather than following a new default; plaintext jobs have no unlock-store prerequisite and encrypted credential failures require action, not a downgrade. Pause launches during protection changes. In-process schedules run only while the app/tray supervisor runs; any OS scheduler integration must be explicitly implemented and separately tested.
 - Richer real VFS queue/cache and capability diagnostics, notification preferences/quiet mode, and safe supported cache actions. Never synthesize an empty queue when the API cannot supply it.
-- **Scheduled authority correction, 2026-10-28:** automatic consent pins all
-  selected remote/wrapper dependency settings. Persist only the approved file
-  revision and retain semantic comparison evidence in memory. Changed selected
-  settings or a changed revision without prior session evidence after restart
-  require explicit reapproval. Verified access-token renewal and unrelated edits
-  remain compatible in session; existing unsealed automatic plans pause once.
+- An enabled automatic schedule authorizes the saved operation against the
+  selected file's current contents. Existing enabled schedules remain enabled
+  when their configuration revision changes.
+- Saving changes to a transfer profile pauses its enabled schedule and clears
+  automatic execution and pending triggers. Re-enabling requires saving the
+  schedule for the current profile. Startup and dispatch also pause schedules
+  whose saved profile differs from the current profile.
+
 - **Atomic completion correction, 2026-10-28:** terminal occurrence history,
   active-claim release and required schedule pause commit in one SQLite
   transaction. Failed writes retain unfinished intent for startup recovery;
   failure-persistence errors suspend dispatch and retain process ownership.
-  A post-run validation issue pauses future launches in the same transaction
-  that records the observed success. Success events remain available to
-  dependent schedules, subject to their own validation.
+  Success events remain available to dependent schedules.
 - **Manual review release correction, 2026-10-28:** discarded manual reviews
   release only their matching run's authority on the worker, including declined
-  or failed start checks. Expired manual authority cannot block idle scheduling;
-  fresh reviews and occurrence-owned deferred automatic previews retain their
-  guards. Dismissal preserves readable preview/history data and never starts a job.
+  or failed start checks. Dismissal preserves readable preview/history data.
 - Revalidate the selected external rclone and detect WinFsp without modifying either. Selecting a different existing executable remains explicit and workload-coordinated. Dependency installation, maintenance, repair, update and rollback are outside product scope.
 - Setup and portable application upgrades preserve source bindings, external configs, mount/transfer profiles, credential references and existing entries. Retain passwords still needed by configs/backups. Limit credential removal to explicit, recovery-aware removal of exact application-owned entries.
 - An explicit uninstall purge can discard retained VFS data after the application exits. Keep the owning metadata available until data and credential cleanup succeed. Abort uninstall on cleanup failure so the user can retry. Use existing profile/run metadata and durable custom cache locations to identify profile leaves without clearing their parent roots.
@@ -1068,12 +1036,12 @@ Keep the total unknown when the backend cannot report it.
 | Configuration file | One active `ConfigBinding`; default discovered by rclone and used in place, explicit file used in place, or optional private setup/import. Both protection modes supported; no mandatory copy |
 | Default discovery | Selected executable + `rclone config file`, no manager `--config` during discovery; preserve supported location inputs including exact `RCLONE_CONFIG`; validate the result, no guessed search order |
 | Runtime config path | Explicit verified absolute path from the active binding, frozen per operation; default mode is re-resolved at startup/context changes, never silently switched |
-| External config ownership | Reuse without moving/taking ownership; original edits/refresh disclosed, existing permissions respected, no deletion on detach/cleanup, conflict-aware shared-file recovery |
+| External config ownership | Reuse in place without taking ownership. Disclose direct edits and token refreshes. Opening preserves permissions. Files replaced by rclone can inherit directory permissions. Preserve the external file on detach/cleanup and use conflict-aware recovery. |
 | Source switching | Safe idle boundary, explicit confirmation, config-scoped profiles/credentials, no implicit merge/retargeting or overwrite |
 | Credential storage | Windows Credential Manager via explicit `WinVaultKeyring` for encrypted unlock passwords only; no fallback/password blobs, no keyring access for normal plaintext operation |
 | Credential persistence | Explicit `persist = "local machine"` / `CRED_PERSIST_LOCAL_MACHINE`; current user across logins on this computer, not machine-wide access or enterprise roaming |
 | Credential recovery/rotation | Separate generations, verified re-registration, recoverable transitions, and retention of credentials required by encrypted backups even if the active config is plaintext |
-| Protection conversion | explicit enable/remove, validated candidate and target state, safe writer quiescence, mode-aware backup, rollback/reconciliation, no automatic downgrade |
+| Protection conversion | direct rclone enable/rotate/remove, verified target state, safe writer quiescence, mode-aware backup and explicit recovery |
 | Config backups | Same-mode by default; plaintext backups do not require keyring; encrypted backups record required credential generations; export/restore downgrade requires consent |
 | Crypt | Full configuration and dependency validation |
 | Windows mount mode | Both fixed/disk and network for drive letters; folder only fixed/disk |

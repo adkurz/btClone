@@ -1,5 +1,6 @@
 """Mnemonic uniqueness in actual English windows and native menus."""
 
+from logging import Logger
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -16,8 +17,10 @@ from btclone.domain.models import Language
 from btclone.domain.mounts import MountProfile
 from btclone.domain.remotes import Provider, Remote, RemoteEditor
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.config_dialog import ConfigurationDialog, password_dialog
 from btclone.ui.frame import MainFrame
+from btclone.ui.mount_controller import MountController
 from btclone.ui.mount_form import MountForm
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.tray import TrayIcon
@@ -67,12 +70,12 @@ def test_native_window_and_menu_mnemonics(app, language):
         owner = SimpleNamespace(
             frame=frame,
             _=translation.gettext,
-            mounts=SimpleNamespace(
-                availability=lambda profile: dict.fromkeys(
-                    ("start", "stop", "remount", "details", "force"), True
-                )
-            ),
+            operation_activity=OperationActivity(Logger("tray-mnemonics")),
+            busy=False,
+            closing=False,
+            remotes=None,
         )
+        owner.mounts = MountController(owner, SimpleNamespace(processes={}))
         desktop = SimpleNamespace(owner=owner, restore=lambda: None)
         # Exercise the real menu builder without installing a notification icon.
         menu = TrayIcon.CreatePopupMenu(SimpleNamespace(desktop=desktop))

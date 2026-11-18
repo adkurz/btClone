@@ -5,6 +5,7 @@ from pprint import pformat
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -18,7 +19,7 @@ from btclone.ui.transfer_controller import TransferController
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
-@pytest.mark.parametrize("destination", ["profiles", "history", "activity", "global"])
+@pytest.mark.parametrize("destination", ["profiles", "history", "activity"])
 def test_launch_readback_preserves_focus_after_user_navigation(
     native_mount, monkeypatch, destination
 ):
@@ -45,29 +46,27 @@ def test_launch_readback_preserves_focus_after_user_navigation(
     pump(app, lambda: ui.loaded and not owner.busy)
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
+    ui.view.table.Focus(0)
     initial = ui.view.table
-    if destination == "global":
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        initial = frame.activity_text
     initial.SetFocus()
     app.Yield()
     assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
     entered, release = threading.Event(), threading.Event()
-    running_mounts = service.running_mounts
+    gui_thread = threading.get_ident()
+    execute = service.execute
 
-    def held_check():
+    def held_execute(*args, **kwargs):
+        assert threading.get_ident() != gui_thread
         entered.set()
         assert release.wait(15)
-        return running_mounts()
+        return execute(*args, **kwargs)
 
-    monkeypatch.setattr(service, "running_mounts", held_check)
+    monkeypatch.setattr(service, "execute", held_execute)
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
     )
     try:
-        action = frame.actions["transfer_start"]
-        assert frame.GetMenuBar().IsEnabled(action)
-        assert frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, action))
+        context_command(monkeypatch, ui.view.table, ui.captions["start"])
         pump(app, entered.is_set)
         assert wx.Window.FindFocus() == initial, pformat(focus_state(initial))
         target = initial
@@ -87,6 +86,7 @@ def test_launch_readback_preserves_focus_after_user_navigation(
             lambda: (
                 not owner.busy
                 and ui.current is not None
+                and not ui.current.preview
                 and ui.current.state == TransferState.SUCCEEDED
             ),
             timeout=30,

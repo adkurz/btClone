@@ -1,5 +1,14 @@
 # 0011: Bisync in transfer profiles with rclone defaults
 
+### Direct execution and retained listings
+
+Run now and enabled automatic schedules invoke Bisync directly. Choose an
+explicit resync mode to initialize or rebuild listings. Preview remains
+available independently. Rclone selects listings within the supplied work
+directory and decides whether to accept its current state. Existing work
+directories are preserved and used when their prior scope can be resolved.
+New work directories use the supplied endpoint arguments and profile options.
+
 Date: 2026-11-01. Follow [Testing](../TESTING.md) for verification. Bisync uses rclone defaults
 and shares the safety requirements of other transfer kinds.
 
@@ -28,8 +37,9 @@ numeric ceilings, retaining the CLI's signed-64-bit representation and minima.
 
 Use private config/profile/scope-specific working directories to prevent shared
 baselines and preserve recovery state. Before previews, retire only disposable
-dry-list artifacts when no rclone lock is present. Fingerprint retained state on
-the worker before preview and recheck before execution. Never clear actual
+dry-list artifacts when no rclone lock is present. When preparing an isolated
+preview, verify retained listings during the copy. Actual runs let rclone
+validate the current listings. Never clear actual
 listings or locks; no universal concurrency guarantee is claimed. Endpoint/filter
 scope changes preserve old state and require a deliberate new baseline.
 The correction that gives exclusions precedence changes the work scope of

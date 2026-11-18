@@ -19,7 +19,7 @@ PROVIDERS = tuple(
 )
 
 
-def test_nested_graph_exact_rewrite():
+def test_nested_graph_resolves_exact_case_sensitive_references():
     definitions = {
         "base": {"type": "local"},
         "Base": {"type": "local"},
@@ -32,12 +32,6 @@ def test_nested_graph_exact_rewrite():
     assert graph.dependents("base") == ("alias", "chunk", "vault")
     assert graph.dependents("Base") == ()
     assert graph.lineage("chunk") == ("chunk", "alias", "vault", "base")
-    expected = graph.renamed(definitions, "base", "new")
-    assert expected["vault"]["remote"] == "new:sub:dir"
-    assert (
-        expected["Base"] == definitions["Base"]
-        and definitions["vault"]["remote"] == "base:sub:dir"
-    )
     assert target("/absolute/local", set()) is None
     with pytest.raises(OperationError):
         graph.lineage("missing")

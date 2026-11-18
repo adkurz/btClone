@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -71,13 +72,8 @@ def test_force_stop_terminates_owned_mount_while_status_worker_is_blocked(
     try:
         pump(state.app, entered.is_set)
         assert owner.busy and owner.background
-        actions = owner.frame.actions
-        menu = owner.frame.GetMenuBar()
-        owner.frame.ProcessEvent(
-            wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=owner.frame.mount_menu)
-        )
         for action in ("force", "details", "stop", "resolve"):
-            assert menu.IsEnabled(actions["mount_" + action])
+            assert ui.availability(ui.view.selected())[action]
 
         reviewed = []
 
@@ -87,16 +83,12 @@ def test_force_stop_terminates_owned_mount_while_status_worker_is_blocked(
 
         with monkeypatch.context() as patch:
             patch.setattr(wx.Dialog, "ShowModal", review)
-            owner.frame.ProcessEvent(
-                wx.CommandEvent(wx.EVT_MENU.typeId, actions["mount_resolve"])
-            )
+            context_command(monkeypatch, ui.view.table, ui.captions["resolve"])
         (summary,) = reviewed
         assert "status check is still in progress" in summary
         assert "rclone may still be writing data or uploading files" in summary
         assert owner.busy and process.alive()
-        owner.frame.ProcessEvent(
-            wx.CommandEvent(wx.EVT_MENU.typeId, actions["mount_force"])
-        )
+        context_command(monkeypatch, ui.view.table, ui.captions["force"])
         pump(state.app, lambda: not process.alive(), timeout=4)
         assert owner.busy and not release.is_set()
         assert state.mounts.active()  # Only the serial worker reconciles ownership.
@@ -157,11 +149,11 @@ def test_transfer_selection_during_background_work_regains_start_without_refocus
         pump(app, started.is_set)
         table.Select(0)
         assert frame.transfers.selected() == profile
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+        assert not ui.availability()["start"]
         release.set()
         pump(app, lambda: bool(completed or errors) and not owner.busy)
         assert completed == [None] and not errors
-        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+        assert ui.availability()["start"]
         assert wx.Window.FindFocus() == table, focus_state(table)
     finally:
         release.set()
@@ -208,7 +200,7 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
         service.preview(transfer.profile_id)
         review = wait(service)
         assert review.state == TransferState.REVIEW
-        run = service.execute(review.run_id, confirmed=True, mounts_confirmed=True)
+        run = service.execute(review.run_id, confirmed=True)
         return service, run, source, destination, profile.profile_id
 
     # Preparation bundles mount preflight, config/helper reads, preview and

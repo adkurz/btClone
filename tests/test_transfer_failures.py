@@ -13,7 +13,6 @@ from test_transfers import log_error, profile, run
 
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
-from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_store import TransferStore
@@ -59,7 +58,7 @@ def test_preparation_failures_have_durable_safe_details(
         "btclone.application.transfers.prepare", MagicMock(side_effect=error)
     )
     monkeypatch.setattr(
-        "btclone.application.transfers.revalidate", MagicMock(side_effect=error)
+        "btclone.application.transfers.prepare", MagicMock(side_effect=error)
     )
     monkeypatch.setattr(service, "discard_preview", lambda: None)
     with pytest.raises(type(error)):
@@ -92,65 +91,6 @@ def test_readback_failure_cannot_consume_completed_error(
     assert service.poll() == failed
     assert service.poll() is None
     service.configurations.reload.assert_called_once_with()
-
-
-def test_preview_readback_failure_revokes_and_persists_review(workspace, monkeypatch):
-    service = service_for(workspace, monkeypatch)
-    reviewed = run(state=TransferState.REVIEW, exit_code=0)
-    context = object()
-    monkeypatch.setattr(
-        "btclone.application.transfers.revalidate",
-        lambda *args: SimpleNamespace(context=context),
-    )
-    service.process = SimpleNamespace(
-        inspect=lambda: reviewed, catalog=None, context=context
-    )
-    service.prepared = SimpleNamespace(context=context)
-    service.configurations.reload.side_effect = OperationError(Issue.CONFIG_ACCESS)
-    with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
-        service.poll()
-    assert service.review is None and not service.active()
-    failed = service.poll()
-    assert failed.state == TransferState.FAILED and failed.issue == Issue.CONFIG_ACCESS
-    assert TransferStore(workspace).history() == (failed,)
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(reviewed.run_id, confirmed=True)
-
-
-@pytest.mark.parametrize("raises", [False, True])
-def test_final_readback_config_change_requires_new_preview_without_failure_dialog(
-    workspace, monkeypatch, raises
-):
-    service = service_for(workspace, monkeypatch)
-    reviewed = run(state=TransferState.REVIEW, exit_code=0)
-    binding = object()
-    context = SimpleNamespace(binding=binding)
-    service.prepared = SimpleNamespace(context=context)
-    monkeypatch.setattr(
-        "btclone.application.transfers.revalidate",
-        lambda *args: SimpleNamespace(context=context),
-    )
-    service.process = SimpleNamespace(
-        inspect=lambda: reviewed, catalog=None, context=context
-    )
-    if raises:
-        service.configurations.reload.side_effect = OperationError(
-            Issue.CONFIG_CONFLICT
-        )
-    else:
-        service.configurations.reload.return_value = ConfigView(
-            binding, ConfigState.CHANGED
-        )
-    result = service.poll()
-    assert (
-        result.state == TransferState.INTERRUPTED
-        and result.issue == Issue.TRANSFER_REVIEW
-    )
-    assert result.exit_code == 0 and not result.diagnostics
-    assert service.review is None and not service.active()
-    assert service.history() == (result,)
-    assert service.take_configuration_view() == ConfigView(binding, ConfigState.CHANGED)
-    assert service.poll() is None
 
 
 @pytest.mark.parametrize("prune_on_restart", [False, True])
@@ -282,29 +222,3 @@ def test_launch_error_survives_cleanup_or_storage_failure(
     failed = TransferStore(workspace).history()[0]
     assert failed.issue == Issue.CHECK_FAILED and failed.diagnostics[0].status == 503
     catalog.close.assert_called_once_with()
-
-
-def test_execution_config_change_publishes_blocked_source_for_safe_readback(
-    workspace, monkeypatch
-):
-    service = service_for(workspace, monkeypatch)
-    p = profile()
-    service.store.save(p)
-    reviewed = run(profile=p, state=TransferState.REVIEW, exit_code=0)
-    binding = object()
-    previous = SimpleNamespace(context=SimpleNamespace(binding=binding))
-    service.review = reviewed, previous, time.monotonic()
-    service.preview_catalog = SimpleNamespace(
-        complete=True, closed=False, run_id=reviewed.run_id
-    )
-    monkeypatch.setattr(
-        "btclone.application.transfers.revalidate",
-        MagicMock(side_effect=OperationError(Issue.CONFIG_CONFLICT)),
-    )
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(reviewed.run_id, confirmed=True)
-    assert service.take_configuration_view() == ConfigView(binding, ConfigState.CHANGED)
-    assert service.take_configuration_view() is None
-    assert not service.active() and service.review is None
-    assert len(service.history()) == 1
-    assert service.history()[0].state == TransferState.INTERRUPTED

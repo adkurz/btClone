@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Collection, Generator
+from collections.abc import Generator
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -10,13 +10,10 @@ from pathlib import Path
 from typing import Any, cast
 
 from btclone.application.configurations import ConfigBindingService
-from btclone.application.mount_configuration import failed_configuration, refresh
 from btclone.application.mount_identity import (
     cache_paths,
-    require_recovery,
 )
 from btclone.application.mount_supervision import MountSupervisor
-from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigBinding, ConfigState, ConfigView
 from btclone.domain.live_configuration import LiveConfiguration
@@ -26,14 +23,14 @@ from btclone.domain.mounts import (
     MountObservation,
     MountProfile,
     MountState,
+    VfsDefaults,
     WriteStatus,
 )
-from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import Remote, remote_name
-from btclone.infrastructure.config_files import observe
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
+from btclone.infrastructure.mount_defaults import read_defaults
 from btclone.infrastructure.mount_process import (
     MountProcess,
     vfs_cache_errors,
@@ -49,8 +46,7 @@ from btclone.infrastructure.mount_targets import (
 from btclone.infrastructure.mount_uploads import active_uploads, upload_retry
 from btclone.infrastructure.paths import prepare_private_directory
 
-# Status observations share a worker with interactive operations. Retained-run
-# resume checks the entire cache with cooperative cancellation.
+# Status observations share a worker with interactive operations.
 _CACHE_OBSERVATION_BUDGET = 8192
 
 
@@ -64,18 +60,16 @@ class _MountStart:
 
     profile: MountProfile
     binding: ConfigBinding
-    definitions: dict[str, dict[str, str]]
-    lineage: tuple[str, ...]
     previous: tuple[str, str] | None
     remote: Remote
 
 
 class MountService:
-    """At most eight owned processes; explicit resume never discards cached writes.
+    """Own at most eight processes and reuse retained caches on launch.
 
     Interactive stop requires confirmation that applications have closed files.
     Confirmed active uploads block graceful stop. Uncertain cached writes keep
-    their launch record for review even after the process exits normally.
+    their launch record even after the process exits normally.
     """
 
     def __init__(self, configurations: ConfigBindingService) -> None:
@@ -94,25 +88,28 @@ class MountService:
         self.supervisor = MountSupervisor(self)
         configurations.guards.mounts = self
 
+    def defaults(self) -> VfsDefaults | None:
+        """Read the selected rclone defaults without requiring an unlock secret."""
+        selected = self.configurations.executable
+        if selected is None or selected.state != State.READY:
+            return None
+        try:
+            return read_defaults(selected, self.configurations.cancel)
+        except OperationError as exc:
+            if exc.issue == Issue.CANCELLED:
+                raise
+            # The editor can still show saved settings and indicate inheritance.
+            return None
+
     def remote_referenced(self, config: str, remote: str) -> bool:
-        """Keep saved mount references protected even when no process is live."""
+        """Report saved profile references independently of process state."""
         return any(
             p.config_id == config and p.remote_id == remote
             for p in self.store.profiles()
         )
 
-    def uses_any_remote(self, config: str, names: Collection[str]) -> bool:
-        """Check launch dependencies, which can differ from the current file."""
-        for process in self.processes.values():
-            if process.profile.config_id != config:
-                continue
-            live = process.live_configuration
-            if live is None or any(name in names for name in live.names):
-                return True
-        return False
-
     def remote_recovering(self, config: str, remote: str) -> bool:
-        """Retained runs keep remote-rename protection until explicit recovery."""
+        """Report whether a saved profile for this remote has a retained run."""
         return any(
             p.config_id == config
             and p.remote_id == remote
@@ -260,50 +257,12 @@ class MountService:
         if self.configurations.guards.mounts is not self:
             raise OperationError(Issue.MOUNT_BUSY)
         with self.launch_scope():
-            expected = self.configurations.repository.active()
-            try:
-                return self._start(identity, reset_cancel=reset_cancel, recover=recover)
-            except OperationError as exc:
-                if (
-                    exc.issue != Issue.CONFIG_CONFLICT
-                    or recover
-                    or expected is None
-                    or identity in self.processes
-                    or self.store.previous(identity) is not None
-                ):
-                    raise
-                if self.cancel.is_set():
-                    raise OperationError(Issue.CANCELLED) from None
-                refreshed = refresh(self, expected)
-                # A single read-only refresh, never a retry of an existing mount
-                # or a retained-write resume. Preserve cancellation on retry.
-                try:
-                    return self._start(identity, reset_cancel=False, recover=False)
-                except OperationError as remaining:
-                    if remaining.issue in {
-                        Issue.CONFIG_CONFLICT,
-                        Issue.CONFIG_CONTEXT,
-                        Issue.CONFIG_MISSING,
-                        Issue.CONFIG_ACCESS,
-                        Issue.CONFIG_INVALID,
-                        Issue.CONFIG_LOCKED,
-                        Issue.CONFIG_RECOVERY,
-                        Issue.CREDENTIAL,
-                        Issue.STATE_STORAGE,
-                    }:
-                        self.publish_configuration(
-                            failed_configuration(refreshed.binding, remaining.issue)
-                        )
-                    raise
+            return self._start(identity, reset_cancel=reset_cancel)
 
-    def _prepare_start(
-        self, identity: str, *, reset_cancel: bool, recover: bool
-    ) -> _MountStart:
+    def _prepare_start(self, identity: str, *, reset_cancel: bool) -> _MountStart:
         """Validate source, backend and recovery evidence before reserving resources."""
         if reset_cancel:
             self.cancel.clear()
-        if self.configurations.guards.transfers_active():
-            raise OperationError(Issue.TRANSFER_BUSY)
         unelevated()
         if len(self.processes) >= 8 or identity in self.processes:
             raise OperationError(Issue.MOUNT_BUSY)
@@ -311,53 +270,26 @@ class MountService:
         if retained is not None and retained[2]:
             raise OperationError(Issue.MOUNT_CACHE_REMOVAL)
         previous = retained[:2] if retained is not None else None
-        if previous is not None and not recover:
-            raise OperationError(Issue.MOUNT_RECOVERY)
-        if recover and previous is None:
-            raise OperationError(Issue.MOUNT_RECOVERY)
         if WindowsDependencies(self.cancel).winfsp().state != State.READY:
             raise OperationError(Issue.MOUNT_DEPENDENCY)
         self.revalidate_executable()
         profile = self.profile(identity)
-        binding, definitions, remotes = self.remotes.snapshot()
+        binding, _, remotes = self.remotes.snapshot()
         if binding.config_id != profile.config_id:
             raise OperationError(Issue.CONFIG_CONTEXT)
         remote = next((r for r in remotes if r.remote_id == profile.remote_id), None)
         if remote is None:
             raise OperationError(Issue.REMOTE_STALE)
         remote_name(remote.name)
-        registry = self.remotes.registry(binding)
-        providers = {p.name: p for p in registry}
-        lineage = RemoteGraph.build(definitions, registry).lineage(remote.name)
-        for name in lineage:
-            secure_options(providers[definitions[name]["type"]], definitions[name])
-        if previous is not None:
-            require_recovery(self.store, identity, Path(previous[1]))
-        # Feature discovery is remote-specific, never a provider-name allowlist.
-        if profile.vfs.poll_s:
-            with self.remotes.controller(binding).running() as rc:
-                features = rc.call(
-                    "operations/fsinfo", {"fs": remote.name + ":" + profile.subpath}
-                ).get("Features")
-            if (
-                not isinstance(features, dict)
-                or cast(dict[str, Any], features).get("ChangeNotify") is not True
-            ):
-                raise OperationError(Issue.REMOTE_UNSUPPORTED)
-        if observe(Path(binding.path)) != binding.observation:
-            raise OperationError(Issue.CONFIG_CONFLICT)
-        return _MountStart(profile, binding, definitions, lineage, previous, remote)
+        return _MountStart(profile, binding, previous, remote)
 
-    def _start(
-        self, identity: str, *, reset_cancel: bool, recover: bool
-    ) -> MountObservation:
+    def _start(self, identity: str, *, reset_cancel: bool) -> MountObservation:
         reservation = ExitStack()
         try:
             # Keep recovery validation and cache preparation serialized with deletion.
             reservation.enter_context(reserve_profile(identity))
-            prepared = self._prepare_start(
-                identity, reset_cancel=reset_cancel, recover=recover
-            )
+            previous = None
+            prepared = self._prepare_start(identity, reset_cancel=reset_cancel)
             profile, binding, previous = (
                 prepared.profile,
                 prepared.binding,
@@ -373,26 +305,12 @@ class MountService:
             runtime = self.store.path.parent / "mount-runtime"
             prepare_private_directory(root)
             prepare_private_directory(config_root)
-            target_profile = profile
             if previous is not None:
-                # Resume uses the original cache and target, including automatic letters.
-                if (
-                    str(cache) != previous[1]
-                    or not cache.is_dir()
-                    or previous[0] == "auto"
-                    or profile.target not in ("auto", previous[0])
-                ):
-                    raise OperationError(Issue.MOUNT_RECOVERY)
-                target_profile = replace(profile, target=previous[0])
+                cache = Path(previous[1])
             prepare_private_directory(cache)
             prepare_private_directory(runtime)
             reservation.enter_context(reserve_cache(cache))
-            target = reservation.enter_context(reserve(target_profile))
-            if (
-                previous is not None
-                and cache_open_files(cache, cancel=self.cancel) is not False
-            ):
-                raise OperationError(Issue.MOUNT_RECOVERY)
+            target = reservation.enter_context(reserve(profile))
             if self.cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
             self.store.launch(
@@ -405,15 +323,11 @@ class MountService:
             process = MountProcess(
                 self.configurations.context(binding), profile, target, cache, runtime
             )
-            process.live_configuration = LiveConfiguration.capture(
-                binding, prepared.definitions, prepared.lineage
-            )
+            process.live_configuration = LiveConfiguration(binding)
             process.remote = prepared.remote.name + ":" + profile.subpath
             self.processes[identity] = process
             self.reservations[identity] = reservation
             self._update(identity, MountState.STARTING)
-            if observe(Path(binding.path)) != binding.observation:
-                raise OperationError(Issue.CONFIG_CONFLICT)
             process.start(self.cancel)
             self.supervisor.launched(identity)
             return self._await_start(identity, process)
@@ -483,7 +397,7 @@ class MountService:
         if process.drain_issue != Issue.NONE:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
-            cached = process.profile.vfs.cache_mode != CacheMode.OFF
+            cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
             writes, metadata, stats, core, stats_window = self._write_counters(process)
             writes = replace(
                 writes,
@@ -578,7 +492,7 @@ class MountService:
         dict[str, Any],
         tuple[datetime, datetime],
     ]:
-        cached = process.profile.vfs.cache_mode != CacheMode.OFF
+        cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
         try:
             stats = process.call("vfs/stats")
         except OperationError as exc:
@@ -688,6 +602,7 @@ class MountService:
                 raise OperationError(Issue.MOUNT_WRITES)
             vfs = process.profile.vfs
             if not vfs.read_only and vfs.cache_mode in {
+                None,
                 CacheMode.OFF,
                 CacheMode.MINIMAL,
             }:
@@ -727,10 +642,10 @@ class MountService:
             and (writes.queued, uploading) == (0, False)
             and writes.failed is not None
         )
-        if (
-            not process.profile.vfs.read_only
-            and process.profile.vfs.cache_mode != CacheMode.OFF
-        ):
+        if not process.profile.vfs.read_only and process.profile.vfs.cache_mode not in {
+            None,
+            CacheMode.OFF,
+        }:
             # A status probe may already have seen a cache handle still
             # waiting for WinFsp to close it. Preserve that recovery context.
             previous = self.observations.get(identity)
@@ -771,7 +686,7 @@ class MountService:
         self, process: MountProcess
     ) -> tuple[WriteStatus, bool | None, bool]:
         """Measure uploads independently of cache identity and cumulative errors."""
-        cached = process.profile.vfs.cache_mode != CacheMode.OFF
+        cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
         stats: dict[str, Any] = {}
         core: dict[str, Any] = {}
         paths: tuple[str, str] | None = None

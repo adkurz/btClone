@@ -1,13 +1,11 @@
 # Connection assistant
 
-For new remotes, filter the native provider list by rclone abbreviation or
-displayed name, then proceed through Name, Remote settings, and Review and save.
-Editing starts at Remote settings with the existing remote name and provider
-visible. Back retains input, Next validates, and only the final Save publishes
-the draft through the serialized service. English application text uses
-Remote/Remotes consistently. German uses Verbindung/Verbindungen. This includes
-create/edit commands, the primary button, provider selection, review, help and
-test results.
+For a new remote, enter a unique name, then select a provider. Filter the native
+provider list by rclone abbreviation or displayed name. Editing opens Remote
+settings with the existing name and provider visible. **Next** validates the
+fields and starts rclone setup directly in the selected configuration. When
+rclone finishes, btClone reads the file and updates the remote list. English
+application text uses Remote/Remotes. German uses Verbindung/Verbindungen.
 
 Inputs have persistent native labels. Enter your own values, including server
 URLs such as Seafile's, directly in the settings fields. When rclone supplies
@@ -28,10 +26,11 @@ Advanced settings start hidden behind a native Windows checkbox, labelled
 "Erweiterte Einstellungen anzeigen" in German. Toggling preserves values and
 keeps focus on the checkbox. Invalid advanced input selects the checkbox,
 reveals the fields and names the failing field in a selectable, value-free error.
-The review lists changed
-and removed field names, never option values or credentials. Additional provider
-questions are an advanced creation option. Cancelling the form submits nothing;
-cancelling a continuation still invokes the existing candidate-abort service.
+Additional provider questions are an advanced creation option. Before choosing
+**Next**, you can discard the form without writing any changes. During setup,
+rclone can save fields before asking a question. Cancelling a running setup
+stops the continuation and reloads the selected file. Definitions and changes
+rclone already wrote remain visible in Remotes.
 
 ## Saved password masks
 
@@ -48,21 +47,22 @@ and other concealed values remain hidden.
 
 ## OAuth and Crypt
 
-Crypt setup uses an explicit underlying remote and dedicated-directory/key-loss
-warning. Dependency review covers exact crypt/alias/chunker references; unknown
-or cyclic relationships block unsafe changes. OAuth questions/browser sign-in
-remain inside the assistant before final review. Optional client IDs/secrets and
-tokens belong to advanced settings. Provider metadata determines support.
+Crypt setup uses an underlying remote or local path. Its settings explain the
+risks of using a directory with existing data and changing keys or filename
+settings. Inspect references with the dependent remotes action. Rclone handles
+rename and deletion and retains references in other definitions as entered.
+The assistant presents OAuth questions and browser sign-in when the provider
+requires them. Optional client IDs, secrets and tokens belong to advanced settings.
 
 The settings page focuses the first visible editable control on entry.
 Crypt settings focus the underlying-remote choice. Settings pages without
 visible backend fields focus the advanced-settings checkbox. Cancelling field
 Details preserves pending removals and restores the initiating control.
 
-Save authorizes writing to the selected binding without another path prompt.
-Configuration UUID/revision checks, same-mode backup, private draft validation,
-external-change rejection and recoverable publication remain required.
-Back/Cancel never publishes the draft or skips candidate cleanup.
+The creation form is bound to the selected configuration ID. Before creating
+the remote, btClone checks the requested name again in the live file. A setup
+failure keeps the assistant open with a selectable error and reloads the live
+file so you can inspect changes already saved by rclone.
 
 For architecture boundaries see [dynamic remotes](adr/0004-dynamic-remotes.md)
 and [Crypt/OAuth](adr/0005-crypt-oauth-and-dependencies.md).

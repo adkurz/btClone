@@ -1,7 +1,6 @@
 """Shared native setup fixture with responsive preparation and worker readbacks."""
 
 import threading
-import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
@@ -23,29 +22,6 @@ from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
-
-
-def save_when_ready(form, show_modal):
-    deadline = time.monotonic() + 60
-    pending = [None]
-
-    def finish():
-        if form.step == 1 and form.next.IsEnabled():
-            form.validate(wx.CommandEvent())
-        elif time.monotonic() >= deadline:
-            session = form.on_prepare.__self__
-            session.service.service.cancel.set()
-            form.Close()
-            pending[0] = wx.CallLater(20, finish)
-        else:
-            pending[0] = wx.CallLater(20, finish)
-
-    pending[0] = wx.CallLater(20, finish)
-    result = show_modal(form)
-    if pending[0] is not None:
-        pending[0].Stop()
-    assert result == wx.ID_OK
-    return result
 
 
 def click(button):
@@ -91,7 +67,13 @@ def native_setup(app, configs, monkeypatch):
     resources = []
 
     def create(
-        mode, source, language=Language.ENGLISH, *, backend="dropbox", endpoint=None
+        mode,
+        source,
+        language=Language.ENGLISH,
+        *,
+        backend="dropbox",
+        endpoint=None,
+        name="inline-account",
     ):
         configs_service, remotes, root = ready(configs, mode, source, monkeypatch)
         if source == ConfigSourceMode.MANAGED_PRIVATE:
@@ -134,7 +116,7 @@ def native_setup(app, configs, monkeypatch):
                 None,
                 provider,
                 {},
-                scope=(catalog.config_id, catalog.revision),
+                config_id=catalog.config_id,
                 targets=catalog.remotes,
             )
         )
@@ -153,14 +135,27 @@ def native_setup(app, configs, monkeypatch):
         frame.Show()
         owner.configuration.render(current)
         pump(app, lambda: not owner.busy, timeout=45)
-        form = RemoteForm(frame.remotes, editor, frame.translation.gettext)
+        form = RemoteForm(
+            frame.remotes, editor, frame.translation.gettext, initial_name=name
+        )
         setup = RemoteSetup(form, workflow, authorize_again=endpoint is not None)
         closed = []
         monkeypatch.setattr(form, "EndModal", closed.append)
         resources.append((configs_service, owner, form, setup))
         form.Show()
         app.Yield()
-        expected_focus = form.advanced if endpoint is not None else form.name
+        expected_focus = (
+            form.crypt_target.remote
+            if form.crypt_target
+            else next(
+                (
+                    field.suggestions or field.control
+                    for key, field in form.inputs.items()
+                    if form.holders[key].IsShownOnScreen()
+                ),
+                form.advanced,
+            )
+        )
         assert wx.Window.FindFocus() == expected_focus, focus_state(expected_focus)
         return configs_service, remotes, form, setup, closed
 

@@ -7,8 +7,6 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-import win32con
-import win32file
 from conftest import config_service
 from test_config_work import inventory
 
@@ -119,57 +117,3 @@ def test_completed_real_configuration_operations_leave_no_work_files(
         for item in remaining
     ]
     assert not created.cleanup_failed and not saved.cleanup_failed
-
-
-@pytest.mark.integration
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_remote_cleanup_does_not_wait_for_readers_of_owned_copies(
-    configs, monkeypatch, source, mode
-):
-    """Hold real reader handles beyond both draft and connection-test cleanup."""
-    from test_crypt_remotes_integration import ready, selected
-
-    from btclone.application import config_cleanup, config_commit, remote_testing
-    from btclone.domain.remotes import ConnectionState
-    from btclone.infrastructure.owned_files import dispose_leaf
-
-    service, remotes, root = ready(configs, mode, source, monkeypatch)
-    readers = []
-    removed = []
-
-    def retained_reader(path, **kwargs):
-        if not kwargs.get("directory", False):
-            readers.append(
-                win32file.CreateFile(
-                    str(path),
-                    win32con.GENERIC_READ,
-                    7,
-                    None,
-                    win32con.OPEN_EXISTING,
-                    0,
-                    None,
-                )
-            )
-            removed.append(path)
-        dispose_leaf(path, **kwargs)
-
-    for module in (config_cleanup, config_commit, remote_testing):
-        monkeypatch.setattr(module, "dispose_leaf", retained_reader)
-    try:
-        remotes.begin("disk", "local", {})
-        assert remotes.begin("cancelled", "local", {}, defer_save=True).ready_to_save
-        remotes.abort()
-        original = service.repository.active()
-        before = Path(original.path).read_bytes()
-        result = remote_testing.test_connection(
-            remotes, selected(remotes, "disk"), str(root)
-        )
-        assert result.state == ConnectionState.SUCCESS
-        assert Path(original.path).read_bytes() == before
-        assert removed and all(not path.parent.exists() for path in removed)
-        assert inventory(ConfigurationWorkFiles(service)) == ()
-        assert not service.repository.pending()
-    finally:
-        for reader in readers:
-            reader.Close()

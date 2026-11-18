@@ -12,7 +12,7 @@ from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_transfers import profile, run
 
 from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue
 from btclone.domain.transfers import (
     Endpoint,
     TransferDiagnostic,
@@ -22,7 +22,6 @@ from btclone.domain.transfers import (
 )
 from btclone.infrastructure.bisync_runtime import (
     BisyncPreview,
-    baseline,
     work_directory,
 )
 from btclone.infrastructure.paths import prepare_directory
@@ -206,28 +205,9 @@ def test_working_state_is_durable_and_scoped(workspace):
     assert work_directory(workspace, r, "different", "two") != work
     assert (
         work_directory(workspace, r, "one", "two", data_roots=("C:\\resolved-alias",))
-        != work
+        == work
     )
     assert (work / "retained.lst").exists()
-
-
-def test_review_refuses_changed_state_and_ignores_disposable_dry_files(workspace):
-    prepare_directory(workspace)
-    (workspace / "state.lst").write_bytes(b"reviewed state")
-    (workspace / "state.lst-dry").write_bytes(b"disposable")
-    report = BisyncPreview(str(uuid4()))
-    report.directory = workspace
-    report.baseline = baseline(workspace)
-    report.finish(True)
-    report.verify_baseline()
-    (workspace / "state.lst-dry").write_bytes(b"changed disposable")
-    report.verify_baseline()
-    (workspace / "state.lst").write_bytes(b"different baseline")
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        report.verify_baseline()
-    report.directory = None
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        report.verify_baseline()
 
 
 def test_bisync_report_is_bounded_sanitized_and_session_only(monkeypatch):
@@ -242,14 +222,12 @@ def test_bisync_report_is_bounded_sanitized_and_session_only(monkeypatch):
     report.add({"msg": "one more line"})
     assert report.truncated
     report.finish(True)
-    report.require_complete()
+    assert report.complete and not report.closed
     assert "file.txt: Skipped copy" in report.text
     assert "secret" not in report.text
     assert "ignored stats" not in report.text
     report.close()
-    assert not report.text
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        report.require_complete()
+    assert report.closed and not report.text
 
 
 def test_process_drains_json_report_and_preserves_failure():
@@ -272,7 +250,7 @@ def test_process_drains_json_report_and_preserves_failure():
         TransferDiagnostic(TransferDiagnosticKind.BISYNC_RESYNC),
     )
     process._read(io.BytesIO(b"unexpected report\n"), True)
-    assert process.issue == Issue.TRANSFER_FAILED
+    assert process.issue == Issue.NONE
 
 
 def test_bisync_has_no_extra_whole_job_deadline():

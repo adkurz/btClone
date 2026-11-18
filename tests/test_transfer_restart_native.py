@@ -4,12 +4,14 @@ import threading
 from pathlib import Path
 
 import pytest
+import win32con
 import wx
+from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
+from remote_servers import oauth_token as token
 from test_config_native import click
 from test_crypt_remotes_integration import ready
-from test_live_configuration import token
 from test_native import pump
 from test_transfers_integration import wait
 
@@ -31,7 +33,7 @@ from btclone.ui.transfer_form import TransferForm
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
-def test_restart_changed_config_recovers_automatically_and_can_create_and_preview(
+def test_restart_loads_external_config_edit_and_can_create_and_preview(
     configs, monkeypatch, source, mode, language
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -98,11 +100,13 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         owner.start()
         pump(
             app,
-            lambda: not owner.busy and ui.loaded and owner.remotes.ready and checked,
+            lambda: not owner.busy and ui.loaded and owner.remotes.ready,
         )
-        assert checked == [True] and not service.active()
-        assert owner.configuration.current.state == ConfigState.READY
-        assert "transfer_resolve" not in frame.actions
+        assert not checked and not service.active()
+        current = owner.configuration.current
+        assert current.state == ConfigState.READY
+        assert current.binding.config_id == binding.config_id
+        assert current.binding.observation != binding.observation
         assert not hasattr(frame.transfers, "resolve")
         assert frame.transfer_history.runs[0].issue == Issue.TRANSFER_REVIEW
         assert frame.transfers.table.GetItemText(0, 2) == owner._(
@@ -112,9 +116,7 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         assert wx.Window.FindFocus() == frame.transfers.table
         assert not owner.configuration.view.IsShown()
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-        assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"]) == (
-            frame.transfers.selected() is not None
-        )
+        assert ui.availability()["start"] == (frame.transfers.selected() is not None)
         assert config.repository.active().config_id == binding.config_id
         assert Path(binding.path).read_bytes() == changed_bytes
         assert service.review is None and ui.review_id == ""
@@ -129,16 +131,17 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
             return original_modal(dialog)
 
         monkeypatch.setattr(TransferForm, "ShowModal", create)
-        ui.create()
-        pump(
-            app,
-            lambda: (
-                len(frame.transfers.rows) == 2
-                and frame.transfers.selected() is not None
-                and frame.transfers.selected().name == "new after recovery"
-                and frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
-            ),
-        )
+        with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
+            post_key(frame.transfers.table, ord("T"))
+            pump(
+                app,
+                lambda: (
+                    len(frame.transfers.rows) == 2
+                    and frame.transfers.selected() is not None
+                    and frame.transfers.selected().name == "new after recovery"
+                    and ui.availability()["start"]
+                ),
+            )
         reviews = []
         monkeypatch.setattr(
             "btclone.ui.transfer_controller.confirm_transfer",
@@ -155,7 +158,7 @@ def test_restart_changed_config_recovers_automatically_and_can_create_and_previe
         )
         assert ui.current.run_id != previous.run_id
         assert reviews and not ui.review_id
-        assert not dst.exists() and not errors
+        assert not dst.exists() and not checked and not errors
     finally:
         owner.closing = True
         owner._dispose()
@@ -194,7 +197,7 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
         monkeypatch.setenv("RCLONE_CONFIG", str(temporary))
         expected = ConfigState.CHANGED
     # A real editor-default query fails on the worker before the GUI knows the
-    # source is blocked. Its failure must schedule recovery without any menu/F5.
+    # source is blocked. Its failure must schedule recovery automatically.
     ui.create()
     pump(app, lambda: not owner.busy and ui.loaded and ui.recovery.attempted)
     assert not owner.configuration.view.IsShown()
@@ -204,9 +207,8 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     assert reason and reason in frame.remotes.status.text
     assert reason == frame.transfers.status.text
     assert not owner.remotes.ready
-    assert "transfer_resolve" not in frame.actions
     assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-    assert not frame.GetMenuBar().IsEnabled(frame.actions["transfer_start"])
+    assert not ui.availability()["start"]
     assert state.errors == [
         Issue.CONFIG_MISSING if problem == "missing_file" else Issue.CONFIG_CONFLICT
     ]
@@ -217,18 +219,29 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
         assert not ui.recovery.poll()
         app.Yield()
     assert not owner.configuration.view.IsShown()
-    # Explicit refresh remains available for a deliberate retry.
-    owner.refresh()
-    pump(app, lambda: not owner.busy)
-    assert not owner.configuration.view.IsShown()
-    action = frame.transfers.configuration_action
-    action.SetFocus()
-    click(action)
+    table = frame.transfers.table
+    command = frame.GetMenuBar().FindItemById(frame.actions["configuration"])
+
+    def choose_configuration(menu):
+        item = next(
+            item
+            for item in menu.GetMenuItems()
+            if item.GetItemLabel() == command.GetItemLabel()
+        )
+        assert item.IsEnabled() and command.IsEnabled()
+        assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+
+    monkeypatch.setattr(table, "PopupMenu", choose_configuration)
+    event = wx.ContextMenuEvent(
+        wx.wxEVT_CONTEXT_MENU, table.GetId(), wx.DefaultPosition
+    )
+    event.SetEventObject(table)
+    assert table.ProcessWindowEvent(event)
     app.Yield()
     assert owner.configuration.view.IsShown()
     owner.configuration.view.Close()
     app.Yield()
-    assert wx.Window.FindFocus() == action
+    assert wx.Window.FindFocus() == table
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     app.Yield()
     action = frame.remotes.configuration_action
@@ -244,7 +257,6 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     owner.configuration.reload()
     pump(app, lambda: not owner.busy and owner.remotes.ready)
     assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
-    assert not frame.transfers.configuration_action.IsShown()
     assert not frame.remotes.configuration_action.IsShown()
     owner.configuration.view.Close()
     app.Yield()

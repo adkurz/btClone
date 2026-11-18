@@ -150,17 +150,47 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
         assert approved.read_bytes() == original
         assert config.verified_active() == binding
         assert (src / "payload.txt").read_bytes() == b"safe sibling exact bytes"
-        service.preview(safe.profile_id)
+        service.save(profile)
+        service.preview(profile.profile_id)
         review = wait(service)
 
-    # Same bytes at a different target are still an external identity change.
+    # The approved junction path now resolves elsewhere. The reviewed copy
+    # can run against the live file because its endpoints are still safe.
     changed = root / "changed-target"
     changed.mkdir()
-    write_private(changed / target.name, original)
+    changed_config = changed / target.name
+    write_private(changed_config, original)
     with junction(link, changed):
-        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        service.execute(review.run_id, confirmed=True)
+        result = wait(service)
+        assert result.state == TransferState.SUCCEEDED and result.config_path == str(
+            approved
+        )
+        assert (dst / "payload.txt").read_bytes() == b"safe sibling exact bytes"
+        current = config.repository.active()
+        assert current.config_id == binding.config_id and current.path == binding.path
+        assert current.observation.target == str(changed_config)
+        assert current.observation.protection == mode
+        service.save(safe)
+        service.preview(safe.profile_id)
+        review = wait(service)
+        assert review.state == TransferState.REVIEW
+
+    # If the new physical target is inside the reviewed destination, the
+    # launch must protect it even though the approved junction path is unchanged.
+    destination = physical / "safe-output"
+    protected = destination / target.name
+    write_private(protected, original)
+    with junction(link, destination), monkeypatch.context() as guard:
+        guard.setattr(transfer_process.TransferProcess, "start", launch)
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
             service.execute(review.run_id, confirmed=True)
+        launch.assert_not_called()
         assert not service.active() and service.review is None
-        assert config.repository.active() == binding
-        assert target.read_bytes() == original
-        assert (changed / target.name).read_bytes() == original
+        assert config.repository.active() == current
+    assert (
+        target.read_bytes()
+        == changed_config.read_bytes()
+        == protected.read_bytes()
+        == original
+    )

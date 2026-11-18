@@ -263,7 +263,6 @@ def test_real_native_editor_values_and_changed_only_save(
                     form.dispose()
                     app.Yield()
             assert path.read_bytes() == original_bytes
-            assert not service.repository.pending()
             changed_address = (
                 "https://example.invalid/new-dav" if endpoint == "url" else "127.0.0.2"
             )

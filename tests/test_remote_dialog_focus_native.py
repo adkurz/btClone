@@ -20,6 +20,7 @@ from btclone.ui.frame import MainFrame
 from btclone.ui.provider_picker import ProviderPicker
 from btclone.ui.remote_controller import RemoteController
 from btclone.ui.remote_form import RemoteForm
+from btclone.ui.remote_name_dialog import RemoteNameDialog
 
 pytestmark = pytest.mark.native
 
@@ -36,7 +37,7 @@ def app():
 @pytest.mark.parametrize(
     ("origin", "cancel_at"),
     [
-        ("remotes", "provider"),
+        ("remotes", "name"),
         ("add_button", "form"),
         ("mounts", "provider"),
         ("transfers", "provider"),
@@ -50,16 +51,22 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     app, monkeypatch, language, cancel_at, origin
 ):
     frame = MainFrame(Translation(language), language)
-    catalog = ProviderCatalog(
-        "fixture-config", "a" * 64, (Provider("local", "Local", ()),)
-    )
+    catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     submissions = []
+    opened, closed, failures = [], [], []
 
     def submit(work, complete, code):
         submissions.append(code)
+
         # Match asynchronous catalog delivery without real configuration I/O;
         # this test exercises real native key, modal and notebook behavior.
-        wx.CallAfter(lambda: complete(work()))
+        def deliver():
+            try:
+                complete(work())
+            except Exception as exc:
+                failures.append(exc)
+
+        wx.CallAfter(deliver)
 
     owner = SimpleNamespace(
         frame=frame,
@@ -81,7 +88,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         # Ctrl+N belongs to text editing inside Activity's text control.
         "activity": (frame.activity, frame.notebook),
     }[origin]
-    opened, closed, failures = [], [], []
+    original_name = RemoteNameDialog.ShowModal
     original_choice = ProviderPicker.ShowModal
     original_form = RemoteForm.ShowModal
 
@@ -94,14 +101,13 @@ def test_ctrl_n_escape_returns_to_visible_origin(
                 assert frame.notebook.GetCurrentPage() == page
                 target = wx.Window.FindFocus()
                 assert target and dialog.IsDescendant(target)
-                if stage == "provider":
+                if stage == "name":
+                    assert target == dialog.entry
+                    dialog.entry.ChangeValue("new-remote")
+                elif stage == "provider":
                     assert target == dialog.search
                     dialog.search.SetValue("LOCAL")
-                key = (
-                    win32con.VK_RETURN
-                    if stage == "provider" and cancel_at == "form"
-                    else win32con.VK_ESCAPE
-                )
+                key = win32con.VK_ESCAPE if stage == cancel_at else win32con.VK_RETURN
                 # Release synthetic Ctrl before the next native key dispatch.
                 with keyboard_modifiers():
                     post_key(target, key)
@@ -121,12 +127,15 @@ def test_ctrl_n_escape_returns_to_visible_origin(
             result = original(dialog)
         finally:
             timeout.Stop()
-        assert result == (
-            wx.ID_OK if stage == "provider" and cancel_at == "form" else wx.ID_CANCEL
-        )
+        assert result == (wx.ID_CANCEL if stage == cancel_at else wx.ID_OK)
         closed.append(stage)
         return result
 
+    monkeypatch.setattr(
+        RemoteNameDialog,
+        "ShowModal",
+        lambda dialog: show(dialog, original_name, "name"),
+    )
     monkeypatch.setattr(
         ProviderPicker,
         "ShowModal",
@@ -149,9 +158,8 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         if failures:
             raise failures[0]
         app.Yield()
-        assert opened == (
-            ["provider"] if cancel_at == "provider" else ["provider", "form"]
-        )
+        stages = ["name", "provider", "form"]
+        assert opened == stages[: stages.index(cancel_at) + 1]
         assert submissions == ["configuration"], "Escape must not mutate configuration"
         assert frame.notebook.GetCurrentPage() == page
         assert wx.Window.FindFocus() == focus, focus_state(focus)
@@ -179,9 +187,7 @@ def test_closed_dialog_does_not_focus_unavailable_origin(
     frame = MainFrame(Translation(language), language)
     owner = SimpleNamespace(frame=frame, _=frame.translation.gettext)
     workflow = RemoteController(owner, SimpleNamespace()).workflows
-    catalog = ProviderCatalog(
-        "fixture-config", "a" * 64, (Provider("local", "Local", ()),)
-    )
+    catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     focus = frame.transfers.table
     dialog_class = ProviderPicker if stage == "provider" else RemoteForm
     original = dialog_class.ShowModal
@@ -211,11 +217,14 @@ def test_closed_dialog_does_not_focus_unavailable_origin(
 
         def open_dialog():
             if stage == "provider":
-                workflow.choose_provider(catalog)
+                workflow.choose_provider(catalog, "new-remote")
             else:
                 from btclone.domain.remotes import RemoteEditor
 
-                workflow.form(RemoteEditor(None, catalog.providers[0], {}))
+                workflow.form(
+                    RemoteEditor(None, catalog.providers[0], {}),
+                    initial_name="new-remote",
+                )
             closed.append(True)
 
         wx.CallAfter(open_dialog)

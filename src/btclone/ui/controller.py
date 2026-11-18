@@ -25,7 +25,6 @@ from btclone.domain.models import (
     OperationError,
     State,
 )
-from btclone.domain.remotes import RemoteDraftCleanupError
 from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.config_controller import ConfigurationController
@@ -94,10 +93,18 @@ class Controller:
         frame.Bind(wx.EVT_TIMER, self._drain, self.timer)
         frame.Bind(wx.EVT_CLOSE, self._close)
         self.timer.Start(50)
-        for key in ("browse", "refresh"):
-            handler = self.browse if key == "browse" else self.refresh
-            self.view.buttons[key].Bind(wx.EVT_BUTTON, handler)
-        frame.Bind(wx.EVT_MENU, self.refresh, id=frame.actions["refresh"])
+        self.view.buttons["browse"].Bind(wx.EVT_BUTTON, self.browse)
+        search = self.view.buttons["refresh"]
+        search.Bind(wx.EVT_BUTTON, self._search_installations)
+        self.view.Bind(wx.EVT_MENU, self._search_installations, id=search.GetId())
+        self.view.SetAcceleratorTable(
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_NORMAL, wx.WXK_F5, search.GetId()),
+                    (wx.ACCEL_CTRL, ord("R"), search.GetId()),
+                ]
+            )
+        )
         frame.Bind(
             wx.EVT_MENU, self.open_installations, id=frame.actions["installations"]
         )
@@ -147,20 +154,16 @@ class Controller:
         )
         if not self.remotes:
             frame.remotes.show_load_error()
-            for key in frame.remote_captions:
-                frame.GetMenuBar().Enable(frame.actions[key], False)
+            frame.GetMenuBar().Enable(frame.actions["remote_create"], False)
         self.mounts = MountController(self, mounts) if mounts else None
         if not self.mounts:
-            for key in frame.mount_captions:
-                frame.GetMenuBar().Enable(frame.actions["mount_" + key], False)
+            frame.GetMenuBar().Enable(frame.actions["mount_create"], False)
         self.desktop = DesktopIntegration(self, login)
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None
         )
         if not self.transfers:
-            for key in frame.transfer_captions:
-                frame.GetMenuBar().Enable(frame.actions["transfer_" + key], False)
-            frame.GetMenuBar().Enable(frame.actions["transfer_run_details"], False)
+            frame.GetMenuBar().Enable(frame.actions["transfer_create"], False)
         if self.configuration:
             self.configuration.enable()
 
@@ -180,13 +183,7 @@ class Controller:
         self.view.open(fallback=fallback)
 
     def _selector_key(self, event: wx.KeyEvent) -> None:
-        # The modeless dialog has no menu bar of its own. Preserve the usual
-        # recheck shortcuts while its list/buttons have keyboard focus.
-        if event.GetKeyCode() == wx.WXK_F5 or (
-            event.ControlDown() and event.GetKeyCode() == ord("R")
-        ):
-            self.refresh()
-        elif event.GetKeyCode() == wx.WXK_F1:
+        if event.GetKeyCode() == wx.WXK_F1:
             self.help(event)
         elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
             self.view.Close()
@@ -254,12 +251,8 @@ class Controller:
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
 
-                cleanup_failed = isinstance(exc, RemoteDraftCleanupError)
-
                 def deliver(issue: Issue = issue) -> None:
-                    self._operation_failed(
-                        issue, code, background, failed, cleanup_failed=cleanup_failed
-                    )
+                    self._operation_failed(issue, code, background, failed)
 
                 code_to_record = "error"
             else:
@@ -380,18 +373,13 @@ class Controller:
         code: str,
         background: bool,
         failed: Callable[[Issue], None] | None,
-        *,
-        cleanup_failed: bool = False,
     ) -> None:
         """GUI-only: clean up the operation before showing its safe failure."""
         try:
             if failed is not None:
                 failed(issue)
         finally:
-            if cleanup_failed:
-                self.error(issue, cleanup_failed=True)
-            else:
-                self._show_operation_failure(issue, code, background)
+            self._show_operation_failure(issue, code, background)
 
     def _show_operation_failure(
         self, issue: Issue, code: str, background: bool
@@ -498,7 +486,6 @@ class Controller:
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
             self.view.buttons[key].Enable(enabled)
-        self.frame.GetMenuBar().Enable(self.frame.actions["refresh"], enabled)
         self.frame.preferences_window.available = enabled
         self.frame.preferences_window.update_buttons()
         self._row(None)
@@ -511,29 +498,8 @@ class Controller:
         if self.transfers:
             self.transfers.enable()
 
-    def refresh(self, event: wx.Event | None = None) -> None:
-        # The modeless selector owns rechecks regardless of the underlying tab.
-        if self.view.IsShown():
-            self._discover(rescan=True)
-            return
-        if self.transfers and self.frame.notebook.GetCurrentPage() in (
-            self.frame.transfers,
-            self.frame.transfer_history,
-        ):
-            self.transfers.recovery.refresh()
-            return
-        if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
-            self.mounts.reload()
-            return
-        # The visible installation selector owns user-requested rechecks.
-        if (
-            not self.view.IsShown()
-            and self.frame.notebook.GetCurrentPage() == self.frame.remotes
-            and self.remotes
-        ):
-            self.remotes.refresh()
-            return
-        self._discover()
+    def _search_installations(self, event: wx.Event) -> None:
+        self._discover(rescan=True)
 
     def _discover(self, *, rescan: bool = False) -> None:
         """Check dependencies even when startup leaves the selector hidden."""
@@ -805,7 +771,7 @@ class Controller:
         if self.frame.activity_text.GetValue() != text:
             self.frame.activity_text.ChangeValue(text)
 
-    def error(self, issue: Issue, *, cleanup_failed: bool = False) -> None:
+    def error(self, issue: Issue) -> None:
         self.desktop.login_pending = False
         if self.mounts:
             self.mounts.starting = False
@@ -827,8 +793,6 @@ class Controller:
                 )
             )
         message = issue_text(issue, self._)
-        if cleanup_failed and issue != Issue.CLEANUP:
-            message += "\n\n" + issue_text(Issue.CLEANUP, self._)
         if not self.frame.IsShown() or self.frame.IsIconized():
             self.frame.SetStatusText(message)
             return
@@ -867,7 +831,7 @@ class Controller:
                 "Open Tools > Installations to review the saved rclone selection. Use a detected installation, choose an existing rclone.exe, or search again. WinFsp is checked separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
             ),
             self._(
-                "F5 / Ctrl+R: check again\nCtrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
+                "Ctrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
             ),
             self._("Keyboard shortcuts"),
         )

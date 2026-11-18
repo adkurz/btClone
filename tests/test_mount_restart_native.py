@@ -1,9 +1,8 @@
-"""Native startup ordering and explicit resume/cancellation in English."""
-
-from types import SimpleNamespace
+"""Native startup ordering and retained cache launch in English."""
 
 import pytest
 import wx
+from native_context_helpers import context_command
 from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_mount_restart import reconstructed
@@ -16,7 +15,7 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     ConfigState,
 )
-from btclone.domain.models import Issue, Language
+from btclone.domain.models import Language
 from btclone.domain.mounts import MountProfile
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.config_runtime import command
@@ -80,20 +79,11 @@ def test_native_saved_profile_startup_and_interrupted_resume(
     )
     errors, confirmations = [], []
     owner.error = errors.append
-    accepted = False
 
     def confirm(parent, message, title, style):
         confirmations.append((title, message))
-        assert profile.name in message and remote.name in message
-        assert "Disposable-config-unlock" not in message
-        assert style & wx.NO_DEFAULT
-        return SimpleNamespace(
-            ShowModal=lambda: wx.ID_YES if accepted else wx.ID_NO,
-            Destroy=lambda: None,
-        )
+        pytest.fail("Mount asked for confirmation before reusing its cache")
 
-    # Keep the real confirmation helper/signature; only automate the native
-    # MessageDialog response, without relying on EndModal for Windows TaskDialog.
     monkeypatch.setattr(wx, "MessageDialog", confirm)
     frame.Show()
     app.Yield()
@@ -114,7 +104,7 @@ def test_native_saved_profile_startup_and_interrupted_resume(
             app,
             lambda: (
                 not owner.busy
-                and owner.configuration.current.state == ConfigState.CHANGED
+                and owner.configuration.current.state == ConfigState.READY
             ),
         )
         # Establish the action's initial focus after startup has delivered all
@@ -125,43 +115,34 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
             frame.mounts.table
         )
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_start"])
-        assert not frame.GetMenuBar().IsEnabled(frame.actions["mount_delete"])
         retained = mounts.store.previous(profile.profile_id)
-        ui.start()
-        pump(app, lambda: not owner.busy and bool(confirmations))
-        assert frame.mounts.table.GetItemText(0, 1) == "disk"
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
-        )
-        assert (
-            not mounts.active()
-            and mounts.store.previous(profile.profile_id) == retained
-        )
-        assert (
-            frame.mounts.observations[profile.profile_id].issue == Issue.MOUNT_RECOVERY
-        )
-        accepted = True
-        ui.start()
+        context_command(monkeypatch, ui.view.table, ui.captions["start"])
         pump(
             app,
             lambda: (
                 not owner.busy and frame.mounts.observations[profile.profile_id].ready
             ),
         )
-        assert len(confirmations) == 2 and not errors
+        assert not confirmations and not errors
+        assert mounts.store.previous(profile.profile_id)[1] == retained[1]
         assert frame.mounts.table.GetItemText(0, 1) == "disk"
         assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
             frame.mounts.table
         )
-        stopped = []
-        owner.submit(
-            lambda: mounts.stop(profile.profile_id, writers_closed=True),
-            stopped.append,
-            "mount",
+
+        monkeypatch.setattr(
+            "btclone.ui.mount_controller.confirmation", lambda *_args: True
         )
-        pump(app, lambda: not owner.busy)
-        assert len(stopped) == 1 and not errors
+        context_command(monkeypatch, ui.view.table, ui.captions["stop"])
+        pump(
+            app,
+            lambda: (
+                not owner.busy
+                and frame.mounts.observations[profile.profile_id].pid is None
+            ),
+        )
+        assert not errors
+        assert ui.availability(ui.view.selected())["start"]
         assert mounts.store.uncertain() == ()
         # A configuration result delivered before the first mount poll must
         # not suppress loading profiles from disk.

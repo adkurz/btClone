@@ -78,6 +78,18 @@ def test_cache_observation_budget_never_establishes_clear_after_partial_scan(wor
     assert cache_open_files(workspace, entry_budget=2) is False
 
 
+def test_cancelled_cache_walk_leaves_owned_files_readable(workspace):
+    prepare_directory(workspace)
+    path = workspace / "cached"
+    write_private(path, b"retained content")
+    cancel = threading.Event()
+    cancel.set()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        cache_open_files(workspace, cancel=cancel)
+    assert path.read_bytes() == b"retained content"
+    assert cache_open_files(workspace) is False
+
+
 @pytest.mark.parametrize(
     "error,expected", [(2, False), (5, None), (32, True), (33, True)]
 )
@@ -327,8 +339,8 @@ def test_launch_owns_before_resume_and_retains_live_on_dispose(
         child.kill.assert_called_once()
     launch.assert_called_once()
     (arguments,) = launch.call_args.args
-    assert arguments[arguments.index("--timeout") + 1] == "3m"
-    assert arguments[arguments.index("--contimeout") + 1] == "5s"
+    assert "--timeout" not in arguments
+    assert "--contimeout" not in arguments
 
 
 def test_force_stop_before_spawn_cancels_only_that_launch(workspace, monkeypatch):

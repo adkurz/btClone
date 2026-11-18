@@ -5,6 +5,7 @@ import os
 import subprocess
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import IO
 
@@ -35,6 +36,7 @@ def run_probe(
     environment: dict[str, str] | None = None,
     cwd: Path | None = None,
     failure: Issue = Issue.VERSION,
+    respond: Callable[[bytearray], bytes | None] | None = None,
 ) -> bytes:
     """Drain stdout/stderr together with a fixed cap and kill only our child."""
     if not executable.is_absolute():
@@ -45,7 +47,7 @@ def run_probe(
         process = subprocess.Popen(  # noqa: S603 -- validated absolute PE executable
             [str(executable), *arguments],
             shell=False,
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.PIPE if respond else subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             cwd=str(cwd or executable.parent),
@@ -60,7 +62,9 @@ def run_probe(
         tree = ProcessTree(process.pid)
         if process.stdout is None:
             raise OperationError(Issue.CHECK_FAILED)
-        buffer = _drain_probe(process, process.stdout, cancel, deadline, output_limit)
+        buffer = _drain_probe(
+            process, process.stdout, cancel, deadline, output_limit, respond
+        )
         if process.returncode != 0:
             raise OperationError(failure)
         return bytes(buffer)
@@ -72,6 +76,8 @@ def run_probe(
         if process.poll() is None:
             process.kill()
         process.wait(timeout=2)
+        if respond is not None and process.stdin is not None:
+            process.stdin.close()
         if process.stdout:
             process.stdout.close()
 
@@ -82,6 +88,7 @@ def _drain_probe(
     cancel: threading.Event,
     deadline: float,
     output_limit: int,
+    respond: Callable[[bytearray], bytes | None] | None = None,
 ) -> bytearray:
     """Drain only available bytes; inherited pipe handles cannot extend the deadline."""
     buffer = bytearray()
@@ -104,6 +111,15 @@ def _drain_probe(
             if len(buffer) + len(chunk) > output_limit:
                 raise OperationError(Issue.OUTPUT_LIMIT)
             buffer.extend(chunk)
+            if respond is not None and process.stdin is not None:
+                for _ in range(4):
+                    line = respond(buffer)
+                    if line is None:
+                        break
+                    if len(line) > 2048:
+                        raise OperationError(Issue.REMOTE_INPUT)
+                    process.stdin.write(line)
+                    process.stdin.flush()
             continue
         if process.poll() is not None:
             break

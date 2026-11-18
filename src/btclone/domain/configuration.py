@@ -29,7 +29,6 @@ class ConfigState(StrEnum):
     CHANGED = "changed"
     INVALID = "invalid"
     UNAVAILABLE = "unavailable"
-    RECOVERY = "recovery"
 
 
 @dataclass(frozen=True)
@@ -149,8 +148,6 @@ class ConfigView:
     is_preview: bool = False
     # The file and metadata committed successfully; only disposable cleanup failed.
     cleanup_failed: bool = False
-    # Startup detected a new revision at the same confirmed target and protection.
-    revision_changed: bool = False
 
 
 @dataclass(frozen=True)
@@ -170,19 +167,6 @@ class ConfigBackup:
             or datetime.fromisoformat(self.created_at).tzinfo is None
         ):
             raise ValueError("Invalid configuration backup metadata")
-
-
-@dataclass(frozen=True)
-class PendingConfig:
-    operation_id: str
-    before: ConfigBinding | None
-    after: ConfigBinding
-    candidate: str
-    candidate_hash: str
-    phase: str
-    action: str = "replace"
-    expected_hash: str = ""
-    remote_updates: tuple[tuple[str, str, str], ...] | None = None
 
 
 @dataclass(frozen=True)

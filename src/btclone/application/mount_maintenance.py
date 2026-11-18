@@ -44,7 +44,7 @@ def revalidate_executable(service: MountService) -> None:
     ):
         configurations.executable = selected
         configurations.protection_available = False
-        view = configurations.reload(startup=True)
+        view = configurations.reload()
         service.publish_configuration(view)
         if view.state != ConfigState.READY:
             raise OperationError(Issue.CONFIG_CONFLICT)
@@ -82,6 +82,10 @@ def _change_configuration(
     for identity in identities:
         service.supervisor.pause(identity)
     for identity in identities:
+        # A writer can still own a cache handle before rclone queues its upload.
+        # Keep the filesystem available so the writer can finish and close it.
+        if service.inspect(identity).writes.cache_open is True:
+            raise OperationError(Issue.MOUNT_WRITES)
         result = service.stop(identity, writers_closed=True)
         if (
             result.state != MountState.STOPPED

@@ -120,9 +120,8 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         assert owner.busy and owner.mounts.starting
         assert frame.mounts.rows[0].profile_id == profile.profile_id
         frame.mounts.table.Select(0)
-        frame.ProcessEvent(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, menu=frame.mount_menu))
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_force"])
-        assert frame.GetMenuBar().IsEnabled(frame.actions["mount_cancel"])
+        assert owner.mounts.availability(profile)["force"]
+        assert owner.mounts.availability(profile)["cancel"]
         release.set()
         pump(
             app,

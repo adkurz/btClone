@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 import win32con
 import win32file
+from transfer_link_helpers import junction, require_junction_traversal
 
 from btclone.domain.configuration import (
     ConfigBackup,
@@ -18,11 +19,11 @@ from btclone.domain.configuration import (
     ConfigSourceMode,
     CredentialReference,
     Observation,
-    PendingConfig,
 )
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import MountProfile
 from btclone.infrastructure import uninstall_data
+from btclone.infrastructure.config_files import ENCRYPTED_HEADER, observe
 from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
@@ -52,6 +53,24 @@ def _write(path: Path, contents: bytes = b"test data") -> Path:
     return path
 
 
+def _config_binding(path: Path, source=ConfigSourceMode.EXPLICIT_PATH) -> ConfigBinding:
+    return ConfigBinding(
+        str(uuid4()),
+        source,
+        str(path),
+        str(path.parent),
+        Observation(
+            str(path),
+            str(path),
+            "0" * 64,
+            "fixture",
+            ConfigProtectionMode.PLAINTEXT,
+            True,
+            False,
+        ),
+    )
+
+
 def _profile(root: Path | None = None) -> MountProfile:
     return MountProfile(
         str(uuid4()),
@@ -62,37 +81,17 @@ def _profile(root: Path | None = None) -> MountProfile:
     )
 
 
-def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_files(
-    roots, tmp_path, monkeypatch
-):
+def test_purge_deletes_pending_vfs_and_configs_in_appdata(roots, tmp_path, monkeypatch):
     state, private = roots
     managed = _write(private / f"{uuid4()}.conf")
     legacy = _write(private / "rclone.conf")
     unknown = _write(state / "unrelated.txt")
     unknown_roaming = _write(private / "external.txt")
-    external = _write(
-        state / "config-runtime" / "external.conf", b"keep this configuration"
-    )
-    config_id = str(uuid4())
+    selected = _write(state / "config-runtime" / "selected.conf")
+    binding = _config_binding(selected)
     config = ConfigRepository(state)
-    config.save(
-        ConfigBinding(
-            config_id,
-            ConfigSourceMode.EXPLICIT_PATH,
-            str(external),
-            str(state),
-            Observation(
-                str(external),
-                str(external),
-                "0" * 64,
-                "fixture",
-                ConfigProtectionMode.PLAINTEXT,
-                True,
-                False,
-            ),
-        ),
-        None,
-    )
+    config.save(binding, None)
+    config_id = binding.config_id
     _write(state / "config-runtime" / "rc-disposable.auth")
     _write(state / "config-backups" / config_id / f"{uuid4()}.conf")
     activity = _write(state / "activity.jsonl.1")
@@ -126,6 +125,7 @@ def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_fil
         for path in (
             managed,
             legacy,
+            selected,
             activity,
             old_data,
             queued,
@@ -134,7 +134,6 @@ def test_purge_deletes_pending_vfs_and_old_custom_leaves_preserving_external_fil
             store.path,
         )
     )
-    assert external.read_bytes() == b"keep this configuration"
     assert not (state / "config-runtime" / "rc-disposable.auth").exists()
     assert sibling.is_file() and unknown.is_file() and unknown_roaming.is_file()
 
@@ -242,6 +241,22 @@ def test_purge_refuses_mismatched_credential_reference(roots):
     assert repository.path.is_file()
 
 
+def test_uninstall_inventory_refuses_excess_credential_records(roots):
+    from btclone.infrastructure.uninstall_inventory import configuration_inventory
+
+    state, _ = roots
+    repository = ConfigRepository(state)
+    with repository.connect() as db:
+        db.executemany(
+            "INSERT INTO credentials VALUES (?,?)",
+            ((f"fixture-{index}", "{}") for index in range(1001)),
+        )
+    with pytest.raises(OperationError, match=Issue.CLEANUP):
+        configuration_inventory(state, "btClone")
+    with repository.connect() as db:
+        assert db.execute("SELECT count(*) FROM credentials").fetchone() == (1001,)
+
+
 def test_purge_refuses_an_oversized_database(roots):
     from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 
@@ -307,60 +322,161 @@ def test_force_removal_refuses_a_cache_containing_the_mount_target(roots):
     assert data.read_bytes() == b"test data" and store.profiles() == (profile,)
 
 
-def test_purge_preserves_external_targets_referenced_by_pending_create_and_backup(
-    roots,
+@pytest.mark.parametrize(
+    "source", [ConfigSourceMode.EXPLICIT_PATH, ConfigSourceMode.RCLONE_DEFAULT]
+)
+def test_purge_deletes_selected_files_in_both_appdata_roots_and_ignores_old_journal(
+    roots, source
 ):
     state, private = roots
     repository = ConfigRepository(state)
-    external = _write(state / "config-runtime" / "external.conf")
-    binding = ConfigBinding(
-        str(uuid4()),
-        ConfigSourceMode.EXPLICIT_PATH,
-        str(external),
-        str(state),
-        Observation(
-            str(external),
-            str(external),
-            "0" * 64,
-            "fixture",
-            ConfigProtectionMode.PLAINTEXT,
-            True,
-            False,
-        ),
-    )
-    repository.begin(
-        PendingConfig(
-            str(uuid4()),
-            None,
-            binding,
-            str(state / "candidate.conf"),
-            "0" * 64,
-            "prepared",
-            "create",
-        )
-    )
-    backup_source = _write(state / "config-runtime" / "backup-source.conf")
-    backup_binding = replace(
-        binding,
-        path=str(backup_source),
-        observation=replace(
-            binding.observation, path=str(backup_source), target=str(backup_source)
-        ),
-    )
+    active_path = _write(state / "my selected configuration.ini")
+    other_path = _write(private / "custom-folder" / "previous.conf")
+    old_work = _write(state / "config-runtime" / "legacy.conf")
+    first = _config_binding(other_path, source)
+    repository.save(first, None)
+    repository.save(_config_binding(active_path, source), first)
+    with repository.connect() as db:
+        db.execute("CREATE TABLE pending (id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
+        db.execute("INSERT INTO pending VALUES (1, 'invalid legacy journal data')")
+
+    remove_user_data(state, private)
+
+    assert not active_path.exists()
+    assert not other_path.exists()
+    assert not old_work.exists()
+    assert not repository.path.exists()
+
+
+def test_purge_preserves_config_outside_appdata_even_inside_a_custom_cache(
+    roots, tmp_path
+):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile(tmp_path / "custom")
+    cache = Path(profile.cache_root) / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    store.save(profile)
+    store.launch(profile.profile_id, "X:", str(cache), remember_cache=True)
+    external = _write(cache / "external.conf", b"external config")
+    cached = _write(cache / "vfs" / "cached.txt")
+    repository = ConfigRepository(state)
     backup = _write(state / "config-backups" / "fixture.conf")
     repository.add_backup(
         ConfigBackup(
             str(uuid4()),
-            backup_binding,
+            _config_binding(external),
             str(backup),
             "0" * 64,
             "2026-11-13T00:00:00+00:00",
         )
     )
+
     remove_user_data(state, private)
-    assert external.read_bytes() == b"test data"
-    assert backup_source.read_bytes() == b"test data" and not backup.exists()
+
+    assert external.read_bytes() == b"external config"
+    assert not cached.exists() and not backup.exists()
+    assert not repository.path.exists() and not store.path.exists()
+
+
+def test_purge_does_not_delete_a_stale_observed_target_in_appdata(roots, tmp_path):
+    state, private = roots
+    previous = _write(state / "old-path.conf", b"unrelated file now")
+    external = _write(tmp_path / "outside" / "external.conf", b"current config")
+    binding = _config_binding(external)
+    repository = ConfigRepository(state)
+    repository.save(
+        replace(
+            binding, observation=replace(binding.observation, target=str(previous))
+        ),
+        None,
+    )
+
+    remove_user_data(state, private)
+
+    assert external.read_bytes() == b"current config"
+    assert previous.read_bytes() == b"unrelated file now"
     assert not repository.path.exists()
+
+
+@pytest.mark.parametrize("action", ["clear", "force_remove", "purge"])
+@pytest.mark.parametrize(
+    "source", [ConfigSourceMode.EXPLICIT_PATH, ConfigSourceMode.RCLONE_DEFAULT]
+)
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_cleanup_protects_retargeted_external_configuration(
+    roots, tmp_path, action, source, mode
+):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile(tmp_path / "custom")
+    cache = Path(profile.cache_root) / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    store.save(profile)
+    store.launch(profile.profile_id, "X:", str(cache), remember_cache=True)
+    content = (
+        ENCRYPTED_HEADER + b"\nopaque fixture\n"
+        if mode == ConfigProtectionMode.ENCRYPTED
+        else b"[fixture]\ntype = local\n"
+    )
+    previous = _write(tmp_path / "previous" / "external.conf", content)
+    current = _write(cache / previous.name, content)
+    payload = _write(cache / "vfs" / "pending.txt")
+    repository = ConfigRepository(state)
+    link = tmp_path / "chosen"
+    selected = link / previous.name
+    with junction(link, previous.parent):
+        require_junction_traversal(selected)
+        observation = observe(selected)
+        assert Path(observation.target) == previous and observation.protection == mode
+        repository.save(
+            replace(_config_binding(selected, source), observation=observation),
+            None,
+        )
+
+    with junction(link, cache):
+        require_junction_traversal(selected)
+        assert Path(observe(selected).target) == current
+        if action == "purge":
+            remove_user_data(state, private)
+            assert not payload.exists()
+            assert not repository.path.exists() and not store.path.exists()
+        else:
+            with pytest.raises(OperationError, match=Issue.MOUNT_CACHE_REMOVAL):
+                discard_profile_caches(
+                    store, profile.profile_id, "X:", keep_profile=action == "clear"
+                )
+            assert payload.read_bytes() == b"test data"
+            assert store.profiles() == (profile,)
+        assert selected.read_bytes() == current.read_bytes() == content
+    assert previous.read_bytes() == content
+
+
+@pytest.mark.parametrize("purge", [False, True])
+def test_cleanup_refuses_an_unverifiable_configuration_target(roots, tmp_path, purge):
+    state, private = roots
+    store = MountStore(state)
+    profile = _profile()
+    store.save(profile)
+    cache = state / "mount-cache" / profile.config_id / profile.profile_id
+    for directory in (cache.parent.parent, cache.parent, cache):
+        prepare_private_directory(directory)
+    payload = _write(cache / "pending.txt")
+    selected = tmp_path / "unavailable.conf"
+    selected.mkdir()
+    repository = ConfigRepository(state)
+    repository.save(_config_binding(selected), None)
+    if purge:
+        with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+            remove_user_data(state, private)
+    else:
+        with pytest.raises(OperationError, match=Issue.MOUNT_CACHE_REMOVAL):
+            discard_profile_caches(store, profile.profile_id, "X:", keep_profile=True)
+    assert payload.read_bytes() == b"test data"
+    assert repository.active().path == str(selected)
+    assert store.profiles() == (profile,)
 
 
 @pytest.mark.integration

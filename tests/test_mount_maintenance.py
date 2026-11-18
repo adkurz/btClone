@@ -12,7 +12,7 @@ from btclone.application.mount_maintenance import (
 )
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Assessment, Issue, OperationError, State
-from btclone.domain.mounts import MountObservation, MountState
+from btclone.domain.mounts import MountObservation, MountState, WriteStatus
 
 
 @pytest.mark.parametrize(
@@ -67,7 +67,7 @@ def test_executable_validation_reprobes_without_retargeting(monkeypatch, failure
     service.stop.assert_not_called()
     if failure.startswith("changed"):
         assert service.configurations.executable == selected
-        service.configurations.reload.assert_called_once_with(startup=True)
+        service.configurations.reload.assert_called_once_with()
         service.publish_configuration.assert_called_once_with(view)
     else:
         service.configurations.reload.assert_not_called()
@@ -76,6 +76,7 @@ def test_executable_validation_reprobes_without_retargeting(monkeypatch, failure
 @pytest.mark.parametrize(
     "failure",
     [
+        "open",
         "blocked",
         "error",
         "retained",
@@ -93,6 +94,14 @@ def test_quiescence_precedes_change_and_fresh_restart(failure):
     service.supervisor.pause.side_effect = lambda identity: events.append(
         ("pause", identity)
     )
+
+    def inspect(identity):
+        events.append(("inspect", identity))
+        return MountObservation(
+            identity, writes=WriteStatus(cache_open=failure == "open")
+        )
+
+    service.inspect.side_effect = inspect
 
     def stop(identity, **kwargs):
         events.append(("stop", identity))
@@ -120,10 +129,13 @@ def test_quiescence_precedes_change_and_fresh_restart(failure):
         return MountObservation(identity, MountState.MOUNTED)
 
     service.start.side_effect = start
-    if failure in {"blocked", "error", "retained", "change"}:
-        with pytest.raises(OperationError):
+    if failure in {"open", "blocked", "error", "retained", "change"}:
+        with pytest.raises(OperationError) as rejected:
             change_configuration(service, change, restart=True, quiesce=True)
         service.start.assert_not_called()
+        if failure == "open":
+            assert rejected.value.issue == Issue.MOUNT_WRITES
+            service.stop.assert_not_called()
         if failure != "change":
             assert ("change", None) not in events
     else:
@@ -132,8 +144,13 @@ def test_quiescence_precedes_change_and_fresh_restart(failure):
         )
         assert actual == view
         assert events[:2] == [("pause", "a"), ("pause", "b")]
-        assert events[2:4] == [("stop", "a"), ("stop", "b")]
-        assert events[4] == ("change", None)
+        assert events[2:6] == [
+            ("inspect", "a"),
+            ("stop", "a"),
+            ("inspect", "b"),
+            ("stop", "b"),
+        ]
+        assert events[6] == ("change", None)
         if failure in {"no_restart", "not_ready"}:
             assert not observations
         elif failure == "restart":

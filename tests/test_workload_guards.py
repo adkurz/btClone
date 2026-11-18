@@ -36,32 +36,6 @@ def test_configuration_without_workload_owners_remains_usable(unit_configs):
 
 
 @pytest.mark.parametrize("transfer_first", [False, True])
-def test_activity_and_mount_start_guards_keep_both_owners(unit_configs, transfer_first):
-    config, _ = unit_configs
-    mounts, transfers = services(config, transfer_first)
-    config.require_quiescent()
-    assert config.guards.mounts is mounts and config.guards.transfers is transfers
-    transfers.launching = True
-    assert config.workloads() and not config.running_mounts()
-    with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
-        config.require_quiescent()
-    with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
-        mounts.start(str(uuid4()))
-    transfers.launching = False
-    transfers.process = SimpleNamespace()
-    assert config.workloads()  # Includes a child awaiting terminal observation.
-    transfers.process = None
-    mounts.processes["owned"] = SimpleNamespace(alive=lambda: False)
-    assert config.workloads() and not transfers.running_mounts()
-    with pytest.raises(OperationError, match=Issue.MOUNT_BUSY):
-        config.require_quiescent()
-    mounts.processes["owned"].alive = lambda: True
-    assert transfers.running_mounts()
-    mounts.processes.clear()
-    config.require_quiescent()
-
-
-@pytest.mark.parametrize("transfer_first", [False, True])
 @pytest.mark.parametrize(
     "endpoint", ["source", "destination", "backup", "source_backup"]
 )
@@ -146,7 +120,7 @@ def test_replaced_idle_owner_cannot_start_unobserved_work(unit_configs, kind):
         with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
             transfers.preview(str(uuid4()))
         with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
-            transfers.execute(str(uuid4()), confirmed=True, mounts_confirmed=True)
+            transfers.execute(str(uuid4()), confirmed=True)
     config.require_quiescent()
 
 

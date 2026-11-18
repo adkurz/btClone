@@ -122,7 +122,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
         ).binding
     )
     monkeypatch.setenv("RCLONE_CONFIG", str(second))
-    changed = service.reload(startup=True)
+    changed = service.reload()
     assert changed.state == ConfigState.CHANGED
     assert not changed.is_preview
     assert changed.discovered_path == str(second)
@@ -132,7 +132,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
         service.inspect(first, ConfigSourceMode.EXPLICIT_PATH).binding
     )
     assert explicit.binding.config_id == accepted.binding.config_id
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY
     switched = service.accept(
         service.inspect(second, ConfigSourceMode.EXPLICIT_PATH).binding
     )
@@ -146,7 +146,7 @@ def test_changed_defaults_picker_precedence_and_same_name_isolation(
     service.private_directory.mkdir()
     legacy = service.private_directory / "rclone.conf"
     write_private(legacy, b"[legacy]\ntype = local\n")
-    preview = service.reload(startup=True)
+    preview = service.reload()
     assert preview.state == ConfigState.CHANGED
     assert preview.is_preview
     assert preview.binding.source == ConfigSourceMode.MANAGED_PRIVATE
@@ -173,6 +173,26 @@ def test_environment_strips_overrides_and_preserves_exact_location(monkeypatch):
     assert "PYTHONPATH" not in config_environment()
 
 
+def test_program_search_path_is_scoped_to_rclone_operations(monkeypatch):
+    from btclone.infrastructure.config_environment import operation_environment
+    from btclone.infrastructure.process import probe_environment
+
+    search = r"C:\Program Files\OpenSSH;C:\Tools"
+    monkeypatch.setenv("PATH", search)
+    monkeypatch.setenv("RCLONE_CONFIG_PASS", "sentinel")
+    monkeypatch.setenv("RCLONE_RC_NO_AUTH", "true")
+    monkeypatch.setenv("GODEBUG", "execerrdot=0")
+    assert "PATH" not in config_environment(discovery=True)
+    assert "PATH" not in probe_environment()
+
+    operation = operation_environment(())
+    assert operation["PATH"] == search
+    assert operation["NoDefaultCurrentDirectoryInExePath"] == "1"
+    assert not {"RCLONE_CONFIG_PASS", "RCLONE_RC_NO_AUTH", "GODEBUG"} & operation.keys()
+    monkeypatch.delenv("PATH")
+    assert "PATH" not in operation_environment(())
+
+
 @pytest.mark.integration
 def test_approved_location_context_is_frozen_and_requires_reacceptance(
     configs, monkeypatch
@@ -188,7 +208,7 @@ def test_approved_location_context_is_frozen_and_requires_reacceptance(
     assert operation_environment(view.binding.location_context)["HOME"] == str(
         root / "original-home"
     )
-    assert service.reload(startup=True).state == ConfigState.CHANGED
+    assert service.reload().state == ConfigState.CHANGED
     assert service.repository.active() == view.binding
     with pytest.raises(OperationError):
         service.verified_active()
@@ -196,4 +216,4 @@ def test_approved_location_context_is_frozen_and_requires_reacceptance(
         service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding
     )
     assert accepted.binding.config_id == view.binding.config_id
-    assert service.reload(startup=True).state == ConfigState.READY
+    assert service.reload().state == ConfigState.READY

@@ -62,7 +62,7 @@ draft. Cancel discards changes since the last successful Apply. Prevent dismissa
 while saving and restore the invoking control afterward. Reopen from saved
 values; language still applies only after a user-controlled restart.
 
-The 2026-11-02 user-directed appearance addition follows btText: a third Design
+The 2026-11-02 user-directed appearance addition follows btText: the Design
 page provides a native RadioBox for System (default), Light and Dark. Persist
 nonsecret keys in schema v6 with protected, transactional upgrades from v1–v5;
 retain every existing value and original backup. Apply the saved mode through
@@ -72,10 +72,10 @@ like language, takes effect after a user-controlled exit/restart. wx owns native
 colours and high contrast; there is no custom palette or global Windows-setting
 change. See [native appearance](../UI_LAYOUT.md#native-lightdark-appearance-2026-11-02).
 
-The user-directed Keyboard shortcuts tab (2026-10-21) contains the global shortcut
-field, recording/default actions and shortcut status. General contains language,
-size display unit and close behavior. Both are native scrollable
-notebook pages.
+The native scrollable tabs are General, Design, Mounts and Keyboard, in that
+order. Keyboard contains the global shortcut field, recording/default actions
+and shortcut status. General contains language, size display unit and close
+behavior.
 Native Left/Right switches pages while retaining tab-header focus; Tab enters
 page controls and Shift+Tab returns to the headers. Do not assign focus from
 page-change notifications. Ctrl+Tab retains native behavior. Switching pages
@@ -156,7 +156,8 @@ inherited login environment before selecting profiles by config UUID. The usual
 services recheck remote identity, target/cache, mode and credentials at launch.
 Keep the existing default binding's approved working directory for relative path
 semantics; never replay saved environment variables to conceal a login mismatch.
-Changed/missing defaults or protection require review, never a new empty file.
+Confirm a changed default path and report missing files. Use the actual
+protection mode at the approved source as described in [ADR 0003](0003-configurations-and-recovery.md#current-configuration-reads-and-routine-saves).
 Retained launches are rejected even when automount and automatic recovery are
 both selected. Only a regular clean start grants the existing bounded, session
 scoped recovery policy. No arbitrary processes are adopted or stopped.

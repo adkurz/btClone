@@ -7,8 +7,9 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from uuid import UUID
 
-from btclone.domain.configuration import ConfigSourceMode, CredentialReference
+from btclone.domain.configuration import CredentialReference
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.config_files import target_path
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_repository import binding_from
 from btclone.infrastructure.dependencies import local_absolute
@@ -46,23 +47,20 @@ def _database(
 
 def configuration_inventory(
     state: Path, namespace: str
-) -> tuple[set[Path], set[CredentialReference]]:
-    """Keep external bindings and only remove referenced entries in our namespace."""
-    protected: set[Path] = set()
+) -> tuple[set[tuple[Path, Path]], set[CredentialReference]]:
+    """Read configured paths, their last observed targets and owned credentials."""
+    paths: set[tuple[Path, Path]] = set()
     references: set[CredentialReference] = set()
 
-    def add_binding(data: dict[str, object] | None) -> None:
-        if data is None:
-            return
+    def add_binding(data: dict[str, object]) -> None:
         binding = binding_from(data)
-        if binding.source != ConfigSourceMode.MANAGED_PRIVATE:
-            protected.update((Path(binding.path), Path(binding.observation.target)))
+        paths.add((Path(binding.path), Path(binding.observation.target)))
         if binding.credential and binding.credential.namespace == namespace:
             references.add(binding.credential)
 
     with _database(state / "configurations.sqlite3", 1380142387, {1, 2}) as db:
         if db is None:
-            return protected, references
+            return paths, references
         rows = db.execute("SELECT service,value FROM credentials LIMIT 1001").fetchall()
         if len(rows) > 1000:
             raise OperationError(Issue.CLEANUP)
@@ -82,14 +80,23 @@ def configuration_inventory(
             add_binding(json.loads(value))
         for (value,) in backups:
             add_binding(json.loads(value)["binding"])
-        pending = db.execute("SELECT value FROM pending WHERE id=1").fetchone()
-        if pending:
-            record = json.loads(pending[0])
-            add_binding(record["before"])
-            add_binding(record["after"])
         if len(references) > 1000:
             raise OperationError(Issue.CLEANUP)
-    return protected, references
+    return paths, references
+
+
+def current_configuration_targets(
+    configured: set[tuple[Path, Path]],
+) -> dict[Path, Path]:
+    """Resolve registered paths before deleting anything, without unlocking files."""
+    targets = {}
+    for path in {path for path, _ in configured}:
+        try:
+            targets[path] = target_path(path)
+        except OperationError as exc:
+            if exc.issue != Issue.CONFIG_MISSING:
+                raise
+    return targets
 
 
 def cache_leaf(value: str) -> Path:

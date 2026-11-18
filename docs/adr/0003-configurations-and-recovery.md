@@ -1,5 +1,41 @@
 # 0003: Direct configuration bindings and recoverable protection transactions
 
+### Current configuration reads and routine saves
+
+Startup, Reload and each new operation use the selected live file through
+rclone with the protection mode observed on disk. If the file at the approved
+source was decrypted externally, btClone uses it in plaintext mode without
+separate confirmation. An encrypted file requires a usable unlock credential.
+The observed revision is metadata. The explicit Rewrite operation checks
+current write access before calling `rclone config touch` on that file.
+On Windows, rclone creates a replacement
+file in the configuration's directory. During remote edits, token refreshes,
+Rewrite and protection changes, the replacement can inherit directory
+permissions and grant broader access to an external configuration.
+[rclone configuration file handling](https://rclone.org/docs/#config-string)
+
+Changing the active file's encryption invokes `rclone config encryption set`
+or `remove` on that file after a verified backup and writer coordination. A
+successful readback of plaintext clears the active credential reference.
+For encryption or password changes, btClone stores the new password in
+Windows Credential Manager and verifies it against the resulting file before
+adopting its reference. If interrupted after rclone saves, the next load may
+require the user to register the current password.
+
+Configuration operations use the current file and saved binding on startup.
+Existing configuration journal tables and files are ignored. Existing databases
+retain their schema and records. The optional uninstall purge uses the actual
+location of registered configuration files. It removes files stored inside
+btClone's local or roaming AppData folders and protects configurations stored
+elsewhere, including in a custom VFS cache.
+Before removing caches or uninstall data, resolve registered configuration
+paths on disk. Protect the current targets alongside the registered paths
+and last observed targets. A missing file leaves recorded paths protected.
+Other resolution errors stop cleanup.
+
+The candidate rules below apply to intentional create, import, export and
+restore. Legacy work files remain visible in Configuration > Work files.
+
 Date: 2026-10-13.
 
 ## Decision
@@ -16,19 +52,21 @@ promise zero directory side effects. It never creates a configuration file.
 
 Persist approved location inputs, distinguishing absence from empty, and the
 working directory. Runtime arguments freeze the confirmed absolute file, while
-profile/home/AppData/XDG inputs use that binding's snapshot. Default resolution,
-changed location context, missing files and unexpected protection changes pause
-new work until explicit source confirmation. Source switching preserves inactive
-UUIDs and required passwords/backups. Existing private `rclone.conf` files are
-offered for explicit adoption before a fresh external default; opening does not
-copy them or redirect an established binding. This checkout's earlier schema-v1
-preferences contain no config/password records to migrate or decrypt.
+profile/home/AppData/XDG inputs use that binding's snapshot. A changed default
+path or location context requires source confirmation. A missing file pauses new
+work until the source is available or explicitly changed. Source switching
+preserves inactive UUIDs and required passwords/backups. Existing private
+`rclone.conf` files are offered for explicit adoption before a fresh external
+default; opening does not copy them or redirect an established binding. This
+checkout's earlier schema-v1 preferences contain no config/password records to
+migrate or decrypt.
 
 `configurations.sqlite3` has a separate application ID/schema v1 and call-owned
 connections. Transactions serialize through the existing worker plus a native
 current-user config-UUID mutex. Metadata commits compare the previous typed
 binding inside `BEGIN IMMEDIATE`. New private files receive current-user/SYSTEM
-DACLs at exclusive creation; existing external ACLs are inspected, never rewritten.
+DACLs at exclusive creation. Opening an existing external file leaves its ACL
+as configured.
 Sensitive private roots require local ACL-capable storage without reparse ancestors. External leaf links
 are resolved for inspection but the original path remains the rclone argument.
 Hardlinks, devices/ADS/aliases, unreadable and oversized files fail closed.
@@ -61,9 +99,7 @@ or credential change is introduced.
 
 Configuration capacity revision (2026-11-08): raise configuration-file and
 configuration-metadata capacity to 256 MiB (268,435,456 bytes), including
-hash-verified work-file/backup deletion and the shared RC payload bound. Keep
-backup/history retention counts and the 8-MiB closed-journal budget unchanged;
-no schema migration or credential changes are required. Files are still read
+hash-verified work-file/backup deletion and the shared RC payload bound. Files are still read
 whole, so large operations can require several copies of their bytes in memory.
 
 Metadata capacity correction (2026-10-26, originally 16 MiB): enforce the opening
@@ -73,13 +109,6 @@ and rolls back instead of committing a database that the next read/startup
 rejects. The usual safe `STATE_STORAGE` presentation applies; no exception
 details or new credential access cross the UI boundary.
 
-Finalization and explicit abandonment move the exact pending JSON into history
-inside one transaction: delete the pending row with `RETURNING`, then insert its
-unchanged bytes. SQLite can reuse the released payload pages. An insertion or
-other transaction failure restores the pending row and prior active/remote
-identities. Retention may remove older closed journals, never pending intent or
-credential generations. Closed-journal payloads rotate at 8 MiB as well as the
-count limit, leaving database room for live metadata and incoming intent.
 Existing oversized, foreign or corrupt databases remain preserved and refused;
 retention neither raises their limit nor introduces automatic repair or a schema
 migration. Unrelated storage failures remain explicit.
@@ -97,7 +126,7 @@ Windows vault mutations. A missing new-write readback is retried for at most one
 second without repeating the write; a different value still fails immediately.
 Plaintext paths never acquire the mutex or initialize keyring. Independent
 applications do not honor this exclusion, so native errors still fail closed.
-Deletion checks live/inactive bindings, backups and pending journals and verifies
+Deletion checks live/inactive bindings and backups and verifies
 the exact entry's disappearance; unrelated entries are never enumerated/deleted.
 Retirement holds the reference's configuration lease through check/delete/metadata
 commit; source adoption uses the same lease. Backup re-registration retains that
@@ -165,8 +194,8 @@ than an atomicity claim; damaged receipts never authorize deletion.
 Explicit removal rechecks the receipt lock, exact generated layout, full file
 identity/observation and hash immediately before held-handle deletion.
 Active/inactive binding paths and resolved targets, backup paths/source bindings
-and every pending candidate/binding remain protected. Closed history is displayed
-as context, not removed. Unknown children and links remain untouched. No recursive
+remain protected. The candidate receipt stays held for the entire operation.
+Unknown children and links remain untouched. No recursive
 deletion, credential lookup, source mutation or database migration is introduced.
 Recognized older files without receipts and files whose bytes or identity have
 changed since their valid receipt may be removed after a distinct confirmation.
@@ -192,8 +221,8 @@ an operation directory. The removable filter applies to the current batch, so an
 empty page can have a next page. Refresh and successful or partial cleanup start
 a fresh scan. Confirmation and revalidation use the selected page's snapshots.
 
-Create/import/export/save/restore and protection changes use restricted candidates,
-mode-preserving backups and a nonsecret pending journal. Rclone's supported touch,
+Create/import/export/restore prepare restricted candidates and validate
+destinations before adoption. Rclone's supported touch,
 encryption-set/remove and authenticated config APIs preserve every loaded field;
 candidate/target dictionaries must match, including unknown values and crypt keys.
 The selected executable's real help/usage and password-command support gate
@@ -207,19 +236,13 @@ destinations are exclusively created and never overwrite an existing file.
 
 The held-target write is **not atomic to readers or across crashes**. Independent
 editors/token writers must stop until completion; manager locks do not control
-them. Routine Save uses the selected binding without a repeated path confirmation;
-restore and protection changes retain their impact confirmations. Backup, commit
-intent, candidate and old/new credential generations survive failure.
-Reconciliation never repeats a write. An explicit request can resolve exact
-original or verified candidate bytes after write intent. At startup, btClone
-also archives older same-binding replacement records from before write intent
-when the confirmed source and its complete observation still match. This
-preserves the record and candidate. Unknown, partial or newer bytes stay blocked
-while recovery is pending. Explicit backup restore
-first preserves current bytes as a restricted `.incomplete` artifact and compares
-their fresh hash at commit. Missing leaves may be explicitly restored from a
-validated backup, never replaced by an empty setup file. New restored leaves receive
-restricted creation permissions because the missing file's old DACL is unavailable.
+them. Restores require impact confirmation. After an interruption, btClone
+uses the actual file state. A completed new file can be selected and verified
+explicitly. For a missing or invalid active file, the user chooses a verified
+backup. Recovery preserves existing bytes as a restricted .incomplete copy
+and compares their fresh hash before replacing them. A restored missing file
+is created exclusively with restricted permissions. Recovering the active path
+keeps its configuration identity and uses the current remote identity mapping.
 
 Private copies preserve literal fields and the source working/profile context.
 Imports with `RCLONE_CONFIG_DIR` references are deferred because relocating that
@@ -229,15 +252,11 @@ uses the same candidate service. Backup password re-registration retains encrypt
 Same-mode encrypted exports retain their generation; different-mode exports require
 the explicit plaintext warning or a new registered encryption password.
 
-Retention revision (2026-11-08): backups rotate automatically at 100 and closed
-transaction history at 1,000 entries (or 8 MiB of journal payloads), oldest first
-by insertion order across bindings. Register a verified new backup before
-pruning; delete exact hash-verified owned copies before forgetting their metadata.
-A crash/SQL rollback may leave old metadata for an already removed file; retry
-accepts actual absence. Retention never deletes live/inactive binding paths,
-pending candidates, selected restore sources, external files or unknown children.
-Remove empty owned transaction directories too. Failed/changed-file cleanup
-remains explicit; do not proceed with unverified deletion or lose pending intent.
+Backups rotate at 100, oldest first across bindings. Register a verified new
+backup before pruning. Delete exact hash-verified owned copies before forgetting
+their metadata. Retry accepts actual absence. Protect live and inactive binding
+paths, the selected restore source and files outside the owned backup layout.
+
 Inactive identities remain bounded to 100 and credential references to 1,000;
 their retirement policy is unchanged. Backup deletion and unused-generation
 retirement also remain available as explicit native actions.
@@ -248,7 +267,7 @@ links. An absent file allows the metadata deletion to finish. An existing file
 still requires the recorded hash, private permissions and matching protection.
 
 Post-commit cleanup revision (2026-11-08): after target readback and the durable
-binding/identity/journal commit, failures deleting the owned candidate, empty
+binding and identity commit, failures deleting the owned candidate, empty
 operation directory or provenance receipt are a separate `ConfigView` warning.
 The saved operation keeps its successful result and requires no recovery.
 Before removing a private staging directory, cleanup also checks for empty

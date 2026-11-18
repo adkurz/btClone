@@ -53,7 +53,6 @@ def test_real_views_preferences_background_discovery(
     frame = MainFrame(Translation(language), language)
     assert frame.GetTitle() == "btClone"
     controller = Controller(frame, service, logger, cancel, ())
-    assert not frame.mount_menu.IsEnabled(frame.actions["mount_resolve"])
     assert set(frame.installation_window.buttons) == {
         "select",
         "browse",
@@ -83,7 +82,7 @@ def test_real_views_preferences_background_discovery(
             "selection",
         )
         pump(app, lambda: not controller.busy)
-        controller.refresh()
+        controller.start()
         pump(app, lambda: not controller.busy)
         assert controller.selected.state == State.READY
         assert frame.installation_window.rclone_list.GetItemCount() == 1
@@ -119,7 +118,6 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     logger = activity_logger(workspace)
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     controller = Controller(frame, service, logger, cancel, ())
-    assert not frame.mount_menu.IsEnabled(frame.actions["mount_resolve"])
     assert set(frame.installation_window.buttons) == {
         "select",
         "browse",
@@ -128,7 +126,7 @@ def test_missing_dependency_real_composition(app, workspace, monkeypatch):
     }
     assert not {"maintenance", "rollback", "winfsp_maintenance"} & frame.actions.keys()
     try:
-        controller.refresh()
+        controller.start()
         pump(app, lambda: not controller.busy)
         assert controller.candidates == ()
         assert frame.installation_window.search_status.GetLabel()

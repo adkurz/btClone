@@ -11,7 +11,7 @@ from btclone.application.mounts import MountService
 from btclone.application.vfs_diagnostics import diagnostics, forget_directories
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.mounts import MountProfile, VfsSettings
+from btclone.domain.mounts import CacheMode, MountProfile, VfsSettings
 
 
 @pytest.mark.integration
@@ -34,7 +34,7 @@ def test_real_queue_cache_capability_and_metadata_safety(
         "VFS diagnostics",
         str(backend),
         "auto",
-        vfs=VfsSettings(write_back_s=30),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=30),
     )
     service.save(profile)
     before = Path(config.repository.active().path).read_bytes()

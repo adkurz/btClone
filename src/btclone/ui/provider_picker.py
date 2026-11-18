@@ -51,7 +51,7 @@ class ProviderPicker(wx.Dialog):
         self.SetSize(self.FromDIP((640, 480)))
         self.SetMinSize(self.FromDIP((480, 340)))
         self.CentreOnParent()
-        self.ok = self.FindWindowById(wx.ID_OK)
+        self.ok = self.FindWindow(wx.ID_OK)
         self.search.Bind(wx.EVT_TEXT, self.filter)
         self.providers.Bind(wx.EVT_LISTBOX_DCLICK, self.accept)
         self.Bind(wx.EVT_BUTTON, self.accept, id=wx.ID_OK)

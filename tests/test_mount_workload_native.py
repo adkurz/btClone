@@ -57,11 +57,10 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
     ui.next_poll = float("inf")
     errors, confirmations = [], []
     owner.error = errors.append
-    accepted = [False]
 
     def confirm(parent, title, message):
         confirmations.append((title, message))
-        return accepted[0]
+        return False
 
     monkeypatch.setattr(
         "btclone.ui.mount_controller.confirmation",
@@ -156,7 +155,7 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
         )
         assert not confirmations
 
-        payload = b"Queued bytes remain behind explicit resume consent."
+        payload = b"Retained bytes survive the stale action and reach the backend."
 
         def write_and_crash():
             (Path(process.target + "\\") / "pending.bin").write_bytes(payload)
@@ -188,20 +187,23 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
 
         # An explicit status request can perform automatic recovery just like a
         # background poll. Exit must wait even before start() enters its scope.
-        def cancelled_revalidation():
+        def cancelled_start(*args, **kwargs):
             foreground_entered.set()
             if not foreground_release.wait(5):
                 raise RuntimeError("foreground preflight gate timed out")
             raise OperationError(Issue.CANCELLED)
 
+        def retry_due_recovery():
+            identity = profile.profile_id
+            recovering = service.supervisor.inspect(identity)
+            assert recovering.state == MountState.RECOVERING
+            service.supervisor.monotonic_due[identity] = 0
+            return service.supervisor.inspect(identity)
+
         foreground_results = []
         with monkeypatch.context() as patch:
-            patch.setattr(service, "revalidate_executable", cancelled_revalidation)
-            owner.submit(
-                lambda: service.supervisor.inspect(profile.profile_id),
-                foreground_results.append,
-                "mount",
-            )
+            patch.setattr(service, "start", cancelled_start)
+            owner.submit(retry_due_recovery, foreground_results.append, "mount")
             pump(app, foreground_entered.is_set)
             assert owner.busy and not owner.background
             assert not service.active() and not service.launch_pending()
@@ -228,12 +230,7 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
         assert not service.active() and not confirmations
         assert worker(lambda: service.store.previous(profile.profile_id)) == retained
         assert not worker(lambda: (backend / "pending.bin").exists())
-        ui.start()  # Current retained row now requires a separate review.
-        pump(app, lambda: bool(confirmations) and not owner.busy)
-        assert not service.active() and not worker(
-            lambda: (backend / "pending.bin").exists()
-        )
-        accepted[0] = True
+        # Mount from the current retained row uses the cache immediately.
         ui.start()
         pump(
             app,
@@ -243,7 +240,8 @@ def test_pending_exit_and_stale_actions_preserve_real_queued_writes(
             ),
             timeout=30,
         )
-        assert len(confirmations) == 2 and not errors
+        assert not confirmations and not errors
+        assert worker(lambda: service.store.previous(profile.profile_id)) == retained
         worker(lambda: idle(service, profile.profile_id), timeout=40)
         assert worker(lambda: (backend / "pending.bin").read_bytes()) == payload
         stopped = worker(lambda: service.stop(profile.profile_id, writers_closed=True))

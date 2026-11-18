@@ -42,13 +42,16 @@ class OptionInput:
         self.metadata = metadata or RemoteMetadataText("")
         self.caption = option_label(option, self.metadata, _)
         self.choices = [v for v, _help in option.examples]
+        self.numeric_off = (
+            not option.secret
+            and option.kind in {"SizeSuffix", "Duration"}
+            and "off" in (value, option.default, *self.choices)
+        )
         checkbox = option.kind == "bool" and not option.secret
         self.suggestions = self.add_suggestions(
             parent, layout, exclusive=option.exclusive or checkbox
         )
-        caption = self.caption
-        if option.required:
-            caption = _("%(field)s (required)") % {"field": caption}
+        caption = self.input_label()
         if not checkbox:
             label = wx.StaticText(parent, label=caption)
             label.Wrap(parent.FromDIP(560))
@@ -79,7 +82,7 @@ class OptionInput:
         elif option.exclusive:
             self.control = self.make_choice(parent, value)
         else:
-            self.control = wx.TextCtrl(parent, value=value)
+            self.control = wx.TextCtrl(parent, value=self.display_value(value))
         if self.suggestions is not None:
             self.control.Bind(wx.EVT_TEXT, self.update_suggestion)
             self.update_suggestion()
@@ -141,6 +144,15 @@ class OptionInput:
 
             browse.Bind(wx.EVT_BUTTON, choose)
             layout.Add(browse, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+
+    def input_label(self) -> str:
+        _ = self._
+        caption = self.caption
+        if self.numeric_off:
+            caption = _("%(field)s (-1 uses rclone's off value)") % {"field": caption}
+        if self.option.required:
+            caption = _("%(field)s (required)") % {"field": caption}
+        return caption
 
     def make_choice(self, parent: wx.Window, value: str) -> wx.Choice:
         if "" not in self.choices:
@@ -223,9 +235,22 @@ class OptionInput:
             )
         sections.append(
             _("Default: %(value)s")
-            % {"value": _("Secret; hidden") if option.secret else option.default}
+            % {
+                "value": _("Secret; hidden")
+                if option.secret
+                else self.display_value(option.default)
+            }
         )
         return "\n\n".join(sections)
+
+    def display_value(self, value: str) -> str:
+        if self.numeric_off:
+            if value == "off":
+                return "-1"
+            # A bare -1 is a valid negative duration in an existing config.
+            if self.option.kind == "Duration" and value == "-1":
+                return "-1s"
+        return value
 
     def choose_suggestion(self, event: wx.CommandEvent) -> None:
         """Copy the selected rclone value into the editable field."""
@@ -234,17 +259,31 @@ class OptionInput:
     def update_suggestion(self, event: wx.CommandEvent | None = None) -> None:
         """Show a selected preset only while its value matches the text."""
         if self.suggestions is not None:
-            value = self.value()
+            value = self.display_value(self.value())
             self.suggestions.SetSelection(
-                self.choices.index(value) if value in self.choices else wx.NOT_FOUND
+                next(
+                    (
+                        i
+                        for i, choice in enumerate(self.choices)
+                        if self.display_value(choice) == value
+                    ),
+                    wx.NOT_FOUND,
+                )
             )
         if event is not None:
             event.Skip()
 
     def choice_label(self, value: str) -> str:
         if not value:
-            return self._("Use default")
-        return self.metadata.example_label(self.option, value)
+            default = self.option.default
+            label = self.choice_label(default) if default else self._("empty")
+            return self._("Use default (%(value)s)") % {"value": label}
+        display = self.display_value(value)
+        return (
+            display
+            if display != value
+            else self.metadata.example_label(self.option, value)
+        )
 
     def set_value(self, value: str) -> None:
         """Set the native control from an rclone value."""
@@ -256,7 +295,7 @@ class OptionInput:
                 self.control.Append(self.choice_label(value))
             self.control.SetSelection(self.choices.index(value))
         else:
-            self.control.SetValue(value)
+            self.control.SetValue(self.display_value(value))
 
     def set_removed(self, removed: bool) -> None:
         """Keep the pending removal visible and allow its explicit reversal."""
@@ -284,7 +323,8 @@ class OptionInput:
         if isinstance(self.control, wx.Choice):
             index = self.control.GetSelection()
             return self.choices[index] if index >= 0 else None
-        return self.control.GetValue()
+        value = self.control.GetValue()
+        return "off" if self.numeric_off and value == "-1" else value
 
     def value(self) -> str:
         return self._selected_value() or ""

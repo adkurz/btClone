@@ -2,6 +2,7 @@
 
 import base64
 import contextlib
+import json
 import logging
 import socket
 import ssl
@@ -24,6 +25,19 @@ from pyftpdlib.servers import FTPServer
 from btclone.infrastructure.config_files import write_private
 
 USER, PASSWORD = "remote-fixture", "Backend-password-ä!"
+
+
+def oauth_token(**changes):
+    """Build a disposable rclone token for external config-edit fixtures."""
+    return json.dumps(
+        {
+            "access_token": "access-canary",
+            "refresh_token": "grant-canary",
+            "expiry": "2026-10-20T20:00:00+00:00",
+            "token_type": "Bearer",
+            **changes,
+        }
+    )
 
 
 @contextlib.contextmanager

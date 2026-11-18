@@ -32,7 +32,7 @@ def main(directory: str, remote_metadata: bool = False) -> int:
             root / "unused-private",
         )
         service.executable = selected
-        view = service.reload(startup=True)
+        view = service.reload()
         remote_proof: dict[str, int] = {}
         if remote_metadata and view.state.value == "ready":
             from btclone.application.remotes import RemoteService

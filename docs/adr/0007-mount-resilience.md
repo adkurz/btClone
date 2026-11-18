@@ -1,5 +1,15 @@
 # 0007: Bounded mount recovery and coordinated configuration maintenance
 
+### Current recovery policy
+
+A new run uses the selected configuration and existing cache. Enabled logon
+mounts and automatic recovery use that same launch path. Live reload updates
+the public configuration view. Process health and upload evidence come from
+the existing child. [ADR 0003](0003-configurations-and-recovery.md) defines current
+source and protection handling. The configuration-readback comparison and
+approval conditions in the earlier recovery policy below are superseded.
+Explicit restore and protection conversion still coordinate workload shutdown.
+
 User-directed refresh revision (2026-10-20): before reporting a live configuration
 conflict, attempt a bounded read-only reconciliation. A fresh rclone controller
 validates the same approved source; the owned mount's authenticated `config/dump`
@@ -29,7 +39,7 @@ and retain the original safe exception path. Ordinary starts can refresh once
 before retrying, only when no process or retained launch exists. Cancellation,
 configuration transactions and reviewed retained-write resumes are not replayed.
 
-Focused UI correction (2026-10-20): Mount > Resolve problem exposes native,
+Focused UI correction (2026-10-20): **Resolve problem** exposes native,
 selectable English/German instructions and routes to the existing guarded
 workflows. A live configuration conflict can follow an ordinary OAuth token
 refresh; the safe diagnostic does not identify the writer or imply expired
@@ -135,9 +145,11 @@ There is no automatic dependency update or PATH fallback.
 
 Protection conversion/password rotation now offer explicit writer-close/stop
 consent and optional restart consent. Pause every automatic policy before the
-first stop. All owned mounts must stop without leaving a run requiring write-back
-recovery before this combined change and optional restart proceeds. Partial
-quiescence leaves already stopped profiles stopped.
+first stop. Check each mount for an open cache writer before stopping it so the
+writer can finish while the filesystem remains available. All owned mounts must
+stop without leaving a run requiring write-back recovery before this combined
+change and optional restart proceeds. Partial quiescence leaves already stopped
+profiles stopped.
 Only after complete quiescence may the existing transaction execute, retaining
 its independent-writer conflict checks, same-mode backups and credential
 generations. Failed/interrupted transactions never restart workloads. Successful
@@ -153,11 +165,12 @@ exist; the sole exception is the independent recovery preference, which changes
 no mount arguments or target/cache identity. The GUI's existing
 serialized result delivery publishes exact configuration views before operation
 continuations, including failures. Native menus provide enable and disable in
-both languages. **Mount > Resolve problem** offers **Recheck and reset attempts**
+both languages. **Resolve problem** in the mount context menu opens a dialog
+with **Recheck and reset attempts**
 for a running mount with a measured issue. **Check status** uses the regular
 observation path. The native dialog restores focus before dispatching the chosen
 action and rechecks the selected profile and current observation. Stopped
-profiles use **Mount > Mount** for both regular starts and reviewed resumes.
+profiles use **Mount** in their context menu for regular starts and resumes.
 Remount uses the same launch/failure continuation as initial Mount. Protection
 maintenance also invalidates mount rows after an exception, ensuring a worker
 readback even when every process has already stopped. Original errors and exact

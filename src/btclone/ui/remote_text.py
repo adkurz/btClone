@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from btclone.domain.remotes import ConnectionState, Option
+from btclone.domain.remotes import ConnectionState, Option, SetupFailureReason
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 
 
@@ -62,6 +62,43 @@ def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
             "The directory test failed without a reliable error classification. Review backend settings; no credentials are included in diagnostics."
         ),
     }[state]
+
+
+def setup_failure_text(reason: SetupFailureReason, _: Callable[[str], str]) -> str:
+    """Display only causes recognized in rclone's response or save diagnostic."""
+    return {
+        SetupFailureReason.AUTHORIZATION_DENIED: _(
+            "The provider denied authorization."
+        ),
+        SetupFailureReason.TOKEN_EXCHANGE: _("The provider's token exchange failed."),
+        SetupFailureReason.AUTHENTICATION: _("The server rejected the credentials."),
+        SetupFailureReason.PERMISSION: _("Access was denied."),
+        SetupFailureReason.TLS: _("The TLS connection or certificate check failed."),
+        SetupFailureReason.SSH_HOST_KEY: _("The SSH host key check failed."),
+        SetupFailureReason.DNS: _("The server name could not be resolved."),
+        SetupFailureReason.CONNECTION: _(
+            "Rclone could not establish or maintain the connection."
+        ),
+        SetupFailureReason.TIMEOUT: _("Rclone's request timed out."),
+        SetupFailureReason.PORT_IN_USE: _(
+            "The local authorization port is already in use."
+        ),
+        SetupFailureReason.PATH: _(
+            "A required file, directory or server resource was not found."
+        ),
+        SetupFailureReason.INVALID_OPTION: _(
+            "Rclone rejected a backend or configuration option."
+        ),
+        SetupFailureReason.RATE_LIMIT: _(
+            "The server rejected the request because its rate limit was reached."
+        ),
+        SetupFailureReason.SERVICE_UNAVAILABLE: _(
+            "The server is currently unavailable."
+        ),
+        SetupFailureReason.CONFIG_SAVE: _(
+            "Rclone could not save the selected configuration file."
+        ),
+    }[reason]
 
 
 def security_help(_: Callable[[str], str]) -> str:

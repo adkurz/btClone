@@ -1,22 +1,19 @@
 """Owned asynchronous RC authorization with a bounded lifetime and safe URL.
 
 Rclone owns OAuth state verification and token exchange. Only its private
-loopback start URL crosses to the GUI; job output and provider errors never do.
+loopback start URL and recognized failure reasons cross to the GUI.
 """
 
-import msvcrt
-import os
 import threading
 import time
 from collections.abc import Callable
 from typing import Any, cast
 from urllib.parse import parse_qs, urlsplit
 
-import pywintypes
-import win32pipe
-
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.config_rc import ConfigController
+from btclone.infrastructure.config_rc import drain_diagnostics as drain
+from btclone.infrastructure.remote_setup_errors import setup_error
 
 
 def browser_url(value: object) -> str:
@@ -46,22 +43,6 @@ def browser_url(value: object) -> str:
     if not valid:
         raise OperationError(Issue.RC)
     return value
-
-
-def drain(rc: ConfigController, total: int) -> int:
-    """Discard child diagnostics, bounded even when a provider echoes secrets."""
-    if rc.process is None or rc.process.stderr is None:
-        raise OperationError(Issue.RC)
-    try:
-        handle = msvcrt.get_osfhandle(rc.process.stderr.fileno())
-        _, available, _ = win32pipe.PeekNamedPipe(handle, 0)
-        if available:
-            total += len(os.read(rc.process.stderr.fileno(), min(available, 65536)))
-    except (OSError, pywintypes.error) as exc:
-        raise OperationError(Issue.RC) from exc
-    if total > 1024 * 1024:
-        raise OperationError(Issue.OUTPUT_LIMIT)
-    return total
 
 
 def authorization_job(
@@ -112,8 +93,9 @@ def authorization_job(
         ):
             raise OperationError(Issue.RC)
         if status["finished"]:
+            drain(rc, total)
             if status.get("success") is not True or status.get("error"):
-                raise OperationError(Issue.REMOTE_SETUP)
+                raise setup_error(status.get("error"))
             output = status.get("output")
             if not isinstance(output, dict):
                 raise OperationError(Issue.RC)

@@ -1,5 +1,15 @@
 # 0006: Real mounts, scoped ownership and conservative stopping
 
+### Current launch policy
+
+Manual Mount, Remount and enabled login automount use the same launch path.
+Use current definitions and the profile's retained cache, reserving the
+target and the cache for the owned process. Rclone decides how to resume cached
+uploads. The separate retained-write review and historical cache compatibility
+checks described below are superseded. The existing status observations and
+explicit cache deletion remain applicable. Unset tuning options use rclone
+defaults, including for new profiles.
+
 Date: 2026-10-16. See [Testing](../TESTING.md) for verification.
 
 The VFS cache mode displays localized labels and stores the canonical rclone
@@ -142,7 +152,8 @@ per-file queue. Cached recovery is kept if there are pending writes, current
 VFS cache errors, unknown counters, a cache identity mismatch or previously
 observed open cache handles. A Windows session stop without closed-writer
 confirmation also retains the run for writable cached mounts. Writable
-streaming modes still require closed-writer confirmation on session shutdown.
+mounts with an unset, off or minimal cache mode require closed-writer
+confirmation on session shutdown because writes can stream outside the cache.
 
 Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
 count is historical once no uploads remain and the VFS cache reports zero
@@ -215,11 +226,13 @@ cleanup the worker removes the run, recovery policy, profile and its cache
 inventory in a single transaction. The operation uses local metadata and
 leaves the Windows target and cloud data untouched.
 
-**Delete cache** is available in both mount menus for unmounted profiles.
+**Delete cache** is available in the context menu for unmounted profiles.
 It uses the same profile reservation, cache inventory and deletion checks.
 If a run is retained, it stays non-resumable from the start of deletion until
 cleanup succeeds. Success clears the run, retry state and historical cache
 inventory while preserving the profile and its saved recovery preference.
+Both cache deletion and force removal refuse a tree containing a registered
+configuration, including when a Windows junction now points into that tree.
 
 Remote changes can proceed with independent mounts active. Additive changes
 leave existing definitions intact. Changes to existing definitions check the
@@ -261,11 +274,13 @@ relied on confirmation for records containing only target/cache. The recovery
 identity correction below supersedes that unsafe assumption.
 
 The last clean stop reloads the current configuration through the normal source,
-protection and credential checks to persist rclone's final token updates. Startup
-still refuses unexpected source/protection/hash changes. Configuration delivery
-refreshes mount labels on the GUI thread without I/O or focus changes, including
-when profile loading finishes first. Recovery confirmation is deferred out of
-the worker-result timer, following existing native modal workflows.
+protection and credential checks to persist rclone's final token updates. At that
+stage, startup refused unexpected source, protection or hash changes. Current
+source and protection handling follows [ADR 0003](0003-configurations-and-recovery.md).
+Configuration delivery refreshes mount labels on the GUI thread without I/O or
+focus changes, including when profile loading finishes first. Recovery
+confirmation is deferred out of the worker-result timer, following existing
+native modal workflows.
 
 Automatic recovery and login startup are specified in
 [ADR 0007](0007-mount-resilience.md) and [ADR 0008](0008-desktop-integration.md).
@@ -333,3 +348,13 @@ nonmatching combinations display Custom. One event-free application path fills
 every VFS control and its matching preset label. This avoids contradictory
 preset metadata and needs no schema migration. Manual changes remain explicit
 Custom edits until another preset is selected or the profile is reopened.
+
+For inherited tuning values, the editor reads the selected binary's `main` and
+`vfs` defaults on the worker using local `rc --loopback options/get` with the
+null config. It displays those values when opening a profile and applying a
+preset. The rclone preset and the inherited cache-mode choice include the
+reported cache mode, or show it as unknown if the query fails. Clearing a
+numeric field restores its inherited value. Saving an inherited value keeps
+its flag omitted. Saved overrides remain editable if the query fails.
+Both cache quota fields use `-1` for a disabled quota, which maps to rclone's
+`off` when explicitly set. General purpose supplies a 10 GiB size limit.

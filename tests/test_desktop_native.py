@@ -49,12 +49,29 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert "diagnostics" not in frame.actions
         assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
-        assert menu_bar.FindMenu("View") == wx.NOT_FOUND
+        assert [
+            menu_bar.GetMenuLabelText(i) for i in range(menu_bar.GetMenuCount())
+        ] == ["File", "Tools", "Help"]
         file_index = menu_bar.FindMenu(frame.translation.gettext("&File"))
         assert file_index != wx.NOT_FOUND
         file_menu = menu_bar.GetMenu(file_index)
         hide_id = frame.actions["hide"]
-        assert [item.GetId() for item in file_menu.GetMenuItems()] == [
+        new, hide, exit_item = file_menu.GetMenuItems()
+        new_menu = new.GetSubMenu()
+        assert new_menu is not None
+        create_ids = [
+            frame.actions[key]
+            for key in ("remote_create", "mount_create", "transfer_create")
+        ]
+        assert [item.GetId() for item in new_menu.GetMenuItems()] == create_ids
+        assert not any(item.IsEnabled() for item in new_menu.GetMenuItems())
+        for index in range(menu_bar.GetMenuCount()):
+            if index != file_index:
+                menu = menu_bar.GetMenu(index)
+                assert all(
+                    menu.FindItemById(identity) is None for identity in create_ids
+                )
+        assert [hide.GetId(), exit_item.GetId()] == [
             hide_id,
             frame.actions["exit"],
         ]
@@ -75,7 +92,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             for key in (
                 "installations",
                 "configuration",
-                "refresh",
                 "preferences",
             )
         ]

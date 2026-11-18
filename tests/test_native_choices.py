@@ -1,5 +1,6 @@
 """Native inputs preserve upstream defaults and accept nonexclusive values."""
 
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import Mock
 from uuid import uuid4
 
@@ -7,6 +8,7 @@ import pytest
 import win32con
 import win32gui
 import wx
+from test_crypt_remotes_integration import ready
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remotes import RemoteService
@@ -101,6 +103,99 @@ def select_suggestion(choice: wx.Choice, index: int) -> None:
     event = wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId())
     event.SetInt(index)
     choice.GetEventHandler().ProcessEvent(event)
+
+
+@pytest.mark.native
+@pytest.mark.parametrize(
+    ("kind", "saved", "display"),
+    [("SizeSuffix", "16Mi", "16Mi"), ("Duration", "-1", "-1s")],
+)
+def test_numeric_off_suggestion_preserves_saved_values(app, kind, saved, display):
+    parent = wx.Frame(None)
+    option = Option(
+        "limit", "", kind=kind, default="off", examples=(("off", ""), (saved, ""))
+    )
+    provider = Provider("fixture", "Fixture", (option,))
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "saved", provider.name)
+    form = RemoteForm(
+        parent,
+        RemoteEditor(remote, provider, {"limit": saved}, frozenset({"limit"})),
+        Translation(Language.ENGLISH).gettext,
+    )
+    try:
+        field = form.inputs["limit", ""]
+        assert field.control.GetValue() == display
+        assert field.suggestions.GetSelection() == field.choices.index(saved)
+        form.collect()
+        assert not form.parameters and not form.removed
+        select_suggestion(field.suggestions, field.choices.index("off"))
+        assert field.control.GetValue() == "-1"
+        assert field.suggestions.GetStringSelection() == "-1"
+        form.collect()
+        assert form.parameters == {"limit": "off"}
+        select_suggestion(field.suggestions, 0)
+        form.collect()
+        assert not form.parameters and form.removed == ("limit",)
+    finally:
+        form.dispose()
+        parent.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_numeric_off_edit_round_trips_through_real_rclone(
+    app, configs, monkeypatch, mode
+):
+    def prepare():
+        service, remotes, _ = ready(
+            configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
+        )
+        remotes.begin(
+            "fixture-http",
+            "http",
+            {"url": "https://example.invalid", "no_head_size": "16Mi"},
+        )
+        remote = next(row for row in remotes.list() if row.name == "fixture-http")
+        return service, remotes, remote, remotes.editor(remote)
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        service, remotes, remote, editor = worker.submit(prepare).result()
+        parent = wx.Frame(None)
+        form = RemoteForm(parent, editor, Translation(Language.ENGLISH).gettext)
+        try:
+            field = form.inputs["no_head_size", ""]
+            field.control.SetValue("-1")
+            form.collect()
+            assert form.parameters == {"no_head_size": "off"}
+            worker.submit(
+                remotes.begin, remote.name, remote.backend, form.parameters, remote
+            ).result()
+        finally:
+            form.dispose()
+            parent.Destroy()
+            app.Yield()
+
+        def read_back():
+            binding = service.verified_active()
+            assert binding.observation.protection == mode
+            assert service.definitions(binding)[remote.name]["no_head_size"] == "off"
+            return remotes.editor(
+                next(row for row in remotes.list() if row.name == remote.name)
+            )
+
+        saved = worker.submit(read_back).result()
+    parent = wx.Frame(None)
+    form = RemoteForm(parent, saved, Translation(Language.ENGLISH).gettext)
+    try:
+        assert form.inputs["no_head_size", ""].control.GetValue() == "-1"
+        form.collect()
+        assert not form.parameters and not form.removed
+    finally:
+        form.dispose()
+        parent.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native
@@ -201,9 +296,13 @@ def test_actual_rclone_suggestions_allow_inline_custom_values(
     providers = RemoteService(service).registry(service.verified_active())
     provider = next(item for item in providers if item.name == backend)
     parent = wx.Frame(None)
-    form = RemoteForm(parent, RemoteEditor(None, provider, {}), lambda text: text)
+    form = RemoteForm(
+        parent,
+        RemoteEditor(None, provider, {}),
+        lambda text: text,
+        initial_name="new-remote",
+    )
     try:
-        form.name.ChangeValue("new-remote")
         form.validate(wx.CommandEvent())
         assert form.step == 0 and form.invalid_input is form.inputs["url", ""]
         field = form.inputs[key, ""]

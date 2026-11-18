@@ -19,6 +19,7 @@ from btclone.domain.scheduling import (
     Trigger,
     utc,
 )
+from btclone.domain.transfers import TransferProfile
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -85,6 +86,13 @@ def occurrence_from(value: str) -> Occurrence:
         return Occurrence(**raw)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
+
+
+def _paused(schedule: Schedule, issue: Issue) -> Schedule:
+    result = replace(schedule, state=ScheduleState.PAUSED, issue=issue)
+    if issue == Issue.SCHEDULE_PROFILE_CHANGED:
+        return replace(result, automatic_run=False, next_at="", event_run="")
+    return result
 
 
 class ScheduleStore:
@@ -156,11 +164,7 @@ class ScheduleStore:
     def save(self, schedule: Schedule) -> None:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute(
-                "SELECT 1 FROM occurrences WHERE schedule=? AND active=1",
-                (schedule.schedule_id,),
-            ).fetchone():
-                raise OperationError(Issue.TRANSFER_BUSY)
+            self._require_idle(db, schedule.schedule_id)
             if (
                 db.execute(
                     "SELECT count(*) FROM schedules WHERE id!=?",
@@ -174,35 +178,43 @@ class ScheduleStore:
                 (schedule.schedule_id, encode(schedule)),
             )
 
-    def refresh_approval(self, before: Schedule, revision: str) -> Schedule:
-        """Advance only proven-equivalent revision evidence, also during a run.
-
-        Unlike Save this cannot edit rules, consent, state or an active claim.
-        A changed/missing row fails closed instead of overwriting newer consent.
-        """
-        after = replace(before, approval_revision=revision)
+    def pause_changed_profile(self, profile: TransferProfile) -> None:
+        """Revoke an enabled schedule's authority for a different profile."""
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT value FROM schedules WHERE id=?", (before.schedule_id,)
+                "SELECT value FROM schedules WHERE id=?", (profile.profile_id,)
             ).fetchone()
-            if row is None or schedule_from(row[0]) != before:
-                raise OperationError(Issue.CONFIG_CONFLICT)
-            db.execute(
+            if row is None:
+                return
+            schedule = schedule_from(row[0])
+            if schedule.schedule_id != profile.profile_id:
+                raise OperationError(Issue.STATE_STORAGE)
+            if schedule.state != ScheduleState.ENABLED or schedule.profile == profile:
+                return
+            self._require_idle(db, profile.profile_id)
+            changed = db.execute(
                 "UPDATE schedules SET value=? WHERE id=?",
-                (encode(after), before.schedule_id),
+                (
+                    encode(_paused(schedule, Issue.SCHEDULE_PROFILE_CHANGED)),
+                    profile.profile_id,
+                ),
             )
-        return after
+            if changed.rowcount != 1:
+                raise OperationError(Issue.STATE_STORAGE)
+
+    @staticmethod
+    def _require_idle(db: sqlite3.Connection, schedule_id: str) -> None:
+        if db.execute(
+            "SELECT 1 FROM occurrences WHERE schedule=? AND active=1", (schedule_id,)
+        ).fetchone():
+            raise OperationError(Issue.TRANSFER_BUSY)
 
     def remove(self, schedule_id: str) -> None:
         """Remove only idle trigger metadata; all occurrence history is retained."""
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute(
-                "SELECT 1 FROM occurrences WHERE schedule=? AND active=1",
-                (schedule_id,),
-            ).fetchone():
-                raise OperationError(Issue.TRANSFER_BUSY)
+            self._require_idle(db, schedule_id)
             db.execute("DELETE FROM schedules WHERE id=?", (schedule_id,))
 
     def claim(self, before: Schedule, after: Schedule, occurrence: Occurrence) -> bool:
@@ -214,7 +226,8 @@ class ScheduleStore:
         if (
             before.schedule_id != after.schedule_id
             or before.schedule_id != occurrence.schedule_id
-            or occurrence.state != OccurrenceState.PREVIEW
+            or occurrence.state
+            not in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
         ):
             raise OperationError(Issue.STATE_STORAGE)
         with self.connect() as db:
@@ -315,11 +328,7 @@ class ScheduleStore:
                 paused = db.execute(
                     "UPDATE schedules SET value=? WHERE id=?",
                     (
-                        encode(
-                            replace(
-                                schedule, state=ScheduleState.PAUSED, issue=pause_issue
-                            )
-                        ),
+                        encode(_paused(schedule, pause_issue)),
                         occurrence.schedule_id,
                     ),
                 )
