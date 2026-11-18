@@ -125,9 +125,10 @@ deletion. Right-click, Shift+F10 and the Menu key expose the same actions.
 The mount list context menu starts with **Add mount**. It shows **Cancel start**
 and **Cancel unmount** only during the corresponding operation, until
 cancellation is requested. **Mount** is available for a stopped profile when
-the launch or resume prerequisites are met. **Unmount** and **Mount again**
-require an active owned process. Explorer and directory refresh require mount
-readiness, and directory refresh also requires RC access. Editing and ordinary
+the launch or resume prerequisites are met. **Unmount** requires an active owned
+process. The row menu shows **Mount again**, **Open in Explorer**, and **Force
+stop** only when the latest observation confirms mount readiness. Directory
+refresh requires mount readiness and RC access. Editing and ordinary
 removal require a stopped profile without a retained run. **Resolve problem**
 is enabled for a measured issue and during a status check for an owned mount.
 For an ongoing check or a failed local rclone response, the dialog explains
@@ -141,10 +142,10 @@ Pending or failed uploads and unknown status appear in the mount details.
 When pending or uncertain writes remain, btClone can unmount and retain the
 cache and recovery record. **Mount again** opens the recovery review in this case.
 **Force stop** is available for every mount process owned by btClone, including
-during status checks, startup and unmount. Use the **Mounts** menu, the row menu
-or the notification area. After separate data-loss confirmation, btClone stops
-that launch through Windows without waiting for the local rclone interface or
-the application worker. Profiles appear before the login automount batch starts
+during status checks, startup and unmount. Use the notification area or, once
+readiness is confirmed, the row menu. After separate data-loss confirmation,
+btClone stops that launch through Windows without waiting for the local rclone
+interface or the application worker. Profiles appear before the login automount batch starts
 its processes. The cache and recovery record are kept for a forced running
 mount. **Details** and **Resolve problem** can show the last observation while a
 check is in progress.

@@ -279,6 +279,13 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert balloon.call_args.args[1] == item.name
     assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
     assert balloon.call_args.args[0] != balloon.call_args_list[0].args[0]
+    context_items.clear()
+    ui.context(wx.ContextMenuEvent())
+    context_captions = {caption for caption, _ in context_items}
+    assert ui.captions["start"] in context_captions
+    assert context_captions.isdisjoint(
+        ui.captions[key] for key in ("remount", "open", "force")
+    )
     assert wx.Window.FindFocus() == frame.mounts.table, pformat(
         focus_state(frame.mounts.table)
     )

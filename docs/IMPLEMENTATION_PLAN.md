@@ -264,6 +264,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Detect readiness and distinguish `Starting`, `Mounted`, `Degraded`, `Recovering`, `Stopping`, `Stopped`, `Failed`, and `Needs user action`; a running PID alone is not proof of a healthy mount.
 - Stop gracefully. Report blocked unmounts and cache write-back status. Keep forced stop available for every btClone-owned mount process during status checks and other operations. Confirm the risk to in-flight writes before stopping that launch through its Windows process handles, and retain its cache for recovery.
 - Offer per-mount `Open in Explorer`, `Refresh directory cache`, `Show details`, `View log`, and `Unmount` actions as appropriate.
+- In the mount list context menu, show `Mount again`, `Open in Explorer`, and
+  `Force stop` only when the latest observation confirms mount readiness.
+  An owned process can be force-stopped through the notification area while
+  readiness is unconfirmed.
 - Explicitly show **limitations of remote change detection**: polling works only on supported backends; otherwise updates may remain hidden until cache expiry or a manual VFS refresh.
 
 **Desktop UX and diagnostics**

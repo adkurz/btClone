@@ -24,6 +24,7 @@ from btclone.ui.mount_controller import MountController
 
 pytestmark = pytest.mark.native
 PROFILE_ACTIONS = {"edit", "delete", "details", "clear_cache"}
+MOUNTED_ONLY_ACTIONS = {"remount", "open", "force"}
 ACTIVE_ACTIONS = {
     "create",
     "stop",
@@ -221,13 +222,15 @@ def test_mount_context_actions_follow_runtime_availability(
     owner.busy = busy
     ui.starting = starting
     hidden = {"start" if pid else "stop", "cancel_stop"}
+    if not ready:
+        hidden.update(MOUNTED_ONLY_ACTIONS)
     if not starting:
         hidden.add("cancel")
     ui.context(wx.ContextMenuEvent())
     assert [key for key, _, _ in captured] == [
         key for key in ui.captions if key not in hidden
     ]
-    assert {key for key, available, _ in captured if available} == enabled
+    assert {key for key, available, _ in captured if available} == enabled - hidden
     assert wx.Window.FindFocus() == ui.view.table
 
 
@@ -324,9 +327,8 @@ def test_empty_mount_list_offers_add_for_keyboard_invocation(menu_ui):
     ui.render(((), ()))
     ui.context(wx.ContextMenuEvent())
     assert ui.view.selected() is None
-    assert not {"start", "stop", "cancel", "cancel_stop"}.intersection(
-        key for key, _, _ in captured
-    )
+    row_actions = {"start", "stop", "cancel", "cancel_stop", *MOUNTED_ONLY_ACTIONS}
+    assert row_actions.isdisjoint(key for key, _, _ in captured)
     assert {identity for identity, enabled, _ in captured if enabled} == {"create"}
 
 
@@ -485,18 +487,19 @@ def test_unselected_focused_mount_disables_row_actions(menu_ui, busy):
     assert ui.view.selected() is None
 
 
-def test_force_uses_owned_launch_even_without_an_observed_pid(menu_ui):
+def test_force_requires_readiness_in_context_and_ownership_to_dispatch(menu_ui):
     ui, owner, profile, captured = menu_ui
     owner.busy = True
     ui.loaded = False
     ui.service.processes[profile.profile_id] = object()
     action = "force"
     ui.context(wx.ContextMenuEvent())
-    assert any(identity == action and enabled for identity, enabled, _ in captured)
+    assert action not in {key for key, _, _ in captured}
+    assert ui.availability(profile)[action]
 
     ui.service.processes.clear()
     ui.view.observations[profile.profile_id] = MountObservation(
-        profile.profile_id, MountState.DEGRADED, pid=123, issue=Issue.RC
+        profile.profile_id, MountState.MOUNTED, pid=123, ready=True
     )
     ui.context(wx.ContextMenuEvent())
     assert not dict((key, enabled) for key, enabled, _ in captured)[action]
