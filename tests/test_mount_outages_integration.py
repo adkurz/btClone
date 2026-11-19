@@ -74,11 +74,13 @@ def test_delete_during_webdav_upload_keeps_mount_healthy(configs, monkeypatch):
 
 
 @pytest.mark.integration
-def test_streaming_upload_blocks_unmount(configs, monkeypatch):
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+def test_streaming_upload_blocks_unmount(configs, monkeypatch, mode, source):
     config, remotes, root = ready(
         configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.EXPLICIT_PATH,
+        mode,
+        source,
         monkeypatch,
     )
     backend = root / "webdav"
@@ -102,14 +104,21 @@ def test_streaming_upload_blocks_unmount(configs, monkeypatch):
             path = Path(process.target + "\\") / "stream.bin"
             with path.open("wb", buffering=0) as stream:
                 stream.write(b"upload before closing")
+                writes = service.inspect(identity).writes
+                assert (writes.queued, writes.uploading, writes.active_transfers) == (
+                    0,
+                    1,
+                    1,
+                )
                 blocked = service.stop(identity, writers_closed=True)
                 assert blocked.state == MountState.BLOCKED
                 assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE
                 assert process.alive()
             deadline = time.monotonic() + 10
-            while service.inspect(identity).writes.active_transfers != 0:
+            while (writes := service.inspect(identity).writes).active_transfers != 0:
                 assert time.monotonic() < deadline
                 time.sleep(0.05)
+            assert writes.uploading == 0
             assert (backend / path.name).read_bytes() == b"upload before closing"
             assert (
                 service.stop(identity, writers_closed=True).state == MountState.STOPPED

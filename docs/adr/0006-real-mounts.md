@@ -170,7 +170,9 @@ reports that retry. Rclone's failed count remains visible, and btClone still
 revokes authority to relaunch the mount if its process exits.
 
 The live upload display combines the per-mount VFS queue, active transfers and
-successful transfer history. It keeps only aggregate completions in memory
+successful transfer history. With the VFS cache off, the upload count uses
+the active entries from `core/stats` and is unknown if a transfer's direction
+cannot be determined. The display keeps only aggregate completions in memory
 and resets them after a verified idle observation, which the UI shows as
 **None**. Downloads and failed attempts do not contribute to progress.
 The idle sample records the start and end of the accounting request. The next

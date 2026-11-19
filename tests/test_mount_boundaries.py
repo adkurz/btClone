@@ -335,6 +335,36 @@ def test_malformed_write_counters_are_unknown(stats, core, cached):
     )
 
 
+@pytest.mark.parametrize(
+    "core,uploading,active",
+    [
+        ({"errors": 0}, 0, 0),
+        ({"transferring": [{"srcFs": "remote:"}]}, 0, 1),
+        (
+            {
+                "transferring": [
+                    {"dstFs": "remote:"},
+                    {"srcFs": "remote:"},
+                    {"dstFs": "remote:"},
+                ]
+            },
+            2,
+            3,
+        ),
+        ({"transferring": [{"dstFs": "remote:"}, {}]}, None, 2),
+        ({"transferring": "invalid"}, None, None),
+        ({}, None, None),
+    ],
+)
+def test_uncached_write_status_counts_only_confirmed_uploads(core, uploading, active):
+    writes = write_status({}, core, cached=False)
+    assert (writes.queued, writes.uploading, writes.active_transfers) == (
+        0,
+        uploading,
+        active,
+    )
+
+
 def mount_service(configs):
     service = MountService(configs[0])
     item = profile(vfs=VfsSettings(cache_mode=CacheMode.WRITES))

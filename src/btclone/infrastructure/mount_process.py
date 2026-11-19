@@ -31,7 +31,11 @@ from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.mount_targets import MountVolume, ready
-from btclone.infrastructure.mount_uploads import MountUploads, active_uploads
+from btclone.infrastructure.mount_uploads import (
+    MountUploads,
+    active_upload_count,
+    active_uploads,
+)
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.process_tree import ProcessTree
 
@@ -54,7 +58,9 @@ def write_status(
     raw_disk = stats.get("diskCache")
     disk = cast(dict[str, Any], raw_disk) if isinstance(raw_disk, dict) else {}
     queued = count(disk.get("uploadsQueued")) if cached else 0
-    uploading = count(disk.get("uploadsInProgress")) if cached else 0
+    uploading = (
+        count(disk.get("uploadsInProgress")) if cached else active_upload_count(core)
+    )
     cache_errors = count(disk.get("erroredFiles")) if cached else 0
     errors = count(core.get("errors"))
     transfers = core.get("transferring", [])

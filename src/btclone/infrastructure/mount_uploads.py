@@ -39,6 +39,15 @@ def active_uploads(core: dict[str, Any]) -> bool | None:
     return None if unknown else False
 
 
+def active_upload_count(core: dict[str, Any]) -> int | None:
+    """Count current uploads when every reported transfer has a known direction."""
+    transfers = core.get("transferring", [])
+    if not core or not isinstance(transfers, list):
+        return None
+    directions = [_upload_direction(entry) for entry in transfers]
+    return None if None in directions else directions.count(True)
+
+
 def upload_retry(
     writes: WriteStatus,
     stats: dict[str, Any],

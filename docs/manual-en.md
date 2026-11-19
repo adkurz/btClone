@@ -277,6 +277,9 @@ When rclone confirms a retry, the **Status** column shows
 **Waiting to retry upload** or **Retrying upload**. Previous failures remain
 visible under **Write-back**.
 
+With the VFS cache off, **Write-back** counts direct uploads under
+**Uploading**. **Queued** stays at zero.
+
 The **Upload progress** column shows how far uploads have progressed. The
 percentage is based on the total size of queued, active, and completed uploads
 in the current batch. It can fall when new files are added. Once all uploads

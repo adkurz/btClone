@@ -286,6 +286,9 @@ Bei einer von rclone bestätigten Wiederholung zeigt die Spalte **Status**
 **Wartet auf erneuten Upload** oder **Erneuter Upload läuft**. Die bisherigen
 Fehler bleiben unter **Schreibvorgänge** sichtbar.
 
+Bei deaktiviertem VFS-Cache zählt **wird hochgeladen** unter
+**Schreibvorgänge** die direkten Uploads. **Ausstehend** bleibt bei null.
+
 Die Spalte **Uploadfortschritt** zeigt an, wie weit laufende Uploads bereits abgeschlossen wurden. Der Prozentwert richtet sich nach der Gesamtgröße der wartenden, laufenden und
 abgeschlossenen Uploads des aktuellen Durchlaufs. Er kann sinken, wenn neue Dateien
 hinzukommen. Sobald alle Uploads vollständig abgeschlossen sind, steht dort **Keine**. Neben dem

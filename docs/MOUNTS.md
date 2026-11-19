@@ -105,7 +105,9 @@ and **Refresh root directory** when polling is unavailable. This refresh is shal
 VFS caching does not provide an offline synchronization engine.
 
 The list and Details show measured state, aggregate upload counters, observation
-time and safe diagnostic codes. **Status** shows **Waiting to retry upload** or
+time and safe diagnostic codes. With the VFS cache off, the upload count comes
+from direct uploads reported by rclone. The write-back queue count is zero.
+**Status** shows **Waiting to retry upload** or
 **Retrying upload** when rclone's VFS queue confirms the retry and no other mount
 fault takes precedence. **Upload progress**, to the right of
 **Write-back**, shows a byte-weighted percentage since the last observed idle
