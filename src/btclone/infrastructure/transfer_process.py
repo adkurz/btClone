@@ -34,7 +34,7 @@ from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_arguments import arguments as arguments
 from btclone.infrastructure.transfer_diagnostics import retain_log, retain_unstructured
-from btclone.infrastructure.transfer_local import protect_mount_caches, validate_trees
+from btclone.infrastructure.transfer_local import protect_mount_caches
 
 
 def metrics(raw: dict[str, Any]) -> TransferMetrics:
@@ -77,12 +77,9 @@ class TransferProcess:
         context: LaunchContext,
         run: TransferRun,
         local_roots: tuple[str, ...] = (),
-        *,
-        protected_config_dirs: tuple[Path, ...] = (),
     ) -> None:
         self.context, self.run = context, run
         self.local_roots = local_roots
-        self.protected_config_dirs = protected_config_dirs
         self.bisync_roots: tuple[str, ...] = ()
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
@@ -105,11 +102,6 @@ class TransferProcess:
         with verified_executable(self.context, cancel) as executable:
             if cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
-            validate_trees(
-                self.local_roots,
-                cancel,
-                protected_config_dirs=self.protected_config_dirs,
-            )
             if self.local_roots:
                 protect_mount_caches(
                     Path(self.context.state_directory), self.local_roots, cancel

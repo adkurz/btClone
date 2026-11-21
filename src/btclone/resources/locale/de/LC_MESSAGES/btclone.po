@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 21:23+0100\n"
+"POT-Creation-Date: 2026-11-21 14:20+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:227 ui/controller.py:806 ui/transfer_form.py:385
+#: main.py:227 ui/controller.py:806 ui/transfer_form.py:401
 msgid "Error"
 msgstr "Fehler"
 
@@ -32,7 +32,7 @@ msgstr ""
 "wurden nicht verändert."
 
 #: main.py:232 ui/config_location.py:90 ui/controller.py:809
-#: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:388
+#: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:404
 #: ui/transfer_history.py:78
 msgid "Details"
 msgstr "Details"
@@ -185,7 +185,7 @@ msgstr ""
 " den Vergleich für den rclone-Standard leer."
 
 #: ui/bisync_options.py:168 ui/controller.py:599 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:509
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:513
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:146 ui/mounts_panel.py:181
 #: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
@@ -650,7 +650,7 @@ msgstr ""
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: ui/config_dialog.py:96 ui/config_dialog.py:192 ui/remote_controller.py:159
+#: ui/config_dialog.py:96 ui/config_dialog.py:192 ui/remote_controller.py:151
 msgid "No active configuration"
 msgstr "Keine aktive Konfiguration"
 
@@ -1109,7 +1109,7 @@ msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
 #: ui/config_work.py:264 ui/controller.py:808 ui/mount_form.py:441
-#: ui/mount_form.py:457 ui/transfer_form.py:387
+#: ui/mount_form.py:457 ui/transfer_form.py:403
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
@@ -1173,7 +1173,7 @@ msgid "Working..."
 msgstr "Vorgang läuft..."
 
 #: ui/controller.py:453 ui/controller.py:483 ui/frame.py:109
-#: ui/transfer_form.py:230 ui/transfer_form.py:414
+#: ui/transfer_form.py:236 ui/transfer_form.py:430
 msgid "Ready"
 msgstr "Bereit"
 
@@ -1448,7 +1448,7 @@ msgstr "Übersicht"
 msgid "Activity (Ctrl+L)"
 msgstr "Aktivitäten (Strg+L)"
 
-#: ui/frame.py:40 ui/remote_controller.py:294
+#: ui/frame.py:40 ui/remote_controller.py:287
 msgid "Remotes"
 msgstr "Verbindungen"
 
@@ -1721,8 +1721,9 @@ msgid ""
 "The transfer profile changed. Open Schedule, review the current profile, "
 "then enable and save the schedule again."
 msgstr ""
-"Das Übertragungsprofil wurde geändert. Öffnen Sie den Zeitplan, prüfen Sie "
-"das aktuelle Profil und aktivieren und speichern Sie den Zeitplan erneut."
+"Das Übertragungsprofil wurde geändert. Öffnen Sie den Zeitplan, prüfen "
+"Sie das aktuelle Profil und aktivieren und speichern Sie den Zeitplan "
+"erneut."
 
 #: ui/messages.py:20
 msgid ""
@@ -1755,14 +1756,13 @@ msgstr ""
 
 #: ui/messages.py:29
 msgid ""
-"The transfer directories or options are unsafe or overlap. Use separate "
-"directories, avoid links, application and configuration storage, and "
-"mount caches. Review the limits."
+"Check the transfer directories and options. Use supported paths and keep "
+"transfer directories separate from mount caches. Review the profile "
+"limits."
 msgstr ""
-"Die Übertragungsverzeichnisse oder Optionen sind unsicher oder "
-"überschneiden sich. Verwenden Sie getrennte Verzeichnisse, vermeiden Sie "
-"Verknüpfungen, Anwendungs- und Konfigurationsordner sowie Caches von "
-"Einbindungen. Prüfen Sie die Grenzwerte."
+"Prüfen Sie die Übertragungsverzeichnisse und Optionen. Verwenden Sie "
+"unterstützte Pfade und halten Sie Übertragungsverzeichnisse von den Caches "
+"der Einbindungen getrennt. Prüfen Sie die Grenzwerte des Profils."
 
 #: ui/messages.py:32
 msgid ""
@@ -2736,11 +2736,11 @@ msgstr "Automatische &Wiederherstellung aktivieren..."
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/mount_controller.py:339
+#: ui/mount_controller.py:343
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:341
+#: ui/mount_controller.py:345
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2748,21 +2748,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:384
+#: ui/mount_controller.py:388
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:386
+#: ui/mount_controller.py:390
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:418
+#: ui/mount_controller.py:422
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:420
+#: ui/mount_controller.py:424
 msgid ""
 "Enable automatic recovery for this profile? BtClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
@@ -2772,19 +2772,19 @@ msgstr ""
 " einen beendeten Mount bis zu fünfmal neu starten. Rclone verwendet jedes"
 " Mal die ausgewählte Konfiguration und den vorhandenen Cache."
 
-#: ui/mount_controller.py:452 ui/mounts_panel.py:162
+#: ui/mount_controller.py:456 ui/mounts_panel.py:162
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:454 ui/mounts_panel.py:164
+#: ui/mount_controller.py:458 ui/mounts_panel.py:164
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:464
+#: ui/mount_controller.py:468
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2792,7 +2792,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:507
+#: ui/mount_controller.py:511
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2801,11 +2801,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:545
+#: ui/mount_controller.py:549
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:547
+#: ui/mount_controller.py:551
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2820,7 +2820,7 @@ msgstr ""
 "fehlgeschlagenen oder unbekannten Schreibvorgängen behält btClone den "
 "Cache für das nächste Einhängen mit rclone. Jetzt aushängen?"
 
-#: ui/mount_controller.py:589
+#: ui/mount_controller.py:593
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
@@ -2828,11 +2828,11 @@ msgstr ""
 "Laufende Uploads werden geprüft. Wählen Sie vor der Stoppanforderung im "
 "Kontextmenü der Einbindungsliste Aushängen abbrechen."
 
-#: ui/mount_controller.py:607
+#: ui/mount_controller.py:611
 msgid "Unmount cancelled. Review the current mount states."
 msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
 
-#: ui/mount_controller.py:647
+#: ui/mount_controller.py:651
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2842,29 +2842,29 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:651
+#: ui/mount_controller.py:655
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:659
+#: ui/mount_controller.py:663
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:676
+#: ui/mount_controller.py:680
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 "Der von btClone gestartete Mount-Prozess konnte nicht beendet werden. "
 "Wählen Sie erneut „Stoppen erzwingen“."
 
-#: ui/mount_controller.py:736
+#: ui/mount_controller.py:740
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:741
+#: ui/mount_controller.py:745
 msgid "Mount help"
 msgstr "Hilfe zu Einbindungen"
 
-#: ui/mount_controller.py:756
+#: ui/mount_controller.py:760
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2872,11 +2872,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:762
+#: ui/mount_controller.py:766
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:764
+#: ui/mount_controller.py:768
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2891,7 +2891,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:785
+#: ui/mount_controller.py:789
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2941,7 +2941,7 @@ msgstr ""
 msgid "Mount profile"
 msgstr "Einbindungsprofil"
 
-#: ui/mount_form.py:67 ui/transfer_form.py:72
+#: ui/mount_form.py:67 ui/transfer_form.py:74
 msgid "Profile &name"
 msgstr "Profil&name"
 
@@ -3085,7 +3085,7 @@ msgstr ""
 "kann ausstehende Uploads aus dem Cache fortsetzen. Verwenden Sie für den "
 "Start bei der Windows-Anmeldung die Anmeldeoption."
 
-#: ui/mount_form.py:231 ui/transfer_form.py:148
+#: ui/mount_form.py:231 ui/transfer_form.py:154
 msgid "Show advanc&ed settings"
 msgstr "Erweiterte Einstell&ungen anzeigen"
 
@@ -4220,11 +4220,11 @@ msgstr "&Umbenennen...\tF2"
 msgid "Re&load remotes"
 msgstr "Verbindungen &neu laden"
 
-#: ui/remote_controller.py:162
+#: ui/remote_controller.py:154
 msgid "Configuration changed. Open Configuration."
 msgstr "Konfiguration geändert. Öffnen Sie die Konfiguration."
 
-#: ui/remote_controller.py:170
+#: ui/remote_controller.py:162
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -4235,7 +4235,7 @@ msgstr ""
 "Konfiguration: %(path)s\n"
 "Konfigurationsschutz: %(protection)s"
 
-#: ui/remote_controller.py:178
+#: ui/remote_controller.py:170
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
@@ -4244,7 +4244,7 @@ msgstr ""
 "Verbindungstests bleiben verfügbar; Konfigurationsänderungen sind "
 "deaktiviert."
 
-#: ui/remote_controller.py:224
+#: ui/remote_controller.py:216
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
@@ -4253,15 +4253,15 @@ msgstr ""
 "Wurzelverzeichnis der Verbindung). Geben Sie für ein lokales Backend ein "
 "vorhandenes absolutes Verzeichnis an."
 
-#: ui/remote_controller.py:226
+#: ui/remote_controller.py:218
 msgid "Read-only remote test"
 msgstr "Nur lesender Verbindungstest"
 
-#: ui/remote_controller.py:246
+#: ui/remote_controller.py:238
 msgid "Remote test result"
 msgstr "Ergebnis des Verbindungstests"
 
-#: ui/remote_controller.py:247
+#: ui/remote_controller.py:239
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
@@ -4270,11 +4270,11 @@ msgstr ""
 "Verbindung: %(name)s\n"
 "Ergebnis: %(result)s"
 
-#: ui/remote_controller.py:254
+#: ui/remote_controller.py:246
 msgid "Review SSH host key..."
 msgstr "SSH-Hostschlüssel prüfen..."
 
-#: ui/remote_controller.py:296
+#: ui/remote_controller.py:289
 msgid ""
 "Ctrl+N: create remote\n"
 "Ctrl+E: edit selected remote\n"
@@ -5236,11 +5236,11 @@ msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:364
+#: ui/transfer_controller.py:368
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:366
+#: ui/transfer_controller.py:370
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5248,7 +5248,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:504
+#: ui/transfer_controller.py:508
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5256,11 +5256,11 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:530 ui/transfers_panel.py:143
+#: ui/transfer_controller.py:534 ui/transfers_panel.py:143
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
 
-#: ui/transfer_controller.py:568
+#: ui/transfer_controller.py:572
 msgid ""
 "A transfer is active. Choose Cancel transfer in the Transfer profiles "
 "list context menu and wait for the result before exiting."
@@ -5297,55 +5297,55 @@ msgstr ""
 "Verbindung. Übergeordnete Pfade und eingebettete Verbindungsnamen sind "
 "nicht erlaubt."
 
-#: ui/transfer_form.py:37
+#: ui/transfer_form.py:38
 msgid "Transfer profile"
 msgstr "Übertragungsprofil"
 
-#: ui/transfer_form.py:73
+#: ui/transfer_form.py:75
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:77 ui/transfer_text.py:71
+#: ui/transfer_form.py:79 ui/transfer_text.py:71
 msgid "Copy"
 msgstr "Kopieren"
 
-#: ui/transfer_form.py:78
+#: ui/transfer_form.py:80
 msgid "Move (remove source files)"
 msgstr "Verschieben (Quelldateien entfernen)"
 
-#: ui/transfer_form.py:79
+#: ui/transfer_form.py:81
 msgid "One-way sync (delete destination-only files)"
 msgstr "Einseitig synchronisieren (nur am Ziel vorhandene Dateien löschen)"
 
-#: ui/transfer_form.py:80
+#: ui/transfer_form.py:82
 msgid "Bisync (bidirectional synchronization)"
 msgstr "Bisync (bidirektionale Synchronisierung)"
 
-#: ui/transfer_form.py:111
+#: ui/transfer_form.py:117
 msgid "&Source location"
 msgstr "&Quellort"
 
-#: ui/transfer_form.py:112
+#: ui/transfer_form.py:118
 msgid "Source &directory"
 msgstr "Quell&verzeichnis"
 
-#: ui/transfer_form.py:113
+#: ui/transfer_form.py:119
 msgid "Choose source folder..."
 msgstr "Quellordner wählen..."
 
-#: ui/transfer_form.py:120
+#: ui/transfer_form.py:126
 msgid "Destination &location"
 msgstr "Zie&lort"
 
-#: ui/transfer_form.py:121
+#: ui/transfer_form.py:127
 msgid "Destination d&irectory"
 msgstr "Zielverzeichn&is"
 
-#: ui/transfer_form.py:122
+#: ui/transfer_form.py:128
 msgid "Choose destination folder..."
 msgstr "Zielordner wählen..."
 
-#: ui/transfer_form.py:128
+#: ui/transfer_form.py:134
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
 "the selected remote: /test means test, and / means its root. Manual "
@@ -5356,7 +5356,7 @@ msgstr ""
 "Stammverzeichnis. Ein manueller Start erfordert eine Vorschau und eine "
 "Bestätigung."
 
-#: ui/transfer_form.py:136
+#: ui/transfer_form.py:142
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
@@ -5364,7 +5364,7 @@ msgstr ""
 "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 "
 "verhindert Löschungen)"
 
-#: ui/transfer_form.py:143
+#: ui/transfer_form.py:149
 msgid ""
 "Bisync changes both directories. Source is Path1 and destination is "
 "Path2. Use Initialize / resync separately for the first run or recovery. "
@@ -5375,43 +5375,43 @@ msgstr ""
 "separat „Bisync initialisieren / Resync“. Zeitpläne initialisieren Bisync"
 " nie automatisch."
 
-#: ui/transfer_form.py:161
+#: ui/transfer_form.py:167
 msgid "Path1 backup location (Bisync)"
 msgstr "Sicherungsort für Pfad1 (Bisync)"
 
-#: ui/transfer_form.py:162
+#: ui/transfer_form.py:168
 msgid "Path1 backup directory (empty disables version backups)"
 msgstr "Sicherungsverzeichnis für Pfad1 (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:163
+#: ui/transfer_form.py:169
 msgid "Choose Path1 backup folder..."
 msgstr "Sicherungsordner für Pfad1 auswählen..."
 
-#: ui/transfer_form.py:169
+#: ui/transfer_form.py:175
 msgid "Include patterns (one per line; empty includes all)"
 msgstr "Einschlussmuster (eines pro Zeile; leer schließt alles ein)"
 
-#: ui/transfer_form.py:174
+#: ui/transfer_form.py:180
 msgid "Exclude patterns (one per line, exclusions take precedence)"
 msgstr "Ausschlussmuster (eines pro Zeile, Ausschlüsse haben Vorrang)"
 
-#: ui/transfer_form.py:179
+#: ui/transfer_form.py:185
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr "Bandbreitenlimit (Bytes/Sekunde; 0 ist unbegrenzt)"
 
-#: ui/transfer_form.py:184
+#: ui/transfer_form.py:190
 msgid "Concurrent file transfers (positive integer)"
 msgstr "Gleichzeitige Dateiübertragungen (positive ganze Zahl)"
 
-#: ui/transfer_form.py:189
+#: ui/transfer_form.py:195
 msgid "Concurrent checks (positive integer)"
 msgstr "Gleichzeitige Prüfungen (positive ganze Zahl)"
 
-#: ui/transfer_form.py:209
+#: ui/transfer_form.py:215
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr "Mit &Prüfsummen vergleichen, sofern unterstützt (sonst nur Größe)"
 
-#: ui/transfer_form.py:216
+#: ui/transfer_form.py:222
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
@@ -5419,55 +5419,55 @@ msgstr ""
 "Neue Profile beginnen mit den aus der ausgewählten rclone-Installation "
 "gelesenen Standardwerten. Gespeicherte Profile behalten ihre Werte."
 
-#: ui/transfer_form.py:225
+#: ui/transfer_form.py:231
 msgid "Save status"
 msgstr "Speicherstatus"
 
-#: ui/transfer_form.py:266
+#: ui/transfer_form.py:272
 msgid "Path2 &backup location (Bisync)"
 msgstr "Speicherort für die &Sicherung von Pfad2 (Bisync)"
 
-#: ui/transfer_form.py:268
+#: ui/transfer_form.py:274
 msgid "Destination &backup location"
 msgstr "Speicherort für die Ziel&sicherung"
 
-#: ui/transfer_form.py:271
+#: ui/transfer_form.py:277
 msgid "Path2 backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis für Pfad2 (leer: keine Versionssicherung)"
 
-#: ui/transfer_form.py:273
+#: ui/transfer_form.py:279
 msgid "Backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:277
+#: ui/transfer_form.py:283
 msgid "Choose Path2 backup folder..."
 msgstr "Sicherungsordner für Pfad2 wählen..."
 
-#: ui/transfer_form.py:279
+#: ui/transfer_form.py:285
 msgid "Choose backup folder..."
 msgstr "Sicherungsordner wählen..."
 
-#: ui/transfer_form.py:282
+#: ui/transfer_form.py:288
 msgid "Use separate directories for Path1 and Path2 version backups."
 msgstr ""
 "Verwenden Sie getrennte Verzeichnisse für die Versionssicherungen von "
 "Pfad1 und Pfad2."
 
-#: ui/transfer_form.py:284
+#: ui/transfer_form.py:290
 msgid "Use a separate backup directory on the destination filesystem."
 msgstr "Verwenden Sie ein separates Sicherungsverzeichnis auf dem Zieldateisystem."
 
-#: ui/transfer_form.py:306
+#: ui/transfer_form.py:312
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 "Geben Sie eine ganze Zahl innerhalb des in der Beschriftung angegebenen "
 "Bereichs ein."
 
-#: ui/transfer_form.py:324
+#: ui/transfer_form.py:330
 msgid "The backup must use the same location as the destination."
 msgstr "Die Sicherung muss denselben Ort wie das Ziel verwenden."
 
-#: ui/transfer_form.py:344
+#: ui/transfer_form.py:350
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
@@ -5475,7 +5475,7 @@ msgstr ""
 "Prüfen Sie die Bisync-Optionen. Der Löschanteil muss zwischen 0 und 100 "
 "liegen oder für den rclone-Standard leer bleiben."
 
-#: ui/transfer_form.py:380
+#: ui/transfer_form.py:396
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
@@ -5483,7 +5483,7 @@ msgstr ""
 "Prüfen Sie den Profilnamen, die Verzeichnisse, Filter und numerischen "
 "Grenzwerte. Quelle und Ziel müssen sich unterscheiden."
 
-#: ui/transfer_form.py:411
+#: ui/transfer_form.py:427
 msgid ""
 "Saving transfer profile. Please wait; this dialog will close after the "
 "profile is saved."
@@ -6307,3 +6307,17 @@ msgstr ""
 
 #~ msgid "Use default"
 #~ msgstr "Vorgabe verwenden"
+
+#~ msgid ""
+#~ "The transfer directories or options are"
+#~ " unsafe or overlap. Use separate "
+#~ "directories, avoid links, application and "
+#~ "configuration storage, and mount caches. "
+#~ "Review the limits."
+#~ msgstr ""
+#~ "Die Übertragungsverzeichnisse oder Optionen "
+#~ "sind unsicher oder überschneiden sich. "
+#~ "Verwenden Sie getrennte Verzeichnisse, "
+#~ "vermeiden Sie Verknüpfungen, Anwendungs- und"
+#~ " Konfigurationsordner sowie Caches von "
+#~ "Einbindungen. Prüfen Sie die Grenzwerte."

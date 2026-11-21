@@ -6,19 +6,20 @@ Run now sends the selected profile to rclone using current definitions.
 Review and start still offers a dry-run. A Start from that review resolves
 the current file and can run alongside owned mounts. Supersedes earlier
 mandatory preview, config revision comparison and parallel-mount consent
-rules below. Local checks continue protecting btClone's configuration and storage.
+rules below. Local checks continue protecting mount caches.
 
 Resolve local paths through Alias, Crypt, Chunker, Hasher, Combine and Union before
 saving or launching a transfer, including inline local backends and named
-remotes with connection options. Apply the same protected-path and Windows tree
-checks to both transfer sides and their backups. Resolve relative local paths
-from the selected config's working directory. Rclone receives the original
+remotes with connection options. Apply cache overlap checks to both transfer sides
+and their backups. Resolve relative local paths from the selected config's working
+directory. Rclone receives the original
 endpoint arguments and writes the selected config in place. Hasher appends the
 selected subdirectory to its upstream using rclone's `JoinRootPath`. Hasher and
 aggregate path checks leave legacy Bisync directory keys unchanged.
 
-Use the recorded mount-cache inventory to protect custom cache directories during
-profile validation and before each transfer or preview launch. Include older
+Protect the default mount-cache directory and use the recorded inventory to
+protect custom caches during profile validation and before each transfer or
+preview launch. Include older
 profile and retained-run records and previous cache locations recorded at launch.
 Apply containment checks in both directions and compare resolved local paths.
 Keep unplugged cache paths in the inventory without requiring their drives for
@@ -163,7 +164,7 @@ extended (`\\?\`), device (`\\.\`) and UNC paths are refused before filesystem
 inspection, including alternate separator spellings. Do not remove a namespace
 prefix to make a path acceptable: it can change Windows path semantics, and a
 prefixed spelling had bypassed lexical containment against protected ordinary
-configuration/state paths. Drive roots, parent traversal, ADS and special
+mount cache paths. Drive roots, parent traversal, ADS and special
 components remain unavailable through wrappers too.
 
 `transfer_local.local_root` reuses the existing local-drive/component validators
@@ -172,12 +173,8 @@ issue. Preflight checks configured local targets before joining wrapper paths,
 as an absolute wrapper suffix can discard a namespace during a pathlib join.
 A configured drive root may supply a subdirectory; the effective transfer root
 must remain below the drive root. Check both the joined input and resolved root,
-then apply the existing protected-path and overlap checks. The bounded descendant scan repeats
-the policy under the executable lease before the final config observation and
-Popen. This namespace check neither rewrites configuration values nor accesses
-credentials; it adds no scan/launch race guarantee. Ordinary disjoint aliases and both
-configuration protection modes retain real transfers. The existing selectable
-English/German error needs no new catalog messages.
+then compare them with the mount cache paths. Keep the configured rclone
+arguments for the actual launch.
 
 ## Searchable preview catalog — 2026-10-24
 
@@ -370,78 +367,12 @@ Existing mount processes, caches and pending writes are preserved. New mounts
 and automatic mount recovery still refuse an active transfer.
 Source/protection/definition mutations observe the composed workload guard;
 referenced remote removal remains blocked by saved transfer profiles. Wrapper
-lineage checks reserve the entire backing root when filenames can be transformed.
-Local links, overlapping endpoints/backups, volume roots, device/ADS/UNC paths and
-application/configuration storage are refused. Avoid simultaneous changes to the
-same files through mounts; independent external writers must be stopped;
-application locks do not coordinate arbitrary independent rclone processes.
-
-R2 correction (2026-10-23): the protected local locations include both the
-approved configuration path and `binding.observation.target`, the physical file
-already verified by the configuration service. Transfer endpoints resolve to
-physical directories; comparing them only with an approved link path had allowed
-copying the active configuration through its actual parent. The same exclusion
-applies to source, destination and backup roots through direct paths or wrappers,
-at Save, preview/review and final execution. Ancestors of the physical file are
-refused while disjoint sibling directories remain usable. Do not rediscover or
-silently accept a changed link target: the existing final configuration observation
-still rejects identity/target changes. Linked configurations stay in place, with
-their source UUID, protection, credentials, bytes and permissions preserved.
-
-R1 correction (2026-10-23): local containment validation also inspects all existing
-descendants of resolved source, destination and backup roots. A root/ancestor-only
-check had allowed a destination child junction to redirect ordinary writes and a
-local backend with `copy_links=true` to copy protected state. Reject every observed
-reparse point without following it, including dangling links and subtrees excluded
-by transfer filters. Contacted local backends must leave both `copy_links` and
-`links` disabled; true or unrecognized Boolean values are refused, including
-through alias/Crypt/chunker chains. Other backend settings remain unchanged.
-
-Local tree inspection also checks hardlinks to the application's managed
-configuration, backup and work directories. For files with multiple links, the
-Windows link names are matched against those directories on the same volume.
-This covers a link with a different name outside protected storage at preflight
-and at the final process check. Ordinary hardlinks remain usable.
-
-One scan shares a 250,000-entry budget, at most 4,096 pending directories, 256
-directory levels and a 30-second deadline across all local roots. Check cancellation
-and time between native metadata operations; an individual OS call is not made
-interruptible by this deadline. Unreadable/changed/excessive trees fail closed with
-the existing localized input error. Missing destination/backup roots remain valid.
-No file data, new files, ACL changes, background watcher or persisted scan result
-is needed. New profiles, edits to transfer settings, previews, review validation
-and execution use these checks. A name-only edit verifies the active configuration
-and selected remotes without inspecting the transfer directories. The process
-adapter additionally rechecks memory-only resolved roots under the held
-executable, before the final configuration observation and Popen. The scan is an observation,
-not a filesystem namespace lock or a promise against links planted by independent
-writers while rclone runs. Such writers must remain stopped; no automatic retry
-or ongoing kill-and-repair policy is added.
-
-Transfer collision checks compare effective storage paths, including the configured
-WebDAV URL directory, rather than treating a hash of all backend options as a
-resource identity. Host spelling, URL-escaped path components and directory
-segments are normalized; credentials, vendor defaults, schemes and ports on the
-same host cannot establish disjointness. Alias chains still resolve to their
-backing root, and Crypt/chunker or unproven WebDAV filename encodings reserve
-the relevant whole root. The same check applies to backups, profile saving,
-existing-profile previews and final execution revalidation.
-
-For other backend types, identical terminal settings allow comparison within
-that configured filesystem. Differing definitions of the same backend have
-unproven root/account semantics and are rejected conservatively; use disjoint
-directories under one base remote instead. WebDAV URLs with ambiguous escapes,
-queries/fragments or unsupported spelling are rejected, and Unix-socket routing
-cannot establish separate namespaces. This is read-only worker validation: it
-does not rewrite saved profiles, configurations, credentials or history. Distinct
-hostnames and backend types remain conventional namespace boundaries; server-side
-aliases, redirects, symlinks and shared exports across those boundaries cannot be
-proven disjoint from configuration alone. Stop independent writers and choose
-known separate storage; no universal remote alias detection is claimed.
-
-The WebDAV path rules were checked against rclone 1.75.2
-[`NewFs`/`filePath`](https://github.com/rclone/rclone/blob/v1.75.2/backend/webdav/webdav.go)
-and real loopback WebDAV operations.
+lineage checks can reserve the entire backing root for cache overlap when rclone
+filename encoding can reinterpret a selected directory. Rclone handles link
+semantics, transfer directory contents and source, destination and backup
+collisions. The selected rclone configuration can be included in a transfer
+according to the selected source and filters. Configuration binding checks
+still identify the live file passed to rclone.
 
 The independent nonsecret SQLite database has a validated application ID and
 schema version and at most 128 profiles. History reads at most 200 rows per

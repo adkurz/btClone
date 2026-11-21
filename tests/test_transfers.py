@@ -18,6 +18,7 @@ from btclone.application import transfer_safety
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
@@ -510,9 +511,7 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
         service.profile("missing")
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute("missing", confirmed=True)
-    prepared = SimpleNamespace(
-        context=SimpleNamespace(), local_roots=(), protected_config_dirs=()
-    )
+    prepared = SimpleNamespace(context=SimpleNamespace(), local_roots=())
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
     p = profile()
     service.save(p)
@@ -570,56 +569,18 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
     assert not service.profiles()
 
 
-def test_local_path_protection_and_native_failures(workspace, monkeypatch):
+def test_local_path_validation_and_native_failure(workspace, monkeypatch):
     prepare_directory(workspace)
-    assert transfer_safety.overlap("C:/one", "c:\\ONE\\two")
-    assert not transfer_safety.overlap("C:/one", "C:/ones")
-    assert transfer_safety.overlap("", "subdir")
-    assert transfer_safety.overlap("a/../subdir", "subdir/child")
-    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-        transfer_safety.local_path(str(workspace), (str(workspace / "state"),))
+    assert overlap("C:/one", "c:\\ONE\\two")
+    assert not overlap("C:/one", "C:/ones")
+    assert overlap("", "subdir")
+    assert overlap("a/../subdir", "subdir/child")
     leaf = workspace / "file"
     write_private(leaf, b"fixture")
-    with pytest.raises(OperationError):
-        transfer_safety.local_path(str(leaf), ())
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        transfer_safety.local_path(str(leaf))
     monkeypatch.setattr(
-        Path,
-        "lstat",
-        lambda *a, **k: SimpleNamespace(st_file_attributes=0x400, st_mode=0x4000),
+        Path, "resolve", MagicMock(side_effect=PermissionError("private"))
     )
-    with pytest.raises(OperationError):
-        transfer_safety.local_path(str(workspace), ())
-    monkeypatch.setattr(
-        Path, "lstat", MagicMock(side_effect=PermissionError("private"))
-    )
-    with pytest.raises(OperationError):
-        transfer_safety.local_path(str(workspace), ())
-
-
-def test_real_junction_and_dangling_parent_are_rejected_before_following(
-    workspace, monkeypatch
-):
-    from transfer_link_helpers import junction
-
-    prepare_directory(workspace)
-    target, link = workspace / "target", workspace / "junction"
-    target.mkdir()
-    original_stat = Path.stat
-
-    def no_follow(path, *args, **kwargs):
-        if path == link or link in path.parents:
-            raise AssertionError("Transfer validation must not follow this junction")
-        return original_stat(path, *args, **kwargs)
-
-    with junction(link, target):
-        assert link.is_junction()
-        assert link.lstat().st_file_attributes & 0x400
-        monkeypatch.setattr(Path, "stat", no_follow)
-        for path in (link, link / "future"):
-            with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-                transfer_safety.local_path(str(path), ())
-        target.rmdir()
-        assert not target.exists()
-        assert link.is_junction()
-        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
-            transfer_safety.local_path(str(link / "future"), ())
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        transfer_safety.local_path(str(workspace))

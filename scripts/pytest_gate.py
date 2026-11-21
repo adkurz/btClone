@@ -41,11 +41,10 @@ PARALLEL_TESTS = {
         "test_real_config_updates_before_confirmed_start",
     ),
     "tests/test_transfer_config_target.py": (
-        "test_linked_configuration_target_blocks_save_preview_and_execution",
+        "test_copy_includes_linked_configuration_and_follows_live_binding",
     ),
     "tests/test_transfer_links_integration.py": (
-        "test_junctions_block_save_existing_preview_and_late_execution",
-        "test_local_backend_link_options_and_final_launch_check",
+        "test_copy_uses_rclone_junction_handling",
     ),
     "tests/test_transfer_namespace_integration.py": (
         "test_wrapped_namespace_blocks_save_existing_preview_and_changed_review",

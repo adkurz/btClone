@@ -18,17 +18,17 @@ again without changing the directory text. Profiles remain bound to their
 configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
 
-Local source, destination and backup trees must contain no junctions or other
-reparse points, including dangling links and links inside excluded subdirectories.
+Rclone handles junctions, symbolic links and hardlinks. Its local backend
+skips source junctions and symbolic links by default. Configured link options
+can change that behavior. A transfer can copy the active rclone configuration if
+it falls within the selected source and filters. See
+[rclone's local filesystem documentation](https://rclone.org/local/#symlinks--junction-points).
+
 Local transfer directories must be separate from mount caches, including current
 and previously recorded custom cache directories. A directory inside a cache or
 containing one is refused, even when the mount is stopped. Other directories
 beside the cache remain usable.
-btClone also blocks hardlinks to its own configuration files, backups and work
-files. Hardlinks between ordinary transfer files are supported.
-Local backends reached through a named remote or wrapper must have `copy_links`
-and `links` disabled. Correct the directory or settings before launching the job.
-The same checks apply through Alias, Crypt, Chunker, Hasher, Combine and Union,
+Cache checks apply through Alias, Crypt, Chunker, Hasher, Combine and Union,
 including inline `:local:` paths and connection-string options. Hasher checks
 the effective upstream directory, including the selected subdirectory. Combine
 checks the selected branch, or all branches when the transfer uses its root. When
@@ -37,12 +37,7 @@ the entire affected branch. Union checks the effective directory in every
 upstream, including read-only, no-create and writeback entries. Use an
 unambiguous local directory in the upstream definition if filename encoding
 can reinterpret its root.
-Inspection is read-only and limited to 250,000 entries, 4,096 pending directories,
-256 directory levels and a 30-second budget checked between metadata operations.
-If a tree cannot be checked within those bounds, choose smaller directory trees
-or correct access permissions. Source/destination/backup roots are checked again
-before launching rclone. Stop independent writers throughout the operation: these
-checks do not lock out another program that creates links during a running job.
+btClone rechecks cache overlap immediately before launching rclone.
 
 Move previews include source removals for files already identical at the
 destination. The source files are removed during the actual Move. A failed or
@@ -254,8 +249,7 @@ the combined comparison report and a single attempt. Actual status comes from
 rclone's exit code and measured JSON stats. Available status, history and
 context actions are labelled native controls.
 
-Application and configuration storage retain local path, link and filesystem
-safeguards. Rclone resolves remote backends and decides whether source,
+Rclone resolves remote backends and decides whether source,
 destination and backup paths overlap. Missing encrypted credentials require
 recovery in Configuration. See [Scheduling](SCHEDULING.md) for automated runs.
 

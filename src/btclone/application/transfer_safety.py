@@ -17,14 +17,8 @@ from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import SINGLE_TARGET
 from btclone.domain.remotes import Remote, remote_name
-from btclone.domain.transfer_paths import overlap
 from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
-from btclone.infrastructure.transfer_local import (
-    local_root,
-    protect_mount_caches,
-    require_local_options,
-    validate_trees,
-)
+from btclone.infrastructure.transfer_local import local_root, protect_mount_caches
 
 _WRAPPER_BACKENDS = SINGLE_TARGET | AGGREGATE_BACKENDS | {"hasher"}
 _REMOTE_START = re.compile(r"^(:?[^,:/\\]+)([:,])")
@@ -77,25 +71,14 @@ class PreparedTransfer:
     local_roots: tuple[str, ...] = ()
     source_backup: str = ""
     bisync_roots: tuple[str, ...] = field(default=(), repr=False)
-    protected_config_dirs: tuple[Path, ...] = ()
 
 
-def local_path(value: str, protected: tuple[str, ...]) -> str:
+def local_path(value: str) -> str:
     path = local_root(value)
     try:
-        for parent in (*reversed(path.parents), path):
-            try:
-                attributes = parent.lstat().st_file_attributes
-            except FileNotFoundError:
-                continue
-            if attributes & 0x400:
-                raise OperationError(Issue.TRANSFER_INPUT)
-        resolved = str(local_root(str(path.resolve())))
-        if any(overlap(resolved, item) for item in protected):
-            raise OperationError(Issue.TRANSFER_INPUT)
         if path.exists() and not path.is_dir():
             raise OperationError(Issue.TRANSFER_INPUT)
-        return resolved
+        return str(local_root(str(path.resolve())))
     except OSError as exc:
         raise OperationError(Issue.TRANSFER_INPUT) from exc
 
@@ -144,14 +127,13 @@ class _EndpointResolver:
     binding: ConfigBinding
     definitions: dict[str, dict[str, str]]
     rows: tuple[Remote, ...]
-    protected: tuple[str, ...]
     cancel: threading.Event
     local_roots: list[str] = field(default_factory=list[str])
     data_roots: list[str] = field(default_factory=list[str])
 
     def local(self, value: str, *, legacy_scope: bool = True) -> None:
-        path = local_path(value, self.protected)
-        self.local_roots.append(path)
+        path = local_path(value)
+        self.local_roots.extend((str(Path(value)), path))
         if legacy_scope:
             self.data_roots.append(path)
 
@@ -230,7 +212,6 @@ class _EndpointResolver:
         self, name: str, fields: dict[str, str], suffix: str, legacy_scope: bool
     ) -> None:
         if fields.get("type") == "local":
-            require_local_options(fields)
             if not legacy_scope:
                 require_unambiguous_local_root(suffix, fields.get("encoding", ""))
             local = Path(suffix)
@@ -279,16 +260,8 @@ def prepare(
     binding, definitions, rows = remotes.snapshot()
     if profile.config_id != binding.config_id:
         raise OperationError(Issue.REMOTE_STALE)
-    protected = (
-        binding.path,
-        # External bindings retain their approved link path. Local endpoints
-        # resolve physically, so protect the verified target independently too.
-        binding.observation.target,
-        str(remotes.repository.directory),
-        str(remotes.service.private_directory),
-    )
     cancel = cancel if cancel is not None else remotes.service.cancel
-    resolver = _EndpointResolver(remotes, binding, definitions, rows, protected, cancel)
+    resolver = _EndpointResolver(remotes, binding, definitions, rows, cancel)
 
     source, destination = (
         resolver.endpoint(profile.source),
@@ -303,22 +276,8 @@ def prepare(
     source_backup = (
         resolver.endpoint(profile.source_backup) if profile.source_backup else None
     )
-    state = remotes.repository.directory
-    protected_config_dirs = (
-        remotes.service.private_directory,
-        state / "config-backups",
-        state / "config-transactions",
-        state / "config-runtime",
-        state / "config-work",
-        state / "remote-tests",
-    )
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
-    protect_mount_caches(state, local_roots, cancel)
-    validate_trees(
-        local_roots,
-        cancel,
-        protected_config_dirs=protected_config_dirs,
-    )
+    protect_mount_caches(remotes.repository.directory, local_roots, cancel)
     return PreparedTransfer(
         remotes.service.context(binding),
         source,
@@ -327,5 +286,4 @@ def prepare(
         local_roots,
         source_backup or "",
         bisync_roots,
-        protected_config_dirs,
     )

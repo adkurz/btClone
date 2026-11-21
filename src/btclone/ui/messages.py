@@ -26,7 +26,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The selected rclone did not provide supported transfer defaults. Recheck its installation and compatibility. No replacement defaults were assumed."
         ),
         Issue.TRANSFER_INPUT: _(
-            "The transfer directories or options are unsafe or overlap. Use separate directories, avoid links, application and configuration storage, and mount caches. Review the limits."
+            "Check the transfer directories and options. Use supported paths and keep transfer directories separate from mount caches. Review the profile limits."
         ),
         Issue.TRANSFER_BUSY: _(
             "Another transfer is active. Wait for it to finish before starting a transfer or a new mount."

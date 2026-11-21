@@ -10,7 +10,6 @@ from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
-from transfer_link_helpers import junction
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
@@ -144,7 +143,9 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
 
     def create(dialog):
         dialog.fields["name"].ChangeValue("retained transfer")
-        dialog.fields["source"].ChangeValue(str(state.config.repository.directory))
+        dialog.fields["source"].ChangeValue(
+            str(state.config.repository.directory / "mount-cache")
+        )
         dialog.fields["destination"].ChangeValue(str(state.root / "output"))
         dialog.fields["backup"].ChangeValue(str(state.root / "versions"))
         dialog.fields["includes"].ChangeValue("*.txt\nfolder/**")
@@ -178,15 +179,13 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         yield lambda: not dialog.pending and len(errors) == 2
         retained(dialog, expected, Issue.TRANSFER_INPUT)
         assert not (yield from read_profiles())
+        dialog.fields["source"].ChangeValue(str(state.backend / "ambiguous."))
+        expected = dialog.collect()
+        click(dialog, wx.ID_OK)
+        yield lambda: not dialog.pending and len(errors) == 3
+        retained(dialog, expected, Issue.TRANSFER_INPUT)
+        assert not (yield from read_profiles())
         dialog.fields["source"].ChangeValue(str(state.backend))
-        with junction(
-            state.backend / "unsafe-transfer-link", state.config.repository.directory
-        ):
-            expected = dialog.collect()
-            click(dialog, wx.ID_OK)
-            yield lambda: not dialog.pending and len(errors) == 3
-            retained(dialog, expected, Issue.TRANSFER_INPUT)
-            assert not (yield from read_profiles())
         click(dialog, wx.ID_OK)
 
     try:
@@ -226,7 +225,9 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         def cancel(dialog):
             assert dialog.collect() == corrected
             dialog.fields["name"].ChangeValue("cancelled draft")
-            dialog.fields["source"].ChangeValue(str(state.config.repository.directory))
+            dialog.fields["source"].ChangeValue(
+                str(state.config.repository.directory / "mount-cache")
+            )
             expected = dialog.collect()
             click(dialog, wx.ID_OK)
             yield lambda: not dialog.pending and len(errors) == 5

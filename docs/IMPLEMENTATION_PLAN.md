@@ -291,7 +291,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
-- A name-only edit keeps the saved endpoints and options, verifies the active configuration and selected remotes, and skips filesystem preflight. New or changed transfer settings and every launch still receive full preflight.
+- A name-only edit keeps the saved endpoints and options and verifies the active configuration and selected remotes. New profiles, changed transfer settings and launches check local paths against mount caches. Rclone handles transfer links and directory contents.
 - Exclude patterns take precedence over include patterns in previews and actual runs, including scheduled jobs.
 - Show the operation, source and destination first. Keep filters, performance, checksum and version backup settings in a collapsible advanced section. Show the file-count deletion limit only for one-way Sync. For Bisync, identify both backup sides and keep the initialization guidance visible while its detailed settings are collapsed. Operation switches retain in-dialog drafts and validate only the inputs applicable to the selected operation.
 - Clear cache visibility: cache usage, current upload queue, failed writes, pending transfers, safe refresh/forget, and diagnostic actions via supported RC/VFS methods.
@@ -998,8 +998,8 @@ shutdown, tray and pending-write safety.
   review/start authority.
 - Mounts and transfers can run concurrently. Each owned child retains its own
   lifecycle and status. BtClone protects its configuration and state storage.
-  Local transfer directories must not overlap current or previously recorded
-  custom mount-cache directories, including when the mount is stopped.
+  Keep local transfer directories separate from the default mount-cache directory
+  and current or previously recorded custom caches, including when mounts are stopped.
 
 **Verification:** disposable uploads/downloads/remote-to-remote jobs with both config protection modes, empty/changing destinations, deletions, network failure, cancel/retry, partial errors, unavailable counters, and final backend verification. Plaintext jobs never acquire a dummy config credential; encrypted jobs fail safely when theirs is missing. The UI exposes genuine progress to keyboard and screen-reader users without excessive announcements. Catalog and package checks cover new UI.
 

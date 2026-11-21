@@ -326,7 +326,6 @@ class TransferService:
             prepared.context,
             run,
             prepared.local_roots,
-            protected_config_dirs=prepared.protected_config_dirs,
         )
         if profile.kind == TransferKind.BISYNC:
             process.bisync_roots = prepared.bisync_roots

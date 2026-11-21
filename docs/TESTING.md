@@ -255,7 +255,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Upload progress during a VFS stats timeout | `test_mount_status.py`, `test_mount_recovery_integration.py::test_live_upload_progress_survives_vfs_stats_timeout`; check repeated accounting samples, an unknown queue and total, and blocked unmount while bytes are still being sent |
 | VFS upload retry status, unmount after failures and replay on the next mount | `test_mount_uploads.py`, `test_mount_outages_integration.py`, `test_mount_actions_native.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`; include a WinFsp close after the first idle sample, retained recovery and replay of the exact payload in both protection modes |
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py` |
-| Local transfer storage protection | `test_transfer_safety.py`, `test_transfer_namespace.py`, `test_transfer_namespace_integration.py`, `test_transfer_links_integration.py`. Cover ordinary Alias and Hasher copies and saved profiles retargeted to configuration storage in both protection modes. |
+| Transfer paths and cache protection | `test_transfer_safety.py`, `test_transfer_namespace.py`, `test_transfer_namespace_integration.py`, `test_transfer_mount_caches.py`. Cover wrapped local endpoints and saved profiles retargeted to mount caches. |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
 | Pausing after a transfer profile edit | `test_scheduler_service.py`, `test_scheduling_integration.py::test_profile_edit_pauses_schedule_until_reenabled`, `test_scheduling_integration.py::test_profile_edit_fails_if_schedule_pause_cannot_be_saved`, `test_scheduling_native.py::test_real_native_worker_schedule_copy_and_visible_status` |
 | Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
@@ -347,12 +347,11 @@ tests serial because drive letters are shared, including previously allowlisted
 configuration-refresh cases. Explicit directory round-trip/restart tests retain
 folder targets and skip under enforced RedirectionGuard; negative folder-policy
 tests still verify rejection before any launch or durable intent.
-Linked-configuration transfer safety uses a real adopted junction and skips only
-if Windows returns error 448 when probing that fixture. Keep the transfer tests
-that reject junction endpoints/descendants independent of traversal support.
-`test_transfer_config_target.py` retargets the approved junction after review.
-A safe transfer uses the live file at the same approved path. An endpoint that
-now contains the physical configuration fails preflight before launch.
+`test_transfer_links_integration.py` checks rclone's default and configured
+junction behavior. `test_transfer_config_target.py` checks copies that include
+the selected configuration and jobs that follow its approved junction path
+after it is retargeted. Tests use disposable data and skip positive junction
+traversal cases if Windows returns error 448.
 
 `test_mount_redirection.py` covers enforcement versus audit policy, failed policy
 queries, rejection before a child process/durable launch intent, and reservation
@@ -362,9 +361,6 @@ folder session. Neither tests nor production change Windows mitigation settings.
 and its visibility for folder and drive targets. `test_mount_empty_config_native.py`
 exercises worker-to-editor policy delivery across configuration sources and
 protection modes.
-`test_real_junction_and_dangling_parent_are_rejected_before_following` uses a real
-junction and forbids following `stat` calls; its security assertion does not
-require Windows to permit the unsafe traversal first.
 
 ## Catalog workflow
 

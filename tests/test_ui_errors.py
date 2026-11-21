@@ -63,7 +63,7 @@ def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
 
         def failed():
             if issue == Issue.TRANSFER_INPUT:
-                local_path("\\\\?\\" + str(workspace), ())
+                local_path("\\\\?\\" + str(workspace))
                 pytest.fail("Unsupported namespace reached the success path")
             if issue == Issue.STATE_STORAGE:
                 target = workspace / "outside"

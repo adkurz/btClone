@@ -20,7 +20,7 @@ from btclone.infrastructure.config_runtime import command
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("backend", ["combine", "union", "hasher"])
-def test_wrapped_local_storage_rechecked_at_save_preview_and_run(
+def test_wrapped_mount_cache_rechecked_at_save_preview_and_run(
     configs, monkeypatch, source, mode, backend
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -29,7 +29,7 @@ def test_wrapped_local_storage_rechecked_at_save_preview_and_run(
     spare.mkdir()
     payload = data / "sample.txt"
     payload.write_bytes(b"ordinary wrapped payload")
-    live = Path(config.verified_active().path)
+    cache = config.repository.directory / "mount-cache"
 
     def parameters(path):
         if backend == "hasher":
@@ -59,7 +59,7 @@ def test_wrapped_local_storage_rechecked_at_save_preview_and_run(
     service.preview(profile.profile_id)
     review = wait(service)
     assert review.state == TransferState.REVIEW
-    contents = external_remote_change(remotes, "update", name, parameters(live.parent))
+    contents = external_remote_change(remotes, "update", name, parameters(cache))
     launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
     monkeypatch.setattr(transfer_process.TransferProcess, "start", launch)
     for attempt in (
@@ -71,13 +71,13 @@ def test_wrapped_local_storage_rechecked_at_save_preview_and_run(
         with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
             attempt()
     launch.assert_not_called()
-    assert live.read_bytes() == contents
+    assert Path(config.verified_active().path).read_bytes() == contents
     assert list(output.iterdir()) == [output / payload.name]
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("form", ["combine-child", "combine-root", "union-child"])
-def test_aggregate_encoded_path_cannot_redirect_to_the_active_config(
+def test_aggregate_encoded_path_cannot_redirect_to_a_mount_cache(
     configs, monkeypatch, form
 ):
     config, remotes, root = ready(
@@ -86,11 +86,13 @@ def test_aggregate_encoded_path_cannot_redirect_to_the_active_config(
         ConfigSourceMode.EXPLICIT_PATH,
         monkeypatch,
     )
-    live = Path(config.verified_active().path)
+    cache = config.repository.directory / "mount-cache"
+    cache.mkdir(parents=True)
+    (cache / "cached.txt").touch()
     (root / "ordinary").mkdir()
     spare = root / "spare"
     spare.mkdir()
-    child = f"ordinary/．．/{live.parent.name}"
+    child = f"ordinary/．．/{cache.relative_to(root).as_posix()}"
     local = f":local,encoding=Raw:{root.as_posix()}"
     if form == "combine-child":
         upstreams, suffix = f'"branch={local}"', f"branch/{child}"
@@ -104,7 +106,7 @@ def test_aggregate_encoded_path_cannot_redirect_to_the_active_config(
         ("lsf", "encoded-aggregate:" + suffix),
         config.cancel,
     )
-    assert live.name in entries.decode("utf-8").splitlines()
+    assert "cached.txt" in entries.decode("utf-8").splitlines()
     row = selected(remotes, "encoded-aggregate")
     transfer = TransferService(config)
     profile = TransferProfile.new(
@@ -120,7 +122,7 @@ def test_aggregate_encoded_path_cannot_redirect_to_the_active_config(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_inline_local_alias_blocks_an_already_saved_transfer(
+def test_inline_local_alias_rechecks_the_mount_cache_for_saved_transfers(
     configs, monkeypatch, source, mode
 ):
     config, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -138,7 +140,7 @@ def test_inline_local_alias_blocks_an_already_saved_transfer(
         Endpoint("", row.remote_id),
         Endpoint(str(output)),
     )
-    live = Path(config.verified_active().path)
+    cache = config.repository.directory / "mount-cache"
 
     service.save(profile)
     service.start(profile.profile_id)
@@ -149,7 +151,7 @@ def test_inline_local_alias_blocks_an_already_saved_transfer(
         remotes,
         "update",
         "inline-local",
-        {"remote": f":local,nounc='true':{live.parent.as_posix()}"},
+        {"remote": f":local,nounc='true':{cache.as_posix()}"},
     )
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         service.save(profile)
@@ -161,7 +163,7 @@ def test_inline_local_alias_blocks_an_already_saved_transfer(
         failure = service.history()[0]
         assert failure.state == TransferState.FAILED and failure.exit_code is None
     launch.assert_not_called()
-    assert live.read_bytes() == contents
+    assert Path(config.verified_active().path).read_bytes() == contents
     assert list(output.iterdir()) == [output / payload.name]
 
 
