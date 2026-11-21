@@ -127,6 +127,21 @@ def test_unreadable_cache_inventory_blocks_local_transfers_only(safety):
     assert path.read_bytes() == original
 
 
+def test_cancelled_cache_check_does_not_probe_the_cache_drive(safety, monkeypatch):
+    remotes, profile, _, _, root = safety
+    state = remotes.repository.directory
+    MountStore(state).save(mount_profile(profile.config_id, root / "custom"))
+    cancel = threading.Event()
+    cancel.set()
+    drive_type = MagicMock(side_effect=AssertionError("Cancelled cache drive probe"))
+    monkeypatch.setattr(transfer_local.win32file, "GetDriveType", drive_type)
+
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        transfer_local.protect_mount_caches(state, (str(root / "output"),), cancel)
+
+    drive_type.assert_not_called()
+
+
 def test_final_launch_checks_new_cache_registration(safety, monkeypatch):
     remotes, profile, _, _, root = safety
     destination = root / "output"

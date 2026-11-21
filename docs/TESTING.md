@@ -434,6 +434,8 @@ German HTML manuals and changelogs, notices and forbidden payloads.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.
+The transfer and scheduling probes invoke their actions through the native
+Transfer profiles list context menu.
 The scheduling probe verifies the actual occurrence's transfer run in the
 native read-only history field, along with exact output bytes and no replay on
 restart. It does not depend on the history field's wording.

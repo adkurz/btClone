@@ -185,7 +185,13 @@ def test_closed_dialog_does_not_focus_unavailable_origin(
     app, monkeypatch, language, stage, unavailable
 ):
     frame = MainFrame(Translation(language), language)
-    owner = SimpleNamespace(frame=frame, _=frame.translation.gettext)
+    owner = SimpleNamespace(
+        frame=frame,
+        _=frame.translation.gettext,
+        busy=False,
+        closing=False,
+        configuration=None,
+    )
     workflow = RemoteController(owner, SimpleNamespace()).workflows
     catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
     focus = frame.transfers.table

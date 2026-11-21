@@ -14,6 +14,7 @@ import commctrl
 import pywintypes
 import win32con
 import win32gui
+import win32process
 from verify_desktop_package import main_window, menu_command, wait_for, windows
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -37,6 +38,8 @@ from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.transfer_store import TransferStore
 
 ROOT = Path(__file__).resolve().parents[1]
+MN_GETHMENU = 0x01E1
+TRANSFER_PROFILES_TAB = 2
 
 
 def children(parent: int) -> list[int]:
@@ -72,18 +75,73 @@ def transfer_table(frame: int, caption: str) -> int:
 
 
 def select_transfer_profile(table: int) -> None:
-    """Wait for the single fixture row and confirm its native selection."""
+    """Show the Transfer profiles page and select its single fixture row."""
+    notebook = win32gui.GetParent(win32gui.GetParent(table))
+    if win32gui.GetClassName(notebook) != "_wx_SysTabCtl32":
+        raise ValueError("Native transfer page has no tab control")
+    win32gui.SendMessageTimeout(
+        notebook,
+        commctrl.TCM_SETCURFOCUS,
+        TRANSFER_PROFILES_TAB,
+        0,
+        win32con.SMTO_ABORTIFHUNG,
+        1000,
+    )
+    wait_for(lambda: win32gui.IsWindowVisible(table))
 
     def selected() -> bool:
         if win32gui.SendMessage(table, commctrl.LVM_GETITEMCOUNT, 0, 0) != 1:
             return False
-        if win32gui.SendMessage(table, commctrl.LVM_GETSELECTEDCOUNT, 0, 0) == 1:
+        flags = commctrl.LVNI_SELECTED | commctrl.LVNI_FOCUSED
+        if win32gui.SendMessage(table, commctrl.LVM_GETNEXTITEM, -1, flags) == 0:
             return True
         # Target only this fixture's list control, without global keyboard input.
         win32gui.SendMessage(table, win32con.WM_KEYDOWN, win32con.VK_HOME, 0)
         return False
 
     wait_for(selected)
+
+
+def choose_transfer_action(
+    frame: int, table: int, caption: str, create_caption: str
+) -> None:
+    """Invoke the enabled command in the owned native transfer context menu."""
+    _, _, access_key = caption.partition("&")
+    if not access_key:
+        raise ValueError("Packaged transfer context action has no access key")
+    owner = win32process.GetWindowThreadProcessId(table)
+    file_menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 0)
+    new_menu = win32gui.GetSubMenu(file_menu, 0)
+    create_id = menu_command(new_menu, create_caption)
+    disabled = win32con.MF_GRAYED | win32con.MF_DISABLED
+    wait_for(
+        lambda: (
+            not win32gui.GetMenuState(new_menu, create_id, win32con.MF_BYCOMMAND)
+            & disabled
+        )
+    )
+    win32gui.PostMessage(table, win32con.WM_CONTEXTMENU, table, -1)
+
+    def popup() -> int | None:
+        handles = [
+            handle
+            for handle in windows(owner[1])
+            if win32gui.GetClassName(handle) == "#32768"
+            and win32gui.IsWindowVisible(handle)
+            and win32process.GetWindowThreadProcessId(handle) == owner
+        ]
+        if len(handles) > 1:
+            raise ValueError("Ambiguous packaged transfer context menu")
+        return handles[0] if handles else None
+
+    handle = wait_for(popup)
+    _, menu = win32gui.SendMessageTimeout(
+        handle, MN_GETHMENU, 0, 0, win32con.SMTO_ABORTIFHUNG, 1000
+    )
+    command = menu_command(menu, caption)
+    if win32gui.GetMenuState(menu, command, win32con.MF_BYCOMMAND) & disabled:
+        raise ValueError("Packaged transfer context action is disabled")
+    win32gui.PostMessage(handle, win32con.WM_CHAR, ord(access_key[0]), 1)
 
 
 def review_text_control(dialog: int) -> int:
@@ -207,15 +265,9 @@ def verify(package: Path) -> Path:
                 _ = Translation(language).gettext
                 table = transfer_table(frame, _("Transfer profiles"))
                 select_transfer_profile(table)
-                menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
-                start_id = menu_command(menu, _("Review and &start..."))
-                wait_for(
-                    lambda menu=menu, start_id=start_id: (
-                        not win32gui.GetMenuState(menu, start_id, win32con.MF_BYCOMMAND)
-                        & (win32con.MF_GRAYED | win32con.MF_DISABLED)
-                    )
+                choose_transfer_action(
+                    frame, table, _("Review and &start..."), _("&Transfer profile...")
                 )
-                win32gui.PostMessage(frame, win32con.WM_COMMAND, start_id, 0)
                 wait_for(
                     lambda store=store: (
                         store.history()

@@ -127,14 +127,13 @@ def test_linked_configuration_target_blocks_save_preview_and_execution(
             with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
                 service.execute(review.run_id, confirmed=True)
             # A changed saved profile revokes review before any new path launch.
-            assert service.history() == (
-                replace(
-                    history[0],
-                    state=TransferState.INTERRUPTED,
-                    issue=Issue.TRANSFER_REVIEW,
-                ),
-                *history[1:],
+            interrupted = replace(
+                history[0],
+                state=TransferState.INTERRUPTED,
+                issue=Issue.TRANSFER_REVIEW,
             )
+            assert service.history() == (interrupted, *history[1:])
+            assert service.poll() == interrupted
             assert service.review is None
             assert not service.active()
 

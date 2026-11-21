@@ -18,6 +18,7 @@ import win32gui
 from verify_desktop_package import main_window, menu_command, wait_for, windows
 from verify_transfer_package import (
     children,
+    choose_transfer_action,
     read_edit_text,
     select_transfer_profile,
     transfer_table,
@@ -189,17 +190,9 @@ def verify(package: Path) -> Path:
                     if Path(binding.path).read_bytes() != original:
                         raise ValueError("Packaged scheduler changed config bytes")
                     select_transfer_profile(table)
-                    menu = win32gui.GetSubMenu(win32gui.GetMenu(frame), 3)
-                    schedule_id = menu_command(menu, _("Sc&hedule..."))
-                    wait_for(
-                        lambda menu=menu, schedule_id=schedule_id: (
-                            not win32gui.GetMenuState(
-                                menu, schedule_id, win32con.MF_BYCOMMAND
-                            )
-                            & win32con.MF_GRAYED
-                        )
+                    choose_transfer_action(
+                        frame, table, _("Sc&hedule..."), _("&Transfer profile...")
                     )
-                    win32gui.PostMessage(frame, win32con.WM_COMMAND, schedule_id, 0)
                     dialog = wait_for(
                         lambda process=process, _=_: next(
                             (

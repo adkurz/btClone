@@ -213,15 +213,35 @@ def test_package_transfer_table_keeps_construction_deadline(
 
 def test_package_waits_for_observed_profile_selection(transfer_package, monkeypatch):
     module = transfer_package
+    selected_and_focused = module.commctrl.LVNI_SELECTED | module.commctrl.LVNI_FOCUSED
     count = presses = 0
+    tab_requested = visible = False
+    monkeypatch.setattr(module.win32gui, "GetParent", {20: 30, 30: 40}.__getitem__)
+    monkeypatch.setattr(
+        module.win32gui, "GetClassName", {40: "_wx_SysTabCtl32"}.__getitem__
+    )
+    monkeypatch.setattr(module.win32gui, "IsWindowVisible", lambda handle: visible)
+
+    def focus_tab(handle, message, wparam, lparam, flags, timeout):
+        nonlocal tab_requested
+        assert (handle, message, wparam, lparam) == (
+            40,
+            module.commctrl.TCM_SETCURFOCUS,
+            module.TRANSFER_PROFILES_TAB,
+            0,
+        )
+        assert flags == module.win32con.SMTO_ABORTIFHUNG and timeout > 0
+        tab_requested = True
 
     def send(handle, message, wparam, lparam):
         nonlocal presses
         assert handle == 20
         if message == module.commctrl.LVM_GETITEMCOUNT:
             return count
-        if message == module.commctrl.LVM_GETSELECTEDCOUNT:
-            return int(presses == 2)
+        if message == module.commctrl.LVM_GETNEXTITEM:
+            assert wparam == -1
+            assert lparam == selected_and_focused
+            return 0 if presses == 2 else -1
         assert (message, wparam, lparam) == (
             module.win32con.WM_KEYDOWN,
             module.win32con.VK_HOME,
@@ -230,13 +250,19 @@ def test_package_waits_for_observed_profile_selection(transfer_package, monkeypa
         presses += 1
 
     def wait(predicate):
-        nonlocal count
+        nonlocal count, visible
+        assert tab_requested
         assert not predicate() and presses == 0
+        if not visible:
+            visible = True
+            assert predicate()
+            return
         count = 1
         assert not predicate() and presses == 1
         assert not predicate() and presses == 2
         assert predicate() and presses == 2
 
+    monkeypatch.setattr(module.win32gui, "SendMessageTimeout", focus_tab)
     monkeypatch.setattr(module.win32gui, "SendMessage", send)
     monkeypatch.setattr(module, "wait_for", wait)
     module.select_transfer_profile(20)
