@@ -9,8 +9,16 @@ import pytest
 
 from btclone.application import transfer_safety
 from btclone.application.transfer_safety import prepare
+from btclone.application.transfers import TransferService
+from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferProfile,
+    TransferState,
+)
+from btclone.infrastructure import transfer_local
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.paths import prepare_directory
 
@@ -60,6 +68,56 @@ def safety(workspace, monkeypatch):
         Endpoint("destination", rows[1].remote_id),
     )
     return remotes, p, definitions, rows, workspace
+
+
+def test_rename_local_to_sftp_profile_with_over_budget_source(safety, monkeypatch):
+    remotes, profile, definitions, rows, root = safety
+    definitions["second"] = {"type": "sftp", "host": "127.0.0.1"}
+    source = root / "src"
+    saved = replace(
+        profile,
+        name="StorageBoxBackup",
+        source=Endpoint(str(source)),
+        destination=Endpoint("Backup", rows[1].remote_id),
+    )
+    config = SimpleNamespace(repository=remotes.repository, guards=WorkloadGuards())
+    monkeypatch.setattr(
+        "btclone.application.transfers.RemoteService", lambda _: remotes
+    )
+    service = TransferService(config)
+    service.save(saved)
+    monkeypatch.setattr(transfer_local, "MAX_ENTRIES", 1)
+    for name in ("first.txt", "second.txt"):
+        (source / name).touch()
+    renamed = replace(saved, name="ExtStorageBoxBackup")
+    service.save(renamed)
+    assert service.profiles() == (renamed,)
+    assert not service.history()
+    for changed in (
+        replace(renamed, profile_id=str(uuid4())),
+        replace(renamed, name="new options", checksum=True),
+        replace(
+            renamed,
+            name="new target",
+            destination=Endpoint("other", rows[1].remote_id),
+        ),
+    ):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            service.save(changed)
+    assert service.profiles() == (renamed,)
+    for start, preview in ((service.preview, True), (service.start, False)):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            start(renamed.profile_id)
+        failed = service.history()[0]
+        assert failed.state == TransferState.FAILED and failed.profile == renamed
+        assert failed.issue == Issue.TRANSFER_INPUT and failed.preview == preview
+    assert not service.active()
+
+    binding, _, _ = remotes.snapshot()
+    remotes.snapshot = lambda: (binding, definitions, rows[:1])
+    with pytest.raises(OperationError, match=Issue.REMOTE_STALE):
+        service.save(replace(renamed, name="Unavailable target"))
+    assert service.profiles() == (renamed,)
 
 
 @pytest.mark.parametrize("role", ["source", "destination", "backup"])

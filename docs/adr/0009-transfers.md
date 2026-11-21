@@ -341,9 +341,9 @@ The empty upstream `BwTimetable` means unlimited bandwidth and is represented by
 zero. Unsupported nonempty timetables or out-of-range defaults fail visibly,
 without application replacement values. Saved settings remain authoritative;
 upstream changes affect subsequent new profiles. Nullable profile fields remain
-supported for earlier records: old nulls omit flags until edited/saved, and history
-is not rewritten. Editing fills only unset values from the live defaults. Explicit
-zero, minus one and legacy 2/4 concurrency values retain their meaning.
+supported for earlier records. A name-only edit preserves inherited values.
+Other saves fill unset values from the live defaults. Explicit zero, minus one
+and legacy 2/4 concurrency values retain their meaning.
 No low-level retry, timeout or backlog override is supplied. Saved checksum false
 is explicit (`--checksum=false`) so future upstream changes cannot alter an
 existing profile's Boolean choice. Empty filters and absent backups omit their
@@ -409,8 +409,10 @@ and time between native metadata operations; an individual OS call is not made
 interruptible by this deadline. Unreadable/changed/excessive trees fail closed with
 the existing localized input error. Missing destination/backup roots remain valid.
 No file data, new files, ACL changes, background watcher or persisted scan result
-is needed. Save, preview, review validation and execution use these checks; the
-process adapter additionally rechecks memory-only resolved roots under the held
+is needed. New profiles, edits to transfer settings, previews, review validation
+and execution use these checks. A name-only edit verifies the active configuration
+and selected remotes without inspecting the transfer directories. The process
+adapter additionally rechecks memory-only resolved roots under the held
 executable, before the final configuration observation and Popen. The scan is an observation,
 not a filesystem namespace lock or a promise against links planted by independent
 writers while rclone runs. Such writers must remain stopped; no automatic retry

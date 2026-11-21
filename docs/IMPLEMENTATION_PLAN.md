@@ -291,6 +291,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
+- A name-only edit keeps the saved endpoints and options, verifies the active configuration and selected remotes, and skips filesystem preflight. New or changed transfer settings and every launch still receive full preflight.
 - Exclude patterns take precedence over include patterns in previews and actual runs, including scheduled jobs.
 - Show the operation, source and destination first. Keep filters, performance, checksum and version backup settings in a collapsible advanced section. Show the file-count deletion limit only for one-way Sync. For Bisync, identify both backup sides and keep the initialization guidance visible while its detailed settings are collapsed. Operation switches retain in-dialog drafts and validate only the inputs applicable to the selected operation.
 - Clear cache visibility: cache usage, current upload queue, failed writes, pending transfers, safe refresh/forget, and diagnostic actions via supported RC/VFS methods.

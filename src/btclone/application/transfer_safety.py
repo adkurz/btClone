@@ -100,6 +100,34 @@ def local_path(value: str, protected: tuple[str, ...]) -> str:
         raise OperationError(Issue.TRANSFER_INPUT) from exc
 
 
+def _selected_remote(
+    remotes: RemoteService,
+    binding: ConfigBinding,
+    rows: tuple[Remote, ...],
+    remote_id: str,
+) -> Remote:
+    remote = next((row for row in rows if row.remote_id == remote_id), None)
+    if remote is None:
+        raise OperationError(Issue.REMOTE_STALE)
+    remotes.selected(remote, binding)
+    return remote
+
+
+def validate_profile_remotes(remotes: RemoteService, profile: TransferProfile) -> None:
+    """Check live configuration and remote identities for a name-only edit."""
+    binding, _, rows = remotes.snapshot()
+    if profile.config_id != binding.config_id:
+        raise OperationError(Issue.REMOTE_STALE)
+    for endpoint in (
+        profile.source,
+        profile.destination,
+        profile.backup,
+        profile.source_backup,
+    ):
+        if endpoint and endpoint.remote_id:
+            _selected_remote(remotes, binding, rows, endpoint.remote_id)
+
+
 @dataclass(frozen=True, repr=False)
 class _StorageTarget:
     value: str
@@ -131,10 +159,9 @@ class _EndpointResolver:
         if not endpoint.remote_id:
             self.local(endpoint.path)
             return endpoint.path
-        remote = next((r for r in self.rows if r.remote_id == endpoint.remote_id), None)
-        if remote is None:
-            raise OperationError(Issue.REMOTE_STALE)
-        self.remotes.selected(remote, self.binding)
+        remote = _selected_remote(
+            self.remotes, self.binding, self.rows, endpoint.remote_id
+        )
         name = remote_name(remote.name)
         self.wrapped_storage(name, endpoint.path)
         return name + ":" + endpoint.path

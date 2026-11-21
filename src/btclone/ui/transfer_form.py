@@ -1,6 +1,7 @@
 """Native labelled transfer profile editor; every option affects the real job."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from uuid import uuid4
 
 import wx
@@ -39,6 +40,7 @@ class TransferForm(wx.Dialog):
         )
         self.config_id = config_id
         self.profile_id = profile.profile_id if profile else str(uuid4())
+        self.profile = profile
         self.submit = submit
         self.pending = False
         self.result = None
@@ -87,7 +89,11 @@ class TransferForm(wx.Dialog):
             value = getattr(profile, key) if profile else None
             return value if value is not None else getattr(defaults, key)
 
-        self.inactive_max_delete = limit_value("max_delete")
+        self.initial_limits = {
+            key: limit_value(key)
+            for key in ("bandwidth", "transfers", "checkers", "max_delete")
+        }
+        self.inactive_max_delete = self.initial_limits["max_delete"]
 
         def add_endpoint(
             key: str, parent: wx.Window, captions: tuple[str, str, str]
@@ -177,17 +183,17 @@ class TransferForm(wx.Dialog):
             (
                 "bandwidth",
                 _("Bandwidth limit (bytes/second; 0 is unlimited)"),
-                str(limit_value("bandwidth")),
+                str(self.initial_limits["bandwidth"]),
             ),
             (
                 "transfers",
                 _("Concurrent file transfers (positive integer)"),
-                str(limit_value("transfers")),
+                str(self.initial_limits["transfers"]),
             ),
             (
                 "checkers",
                 _("Concurrent checks (positive integer)"),
-                str(limit_value("checkers")),
+                str(self.initial_limits["checkers"]),
             ),
         ):
             text(
@@ -346,7 +352,7 @@ class TransferForm(wx.Dialog):
                 self.bisync_options.controls["max_delete"],
             ) from None
 
-        return TransferProfile(
+        result = TransferProfile(
             self.profile_id,
             self.config_id,
             self.fields["name"].GetValue(),
@@ -366,6 +372,16 @@ class TransferForm(wx.Dialog):
             bisync,
             source_backup,
         )
+        # A rename alone must retain inherited limits even though the controls
+        # show concrete rclone defaults for them.
+        original = self.profile
+        if (
+            original is not None
+            and result.name != original.name
+            and result == replace(original, name=result.name, **self.initial_limits)
+        ):
+            return replace(original, name=result.name)
+        return result
 
     def save(self, event: wx.Event | None = None) -> None:
         if self.pending:

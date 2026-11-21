@@ -1,12 +1,14 @@
 """Native English transfer endpoint selection and local picker availability."""
 
 from dataclasses import replace
+from uuid import uuid4
 
 import pytest
 import wx
 
 from btclone.domain.models import Language
-from btclone.domain.transfers import TransferKind
+from btclone.domain.remotes import Remote
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_endpoint import TransferInputError
 from btclone.ui.transfer_form import TransferForm
@@ -18,8 +20,6 @@ from btclone.ui.transfer_text import profile_text
 def test_native_new_transfer_profiles_show_changed_upstream_defaults(
     language, rclone_defaults
 ):
-    from uuid import uuid4
-
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     parent = wx.Frame(None)
@@ -41,6 +41,38 @@ def test_native_new_transfer_profiles_show_changed_upstream_defaults(
     finally:
         dialog.Destroy()
         parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+def test_renaming_local_to_sftp_profile_preserves_inherited_limits(rclone_defaults):
+    config_id = str(uuid4())
+    sftp = Remote(config_id, str(uuid4()), "0" * 64, "StorageBoxRH", "sftp")
+    saved = TransferProfile.new(
+        config_id,
+        "StorageBoxBackup",
+        Endpoint(r"D:\Backup"),
+        Endpoint("Backup", sftp.remote_id),
+    )
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    dialog = TransferForm(
+        None,
+        Translation(Language.ENGLISH),
+        config_id,
+        (sftp,),
+        saved,
+        defaults=rclone_defaults,
+    )
+    try:
+        dialog.fields["name"].ChangeValue("ExtStorageBoxBackup")
+        renamed = replace(saved, name="ExtStorageBoxBackup")
+        assert dialog.collect() == renamed
+        dialog.fields["transfers"].ChangeValue("3")
+        assert dialog.collect().transfers == 3
+    finally:
+        dialog.Destroy()
         app.Yield()
         app.Destroy()
 
@@ -154,12 +186,7 @@ def test_transfer_operation_switch_preserves_but_ignores_inactive_deletion_draft
 def test_native_transfer_folder_picker_tracks_location(
     language, saved_remote, monkeypatch, rclone_defaults
 ):
-    from uuid import uuid4
-
     from test_transfers import profile
-
-    from btclone.domain.remotes import Remote
-    from btclone.domain.transfers import Endpoint
 
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)

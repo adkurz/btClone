@@ -8,7 +8,11 @@ from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remotes import RemoteService
-from btclone.application.transfer_safety import PreparedTransfer, prepare
+from btclone.application.transfer_safety import (
+    PreparedTransfer,
+    prepare,
+    validate_profile_remotes,
+)
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
@@ -165,7 +169,17 @@ class TransferService:
 
     def save(self, profile: TransferProfile) -> None:
         self.idle()
-        prepare(self.remotes, profile)
+        saved = next(
+            (p for p in self.profiles() if p.profile_id == profile.profile_id), None
+        )
+        if (
+            saved is not None
+            and saved.name != profile.name
+            and replace(saved, name=profile.name) == profile
+        ):
+            validate_profile_remotes(self.remotes, profile)
+        else:
+            prepare(self.remotes, profile)
         if self.schedule_store is not None:
             # Revoke the old launch authority before committing a different
             # profile to its own database. A failed pause must block the edit.
