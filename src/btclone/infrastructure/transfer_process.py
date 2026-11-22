@@ -137,6 +137,8 @@ class TransferProcess:
                         if baseline(work) != self.catalog.baseline:
                             raise OperationError(Issue.TRANSFER_REVIEW)
                 options += ["--workdir", str(work)]
+            if cancel.is_set():
+                raise OperationError(Issue.CANCELLED)
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
                 [
                     str(executable),

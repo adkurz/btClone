@@ -192,8 +192,10 @@ windows or reinterpret close-to-tray as application Exit when a child is open.
 Alt+F4 uses the saved close preference. File > Exit application, its Ctrl+Q
 accelerator and tray Exit use the same measured safe-stop workflow. When a
 transfer is active, a native Yes/No dialog asks whether to cancel it. Yes pauses
-new launches and continues Exit once the worker releases the transfer. No is
-the default and leaves btClone and the transfer running.
+new launches and continues Exit once the worker releases the transfer. Scheduled
+work initializes its cancellation event under the same gate that admits dispatch
+before validation. A confirmed cancellation survives the rest of that launch.
+No is the default and leaves btClone and the transfer running.
 Running uploads block normal Exit. Pending, failed or uncertain writes keep a
 recovery record. On Windows session end, btClone receives the query ahead of
 its rclone children. The query pauses

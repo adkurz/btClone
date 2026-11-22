@@ -193,7 +193,10 @@ The real mount cases use default plaintext and explicit encrypted sources.
 Real sync cases use both source and protection pairings and check both answers
 to the native transfer confirmation during application exit and after Windows
 returns to a hidden btClone. Yes waits for rclone to stop, No lets the sync
-finish, and Windows accepts a new query after either outcome.
+finish, and Windows accepts a new query after either outcome. During explicit
+Exit, hold an admitted schedule in validation and confirm that Yes cancels
+before process creation and closes btClone. No allows the scheduled preview
+or transfer to complete.
 
 ## Workflow selections
 

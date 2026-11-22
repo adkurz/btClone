@@ -188,7 +188,7 @@ def test_scheduler_suspends_on_failed_completion_and_restart_never_dispatches(
 def test_preparation_failure_uses_atomic_pause_and_retains_uncommitted_intent(
     scheduler, monkeypatch
 ):
-    def failed_preview(identity):
+    def failed_preview(identity, *, reset_cancel):
         refuse_write(scheduler.store, monkeypatch, "schedule")
         raise OperationError(Issue.CREDENTIAL)
 
@@ -229,7 +229,7 @@ def test_storage_failure_keeps_live_child_owned_until_terminal_pause(
 ):
     with monkeypatch.context() as fault:
 
-        def started(profile):
+        def started(profile, *, reset_cancel):
             scheduler.transfers.active.return_value = True
             refuse_write(scheduler.store, fault, "occurrence")
             return run(profile=profile)

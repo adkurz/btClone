@@ -281,7 +281,7 @@ def test_automatic_transfer_and_completion(scheduler, kind, mounts):
     execution = run(profile=profile, state=TransferState.RUNNING, preview=False)
     scheduler.transfers.start.return_value = execution
     assert scheduler.tick(NOW + timedelta(days=1)) == execution
-    scheduler.transfers.start.assert_called_once_with(profile)
+    scheduler.transfers.start.assert_called_once_with(profile, reset_cancel=True)
     scheduler.transfers.preview.assert_not_called()
     assert scheduler.store.history()[0].state == OccurrenceState.RUNNING
     assert (
@@ -339,7 +339,9 @@ def test_event_fanout_is_bounded_serialized_and_not_replayed(scheduler, schedule
     }
     scheduler.transfers.profiles.return_value = tuple(profiles.values())
     scheduler.transfers.profile.side_effect = profiles.__getitem__
-    scheduler.transfers.preview.side_effect = lambda profile: run(profile=profile)
+    scheduler.transfers.preview.side_effect = lambda profile, *, reset_cancel: run(
+        profile=profile
+    )
     for item in (schedule, second):
         scheduler.save(
             replace(
@@ -403,7 +405,9 @@ def test_earliest_due_schedule_prevents_uuid_starvation(scheduler, schedule):
     profiles = {p.profile_id: p for p in (schedule.profile, second.profile)}
     scheduler.transfers.profiles.return_value = tuple(profiles.values())
     scheduler.transfers.profile.side_effect = profiles.__getitem__
-    scheduler.transfers.preview.side_effect = lambda profile: run(profile=profile)
+    scheduler.transfers.preview.side_effect = lambda profile, *, reset_cancel: run(
+        profile=profile
+    )
     first = scheduler.tick(NOW + timedelta(hours=4))
     assert first.profile == second.profile
     scheduler.advance(replace(first, state=TransferState.SUCCEEDED, preview=False))

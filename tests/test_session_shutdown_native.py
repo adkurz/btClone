@@ -26,6 +26,7 @@ from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, Language
+from btclone.domain.scheduling import OccurrenceState
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
@@ -36,6 +37,7 @@ from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.windows_shutdown import ENDSESSION_CRITICAL
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
@@ -309,6 +311,99 @@ def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
             pump(app, lambda: not service.active() and not owner.busy)
         dialog.Destroy()
         dispose(app, owner)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("automatic_run", [True, False], ids=["copy", "preview"])
+@pytest.mark.parametrize("accept", [True, False], ids=["yes", "no"])
+def test_exit_while_admitted_schedule_validates(
+    app, configs, monkeypatch, automatic_run, accept
+):
+    scheduler, service, schedule, _, destination, config = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
+    scheduler.save(
+        replace(schedule, automatic_run=automatic_run),
+        datetime.now(UTC) - timedelta(hours=20),
+    )
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+        scheduler=scheduler,
+    )
+    entered, release = threading.Event(), threading.Event()
+    validate = scheduler.validate
+    start = TransferProcess.start
+    process_starts, errors = [], []
+
+    def delayed_validation(schedule):
+        entered.set()
+        assert release.wait(20), "Exit did not release schedule validation"
+        return validate(schedule)
+
+    def observe_start(process, *args, **kwargs):
+        process_starts.append(process.run)
+        return start(process, *args, **kwargs)
+
+    def choose(dialog):
+        assert owner.transfers.scheduling.dispatching()
+        assert owner.busy and not service.active() and not service.cancel.is_set()
+        return wx.ID_YES if accept else wx.ID_NO
+
+    monkeypatch.setattr(scheduler, "validate", delayed_validation)
+    monkeypatch.setattr(TransferProcess, "start", observe_start)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
+    monkeypatch.setattr(owner, "error", errors.append)
+    try:
+        pump(app, entered.is_set, timeout=20)
+        owner.desktop.exit()
+        assert service.cancel.is_set() is accept
+        assert owner.transfers.exit.waiting is accept
+        release.set()
+
+        pump(
+            app,
+            lambda: (
+                scheduler.current is None
+                and not owner.busy
+                and not service.active()
+                and owner.closing is accept
+            ),
+            timeout=25,
+        )
+        (occurrence,) = scheduler.store.history()
+        assert not errors
+        if accept:
+            assert not process_starts and not service.history()
+            assert occurrence.issue == Issue.CANCELLED
+            assert not tuple(destination.iterdir())
+        else:
+            (run,) = service.history()
+            assert len(process_starts) == 1 and run.run_id == occurrence.run_id
+            if automatic_run:
+                assert occurrence.state == OccurrenceState.SUCCEEDED
+                assert (
+                    destination / "new.txt"
+                ).read_bytes() == b"scheduled exact payload"
+            else:
+                assert occurrence.state == OccurrenceState.REVIEW
+                assert run.preview and not tuple(destination.iterdir())
+    finally:
+        release.set()
+        if not owner.closing:
+            if service.active():
+                service.cancel.set()
+            dispose(app, owner)
+        else:
+            app.Yield()
+            for handler in owner.logger.handlers:
+                handler.close()
 
 
 @pytest.mark.native

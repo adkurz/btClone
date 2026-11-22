@@ -58,15 +58,35 @@ class SchedulingController:
             return self._dispatching
 
     @contextmanager
-    def dispatch(self, allowed: bool = True) -> Generator[bool]:
+    def dispatch(
+        self, allowed: bool = True, *, reset_cancel: bool = False
+    ) -> Generator[bool]:
         """Reserve launch permission without holding a lock during worker I/O."""
         with self._dispatch_lock:
-            dispatch = self._dispatching = allowed and not self.launch_paused
+            dispatch = allowed and not self.launch_paused
+            if dispatch and reset_cancel:
+                # Exit must either block dispatch or cancel work whose event
+                # has already been reset for this launch.
+                self.parent.service.cancel.clear()
+            self._dispatching = dispatch
         try:
             yield dispatch
         finally:
             with self._dispatch_lock:
                 self._dispatching = False
+
+    def tick(
+        self, event: TransferRun | None = None, *, allowed: bool = True
+    ) -> TransferRun | None:
+        """Run a scheduler tick with cancellation initialized at admission."""
+        if self.service is None:
+            return None
+        with self.dispatch(allowed, reset_cancel=True) as dispatch:
+            if dispatch or event is not None:
+                return self.service.tick(
+                    event=event, dispatch=dispatch, reset_cancel=False
+                )
+        return None
 
     def poll(self) -> bool:
         parent, service = self.parent, self.service
@@ -87,12 +107,8 @@ class SchedulingController:
             return False
         self.next_poll = time.monotonic() + 5
 
-        def work() -> TransferRun | None:
-            with self.dispatch() as allowed:
-                return service.tick() if allowed else None
-
         parent.owner.submit(
-            work,
+            self.tick,
             self.started,
             "transfer",
             background=True,

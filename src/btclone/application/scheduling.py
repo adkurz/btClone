@@ -150,12 +150,15 @@ class Scheduler:
         event: TransferRun | None = None,
         *,
         dispatch: bool = True,
+        reset_cancel: bool = True,
     ) -> TransferRun | None:
         """Coalesce overdue time triggers; busy supervisors defer without a queue.
 
         Event triggers consume only newly observed successful real runs, never
         replay old history after restart. Login keys identify the Windows logon,
         so restarting the application cannot repeat login work in that logon.
+        The desktop passes reset_cancel=False after initializing cancellation
+        under its dispatch gate.
         """
         self._coalesce_event(event)
         if not dispatch or self.suspended or self.current or self.transfers.active():
@@ -222,7 +225,7 @@ class Scheduler:
                     if schedule.automatic_run
                     else self.transfers.preview
                 )
-                run = launch(schedule.profile)
+                run = launch(schedule.profile, reset_cancel=reset_cancel)
                 self.current = replace(occurrence, run_id=run.run_id)
                 self.store.record(self.current)
                 return run

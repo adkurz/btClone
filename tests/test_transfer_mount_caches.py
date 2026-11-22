@@ -168,6 +168,45 @@ def test_final_launch_checks_new_cache_registration(safety, monkeypatch):
     launch.assert_not_called()
 
 
+def test_cancellation_during_final_preflight_prevents_process_creation(
+    safety, monkeypatch
+):
+    remotes, profile, _, _, root = safety
+    profile = replace(profile, destination=Endpoint(str(root / "output")))
+    prepared = prepare(remotes, profile)
+    cancel = threading.Event()
+
+    @contextmanager
+    def executable(*args):
+        yield Path("C:/rclone.exe")
+
+    def cancel_during_cache_check(*args):
+        cancel.set()
+
+    monkeypatch.setattr(transfer_process, "verified_executable", executable)
+    monkeypatch.setattr(
+        transfer_process, "protect_mount_caches", cancel_during_cache_check
+    )
+    launch = MagicMock(side_effect=AssertionError("Cancelled transfer launch"))
+    monkeypatch.setattr(transfer_process.subprocess, "Popen", launch)
+    process = transfer_process.TransferProcess(
+        SimpleNamespace(
+            state_directory=str(remotes.repository.directory),
+            binding=SimpleNamespace(
+                path=str(root / "rclone.conf"),
+                credential=None,
+                cwd=str(root),
+                location_context=(),
+            ),
+        ),
+        run(profile=profile, preview=False),
+        prepared.local_roots,
+    )
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        process.start(prepared.source, prepared.destination, "", cancel)
+    launch.assert_not_called()
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))

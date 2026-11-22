@@ -2,7 +2,7 @@
 
 import sqlite3
 import threading
-from contextlib import closing, nullcontext
+from contextlib import closing
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -31,6 +31,7 @@ from btclone.domain.transfers import TransferState
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
 from btclone.ui.mount_notifications import MountNotifications
+from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
 
@@ -145,7 +146,6 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
         _=lambda text: text,
         owner=owner,
         service=service,
-        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
         view=MagicMock(
             translation=SimpleNamespace(language=Language.ENGLISH),
             size_unit=SizeUnit.AUTOMATIC,
@@ -158,6 +158,7 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
         failed=MagicMock(),
         enable=MagicMock(),
     )
+    ui.scheduling = SchedulingController(ui, scheduler)
     ui.history = TransferHistory(ui)
     modal = MagicMock()
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: None)
@@ -165,7 +166,9 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
     TransferController.reload(ui)
     work, render, _ = owner.submit.call_args.args
     result = work()
-    scheduler.tick.assert_called_once_with(event=finished, dispatch=True)
+    scheduler.tick.assert_called_once_with(
+        event=finished, dispatch=True, reset_cancel=False
+    )
 
     render(result)
     if temporary:

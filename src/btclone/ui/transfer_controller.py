@@ -246,11 +246,10 @@ class TransferController:
                     with self.scheduling.dispatch(allow_schedule) as dispatch:
                         run = scheduler.advance(run, allow_launch=dispatch)
                     if completed is not None:
-                        with self.scheduling.dispatch(allow_schedule) as dispatch:
-                            run = (
-                                scheduler.tick(event=completed, dispatch=dispatch)
-                                or run
-                            )
+                        run = (
+                            self.scheduling.tick(completed, allowed=allow_schedule)
+                            or run
+                        )
                 return TransferReadback(
                     profiles=self.service.profiles(),
                     history=self.service.history(before),
@@ -331,7 +330,11 @@ class TransferController:
         self.enable()
         if self.owner.background and self.poll_issue != issue:
             self.poll_issue = issue
-            if self.owner.service.settings.notifications != NotificationMode.QUIET:
+            cancelled_for_exit = issue == Issue.CANCELLED and self.exit.waiting
+            if (
+                not cancelled_for_exit
+                and self.owner.service.settings.notifications != NotificationMode.QUIET
+            ):
                 self.owner.error(issue)
 
     def create(self, event=None) -> None:

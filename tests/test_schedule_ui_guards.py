@@ -1,5 +1,6 @@
 """An absent schedule cannot be created against another configuration's path."""
 
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
@@ -20,7 +21,7 @@ def test_shutdown_pause_detects_admitted_dispatch_and_defers_queued_work(monkeyp
         loaded=True,
         preparing=False,
         preview_dialog=None,
-        service=SimpleNamespace(active=lambda: False),
+        service=SimpleNamespace(active=lambda: False, cancel=Event()),
         failed=MagicMock(),
     )
     scheduler = MagicMock()

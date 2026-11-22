@@ -2,6 +2,7 @@
 
 import queue
 from collections import deque
+from threading import Event
 from types import MethodType, SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -153,9 +154,13 @@ def test_due_schedules_are_dispatched_despite_continuous_mount_work(
     transfer.preparing = False
     transfer.preview_dialog = None
     transfer.failed = MagicMock()
-    scheduler = SimpleNamespace(
-        pending_preview=None, tick=lambda: polling.calls.append("schedule")
-    )
+    transfer.service.cancel = Event()
+
+    def tick(*, event, dispatch, reset_cancel):
+        assert event is None and dispatch and not reset_cancel
+        polling.calls.append("schedule")
+
+    scheduler = SimpleNamespace(tick=tick)
     transfer.scheduling = SchedulingController(transfer, scheduler)
     monkeypatch.setattr("btclone.ui.scheduling.wx.GetTopLevelWindows", lambda: [])
     for _ in range(6):
@@ -169,12 +174,14 @@ def test_queued_schedule_cannot_launch_during_exit_mount_check(polling):
     owner.desktop.exit_requested = True
     transfer.blocks_exit = lambda: False
     transfer.enable = MagicMock()
+    transfer.service.cancel = Event()
+    transfer.service.cancel.set()
     scheduling = transfer.scheduling = SchedulingController(transfer, None)
     transfer.exit = TransferExit(transfer)
 
     def decline_mount_stop():
-        with scheduling.dispatch() as allowed:
-            assert not allowed
+        with scheduling.dispatch(reset_cancel=True) as allowed:
+            assert not allowed and transfer.service.cancel.is_set()
         return False
 
     owner.mounts.request_exit = decline_mount_stop
@@ -182,8 +189,8 @@ def test_queued_schedule_cannot_launch_during_exit_mount_check(polling):
     owner._close(event)
     event.Veto.assert_called_once_with()
     assert not owner.closing
-    with scheduling.dispatch() as allowed:
-        assert allowed
+    with scheduling.dispatch(reset_cancel=True) as allowed:
+        assert allowed and not transfer.service.cancel.is_set()
 
 
 @pytest.mark.parametrize("missing", ["mounts", "transfers"])

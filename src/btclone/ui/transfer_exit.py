@@ -101,10 +101,6 @@ class TransferExit:
         if not self.waiting or self.prompting or owner.busy or owner.closing:
             return False
         if transfers.blocks_exit():
-            # An already admitted scheduled launch can reset the event while
-            # starting. Reapply the request once that worker has returned.
-            if not transfers.service.cancel.is_set():
-                self._cancel()
             return False
         if any(
             isinstance(window, wx.Dialog) and window.IsModal()

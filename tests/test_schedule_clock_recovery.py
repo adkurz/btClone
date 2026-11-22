@@ -70,7 +70,7 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
         ),
         NOW,
     )
-    scheduler.transfers.start.side_effect = lambda identity: run(
+    scheduler.transfers.start.side_effect = lambda identity, *, reset_cancel: run(
         profile=original.profile, preview=False, state=TransferState.RUNNING
     )
     due = NOW + timedelta(minutes=1)

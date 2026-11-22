@@ -2,7 +2,6 @@
 
 import threading
 import time
-from contextlib import nullcontext
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import DEFAULT, MagicMock
@@ -21,6 +20,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Trigger
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_store import TransferStore
+from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 
 
@@ -166,10 +166,10 @@ def test_history_query_failure_preserves_completed_result_for_redelivery(
         service=service,
         owner=MagicMock(),
         history=MagicMock(before="cursor"),
-        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
         render=MagicMock(),
         failed=MagicMock(),
     )
+    ui.scheduling = SchedulingController(ui, scheduler)
     TransferController.reload(ui)
     work = ui.owner.submit.call_args.args[0]
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
@@ -210,10 +210,10 @@ def test_success_event_survives_a_partial_schedule_write(
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
-        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
         render=MagicMock(),
         failed=MagicMock(),
     )
+    ui.scheduling = SchedulingController(ui, scheduler)
     TransferController.reload(ui)
     work = ui.owner.submit.call_args.args[0]
     save = scheduler.store.save
@@ -239,7 +239,9 @@ def test_success_event_survives_a_partial_schedule_write(
     with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
         service.preview(predecessor.profile_id)
 
-    preview = MagicMock(side_effect=lambda item: run(profile=item, preview=True))
+    preview = MagicMock(
+        side_effect=lambda item, *, reset_cancel: run(profile=item, preview=True)
+    )
     monkeypatch.setattr(service, "preview", preview)
     result = work()
     assert result.completed == finished and result.run is not None
@@ -263,7 +265,7 @@ def test_scheduler_exception_preserves_a_newer_pending_launch_failure():
     scheduler = MagicMock()
     scheduler.advance.return_value = finished
 
-    def dispatch_failed(*, event, dispatch):
+    def dispatch_failed(*, event, dispatch, reset_cancel):
         service.completed = failed
         raise OperationError(Issue.STATE_STORAGE)
 
@@ -272,10 +274,10 @@ def test_scheduler_exception_preserves_a_newer_pending_launch_failure():
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
-        scheduling=SimpleNamespace(service=scheduler, dispatch=nullcontext),
         render=MagicMock(),
         failed=MagicMock(),
     )
+    ui.scheduling = SchedulingController(ui, scheduler)
     TransferController.reload(ui)
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
         ui.owner.submit.call_args.args[0]()
