@@ -25,7 +25,7 @@ from btclone.domain.transfers import (
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes(
+def test_real_preview_catalog_copy_sync_move_and_older_review(
     configs, monkeypatch, source, mode
 ):
     config, _, root = ready(configs, mode, source, monkeypatch)
@@ -89,16 +89,13 @@ def test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes(
     reviewed, prepared, timestamp = service.review
     service.review = reviewed, prepared, timestamp - 301
     assert service.preview_page(sync.run_id, PreviewQuery()).entries == page.entries
-    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(sync.run_id, confirmed=True)
-    assert (dst / "old" / "obsolete.txt").exists()
-    service.preview(profile.profile_id)
-    refreshed = wait(service)
-    service.execute(refreshed.run_id, confirmed=True)
+    service.execute(sync.run_id, confirmed=True)
     assert wait(service).state == TransferState.SUCCEEDED
     assert not (dst / "old").exists() and not (dst / "empty-old").exists()
     assert (dst / "nested" / "日本語.txt").read_bytes() == b"new content"
     assert service.preview_catalog is None
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        service.execute(sync.run_id, confirmed=True)
     move_source, move_destination = root / "move-source", root / "move-destination"
     move_source.mkdir()
     (move_source / "move.txt").write_bytes(b"move exact content")

@@ -14,7 +14,7 @@ from btclone.ui.preview_text import action_text, entry_details
 
 
 class PreviewBrowser(wx.Panel):
-    """A fixed preview can be browsed after expiry without granting authority."""
+    """Browse the items collected by a single dry-run."""
 
     def __init__(self, parent, controller, run) -> None:
         super().__init__(parent)

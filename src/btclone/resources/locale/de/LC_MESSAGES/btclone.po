@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-21 14:20+0100\n"
+"POT-Creation-Date: 2026-11-22 01:55+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1761,8 +1761,8 @@ msgid ""
 "limits."
 msgstr ""
 "Prüfen Sie die Übertragungsverzeichnisse und Optionen. Verwenden Sie "
-"unterstützte Pfade und halten Sie Übertragungsverzeichnisse von den Caches "
-"der Einbindungen getrennt. Prüfen Sie die Grenzwerte des Profils."
+"unterstützte Pfade und halten Sie Übertragungsverzeichnisse von den "
+"Caches der Einbindungen getrennt. Prüfen Sie die Grenzwerte des Profils."
 
 #: ui/messages.py:32
 msgid ""
@@ -1783,14 +1783,14 @@ msgstr ""
 
 #: ui/messages.py:38
 msgid ""
-"A new transfer preview is required. The settings, configuration or "
-"executable changed, the preview expired, or its deletion limit was "
-"exceeded. Review the profile and preview again."
+"A new transfer preview is required. The preview is no longer available, "
+"the settings, configuration or executable changed, or the deletion limit "
+"was exceeded. Review the profile and preview again."
 msgstr ""
-"Eine neue Übertragungsvorschau ist erforderlich. Die Einstellungen, "
-"Konfiguration oder Programmdatei haben sich geändert, die Vorschau ist "
-"abgelaufen oder die Löschgrenze wurde überschritten. Prüfen Sie das "
-"Profil und erstellen Sie erneut eine Vorschau."
+"Eine neue Übertragungsvorschau ist erforderlich. Die Vorschau ist nicht "
+"mehr verfügbar, die Einstellungen, die Konfiguration oder die Programmdatei "
+"haben sich geändert oder die Löschgrenze wurde überschritten. Prüfen Sie "
+"das Profil und erstellen Sie erneut eine Vorschau."
 
 #: ui/messages.py:41
 msgid ""
@@ -3916,7 +3916,7 @@ msgid "&OK"
 msgstr "&OK"
 
 #: ui/preferences_dialog.py:168 ui/remote_form.py:121 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:114
+#: ui/transfer_review_dialog.py:113
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -5563,9 +5563,10 @@ msgid ""
 "profiles from the list context menu. Run now starts rclone with the saved"
 " profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "
-"the review. Previews expire after five minutes. Cancelling the preview or"
-" review never starts a transfer. Copy can overwrite files, move removes "
-"source files, and one-way sync can delete files that exist only at the "
+"the review. If the preview is more than five minutes old, choose whether "
+"to refresh it, run the transfer anyway or cancel. Cancelling the preview "
+"or review never starts a transfer. Copy can overwrite files, move removes"
+" source files, and one-way sync can delete files that exist only at the "
 "destination. For one-way sync, a deletion limit of 0 blocks deletions and"
 " -1 allows unlimited deletions. Changes completed before cancellation "
 "remain.\n"
@@ -5580,8 +5581,10 @@ msgstr ""
 "Jetzt ausführen startet rclone mit dem gespeicherten Profil und der "
 "aktuellen Konfiguration. Prüfen und starten führt einen abbrechbaren "
 "Probelauf aus und öffnet danach die Vorschau. Wählen Sie dort Diese "
-"Übertragung starten. Vorschauen laufen nach fünf Minuten ab. Wenn Sie den"
-" Probelauf oder die Vorschau abbrechen, startet keine Übertragung. "
+"Übertragung starten. Ist die Vorschau älter als fünf Minuten, können Sie "
+"die Vorschau aktualisieren, den Auftrag trotzdem ausführen oder ihn "
+"abbrechen. Wenn Sie den Probelauf oder die Vorschau abbrechen, startet "
+"keine Übertragung. "
 "Kopieren kann Dateien überschreiben, Verschieben entfernt Quelldateien "
 "und die einseitige Synchronisierung kann Dateien löschen, die nur am Ziel"
 " vorhanden sind. Bei der einseitigen Synchronisierung verhindert die "
@@ -5594,7 +5597,7 @@ msgstr ""
 " Details. Entf entfernt das ausgewählte Profil nach einer Bestätigung. "
 "Umschalt+F10 oder die Menütaste öffnet das Kontextmenü."
 
-#: ui/transfer_recovery.py:162
+#: ui/transfer_recovery.py:163
 msgid ""
 "Choose Schedule in the profile's context menu to run it at an interval, "
 "daily, at Windows sign-in or after a successful transfer. Run transfers "
@@ -5621,7 +5624,7 @@ msgstr ""
 "oder ausstehenden Uploads in Konflikt geraten. Änderungen können in der "
 "Einbindung verzögert sichtbar werden."
 
-#: ui/transfer_recovery.py:175
+#: ui/transfer_recovery.py:176
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -5657,39 +5660,37 @@ msgstr ""
 "bestehen bleiben. Automatische Zeitpläne können Dateien auf beiden Seiten"
 " ändern und pausieren bei Fehlern."
 
-#: ui/transfer_recovery.py:179
+#: ui/transfer_recovery.py:180
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "
 "the first column and Changes on identifies Source or Destination. Enter "
 "or Item details shows a selected entry. Directory grouping rows only mean"
-" Contains changes. Expired previews remain readable; Refresh preview "
-"creates a new dry-run and requires another explicit review. Incomplete "
-"lists cannot authorize a start."
+" Contains changes. Refresh preview runs a new dry-run for review. "
+"Incomplete lists cannot authorize a start."
 msgstr ""
 "Die Prüfung enthält die Registerkarten Zusammenfassung und Geplante "
 "Änderungen. Strg+F öffnet die Suche nach Namen und Pfaden. Filtern Sie "
 "nach Aktion, Eintragstyp oder betroffener Seite; Name ist die erste "
 "Spalte, Änderungen an kennzeichnet Quelle oder Ziel. Eingabe oder "
 "Eintragsdetails zeigt einen ausgewählten Eintrag. Gruppierungszeilen für "
-"Verzeichnisse bedeuten lediglich Enthält Änderungen. Abgelaufene "
-"Vorschauen bleiben lesbar; Vorschau aktualisieren erstellt einen neuen "
-"Probelauf und erfordert eine erneute ausdrückliche Prüfung. "
+"Verzeichnisse bedeuten lediglich Enthält Änderungen. Vorschau aktualisieren "
+"startet einen neuen Probelauf zur Prüfung. "
 "Unvollständige Listen können keinen Start freigeben."
 
 #: ui/transfer_review.py:71
 msgid "Review and start transfer"
 msgstr "Übertragung prüfen und starten"
 
-#: ui/transfer_review_dialog.py:38
+#: ui/transfer_review_dialog.py:37
 msgid "Review the operation and its possible changes"
 msgstr "Prüfen Sie den Vorgang und seine möglichen Änderungen"
 
-#: ui/transfer_review_dialog.py:49
+#: ui/transfer_review_dialog.py:48
 msgid "Summary"
 msgstr "Zusammenfassung"
 
-#: ui/transfer_review_dialog.py:59
+#: ui/transfer_review_dialog.py:58
 msgid ""
 "rclone Bisync dry-run report (sensitive details removed; original "
 "language)"
@@ -5697,13 +5698,13 @@ msgstr ""
 "Bericht des rclone-Bisync-Testlaufs (vertrauliche Angaben entfernt; "
 "Originalsprache)"
 
-#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:349
+#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:349
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
 "aufgezeichnet."
 
-#: ui/transfer_review_dialog.py:76
+#: ui/transfer_review_dialog.py:75
 msgid ""
 "Review these deletions before starting. rclone also reported a skipped "
 "copy for the same file or for a file inside the directory. A deletion may"
@@ -5715,11 +5716,11 @@ msgstr ""
 "gemeldet. Die Löschung kann allein im Testlauf erscheinen oder auch bei "
 "der Übertragung stattfinden. Prüfen Sie beide Seiten."
 
-#: ui/transfer_review_dialog.py:81
+#: ui/transfer_review_dialog.py:80
 msgid "Other dry-run messages"
 msgstr "Weitere Meldungen aus dem Testlauf"
 
-#: ui/transfer_review_dialog.py:87
+#: ui/transfer_review_dialog.py:86
 msgid ""
 "The displayed Bisync report was shortened. This does not limit the "
 "transfer; review both directories and the settings before starting."
@@ -5728,7 +5729,7 @@ msgstr ""
 "Übertragung nicht; prüfen Sie vor dem Start beide Verzeichnisse und die "
 "Einstellungen."
 
-#: ui/transfer_review_dialog.py:91
+#: ui/transfer_review_dialog.py:90
 msgid ""
 "The Bisync report may omit changes or leave their direction unclear. "
 "Review both sides before starting."
@@ -5736,23 +5737,23 @@ msgstr ""
 "Im Bisync-Bericht können Änderungen fehlen oder ihre Richtung kann unklar"
 " sein. Prüfen Sie vor dem Start beide Seiten."
 
-#: ui/transfer_review_dialog.py:99 ui/transfer_review_dialog.py:106
+#: ui/transfer_review_dialog.py:98 ui/transfer_review_dialog.py:105
 msgid "Dry-run report"
 msgstr "Testlaufbericht"
 
-#: ui/transfer_review_dialog.py:109
+#: ui/transfer_review_dialog.py:108
 msgid "Planned changes"
 msgstr "Geplante Änderungen"
 
-#: ui/transfer_review_dialog.py:112
+#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:220
 msgid "&Refresh preview"
 msgstr "&Vorschau aktualisieren"
 
-#: ui/transfer_review_dialog.py:113
+#: ui/transfer_review_dialog.py:112
 msgid "&Start this transfer"
 msgstr "Diese Übertragung &starten"
 
-#: ui/transfer_review_dialog.py:177
+#: ui/transfer_review_dialog.py:175
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
@@ -5761,13 +5762,27 @@ msgstr ""
 "Zusammenfassung und erstellen Sie nach Behebung des gemeldeten Problems "
 "eine neue Vorschau."
 
-#: ui/transfer_review_dialog.py:181
+#: ui/transfer_review_dialog.py:213
 msgid ""
-"This preview has expired. You can keep reading it. Refresh the preview "
-"before starting."
+"This preview is more than five minutes old. The source or destination may"
+" have changed, so the preview may no longer accurately show what the "
+"transfer will do."
 msgstr ""
-"Diese Vorschau ist abgelaufen. Sie können sie weiterhin lesen. "
-"Aktualisieren Sie die Vorschau vor dem Start."
+"Diese Vorschau ist älter als fünf Minuten. Quelle oder Ziel können sich "
+"seitdem geändert haben. Die Vorschau zeigt daher möglicherweise nicht mehr "
+"genau, welche Änderungen die Übertragung vornimmt."
+
+#: ui/transfer_review_dialog.py:215
+msgid "Transfer preview may be out of date"
+msgstr "Vorschau möglicherweise veraltet"
+
+#: ui/transfer_review_dialog.py:221
+msgid "Run transfer &anyway"
+msgstr "Auftrag &trotzdem ausführen"
+
+#: ui/transfer_review_dialog.py:222
+msgid "Cancel &transfer"
+msgstr "Auftrag &abbrechen"
 
 #: ui/transfer_text.py:27
 msgid "Ready to transfer"
@@ -6321,3 +6336,12 @@ msgstr ""
 #~ "vermeiden Sie Verknüpfungen, Anwendungs- und"
 #~ " Konfigurationsordner sowie Caches von "
 #~ "Einbindungen. Prüfen Sie die Grenzwerte."
+
+#~ msgid ""
+#~ "This preview has expired. You can "
+#~ "keep reading it. Refresh the preview "
+#~ "before starting."
+#~ msgstr ""
+#~ "Diese Vorschau ist abgelaufen. Sie "
+#~ "können sie weiterhin lesen. Aktualisieren "
+#~ "Sie die Vorschau vor dem Start."

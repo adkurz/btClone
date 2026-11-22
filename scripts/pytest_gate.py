@@ -99,7 +99,7 @@ PARALLEL_TESTS = {
         "test_real_keyring_conversion_rotation_restore_and_private_create",
     ),
     "tests/test_preview_integration.py": (
-        "test_real_preview_catalog_copy_sync_move_expiry_and_no_config_changes",
+        "test_real_preview_catalog_copy_sync_move_and_older_review",
     ),
     "tests/test_preview_metadata_integration.py": (
         "test_real_timestamp_only_copy_and_sync_previews",

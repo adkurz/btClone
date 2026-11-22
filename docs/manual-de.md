@@ -367,9 +367,12 @@ Verlauf. Ältere Einträge werden automatisch entfernt. Der jeweils letzte Eintr
 eines gespeicherten Profils bleibt erhalten.
 
 Die Vorschau zeigt die erwarteten Änderungen vor der eigentlichen Übertragung.
-Sie gilt bis zu fünf Minuten. Ist sie abgelaufen, wählen Sie **Vorschau
-aktualisieren** und prüfen Sie das Ergebnis erneut. Beim Start verwendet rclone
-die aktuelle Konfiguration und vergleicht beide Seiten erneut. Wenn Sie nach
+Wenn Sie **Diese Übertragung starten** wählen und die Vorschau älter als fünf
+Minuten ist, warnt btClone, dass die Vorschau möglicherweise nicht mehr stimmt.
+Mit **Vorschau aktualisieren** starten Sie einen neuen Probelauf. Mit **Auftrag
+trotzdem ausführen** fahren Sie fort. **Auftrag abbrechen** schließt die Vorschau.
+Beim Start verwendet rclone die aktuelle Konfiguration und vergleicht beide
+Seiten erneut. Wenn Sie nach
 der Vorschau eine beteiligte Verbindung ändern, aktualisieren Sie die Vorschau.
 Vermeiden Sie andere Änderungen an den beteiligten Ordnern während der Vorschau
 und Übertragung. Wenn Sie eine laufende Übertragung abbrechen, bleiben die bis

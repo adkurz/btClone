@@ -947,7 +947,11 @@ shutdown, tray and pending-write safety.
 - **Review simplification (user clarification, 2026-10-24):** omit the separate
   Preview status input and redundant ready/loading start guidance. Keep the
   explicit Start button in the same dialog, with Cancel as the default. Explain
-  actual invalid/expired previews with a text warning and retain all start guards.
+  invalid previews with a text warning and retain the start guards.
+  When Start is selected for a preview more than five minutes old, explain
+  that it may no longer be accurate. The native prompt offers Refresh preview,
+  Run transfer anyway and Cancel transfer. Cancel is the default and closes
+  both the prompt and the review.
 - **Preview items (user clarification, 2026-10-24):** include a searchable native
   virtual list with Name as the first column and explicit affected Source or
   Destination for every operation. Filter/sort without GUI-thread I/O and expose
@@ -957,8 +961,8 @@ shutdown, tray and pending-write safety.
   distinguish file and directory property changes in the item details. Require
   matching property evidence and rows before execution. Bound private temporary
   disk storage, validate structured operation evidence and refuse incomplete lists.
-  Expired previews remain readable; explicit refresh runs a new dry-run and
-  requires fresh confirmation. This does not introduce bidirectional sync.
+  Explicit refresh runs a new dry-run and requires fresh confirmation.
+  This does not introduce bidirectional sync.
 - **Preview file sizes (user clarification, 2026-10-24):** add a Size column to
   planned-change rows using the saved size display preference and selected
   language. Use structured dry-run byte evidence, distinguish incoming content

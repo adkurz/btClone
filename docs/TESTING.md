@@ -201,13 +201,13 @@ never add `--ignore-existing` to a new command. Run the ordinary transfer matrix
 and scheduled COPY overwrite/MOVE/SYNC cases across all source/protection pairs
 when changing the shared launch or argument path.
 
-Transfer review uses only `TransferReviewDialog`. The native selectable-review
+Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
 read-only selectable summary, Cancel default, start-readiness guard, explicit
 start/refresh/cancel results and focus restoration. Use `test_preview_native.py`
-and `test_transfer_review_release_native.py` for real worker/catalog, expiry,
-renewal, dismissal and subsequent-launch workflows; retain the Bisync report
-cases in `test_bisync_native.py`.
+and `test_transfer_review_release_native.py` for real worker/catalog, the
+three choices for older previews, dismissal and subsequent-launch workflows.
+Retain the Bisync report cases in `test_bisync_native.py`.
 `test_transfer_review_release_integration.py` checks that an automatic run
 can supersede a completed manual preview and that the old preview cannot
 start a second transfer.

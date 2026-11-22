@@ -9,6 +9,8 @@ from btclone.domain.transfers import TransferKind
 from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.ui.preview_browser import PreviewBrowser
 
+PREVIEW_WARNING_AGE_SECONDS = 5 * 60
+
 
 class TransferReviewDialog(wx.Dialog):
     def __init__(self, parent, title, message, _, controller, run) -> None:
@@ -22,9 +24,6 @@ class TransferReviewDialog(wx.Dialog):
             run.require_review()
         except OperationError:
             self.reviewable = False
-        self.expires = (
-            controller.service.review[2] + 300 if controller.service.review else 0
-        )
         layout = wx.BoxSizer(wx.VERTICAL)
         self.warning = wx.StaticText(self)
         self.warning_text = ""
@@ -144,7 +143,6 @@ class TransferReviewDialog(wx.Dialog):
             self.reviewable
             and review
             and review[0].run_id == self.run.run_id
-            and time.monotonic() < self.expires
             and (
                 (
                     self.browser is not None
@@ -176,10 +174,6 @@ class TransferReviewDialog(wx.Dialog):
             message = self._(
                 "This preview cannot authorize a start. Review the summary and create a new preview after correcting the reported problem."
             )
-        elif time.monotonic() >= self.expires:
-            message = self._(
-                "This preview has expired. You can keep reading it. Refresh the preview before starting."
-            )
         else:
             message = ""
         # Explain an actual blocker without adding a redundant status input to
@@ -194,8 +188,42 @@ class TransferReviewDialog(wx.Dialog):
         self.refresh.Enable(not self.controller.owner.busy)
 
     def accept(self, event=None) -> None:
-        if self.valid() and not self.controller.owner.busy:
-            self.EndModal(wx.ID_YES)
+        review = self.controller.service.review
+        if review is None or self.controller.owner.busy or not self.valid():
+            return
+        if time.monotonic() - review[2] > PREVIEW_WARNING_AGE_SECONDS:
+            choice = self.confirm_older_preview()
+            if choice == wx.ID_YES:
+                self.renew()
+                return
+            if choice != wx.ID_NO:
+                self.EndModal(wx.ID_CANCEL)
+                return
+            # The nested dialog processes events while waiting for a choice.
+            if self.controller.owner.busy or not self.valid():
+                return
+        self.EndModal(wx.ID_YES)
+
+    def confirm_older_preview(self) -> int:
+        """Ask what to do with an older preview, defaulting to cancellation."""
+        _ = self._
+        dialog = wx.MessageDialog(
+            self,
+            _(
+                "This preview is more than five minutes old. The source or destination may have changed, so the preview may no longer accurately show what the transfer will do."
+            ),
+            _("Transfer preview may be out of date"),
+            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_WARNING,
+        )
+        try:
+            dialog.SetYesNoCancelLabels(
+                _("&Refresh preview"),
+                _("Run transfer &anyway"),
+                _("Cancel &transfer"),
+            )
+            return dialog.ShowModal()
+        finally:
+            dialog.Destroy()
 
     def renew(self, event=None) -> None:
         if not self.controller.owner.busy:

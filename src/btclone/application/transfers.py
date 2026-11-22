@@ -255,12 +255,7 @@ class TransferService:
     ) -> TransferRun:
         self._require_launch_ready()
         review, self.review = self.review, None
-        if (
-            review is None
-            or not confirmed
-            or review[0].run_id != run_id
-            or time.monotonic() - review[2] > 300
-        ):
+        if review is None or not confirmed or review[0].run_id != run_id:
             raise OperationError(Issue.TRANSFER_REVIEW)
         run, previous, _ = review
         run.require_review()
@@ -401,7 +396,7 @@ class TransferService:
     def preview_page(
         self, run_id: str, query: PreviewQuery, offset: int = 0
     ) -> PreviewPage:
-        """Expired catalogs remain readable; reading never grants start authority."""
+        """Read retained preview items without granting start authority."""
         catalog = self.preview_catalog
         if not isinstance(catalog, PreviewCatalog) or catalog.run_id != run_id:
             raise OperationError(Issue.TRANSFER_REVIEW)

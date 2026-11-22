@@ -35,7 +35,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "A mount started before the transfer could launch. Choose Review and start again and confirm the running-mount warning. No transfer was started."
         ),
         Issue.TRANSFER_REVIEW: _(
-            "A new transfer preview is required. The settings, configuration or executable changed, the preview expired, or its deletion limit was exceeded. Review the profile and preview again."
+            "A new transfer preview is required. The preview is no longer available, the settings, configuration or executable changed, or the deletion limit was exceeded. Review the profile and preview again."
         ),
         Issue.TRANSFER_FAILED: _(
             "The transfer failed; some changes may already be complete. Review the measured result and destination. Correct network access, permissions or limits, then explicitly preview again before retrying. Raw provider errors are withheld to protect credentials."

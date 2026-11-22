@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-21 14:20+0100\n"
+"POT-Creation-Date: 2026-11-22 01:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1530,9 +1530,9 @@ msgstr ""
 
 #: ui/messages.py:38
 msgid ""
-"A new transfer preview is required. The settings, configuration or "
-"executable changed, the preview expired, or its deletion limit was "
-"exceeded. Review the profile and preview again."
+"A new transfer preview is required. The preview is no longer available, "
+"the settings, configuration or executable changed, or the deletion limit "
+"was exceeded. Review the profile and preview again."
 msgstr ""
 
 #: ui/messages.py:41
@@ -3201,7 +3201,7 @@ msgid "&OK"
 msgstr ""
 
 #: ui/preferences_dialog.py:168 ui/remote_form.py:121 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:114
+#: ui/transfer_review_dialog.py:113
 msgid "&Cancel"
 msgstr ""
 
@@ -4611,9 +4611,10 @@ msgid ""
 "profiles from the list context menu. Run now starts rclone with the saved"
 " profile and the current configuration. Review and start runs a "
 "cancellable dry-run and opens the review. Choose Start this transfer in "
-"the review. Previews expire after five minutes. Cancelling the preview or"
-" review never starts a transfer. Copy can overwrite files, move removes "
-"source files, and one-way sync can delete files that exist only at the "
+"the review. If the preview is more than five minutes old, choose whether "
+"to refresh it, run the transfer anyway or cancel. Cancelling the preview "
+"or review never starts a transfer. Copy can overwrite files, move removes"
+" source files, and one-way sync can delete files that exist only at the "
 "destination. For one-way sync, a deletion limit of 0 blocks deletions and"
 " -1 allows unlimited deletions. Changes completed before cancellation "
 "remain.\n"
@@ -4624,7 +4625,7 @@ msgid ""
 "after confirmation. Shift+F10 or the Menu key opens row actions."
 msgstr ""
 
-#: ui/transfer_recovery.py:162
+#: ui/transfer_recovery.py:163
 msgid ""
 "Choose Schedule in the profile's context menu to run it at an interval, "
 "daily, at Windows sign-in or after a successful transfer. Run transfers "
@@ -4638,7 +4639,7 @@ msgid ""
 "and changes may appear in the mount with a delay."
 msgstr ""
 
-#: ui/transfer_recovery.py:175
+#: ui/transfer_recovery.py:176
 msgid ""
 "Bisync synchronizes changes and deletions in both directions. Source is "
 "Path1 and destination is Path2. Initialize / resync Bisync starts a one-"
@@ -4659,40 +4660,39 @@ msgid ""
 " on errors."
 msgstr ""
 
-#: ui/transfer_recovery.py:179
+#: ui/transfer_recovery.py:180
 msgid ""
 "The review includes Summary and Planned changes tabs. Ctrl+F opens the "
 "name/path search. Filter by action, item type or affected side; Name is "
 "the first column and Changes on identifies Source or Destination. Enter "
 "or Item details shows a selected entry. Directory grouping rows only mean"
-" Contains changes. Expired previews remain readable; Refresh preview "
-"creates a new dry-run and requires another explicit review. Incomplete "
-"lists cannot authorize a start."
+" Contains changes. Refresh preview runs a new dry-run for review. "
+"Incomplete lists cannot authorize a start."
 msgstr ""
 
 #: ui/transfer_review.py:71
 msgid "Review and start transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:38
+#: ui/transfer_review_dialog.py:37
 msgid "Review the operation and its possible changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:49
+#: ui/transfer_review_dialog.py:48
 msgid "Summary"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:59
+#: ui/transfer_review_dialog.py:58
 msgid ""
 "rclone Bisync dry-run report (sensitive details removed; original "
 "language)"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:71 ui/transfer_text.py:349
+#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:349
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:76
+#: ui/transfer_review_dialog.py:75
 msgid ""
 "Review these deletions before starting. rclone also reported a skipped "
 "copy for the same file or for a file inside the directory. A deletion may"
@@ -4700,48 +4700,61 @@ msgid ""
 " both sides."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:81
+#: ui/transfer_review_dialog.py:80
 msgid "Other dry-run messages"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:87
+#: ui/transfer_review_dialog.py:86
 msgid ""
 "The displayed Bisync report was shortened. This does not limit the "
 "transfer; review both directories and the settings before starting."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:91
+#: ui/transfer_review_dialog.py:90
 msgid ""
 "The Bisync report may omit changes or leave their direction unclear. "
 "Review both sides before starting."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:99 ui/transfer_review_dialog.py:106
+#: ui/transfer_review_dialog.py:98 ui/transfer_review_dialog.py:105
 msgid "Dry-run report"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:109
+#: ui/transfer_review_dialog.py:108
 msgid "Planned changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:112
+#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:220
 msgid "&Refresh preview"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:113
+#: ui/transfer_review_dialog.py:112
 msgid "&Start this transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:177
+#: ui/transfer_review_dialog.py:175
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:181
+#: ui/transfer_review_dialog.py:213
 msgid ""
-"This preview has expired. You can keep reading it. Refresh the preview "
-"before starting."
+"This preview is more than five minutes old. The source or destination may"
+" have changed, so the preview may no longer accurately show what the "
+"transfer will do."
+msgstr ""
+
+#: ui/transfer_review_dialog.py:215
+msgid "Transfer preview may be out of date"
+msgstr ""
+
+#: ui/transfer_review_dialog.py:221
+msgid "Run transfer &anyway"
+msgstr ""
+
+#: ui/transfer_review_dialog.py:222
+msgid "Cancel &transfer"
 msgstr ""
 
 #: ui/transfer_text.py:27

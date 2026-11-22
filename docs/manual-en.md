@@ -353,9 +353,11 @@ Use **Older runs** to browse older entries and **Newest runs** to return to
 the latest ones. Older entries are removed automatically. The most recent
 entry for each saved profile is kept.
 
-The preview shows the changes expected before the actual transfer. It is
-valid for up to five minutes. If it expires, choose **Refresh preview** and
-review the result again. When the transfer starts, rclone uses the current
+The preview shows the changes expected before the actual transfer. If it is
+more than five minutes old when you choose **Start this transfer**, btClone
+warns that the preview may no longer be accurate. Choose **Refresh preview**
+to run a new dry-run, **Run transfer anyway** to proceed, or **Cancel transfer**
+to close the preview. When the transfer starts, rclone uses the current
 configuration and compares both sides again. If you edit one of the remotes
 involved after previewing, refresh the preview. Avoid making other changes
 to the folders during the preview and transfer. If you cancel a running

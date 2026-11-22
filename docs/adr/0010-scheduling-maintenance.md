@@ -74,11 +74,9 @@ the serialized worker before re-enabling manual actions. Match the run UUID so a
 delayed dismissal cannot revoke a newer review. Preview catalogs and durable
 history stay readable; dismissal grants no execution. Cancel/Escape/close,
 abandoned progress and declined/failed start checks release their own authority.
-Before idle dispatch, expire stale manual authority. An unexpired manual review
-continues to defer scheduling; an occurrence-owned automatic preview is guarded
-by the current claim and keeps its original expiry and intervention policy.
-Scheduled previews also run alongside mounts. A review-only schedule records
-the preview for review and keeps the usual confirmation for a later manual start.
+An open manual review defers scheduling in the UI. Dismissing the review releases
+its authority. Scheduled previews also run alongside mounts. A review-only
+schedule records the preview in history for inspection.
 
 An edit revokes the enabled schedule's authority before the profile write,
 using the schedule database's existing idle-claim check. If the pause cannot be
@@ -140,9 +138,7 @@ source/executable/identity/reservation checks in the background. No successful
 automatic occurrence requires a new human review. Errors, interruptions and
 invalidated profiles/sources pause; uncertain runs never retry automatically.
 Without the option, successful previews still pause for manual review.
-If a modal workflow temporarily blocks dispatch, keep the completed real preview
-in memory and poll it again after the dialog closes, retaining its original
-expiry. Deferral alone neither pauses the schedule nor requests user approval.
+Modal workflows can defer scheduled dispatch until the dialog closes.
 
 Persist `automatic_run` separately from the retired `automatic_copy` flag.
 Reading legacy payloads preserves profile, trigger and history, but grants no

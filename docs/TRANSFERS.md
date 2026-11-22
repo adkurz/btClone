@@ -85,8 +85,8 @@ close request cancellation and keep the dialog open until completion is observed
 After a successful, validated preview the selectable review opens automatically;
 no transfer starts yet. Read the selectable source,
 destination, config file, operation, comparison counts and deletion limit. Start
-requires explicit confirmation; Cancel is the default. A preview expires after
-five minutes. A Start from the review uses the current configuration.
+requires explicit confirmation; Cancel is the default. A start from the
+review uses the current configuration.
 Cancelling either dialog never starts a transfer. Choosing **Review and start**
 again always creates a fresh preview, including after cancellation or failure.
 
@@ -115,11 +115,13 @@ come from rclone's structured dry-run operations, including empty destination
 directory removal where supported. Existing empty-directory transfer settings
 remain unchanged; this feature does not enable creation of empty source directories.
 
-After five minutes the current list remains readable, but Start is unavailable.
-Choose **Refresh preview** to run a new dry-run and review its results explicitly.
-Refreshing does not start a transfer. Incomplete/ambiguous reports or unreadable
-lists also block Start. An incomplete preview with collected results can be inspected
-without granting execution authority. File rows require matching structured
+Starting from a preview more than five minutes old opens a warning that the
+preview may no longer be accurate. **Refresh preview** runs a new dry-run
+and opens a fresh review. **Run transfer anyway** proceeds through the usual
+start checks. **Cancel transfer**, the default, closes the prompt and the review.
+Incomplete or ambiguous reports and unreadable lists block Start. An incomplete
+preview with collected results can be inspected without granting execution
+authority. File rows require matching structured
 rclone operation evidence; unusual control/format characters and unsupported
 reporting fail safely instead of displaying altered filenames.
 
@@ -253,8 +255,8 @@ Rclone resolves remote backends and decides whether source,
 destination and backup paths overlap. Missing encrypted credentials require
 recovery in Configuration. See [Scheduling](SCHEDULING.md) for automated runs.
 
-Dry-runs do not perform transfer writes. After restart an expired/interrupted
-preview shows **New preview required**, with no uncertain-write warning. Select
+Dry-runs do not perform transfer writes. After restart an interrupted or
+previously open preview shows **New preview required**. Select
 the profile and choose **Review and start** after checking configuration readiness.
 Actual interrupted transfers retain their unknown-outcome warning and require
 inspection of both endpoints before a fresh preview. Existing history is retained.

@@ -21,7 +21,7 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
-def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
+def test_real_review_list_search_details_and_older_preview_choices(
     native_mount, monkeypatch, source, mode, language
 ):
     state = native_mount
@@ -53,14 +53,34 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
     frame.transfers.table.Select(0)
     frame.transfers.table.SetFocus()
     original_modal = TransferReviewDialog.ShowModal
-    errors, previews, details = [], [], []
+    errors, previews, details, warned = [], [], [], []
+    review_results = []
+    choices = (wx.ID_YES, wx.ID_CANCEL, wx.ID_NO)
     monkeypatch.setattr(
         "btclone.ui.preview_browser.show_details",
         lambda *args: details.append(args[-1]),
     )
 
+    def choose(warning):
+        review = warning.GetParent()
+        assert isinstance(review, TransferReviewDialog) and review.IsModal()
+        assert warning.GetMessageDialogStyle() & wx.CANCEL_DEFAULT
+        labels = warning.GetYesLabel(), warning.GetNoLabel(), warning.GetCancelLabel()
+        assert labels == (
+            owner._("&Refresh preview"),
+            owner._("Run transfer &anyway"),
+            owner._("Cancel &transfer"),
+        )
+        assert_unique_mnemonics(labels)
+        choice = choices[len(warned)]
+        warned.append(review.run.run_id)
+        return choice
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
+
     def reviewed(dialog):
         previews.append(dialog.run.run_id)
+        assert len(warned) == len(previews) - 1
         browser, table = dialog.browser, dialog.browser.table
         deadline = time.monotonic() + 15
         step = 0
@@ -189,28 +209,21 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
                     )
                 assert menus[0] == menus[1] == [(owner._("Item &details"), True)]
                 assert wx.Window.FindFocus() == table
-                if len(previews) == 1:
-                    dialog.expires = time.monotonic() - 1
-                    dialog.update()
-                    assert not dialog.start.IsEnabled()
-                    assert table.GetItemText(0) == "Übertragung.txt"
-                    assert owner._(
-                        "This preview has expired. You can keep reading it. Refresh the preview before starting."
-                    ) == " ".join(dialog.warning.GetLabel().split())
-                    assert dialog.warning.IsShown()
-                    dialog.accept()
-                    assert dialog.IsModal()
-                    dialog.renew()
-                elif len(previews) == 2:
-                    dialog.EndModal(wx.ID_CANCEL)
-                else:
-                    dialog.accept()
+                reviewed_run, prepared, timestamp = service.review
+                service.review = reviewed_run, prepared, timestamp - 301
+                dialog.update()
+                assert dialog.start.IsEnabled()
+                assert table.GetItemText(0) == "Übertragung.txt"
+                assert len(warned) == len(previews) - 1
+                dialog.accept()
             except BaseException as exc:
                 errors.append(exc)
                 dialog.EndModal(wx.ID_CANCEL)
 
         wx.CallAfter(check)
-        return original_modal(dialog)
+        result = original_modal(dialog)
+        review_results.append(result)
+        return result
 
     monkeypatch.setattr(TransferReviewDialog, "ShowModal", reviewed)
     ui.start()
@@ -225,12 +238,16 @@ def test_real_review_list_search_details_expiry_refresh_cancel_and_start(
         ),
     )
     assert not errors, errors
-    assert len(set(previews)) == 2
+    assert warned == previews and len(set(previews)) == 2
+    assert review_results == [wx.ID_APPLY, wx.ID_CANCEL]
+    assert service.review is None
+    assert all(run.preview for run in state.read_on_worker(service.history))
     assert not state.read_on_worker(target.exists)
     assert wx.Window.FindFocus() == frame.transfers.table
     ui.start()
     pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
-    assert not errors and len(set(previews)) == 3
+    assert not errors and warned == previews and len(set(previews)) == 3
+    assert review_results[-1] == wx.ID_YES
     assert (
         state.read_on_worker(
             lambda: (target / "nested" / "Übertragung.txt").read_bytes()

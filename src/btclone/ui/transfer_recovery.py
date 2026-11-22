@@ -145,7 +145,8 @@ class TransferRecovery:
                 "Edit profiles from the list context menu. Run now starts rclone "
                 "with the saved profile and the current configuration. Review and start "
                 "runs a cancellable dry-run and opens the review. Choose Start this transfer "
-                "in the review. Previews expire after five minutes. Cancelling the preview "
+                "in the review. If the preview is more than five minutes old, choose whether "
+                "to refresh it, run the transfer anyway or cancel. Cancelling the preview "
                 "or review never starts a transfer. Copy can overwrite files, move removes "
                 "source files, and one-way sync can delete files that exist only at the "
                 "destination. For one-way sync, a deletion limit of 0 blocks deletions "
@@ -176,6 +177,6 @@ class TransferRecovery:
             )
             + "\n\n"
             + ui._(
-                "The review includes Summary and Planned changes tabs. Ctrl+F opens the name/path search. Filter by action, item type or affected side; Name is the first column and Changes on identifies Source or Destination. Enter or Item details shows a selected entry. Directory grouping rows only mean Contains changes. Expired previews remain readable; Refresh preview creates a new dry-run and requires another explicit review. Incomplete lists cannot authorize a start."
+                "The review includes Summary and Planned changes tabs. Ctrl+F opens the name/path search. Filter by action, item type or affected side; Name is the first column and Changes on identifies Source or Destination. Enter or Item details shows a selected entry. Directory grouping rows only mean Contains changes. Refresh preview runs a new dry-run for review. Incomplete lists cannot authorize a start."
             ),
         )

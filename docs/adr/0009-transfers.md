@@ -186,7 +186,7 @@ selection, Cancel default, Ctrl+F, Enter and context-menu parity are retained.
 Labeled choices provide keyboard sorting without requiring header clicks.
 The separate Preview status input and redundant ready/loading start guidance
 are removed per user clarification on 2026-10-24. A native text warning appears
-only for invalid or expired previews. The existing explicit Start button,
+for invalid previews. The existing explicit Start button,
 Cancel default and validity/loading guards remain in force.
 
 The Size column uses the saved size unit and selected display language. The
@@ -251,9 +251,8 @@ generations discard stale responses. A failed/unreadable/incomplete catalog cann
 authorize execution. Filling a missing focused row emits one native
 name-change event for that row without moving focus or announcing every item.
 A complete catalog does not replace explicit consent; existing
-profile/config/executable/expiry checks still apply.
-Expired catalogs remain readable. Refresh is explicit, runs a new real dry-run
-and returns to review without reusing consent or starting automatically.
+profile/config/executable checks still apply. Refresh is explicit, runs a new
+real dry-run and returns to review for fresh confirmation.
 
 Profiles bind a configuration UUID and named-remote UUIDs, never a remote name
 alone. Local endpoints are absolute directories. Remote paths are relative to a
@@ -288,9 +287,11 @@ and execution, retaining observable per-file operations. This follows the
 [selected-version-compatible rclone feature policy](https://rclone.org/docs/#disable-string)
 and avoids combined-report limitations for whole-directory server moves.
 
-Every launch requires a real dry-run, then an explicit selectable native review
-with Cancel as the default. The session-only review expires after five minutes
-and is consumed once. Execution revalidates the entire profile, config identity,
+The optional dry-run opens an explicit selectable native review with Cancel as
+the default. Start consumes the session-only review once. If it is more than
+five minutes old, Start first opens a native warning about possible changes.
+Refresh runs a new dry-run, Run transfer anyway accepts the current review,
+and Cancel closes both dialogs. Execution revalidates the profile, config identity,
 observed generation, executable and endpoint resolution. Source/destination data
 can change after review: a preview is an estimate, not a transaction. Per the user
 clarification on 2026-10-22, new profiles start with numeric values read from the
@@ -318,9 +319,9 @@ protection/access, credentials, executable, resolved endpoints and all other
 dependency options (including crypt keys and refresh grants) stay pinned.
 
 Repeat this read-only validation both after the dry-run and before the explicit
-confirmed start. Equivalent revisions retain review authority and its original
-expiry; incompatible changes revoke it and record New preview required rather
-than Failed. Readback/access errors remain real validation failures, with a clear
+confirmed start. Equivalent revisions retain review authority and the timestamp
+used for the age warning. Incompatible changes revoke authority and record New
+preview required. Readback/access errors remain real validation failures, with a clear
 distinction from rclone errors when the child exited successfully. Publish fresh
 public configuration metadata after completion. No configuration rollback,
 automatic transfer, repeat preview or retry is introduced; the final held-executable
@@ -414,7 +415,7 @@ A new final diagnostic can evict the newest earlier entry at capacity. The
 process exit and measured errors determine the result.
 There are no unlock secrets, backend credentials, raw report paths or PIDs for
 adoption. Durable intent precedes process creation. Startup marks unfinished runs
-and expired reviews as interrupted; nothing resumes automatically. Final readback
+and previously open reviews as interrupted. Final readback
 reloads the actual same-mode configuration so token updates invalidate stale UI.
 Exit waits for an active transfer to be explicitly cancelled and observed stopped;
 closing to the tray keeps it supervised.
@@ -503,10 +504,10 @@ animation timer; no reliable total exists for measured percentage progress.
 Updates preserve focus. Escape, Cancel
 and window close request the same cancellation and wait for observed completion.
 Cancelling either dialog or a failed preview cannot execute a job. There is no
-separate Preview / retry menu action. Existing session expiry, single-use review,
+separate Preview / retry menu action. Single-use review,
 profile/configuration/executable revalidation and explicit Start remain required.
 
-Startup recovery distinguishes preview expiry/interruption from an uncertain
+Startup recovery distinguishes an interrupted preview from an uncertain
 actual transfer. Existing interrupted preview records with OUTCOME_UNKNOWN are
 reclassified to TRANSFER_REVIEW without discarding metrics or changing an existing
 completion timestamp. State remains INTERRUPTED; its native caption is New

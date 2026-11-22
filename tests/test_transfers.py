@@ -492,7 +492,7 @@ def test_process_running_and_start_failure_ownership(monkeypatch):
     assert child.stdout.closed and child.stderr.closed
 
 
-def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypatch):
+def test_service_guards_failure_paths_and_missing_approval(workspace, monkeypatch):
     prepare_directory(workspace)
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
@@ -522,7 +522,7 @@ def test_service_guards_failure_paths_and_expiring_approval(workspace, monkeypat
     service.save(p)
     service.review = run(profile=p, state=TransferState.REVIEW), prepared, -1000000
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-        service.execute(service.review[0].run_id, confirmed=True)
+        service.execute(service.review[0].run_id)
     service.launching = True
     assert config.workloads()
     for operation in (
