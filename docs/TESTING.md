@@ -179,8 +179,8 @@ Activity independently of folder-junction policy; retain folder safety cases.
 Session shutdown is covered by `test_mount_exit_safety.py` and
 `test_session_shutdown_native.py`. The native tests send query and cancellation
 messages to owned windows, leaving the Windows session running. Verify the
-blocker on a hidden frame, the selectable mount retry after cancellation and the
-active-transfer dialog. A slow stop can complete during the 30-second normal
+blocker on a hidden frame and the selectable mount retry after cancellation.
+A slow stop can complete during the 30-second normal
 query and has a native reason registered before the wait. Verify that idle and
 queued-cache mounts unmount before configuration readback. A single idle mount
 completes within the normal query,
@@ -189,8 +189,11 @@ The next query accepts the verified stop. The mount list reports the retained
 run as unmounted and shows the live state after resume. Queued writes reach the
 disposable backend after mounting again. An accepted sign-out query must defer a
 due automatic transfer until the native cancellation message arrives.
-The real mount cases use default plaintext and explicit encrypted sources. The
-real sync case accepts shutdown after the transfer completes.
+The real mount cases use default plaintext and explicit encrypted sources.
+Real sync cases use both source and protection pairings and check both answers
+to the native transfer confirmation during application exit and after Windows
+returns to a hidden btClone. Yes waits for rclone to stop, No lets the sync
+finish, and Windows accepts a new query after either outcome.
 
 ## Workflow selections
 

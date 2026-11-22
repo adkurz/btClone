@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 20:23+0100\n"
+"POT-Creation-Date: 2026-11-22 20:42+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -770,43 +770,43 @@ msgstr "Gefundene Datei: %(path)s"
 msgid "Rclone now reports: %(path)s"
 msgstr "Rclone meldet jetzt: %(path)s"
 
-#: ui/config_dialog.py:264
+#: ui/config_dialog.py:272
 msgid "New configuration password"
 msgstr "Neues Konfigurationspasswort"
 
-#: ui/config_dialog.py:266
+#: ui/config_dialog.py:274
 msgid "Existing configuration password"
 msgstr "Vorhandenes Konfigurationspasswort"
 
-#: ui/config_dialog.py:271
+#: ui/config_dialog.py:279
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 "&Entsperrpasswort (in der Windows-Anmeldeinformationsverwaltung "
 "gespeichert)"
 
-#: ui/config_dialog.py:280
+#: ui/config_dialog.py:288
 msgid "Con&firm password"
 msgstr "Passwort &bestätigen"
 
-#: ui/config_dialog.py:286
+#: ui/config_dialog.py:294
 msgid "Generate and show a strong &password"
 msgstr "Starkes &Passwort erzeugen und anzeigen"
 
-#: ui/config_dialog.py:309
+#: ui/config_dialog.py:317
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 "Geben Sie ein nicht leeres Passwort und eine übereinstimmende Bestätigung"
 " ein."
 
-#: ui/config_dialog.py:310
+#: ui/config_dialog.py:318
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: ui/config_dialog.py:336
+#: ui/config_dialog.py:344
 msgid "Generated configuration password"
 msgstr "Erzeugtes Konfigurationspasswort"
 
-#: ui/config_dialog.py:343
+#: ui/config_dialog.py:351
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
@@ -814,7 +814,7 @@ msgstr ""
 "Bewahren Sie dieses Passwort sicher für die Wiederherstellung auf. Das "
 "erzeugte Passwort wird nur einmal angezeigt."
 
-#: ui/config_dialog.py:348
+#: ui/config_dialog.py:356
 msgid "&Generated password"
 msgstr "&Erzeugtes Passwort"
 
@@ -1168,7 +1168,7 @@ msgstr "Unbekannter oder unsicherer Eintrag; bleibt erhalten"
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/controller.py:232 ui/desktop.py:213
+#: ui/controller.py:232 ui/desktop.py:215
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -1240,7 +1240,7 @@ msgstr "Vorhandene rclone-Programmdatei auswählen"
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:838
+#: ui/controller.py:839
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1384,7 +1384,7 @@ msgstr ""
 "Beim Ausblenden laufen Einhängungen und Überwachung weiter. Anwendung "
 "beenden hängt sicher aus oder lässt Sie abbrechen."
 
-#: ui/desktop.py:151 ui/messages.py:272
+#: ui/desktop.py:153 ui/messages.py:272
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -1393,7 +1393,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:234
+#: ui/desktop.py:236
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
@@ -2638,12 +2638,12 @@ msgstr "Einbindungs-Cache wurde gelöscht."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/mount_controller.py:61 ui/transfer_controller.py:82
+#: ui/mount_controller.py:61 ui/transfer_controller.py:84
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
 #: ui/mount_controller.py:62 ui/remote_controller.py:56
-#: ui/transfer_controller.py:83
+#: ui/transfer_controller.py:85
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -3597,13 +3597,13 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:183 ui/transfer_text.py:129 ui/vfs_diagnostics.py:32
-#: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
+#: ui/mounts_panel.py:183 ui/transfer_exit.py:71 ui/transfer_text.py:129
+#: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:185 ui/transfer_text.py:129 ui/vfs_diagnostics.py:34
-#: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
+#: ui/mounts_panel.py:185 ui/transfer_exit.py:71 ui/transfer_text.py:129
+#: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
@@ -4903,7 +4903,7 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:154
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:156
 #: ui/transfer_history.py:109 ui/transfers_panel.py:121
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
@@ -5019,50 +5019,39 @@ msgstr ""
 "gültiges Intervall oder eine gültige Uhrzeit ein oder wählen Sie ein "
 "vorheriges Profil."
 
-#: ui/session_shutdown.py:63
-msgid "Cancel shutdown to let btClone finish its active transfer."
+#: ui/session_shutdown.py:65
+msgid "Cancel Windows shutdown to choose whether to stop the transfer."
 msgstr ""
-"Brechen Sie das Herunterfahren ab, damit btClone die laufende Übertragung"
-" abschließen kann."
+"Brechen Sie das Herunterfahren ab, um zu entscheiden, ob die Übertragung "
+"abgebrochen werden soll."
 
-#: ui/session_shutdown.py:66
+#: ui/session_shutdown.py:69
 msgid "Cancel shutdown to let btClone finish checking transfers."
 msgstr ""
 "Brechen Sie das Herunterfahren ab, damit btClone die Prüfung der "
 "Übertragungen abschließen kann."
 
-#: ui/session_shutdown.py:84
+#: ui/session_shutdown.py:87
 msgid "btClone is unmounting its drives."
 msgstr "btClone hängt seine Laufwerke aus."
 
-#: ui/session_shutdown.py:90
+#: ui/session_shutdown.py:93
 msgid "Cancel shutdown to let btClone safely unmount its drives."
 msgstr ""
 "Brechen Sie das Herunterfahren ab, damit btClone die Einbindungen sicher "
 "aushängen kann."
 
-#: ui/session_shutdown.py:172 ui/session_shutdown.py:252
-msgid "Windows shutdown paused"
-msgstr "Herunterfahren angehalten"
-
-#: ui/session_shutdown.py:174
-msgid ""
-"btClone is still running a transfer. Wait for it to finish or choose "
-"Cancel transfer in the Transfer profiles list context menu and wait for "
-"cancellation to finish. Then start Windows shutdown again."
-msgstr ""
-"In btClone läuft noch eine Übertragung. Warten Sie auf ihr Ende oder "
-"wählen Sie im Kontextmenü der Übertragungsprofilliste Übertragung "
-"abbrechen und warten Sie, bis der Abbruch abgeschlossen ist. Starten Sie "
-"das Herunterfahren anschließend erneut."
-
-#: ui/session_shutdown.py:232
+#: ui/session_shutdown.py:236
 msgid "Mounts are safely unmounted. Start Windows shutdown again."
 msgstr ""
 "Die Einbindungen wurden sicher ausgehängt. Starten Sie das Herunterfahren"
 " erneut."
 
-#: ui/session_shutdown.py:256
+#: ui/session_shutdown.py:256 ui/transfer_exit.py:69
+msgid "Windows shutdown paused"
+msgstr "Herunterfahren angehalten"
+
+#: ui/session_shutdown.py:260
 msgid ""
 "Save your changes, close all files and programs using the mounts, and let"
 " uploads finish. Then retry safe unmount or use the Mounts tab. Start "
@@ -5074,39 +5063,39 @@ msgstr ""
 "Registerkarte Einbindungen. Starten Sie das Herunterfahren erneut, sobald"
 " die Einbindungen sicher ausgehängt sind."
 
-#: ui/session_shutdown.py:258
+#: ui/session_shutdown.py:262
 msgid "Retry safe unmount"
 msgstr "Erneut sicher aushängen"
 
-#: ui/transfer_controller.py:79
+#: ui/transfer_controller.py:81
 msgid "Review and &start..."
 msgstr "Prüfen und &starten..."
 
-#: ui/transfer_controller.py:80
+#: ui/transfer_controller.py:82
 msgid "&Initialize / resync Bisync..."
 msgstr "Bisync &initialisieren / Resync..."
 
-#: ui/transfer_controller.py:81
+#: ui/transfer_controller.py:83
 msgid "&Add transfer..."
 msgstr "Übertragung &hinzufügen..."
 
-#: ui/transfer_controller.py:84
+#: ui/transfer_controller.py:86
 msgid "R&un now"
 msgstr "&Jetzt ausführen"
 
-#: ui/transfer_controller.py:85 ui/transfer_progress.py:45
+#: ui/transfer_controller.py:87 ui/transfer_progress.py:45
 msgid "&Cancel transfer"
 msgstr "Übertragung &abbrechen"
 
-#: ui/transfer_controller.py:86
+#: ui/transfer_controller.py:88
 msgid "Transfer &details..."
 msgstr "Übertragungs&details..."
 
-#: ui/transfer_controller.py:87
+#: ui/transfer_controller.py:89
 msgid "Sc&hedule..."
 msgstr "&Zeitplan…"
 
-#: ui/transfer_controller.py:140
+#: ui/transfer_controller.py:142
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
@@ -5116,17 +5105,17 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:156 ui/transfers_panel.py:49
+#: ui/transfer_controller.py:158 ui/transfers_panel.py:49
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:426
+#: ui/transfer_controller.py:428
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:428
+#: ui/transfer_controller.py:430
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5134,7 +5123,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:577 ui/transfer_progress.py:76
+#: ui/transfer_controller.py:579 ui/transfer_progress.py:76
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5142,19 +5131,10 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:624 ui/transfer_progress.py:44
+#: ui/transfer_controller.py:626 ui/transfer_progress.py:44
 #: ui/transfers_panel.py:143
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
-
-#: ui/transfer_controller.py:662
-msgid ""
-"A transfer is active. Choose Cancel transfer in the Transfer profiles "
-"list context menu and wait for the result before exiting."
-msgstr ""
-"Eine Übertragung ist aktiv. Wählen Sie im Kontextmenü der "
-"Übertragungsprofilliste Übertragung abbrechen und warten Sie vor dem "
-"Beenden auf das Ergebnis."
 
 #: ui/transfer_endpoint.py:35
 msgid "Local folder"
@@ -5183,6 +5163,26 @@ msgstr ""
 "verwenden Schrägstriche; / bezeichnet die Wurzel der gewählten "
 "Verbindung. Übergeordnete Pfade und eingebettete Verbindungsnamen sind "
 "nicht erlaubt."
+
+#: ui/transfer_exit.py:57
+msgid ""
+"A transfer is running or being prepared. Completed changes cannot be "
+"undone."
+msgstr ""
+"Eine Übertragung läuft oder wird vorbereitet. Bereits vorgenommene "
+"Änderungen können nicht rückgängig gemacht werden."
+
+#: ui/transfer_exit.py:61
+msgid "Start Windows shutdown again after the transfer has stopped."
+msgstr "Starten Sie das Herunterfahren erneut, sobald die Übertragung beendet ist."
+
+#: ui/transfer_exit.py:63
+msgid "Cancel the transfer?"
+msgstr "Soll die Übertragung abgebrochen werden?"
+
+#: ui/transfer_exit.py:69
+msgid "Exit application"
+msgstr "Anwendung beenden"
 
 #: ui/transfer_form.py:40 ui/transfer_form.py:370 ui/transfer_text.py:51
 msgid "Temporary transfer"

@@ -313,26 +313,31 @@ def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
 
 @pytest.mark.native
 @pytest.mark.integration
-def test_running_sync_vetoes_until_completion_with_native_dialog(
-    app, configs, monkeypatch
+@pytest.mark.parametrize("windows_shutdown", [False, True], ids=["exit", "shutdown"])
+@pytest.mark.parametrize("accept", [False, True], ids=["no", "yes"])
+@pytest.mark.parametrize(
+    "source,protection",
+    [
+        (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT),
+        (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
+    ],
+    ids=["default-plaintext", "explicit-encrypted"],
+)
+def test_running_sync_exit_confirmation(
+    app, configs, monkeypatch, windows_shutdown, accept, source, protection
 ):
-    config, _, root = ready(
-        configs,
-        ConfigProtectionMode.PLAINTEXT,
-        ConfigSourceMode.EXPLICIT_PATH,
-        monkeypatch,
-    )
+    config, _, root = ready(configs, protection, source, monkeypatch)
     service = TransferService(config)
-    source = root / "source"
+    source_directory = root / "source"
     destination = root / "destination"
-    source.mkdir()
-    payload = source / "payload.bin"
+    source_directory.mkdir()
+    payload = source_directory / "payload.bin"
     payload.write_bytes(b"a" * (2 * 1024 * 1024))
     profile = replace(
         TransferProfile.new(
             config.verified_active().config_id,
             "Shutdown sync",
-            Endpoint(str(source)),
+            Endpoint(str(source_directory)),
             Endpoint(str(destination)),
         ),
         kind=TransferKind.SYNC,
@@ -347,47 +352,71 @@ def test_running_sync_vetoes_until_completion_with_native_dialog(
         configuration=config,
         transfers=service,
     )
-    observed = []
+    prompts = []
+
+    def choose(dialog):
+        assert dialog.GetMessageDialogStyle() & wx.YES_NO == wx.YES_NO
+        assert dialog.GetMessageDialogStyle() & wx.NO_DEFAULT
+        assert service.active() and not service.cancel.is_set() and not owner.closing
+        assert owner.transfers.scheduling.launch_paused
+        if windows_shutdown:
+            assert dialog.HasFlag(wx.DIALOG_NO_PARENT)
+            assert not owner.frame.IsShown()
+            assert not query(owner.frame)
+        else:
+            assert owner.frame.IsShown()
+        prompts.append(dialog.GetTitle())
+        return wx.ID_YES if accept else wx.ID_NO
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
     try:
         assert service.execute(preview.run_id, confirmed=True).state.active
-        assert service.process.process.poll() is None
-        assert not owner.frame.IsShown() and not query(owner.frame)
-        assert shutdown_reason(owner.frame)
+        process = service.process.process
+        assert process.poll() is None
+        if windows_shutdown:
+            assert not query(owner.frame, cancel=False)
+            assert shutdown_reason(owner.frame)
+            app.Yield()
+            assert not prompts and not service.cancel.is_set()
+            win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
+            pump(app, lambda: bool(prompts))
+        else:
+            owner.desktop.exit()
+        assert len(prompts) == 1 and not owner.closing
+        assert service.cancel.is_set() is accept
 
-        def dismiss():
-            for window in wx.GetTopLevelWindows():
-                if isinstance(window, wx.Dialog) and window.IsModal():
-                    details = next(
-                        (
-                            child
-                            for child in window.GetChildren()
-                            if isinstance(child, wx.TextCtrl)
-                        ),
-                        None,
-                    )
-                    selectable = details is not None and not details.IsEditable()
-                    observed.append((selectable, not query(owner.frame)))
-                    window.EndModal(wx.ID_OK)
-                    return
-            if owner.desktop.shutdown.transfer_reviewing:
-                wx.CallLater(10, dismiss)
-
-        wx.CallLater(50, dismiss)
         pump(
             app,
-            lambda: bool(observed) and not owner.desktop.shutdown.transfer_reviewing,
-        )
-        assert observed == [(True, True)]
-        assert not service.cancel.is_set()
-        pump(
-            app,
-            lambda: not service.active() and not shutdown_reason(owner.frame),
+            lambda: (
+                owner.closing
+                if accept and not windows_shutdown
+                else not service.active()
+                and (not windows_shutdown or not shutdown_reason(owner.frame))
+            ),
             timeout=30,
         )
-        assert (destination / payload.name).read_bytes() == payload.read_bytes()
-        assert query(owner.frame)
+        assert len(prompts) == 1 and process.poll() is not None
+        assert not service.active() and owner.closing is (
+            accept and not windows_shutdown
+        )
+        terminal = TransferState.CANCELLED if accept else TransferState.SUCCEEDED
+        assert any(
+            run.state == terminal and not run.preview for run in service.history()
+        )
+        if not accept:
+            assert (destination / payload.name).read_bytes() == payload.read_bytes()
+        if windows_shutdown:
+            assert query(owner.frame)
     finally:
-        dispose(app, owner)
+        if not owner.closing:
+            if service.active():
+                service.cancel.set()
+                pump(app, lambda: not service.active())
+            dispose(app, owner)
+        else:
+            app.Yield()
+            for handler in owner.logger.handlers:
+                handler.close()
 
 
 @pytest.mark.native

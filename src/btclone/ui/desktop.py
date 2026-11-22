@@ -114,6 +114,8 @@ class DesktopIntegration:
         """Return whether the Windows session end owns the mount worker's idle time."""
         if self.shutdown and self.shutdown.poll():
             return self.shutdown.awaiting_end or self.shutdown.waiting is not None
+        if self.owner.transfers and self.owner.transfers.exit.poll():
+            return True
         mounts, login = self.owner.mounts, self.login_mounts
         if (
             self.login_ready

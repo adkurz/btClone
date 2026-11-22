@@ -13,6 +13,7 @@ from btclone.ui.controller import Controller
 from btclone.ui.mount_controller import MountController
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_exit import TransferExit
 
 
 @pytest.fixture
@@ -161,6 +162,28 @@ def test_due_schedules_are_dispatched_despite_continuous_mount_work(
         polling.owner._drain(None)
         polling.finish()
     assert polling.calls == ["mount", "schedule"] * 3
+
+
+def test_queued_schedule_cannot_launch_during_exit_mount_check(polling):
+    owner, transfer = polling.owner, polling.transfer
+    owner.desktop.exit_requested = True
+    transfer.blocks_exit = lambda: False
+    transfer.enable = MagicMock()
+    scheduling = transfer.scheduling = SchedulingController(transfer, None)
+    transfer.exit = TransferExit(transfer)
+
+    def decline_mount_stop():
+        with scheduling.dispatch() as allowed:
+            assert not allowed
+        return False
+
+    owner.mounts.request_exit = decline_mount_stop
+    event = MagicMock()
+    owner._close(event)
+    event.Veto.assert_called_once_with()
+    assert not owner.closing
+    with scheduling.dispatch() as allowed:
+        assert allowed
 
 
 @pytest.mark.parametrize("missing", ["mounts", "transfers"])

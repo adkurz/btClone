@@ -822,11 +822,12 @@ class Controller:
         ):
             event.Veto()
             return
-        if self.transfers and not self.transfers.request_exit():
-            if event.CanVeto():
-                event.Veto()
+        if event.CanVeto() and self.transfers and not self.transfers.exit.request():
+            event.Veto()
             return
         if self.mounts and not self.mounts.request_exit():
+            if self.transfers:
+                self.transfers.exit.release()
             if event.CanVeto():
                 event.Veto()
             return

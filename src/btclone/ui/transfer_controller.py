@@ -21,6 +21,7 @@ from btclone.domain.transfers import (
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.messages import issue_text
 from btclone.ui.scheduling import SchedulingController
+from btclone.ui.transfer_exit import TransferExit
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_preview import TransferPreviewDialog
@@ -74,6 +75,7 @@ class TransferController:
         self.recovery = TransferRecovery(self)
         self.history = TransferHistory(self)
         self.poll_issue = Issue.NONE
+        self.exit = TransferExit(self)
         self.scheduling = SchedulingController(self, scheduler)
         self.captions = {
             "start": self._("Review and &start..."),
@@ -199,15 +201,15 @@ class TransferController:
         )
         return {
             "create": idle and ready,
-            "temporary": idle and ready and not self.scheduling.paused,
+            "temporary": idle and ready and not self.scheduling.launch_paused,
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
-            "start": idle and ready and correct and not self.scheduling.paused,
-            "run": idle and ready and correct and not self.scheduling.paused,
+            "start": idle and ready and correct and not self.scheduling.launch_paused,
+            "run": idle and ready and correct and not self.scheduling.launch_paused,
             "resync": idle
             and ready
             and correct
-            and not self.scheduling.paused
+            and not self.scheduling.launch_paused
             and selected is not None
             and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
@@ -505,7 +507,7 @@ class TransferController:
             profile is None
             or (self.owner.busy and not (draft is not None and self.owner.background))
             or self.owner.closing
-            or self.scheduling.paused
+            or self.scheduling.launch_paused
             or self.preparing
             or self.preview_dialog is not None
             or self.service.active()
@@ -653,16 +655,6 @@ class TransferController:
         return (
             self.service.active() or self.preparing or self.preview_dialog is not None
         )
-
-    def request_exit(self) -> bool:
-        if not self.blocks_exit():
-            return True
-        self.owner.frame.SetStatusText(
-            self._(
-                "A transfer is active. Choose Cancel transfer in the Transfer profiles list context menu and wait for the result before exiting."
-            )
-        )
-        return False
 
     def key(self, event) -> None:
         if event.GetKeyCode() == wx.WXK_DELETE and self.availability()["delete"]:

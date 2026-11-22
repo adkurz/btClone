@@ -500,9 +500,10 @@ simple Schließen des Fensters, etwa mit `ALT+f4`. Laufende Einbindungen und Zei
 aktiv. Über das btClone-Symbol im Infobereich oder das globale Kürzel
 können Sie das Hauptfenster wieder öffnen.
 
-Der Menüpunkt **Datei > Anwendung beenden** (`Strg+Q`) beendet btClone vollständig. Warten Sie bei einer laufenden Übertragung auf das Ergebnis oder wählen Sie
-im Kontextmenü der Liste **Übertragungsprofile** den Befehl **Übertragung
-abbrechen**. Warten Sie, bis der Abbruch abgeschlossen ist. Bei aktiven
+Der Menüpunkt **Datei > Anwendung beenden** (`Strg+Q`) beendet btClone vollständig.
+Bei einer laufenden Übertragung fragt btClone, ob sie abgebrochen werden soll.
+Mit **Ja** brechen Sie sie ab und btClone setzt das Beenden nach dem Abbruch fort.
+Mit **Nein** bleibt btClone geöffnet und die Übertragung läuft weiter. Bei aktiven
 Einbindungen fragt btClone vor dem Beenden und Aushängen nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
@@ -513,10 +514,10 @@ Cachemodus **Minimal** müssen Sie bestätigen, dass Dateien und Programme
 geschlossen sind. Wenn Windows meldet, dass btClone seine Laufwerke aushängt,
 warten Sie bis zu 30 Sekunden. Wenn btClone Sie zum Abbrechen des Herunterfahrens
 auffordert, wählen Sie **Abbrechen**.
-Der Dialog **Herunterfahren angehalten** erklärt, was zu tun ist. Warten Sie
-bei einer laufenden Übertragung auf ihr Ende oder wählen Sie im Kontextmenü der Liste
-**Übertragungsprofile** den Befehl **Übertragung abbrechen**. Warten Sie, bis
-der Abbruch abgeschlossen ist.
+Wenn Sie zum Desktop zurückkehren und noch eine Übertragung läuft, fragt der
+Dialog **Herunterfahren angehalten** nach. Wählen Sie **Ja**, um die Übertragung
+abzubrechen, oder **Nein**, um sie weiterlaufen zu lassen. Starten Sie das
+Herunterfahren erneut, sobald die Übertragung beendet ist.
 Speichern Sie bei einer blockierten Einbindung Ihre Änderungen, schließen Sie
 die Dateien und Programme, die die Einbindung verwenden, und warten Sie auf
 das Ende der Uploads. Wählen Sie **Erneut sicher aushängen** oder verwenden Sie

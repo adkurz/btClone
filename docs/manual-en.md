@@ -474,8 +474,9 @@ keep running. Use the btClone icon in the notification area or the global
 shortcut to reopen the main window.
 
 **File > Exit application** (`Ctrl+Q`) exits btClone completely. If a
-transfer is running, wait for the result or choose **Cancel transfer** in the
-**Transfer profiles** list's context menu. Wait for cancellation to finish.
+transfer is running, btClone asks whether to cancel it. Choose **Yes** to
+cancel the transfer and continue exiting once it stops, or **No** to keep
+btClone open and let the transfer continue.
 If mounts are active, btClone asks for confirmation before unmounting and
 exiting. If safe unmounting is blocked, btClone stays open so you can check
 the upload or file status.
@@ -487,9 +488,10 @@ that files and programs are closed. When Windows says btClone is unmounting
 its drives, wait up to 30 seconds. If btClone asks you to cancel shutdown,
 choose **Cancel**.
 
-The **Windows shutdown paused** dialog explains what to do. If a transfer
-is running, wait for it to finish or choose **Cancel transfer** in the
-**Transfer profiles** list's context menu. Wait for cancellation to finish.
+If a transfer is running, the **Windows shutdown paused** dialog asks whether
+to cancel it when you return to the desktop. Choose **Yes** to cancel the
+transfer or **No** to let it continue. Start Windows shutdown again once the
+transfer has stopped.
 If a mount is blocked, save your changes, close the files and programs
 using the mount, and wait for uploads to finish. Choose
 **Retry safe unmount** or use the **Mounts** tab. If btClone unmounts the

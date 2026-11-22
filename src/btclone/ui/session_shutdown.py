@@ -29,6 +29,7 @@ class SessionShutdown:
         self.reason = ShutdownReason(owner.frame.GetHandle())
         self.awaiting_end = False
         self.transfer_blocked = self.transfer_reviewing = False
+        self.transfer_review_pending = False
         self.waiting: bool | None = None
         self.result: Future[Issue] | None = None
         self.blocked = self.reviewing = self.disposed = False
@@ -60,7 +61,9 @@ class SessionShutdown:
         if self.transfer_blocked:
             self._veto(
                 event,
-                self._("Cancel shutdown to let btClone finish its active transfer.")
+                self._(
+                    "Cancel Windows shutdown to choose whether to stop the transfer."
+                )
                 if active_transfer
                 else self._(
                     "Cancel shutdown to let btClone finish checking transfers."
@@ -120,6 +123,16 @@ class SessionShutdown:
             self.transfer_blocked = False
             self.reason.clear()
         if (
+            self.transfer_review_pending
+            and not self.awaiting_end
+            and transfers
+            and not transfers.scheduling.dispatching()
+        ):
+            self.transfer_review_pending = False
+            if self.transfer_blocked and not self.transfer_reviewing:
+                self.transfer_reviewing = True
+                wx.CallAfter(self._review_transfer)
+        if (
             self.waiting is not None
             and not self.owner.busy
             and not self.owner.closing
@@ -130,6 +143,7 @@ class SessionShutdown:
         if (
             self.awaiting_end
             or self.transfer_blocked
+            or self.transfer_reviewing
             or self.result is not None
             or self.waiting is not None
             or self.reviewing
@@ -142,13 +156,12 @@ class SessionShutdown:
         return False
 
     def cancelled(self) -> None:
-        """Resume after Windows cancels the session end and explain a transfer veto."""
+        """Offer transfer cancellation after Windows returns to the desktop."""
         if not self.awaiting_end:
             return
         self.awaiting_end = False
         if self.transfer_blocked and not self.transfer_reviewing:
-            self.transfer_reviewing = True
-            wx.CallAfter(self._review_transfer)
+            self.transfer_review_pending = True
         self._present_result()
 
     def _review_transfer(self) -> None:
@@ -159,21 +172,12 @@ class SessionShutdown:
                 or self.owner.closing
                 or self.awaiting_end
                 or not transfers
+                or transfers.exit.prompting
+                or transfers.exit.waiting
+                or not transfers.blocks_exit()
             ):
                 return
-            if not transfers.blocks_exit():
-                return
-            frame = self.owner.frame
-            parent = self._modal_parent()
-            if parent is None and frame.IsShown() and not frame.IsIconized():
-                parent = frame
-            show_details(
-                parent,
-                self._("Windows shutdown paused"),
-                self._(
-                    "btClone is still running a transfer. Wait for it to finish or choose Cancel transfer in the Transfer profiles list context menu and wait for cancellation to finish. Then start Windows shutdown again."
-                ),
-            )
+            transfers.exit.confirm_stop(shutdown=True)
         finally:
             self.transfer_reviewing = False
 

@@ -243,7 +243,13 @@ class ConfigurationDialog(wx.Dialog):
             self.focus_overview()
 
 
-def confirmation(parent: wx.Window | None, title: str, message: str) -> bool:
+def confirmation(
+    parent: wx.Window | None,
+    title: str,
+    message: str,
+    *,
+    yes_no: tuple[str, str] | None = None,
+) -> bool:
     dialog = wx.MessageDialog(
         parent, message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
     )
@@ -251,6 +257,8 @@ def confirmation(parent: wx.Window | None, title: str, message: str) -> bool:
         # wxMSW checks the window style separately when choosing a modal owner.
         dialog.SetWindowStyleFlag(dialog.GetWindowStyleFlag() | wx.DIALOG_NO_PARENT)
     try:
+        if yes_no is not None:
+            dialog.SetYesNoLabels(*yes_no)
         return dialog.ShowModal() == wx.ID_YES
     finally:
         dialog.Destroy()

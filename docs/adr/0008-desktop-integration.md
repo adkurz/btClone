@@ -190,15 +190,18 @@ preserving their state for the existing Tools actions; do not leave floating chi
 windows or reinterpret close-to-tray as application Exit when a child is open.
 
 Alt+F4 uses the saved close preference. File > Exit application, its Ctrl+Q
-accelerator and tray Exit always use the existing confirmation and measured
-safe-stop workflow. Declining Exit does not change the next ordinary close.
+accelerator and tray Exit use the same measured safe-stop workflow. When a
+transfer is active, a native Yes/No dialog asks whether to cancel it. Yes pauses
+new launches and continues Exit once the worker releases the transfer. No is
+the default and leaves btClone and the transfer running.
 Running uploads block normal Exit. Pending, failed or uncertain writes keep a
 recovery record. On Windows session end, btClone receives the query ahead of
 its rclone children. The query pauses
 new transfer dispatch and vetoes while a transfer or an admitted scheduler
 dispatch is in progress. The native blocker explains why. After Windows cancels
-the session end, a selectable dialog explains how to finish or cancel a transfer
-that is still active. The application continues polling its result. Resume
+the session end, the same confirmation is available even from the notification
+area. Yes requests cancellation, and the application continues polling the
+result. The user retries Windows shutdown after the transfer stops. Resume
 dispatch when Windows has cancelled the query and the blocker has cleared.
 Observe cancellation messages on the GUI thread because wx emits an app-wide
 query but only emits an end event for committed session end. Keep graceful

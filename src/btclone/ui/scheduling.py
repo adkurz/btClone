@@ -25,6 +25,7 @@ class SchedulingController:
         self.next_poll = 0.0
         self.opened = False
         self.paused = False
+        self._exit_paused = False
         self._dispatching = False
         self._dispatch_lock = Lock()
 
@@ -38,11 +39,29 @@ class SchedulingController:
         with self._dispatch_lock:
             self.paused = False
 
+    @property
+    def launch_paused(self) -> bool:
+        return self.paused or self._exit_paused
+
+    def pause_for_exit(self) -> bool:
+        """Hold dispatch for application Exit and report any admitted launch."""
+        with self._dispatch_lock:
+            self._exit_paused = True
+            return self._dispatching
+
+    def resume_after_exit(self) -> None:
+        with self._dispatch_lock:
+            self._exit_paused = False
+
+    def dispatching(self) -> bool:
+        with self._dispatch_lock:
+            return self._dispatching
+
     @contextmanager
     def dispatch(self, allowed: bool = True) -> Generator[bool]:
         """Reserve launch permission without holding a lock during worker I/O."""
         with self._dispatch_lock:
-            dispatch = self._dispatching = allowed and not self.paused
+            dispatch = self._dispatching = allowed and not self.launch_paused
         try:
             yield dispatch
         finally:
@@ -54,7 +73,7 @@ class SchedulingController:
         if (
             service is None
             or self.opened
-            or self.paused
+            or self.launch_paused
             or not parent.loaded
             or parent.preparing
             or parent.preview_dialog
