@@ -231,13 +231,29 @@ class TransferStore:
         return tuple(r for r in result if isinstance(r, TransferRun))
 
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
-        """Read at most 200 rows, starting before the supplied run ID if any."""
+        """Read a page without reviews superseded by a temporary transfer."""
+        return self._history(before, include_consumed_previews=False)
+
+    def _history(
+        self, before: str, *, include_consumed_previews: bool
+    ) -> tuple[TransferRun, ...]:
         with self.connect() as db:
+            # A refreshed draft keeps its profile ID. Check for its execution
+            # across all retained rows, including those above the page cursor.
             rows = db.execute(
-                "SELECT id,value FROM history "
-                "WHERE ? = '' OR rowid < (SELECT rowid FROM history WHERE id = ?) "
-                "ORDER BY rowid DESC LIMIT 200",
-                (before, before),
+                "SELECT h.id,h.value FROM history h "
+                "WHERE (? = '' OR h.rowid < (SELECT rowid FROM history WHERE id = ?)) "
+                "AND (? OR NOT EXISTS (SELECT 1 FROM history actual "
+                "WHERE json_type(h.value, '$.temporary') IS 'true' "
+                "AND json_type(h.value, '$.preview') IS 'true' "
+                "AND json_extract(h.value, '$.state') IN ('review', 'interrupted') "
+                "AND json_extract(actual.value, '$.profile.profile_id') "
+                "= json_extract(h.value, '$.profile.profile_id') "
+                "AND actual.rowid > h.rowid "
+                "AND json_type(actual.value, '$.temporary') IS 'true' "
+                "AND json_type(actual.value, '$.preview') IS 'false'"
+                ")) ORDER BY h.rowid DESC LIMIT 200",
+                (before, before, include_consumed_previews),
             ).fetchall()
         result = tuple(decode(row[1], run=True) for row in rows)
         if any(
@@ -253,7 +269,8 @@ class TransferStore:
 
         # Include old per-profile reviews retained outside the global page. The
         # union is bounded at 200 + 128, including with a preexisting backlog.
-        runs = {r.run_id: r for r in (*self.history(), *self.latest())}
+        history = self._history("", include_consumed_previews=True)
+        runs = {r.run_id: r for r in (*history, *self.latest())}
         for run in runs.values():
             if (
                 run.state.active

@@ -291,7 +291,8 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - File > New > Temporary transfer opens the settings for a single Copy, Move
   or one-way Sync job. OK starts a dry-run. Refresh and Start use that same
-  draft, with explicit Start required. Runs appear in history without creating
+  draft, with explicit Start required. Once an execution is recorded, its
+  ready or expired previews are hidden from history. Runs appear without creating
   a profile. Bisync is available through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.

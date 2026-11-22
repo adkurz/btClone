@@ -9,6 +9,10 @@ configuration and endpoints. The same history and process ownership apply.
 The settings are retained as part of the run record and do not create a
 profile or a schedule.
 
+Once an execution is recorded, history hides earlier ready or expired previews
+for the same temporary draft, including previews replaced by Refresh. This also
+applies to existing history. Failed and cancelled previews remain visible.
+
 Temporary transfers support Copy, Move and one-way Sync. Bisync uses a
 transfer profile with retained comparison state.
 

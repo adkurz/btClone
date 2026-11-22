@@ -131,6 +131,11 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert reviews[0].run_id != reviews[1].run_id
     assert service.review is None
     assert wx.Window.FindFocus() == frame.activity_text
+    dismissed_ids = (reviews[1].run_id, reviews[0].run_id)
+    assert (
+        tuple(run.run_id for run in state.read_on_worker(service.history))
+        == dismissed_ids
+    )
 
     open_temporary()
     pump(
@@ -148,6 +153,10 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert (
         state.read_on_worker(lambda: (target / "payload.txt").read_bytes()) == payload
     )
-    history = state.read_on_worker(service.history)
+    history = frame.transfer_history.runs
+    assert history == state.read_on_worker(service.history)
+    assert frame.transfer_history.table.GetItemCount() == len(history) == 3
     assert all(run.temporary for run in history)
-    assert len(history) == 4 and not history[0].preview
+    assert history[0] == ui.current and not history[0].preview
+    assert history[0].profile == reviews[2].profile
+    assert tuple(run.run_id for run in history[1:]) == dismissed_ids

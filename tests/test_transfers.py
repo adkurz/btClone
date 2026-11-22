@@ -179,6 +179,54 @@ def test_legacy_temporary_bisync_remains_readable_without_start_authority(worksp
         retained.require_review()
 
 
+@pytest.mark.parametrize(
+    "state", [TransferState.SUCCEEDED, TransferState.FAILED, TransferState.RUNNING]
+)
+def test_temporary_history_hides_consumed_reviews_across_pages_and_restart(
+    workspace, state
+):
+    store = TransferStore(workspace)
+    review = run(temporary=True, state=TransferState.REVIEW)
+    expired = replace(
+        review,
+        run_id=str(uuid4()),
+        state=TransferState.INTERRUPTED,
+        issue=Issue.TRANSFER_REVIEW,
+    )
+    failed_preview = run(
+        profile=review.profile, temporary=True, state=TransferState.FAILED
+    )
+    other_draft = replace(review.profile, profile_id=str(uuid4()))
+    unstarted = run(profile=other_draft, temporary=True, state=TransferState.REVIEW)
+    saved_review = run(state=TransferState.REVIEW)
+    saved_execution = run(
+        profile=saved_review.profile, preview=False, state=TransferState.SUCCEEDED
+    )
+    store.save(saved_review.profile)
+    seed_history(
+        store,
+        (expired, failed_preview, review, unstarted, saved_review, saved_execution),
+    )
+    assert review in store.history() and expired in store.history()
+
+    execution = run(profile=review.profile, temporary=True, preview=False, state=state)
+    store.record(execution)
+    visible = (saved_execution, saved_review, unstarted, failed_preview)
+    assert store.history() == (execution, *visible)
+    assert store.history(execution.run_id) == visible
+
+    reopened = TransferStore(workspace)
+    reopened.recover()
+    assert tuple(item.run_id for item in reopened.history()) == (
+        execution.run_id,
+        *(item.run_id for item in visible),
+    )
+    if state == TransferState.RUNNING:
+        recovered = reopened.history()[0]
+        assert recovered.state == TransferState.INTERRUPTED
+        assert recovered.issue == Issue.OUTCOME_UNKNOWN
+
+
 @pytest.mark.parametrize("limit", [None, -1, 0, 7, 1000000])
 def test_sync_deletion_limit_persistence_and_execution(workspace, limit):
     store = TransferStore(workspace)
