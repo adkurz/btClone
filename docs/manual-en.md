@@ -304,9 +304,12 @@ checks that writes have completed and keeps cached file contents.
 
 For a one-time copy, move or one-way sync, choose **File > New > Temporary
 transfer** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
-preview. Review the changes and choose **Start this transfer**. The run
-appears in **Transfer history** without creating a profile. Use a transfer
-profile for Bisync.
+preview. Review the changes and choose **Start this transfer**. The
+**Temporary transfer** area below the tabs shows live progress and the result.
+Press `Alt+M` to move focus to the actions in that area.
+Use **Cancel transfer** to request cancellation or **Run details...** to open
+the details of that run. The run also appears in **Transfer history** without
+creating a profile. Use a transfer profile for Bisync.
 
 Choose **File > New > Transfer profile...** (`Ctrl+T`). On the
 **Transfer profiles** tab, **Add transfer...** is available in the list's

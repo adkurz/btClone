@@ -295,7 +295,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
   or one-way Sync job. OK starts a dry-run. Refresh and Start use that same
   draft, with explicit Start required. Once an execution is recorded, its
   ready or expired previews are hidden from history. Runs appear without creating
-  a profile. Bisync is available through transfer profiles.
+  a profile. After explicit Start, a native area below the main-window tabs
+  shows preparation, measured progress and the result. It offers direct run
+  details and cancellation without changing the selected tab. Bisync is
+  available through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
 - A name-only edit keeps the saved endpoints and options and verifies the active configuration and selected remotes. New profiles, changed transfer settings and launches check local paths against mount caches. Rclone handles transfer links and directory contents.

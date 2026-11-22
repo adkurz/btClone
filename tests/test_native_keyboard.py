@@ -4,6 +4,7 @@ import pytest
 import win32api
 import win32con
 import wx
+from mnemonic_helpers import assert_unique_mnemonics
 from native_keyboard_helpers import (
     MODIFIERS,
     after_native_messages,
@@ -12,8 +13,10 @@ from native_keyboard_helpers import (
 )
 from test_native import app as app
 from test_native import pump
+from test_transfers import run
 
-from btclone.domain.models import Language
+from btclone.domain.models import Language, SizeUnit
+from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
 
@@ -110,6 +113,56 @@ def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shif
             after_native_messages(lambda: processed.append(True))
             pump(app, lambda: bool(processed))
         assert commands == ([action] if state in {"ready", "activity"} else [])
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize(
+    "state",
+    [None, TransferState.REVIEW, TransferState.RUNNING, TransferState.SUCCEEDED],
+)
+def test_temporary_transfer_mnemonic_focuses_first_available_action(app, state):
+    language = Language.ENGLISH
+    frame = MainFrame(Translation(language), language)
+    progress = frame.transfer_progress
+    activity = frame.activity_text
+    if state is not None:
+        progress.set_run(
+            run(temporary=True, state=state, preview=state == TransferState.REVIEW)
+        )
+        progress.refresh(
+            SizeUnit.AUTOMATIC,
+            can_cancel=state.active or state == TransferState.REVIEW,
+            cancel_requested=False,
+        )
+    frame.Show()
+    frame.Raise()
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    activity.SetFocus()
+    app.Yield()
+    try:
+        assert wx.Window.FindFocus() == activity
+        box = progress.GetSizer().GetStaticBox()
+        menu = frame.GetMenuBar()
+        assert_unique_mnemonics(
+            [menu.GetMenuLabel(index) for index in range(menu.GetMenuCount())]
+            + [box.GetLabel(), progress.details.GetLabel(), progress.cancel.GetLabel()]
+        )
+        processed = []
+        with keyboard_modifiers((win32con.VK_MENU, win32con.VK_LMENU)):
+            post_key(activity, ord("M"))
+            after_native_messages(lambda: processed.append(True))
+            pump(app, lambda: bool(processed))
+        expected = {
+            None: activity,
+            TransferState.REVIEW: progress.cancel,
+            TransferState.RUNNING: progress.details,
+            TransferState.SUCCEEDED: progress.details,
+        }[state]
+        assert wx.Window.FindFocus() == expected
+        assert frame.notebook.GetCurrentPage() == frame.activity
     finally:
         frame.Destroy()
         app.Yield()

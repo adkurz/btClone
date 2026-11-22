@@ -73,6 +73,8 @@ class TransferService:
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
         self.cancel = threading.Event()
+        # The GUI publishes one request. Polling applies it only to the matching child.
+        self.cancel_run_id: str | None = None
         self.configuration_view: ConfigView | None = None
         configurations.guards.transfers = self
 
@@ -439,7 +441,10 @@ class TransferService:
         process = self.process
         if process is None:
             return None
-        if self.cancel.is_set():
+        cancel_run_id = self.cancel_run_id
+        if self.cancel.is_set() or (
+            cancel_run_id is not None and process.run.run_id == cancel_run_id
+        ):
             process.request_cancel()
         run = process.inspect()
         if not run.state.active:

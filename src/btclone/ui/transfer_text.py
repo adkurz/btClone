@@ -58,6 +58,10 @@ def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
     if run.state == TransferState.FAILED or run.diagnostics:
         result += "\n" + (
             _("Open Run details in Transfer history to review the recorded messages.")
+            if run.temporary and run.preview
+            else _(
+                "Open Run details in the temporary transfer area to review the recorded messages."
+            )
             if run.temporary
             else _(
                 "Open Transfer details from the profile's context menu to review the recorded error messages."

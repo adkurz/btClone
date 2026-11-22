@@ -18,6 +18,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
+from btclone.ui.transfer_progress import TransferProgressPanel
 from btclone.ui.transfers_panel import TransferHistoryPanel, TransferProfilesPanel
 
 
@@ -28,7 +29,8 @@ class MainFrame(wx.Frame):
         self.SetMinSize(self.FromDIP((640, 420)))
         self.SetSize(self.FromDIP((820, 540)))
         self.translation = translation
-        self.notebook = wx.Notebook(self)
+        content = wx.Panel(self)
+        self.notebook = wx.Notebook(content)
         self.overview = wx.Panel(self.notebook)
         self.activity = wx.Panel(self.notebook)
         for panel, caption in (
@@ -48,6 +50,11 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(2, self.transfers, _("Transfer profiles"))
         self.transfer_history = TransferHistoryPanel(self.notebook, translation)
         self.notebook.InsertPage(3, self.transfer_history, _("Transfer history"))
+        self.transfer_progress = TransferProgressPanel(content, translation)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(self.notebook, 1, wx.EXPAND)
+        layout.Add(self.transfer_progress, 0, wx.EXPAND | wx.ALL, self.FromDIP(6))
+        content.SetSizer(layout)
         # Keep the ID reserved for the shortcut, which has no menu item.
         self._activity_id = wx.NewIdRef()
         self.actions: dict[str, int] = {"activity": int(self._activity_id)}
@@ -92,24 +99,33 @@ class MainFrame(wx.Frame):
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
         self.SetMenuBar(menu_bar)
-        self.SetAcceleratorTable(
-            wx.AcceleratorTable(
-                [
-                    (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
-                    (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),
-                    (wx.ACCEL_CTRL, ord(","), self.actions["preferences"]),
-                    (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["manual"]),
-                    (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
-                    (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
-                    (wx.ACCEL_CTRL, ord("T"), self.actions["transfer_create"]),
-                    (
-                        wx.ACCEL_CTRL | wx.ACCEL_SHIFT,
-                        ord("T"),
-                        self.actions["transfer_temporary"],
-                    ),
-                ]
+        shortcuts = [
+            (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
+            (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),
+            (wx.ACCEL_CTRL, ord(","), self.actions["preferences"]),
+            (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["manual"]),
+            (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
+            (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
+            (wx.ACCEL_CTRL, ord("T"), self.actions["transfer_create"]),
+            (
+                wx.ACCEL_CTRL | wx.ACCEL_SHIFT,
+                ord("T"),
+                self.actions["transfer_temporary"],
+            ),
+        ]
+        mnemonic = self.transfer_progress.mnemonic
+        if mnemonic.isascii() and mnemonic.isalpha():
+            # Windows does not move focus into the nested static box on its own.
+            self._transfer_progress_id = wx.NewIdRef()
+            shortcuts.append(
+                (wx.ACCEL_ALT, ord(mnemonic.upper()), self._transfer_progress_id)
             )
-        )
+            self.Bind(
+                wx.EVT_MENU,
+                self.transfer_progress.focus_actions,
+                id=self._transfer_progress_id,
+            )
+        self.SetAcceleratorTable(wx.AcceleratorTable(shortcuts))
         self.CreateStatusBar()
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))

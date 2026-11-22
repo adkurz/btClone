@@ -63,6 +63,7 @@ class TransferController:
             owner._,
         )
         self.history_view = owner.frame.transfer_history
+        self.progress = owner.frame.transfer_progress
         self.next_poll = 0.0
         self.loaded = False
         self.preparing = False
@@ -117,6 +118,8 @@ class TransferController:
             table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, details)
             table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
+        self.progress.details.Bind(wx.EVT_BUTTON, self.progress_details)
+        self.progress.cancel.Bind(wx.EVT_BUTTON, self.cancel_progress)
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
@@ -163,6 +166,20 @@ class TransferController:
         menu.Enable(frame.actions["transfer_temporary"], availability["temporary"])
         self.history_selection_changed()
         self.history.enable()
+        if run := self.progress.run:
+            active = (
+                self.preparing and self.progress.launch_issue == Issue.NONE
+                if run.preview
+                else run.state == TransferState.RUNNING and self.service.active()
+            )
+            cancel_requested = active and (
+                self.service.cancel.is_set() or self.service.cancel_run_id == run.run_id
+            )
+            self.progress.refresh(
+                self.view.size_unit,
+                can_cancel=active and not cancel_requested and not self.owner.closing,
+                cancel_requested=cancel_requested,
+            )
 
     def availability(self) -> dict[str, bool]:
         """Compute the current permissions for transfer profile actions."""
@@ -259,6 +276,26 @@ class TransferController:
         self.poll_issue = Issue.NONE
         self.view.render(result.profiles, result.latest, result.schedules)
         self.history_view.render(result.history)
+        # A scheduled launch can replace result.run on the same poll.
+        self._track_progress(result.completed)
+        self._track_progress(result.run)
+        if (
+            (pending := self.progress.run)
+            and pending.preview
+            and self.progress.launch_issue != Issue.NONE
+        ):
+            # A launch failure may have been saved without starting a child.
+            self._track_progress(
+                next(
+                    (
+                        run
+                        for run in result.history
+                        if not run.preview
+                        and run.profile.profile_id == pending.profile.profile_id
+                    ),
+                    None,
+                )
+            )
         if self.saved_profile_id:
             self.view.select_profile(self.saved_profile_id)
             self.saved_profile_id = ""
@@ -407,6 +444,7 @@ class TransferController:
     def started(self, run: TransferRun) -> None:
         self.preparing = False
         self.current = run
+        self._track_progress(run)
         self.next_poll = 0
         self.view.status.set_text(run_state_text(run, self._))
         self.enable()
@@ -540,6 +578,27 @@ class TransferController:
             )
         )
         self.next_poll = 0
+        self.enable()
+
+    def _track_progress(self, run: TransferRun | None) -> None:
+        if run is not None and run.temporary and not run.preview:
+            self.progress.set_run(run)
+
+    def progress_details(self, event: wx.CommandEvent) -> None:
+        if (run := self.progress.run) is not None and not run.preview:
+            self.history.show(run)
+
+    def cancel_progress(self, event: wx.CommandEvent) -> None:
+        run = self.progress.run
+        if run is None or not self.progress.cancel.IsEnabled():
+            return
+        if run.preview:
+            self.cancel()
+        else:
+            # The worker may have already released this run and started another.
+            self.service.cancel_run_id = run.run_id
+            self.next_poll = 0
+            self.enable()
 
     def details(self, event=None) -> None:
         self.history.profile_details()

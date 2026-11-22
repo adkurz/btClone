@@ -9,6 +9,14 @@ configuration and endpoints. The same history and process ownership apply.
 The settings are retained as part of the run record and do not create a
 profile or a schedule.
 
+The main window shows a native temporary transfer area below the tabs after
+Start. It follows the worker's existing run snapshots, including preparation,
+cancellation and the terminal result. Only measured counters determine the
+percentage, and only process completion determines the result. Run details
+targets the displayed run independently of the history page or selection.
+After launch, its cancel request also targets that run's ID on the worker.
+Updates leave the selected tab and the user's focus in place.
+
 Once an execution is recorded, history hides earlier ready or expired previews
 for the same temporary draft, including previews replaced by Refresh. This also
 applies to existing history. Failed and cancelled previews remain visible.

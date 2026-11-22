@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock
+from uuid import uuid4
 
 import pytest
 from test_transfers import run
@@ -12,8 +13,9 @@ from btclone.domain.transfers import TransferState
 
 
 @pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("request_target", [None, "other", "active"])
 def test_active_job_does_not_reload_or_release_ownership(
-    workspace, monkeypatch, preview
+    workspace, monkeypatch, preview, request_target
 ):
     config = SimpleNamespace(
         repository=SimpleNamespace(directory=workspace),
@@ -28,9 +30,16 @@ def test_active_job_does_not_reload_or_release_ownership(
         preview=preview,
         state=TransferState.PREVIEWING if preview else TransferState.RUNNING,
     )
-    process = SimpleNamespace(inspect=lambda: active)
+    process = SimpleNamespace(
+        run=active, inspect=lambda: active, request_cancel=MagicMock()
+    )
     service.process = process
+    if request_target is not None:
+        service.cancel_run_id = (
+            active.run_id if request_target == "active" else str(uuid4())
+        )
     assert service.poll() == active
+    assert process.request_cancel.call_count == int(request_target == "active")
     assert service.process is process and service.active()
     assert service.history() == (active,)
     assert service.review is None

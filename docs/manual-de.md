@@ -318,9 +318,12 @@ und behält zwischengespeicherte Dateiinhalte.
 Zum einmaligen Kopieren, Verschieben oder einseitigen Synchronisieren wählen
 Sie **Datei > Neu > Temporäre Übertragung** (`Strg+Umschalt+T`). Stellen Sie die
 Übertragung ein und wählen Sie **OK**, um die Vorschau zu öffnen. Prüfen Sie die
-Änderungen und wählen Sie **Diese Übertragung starten**. Der Lauf erscheint im
-**Übertragungsverlauf**, ohne dass ein Profil angelegt wird. Verwenden Sie für
-Bisync ein Übertragungsprofil.
+Änderungen und wählen Sie **Diese Übertragung starten**. Unter den Tabs zeigt
+der Bereich **Temporäre Übertragung** den aktuellen Fortschritt und das Ergebnis.
+Mit `Alt+M` springen Sie zu den Aktionen in diesem Bereich.
+Mit **Übertragung abbrechen** fordern Sie den Abbruch an. **Laufdetails** öffnet
+die Details zu diesem Lauf. Er erscheint auch im **Übertragungsverlauf**, ohne
+dass ein Profil angelegt wird. Verwenden Sie für Bisync ein Übertragungsprofil.
 
 Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer

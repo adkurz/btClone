@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.domain.models import Issue
 from btclone.domain.transfers import TransferRun
 from btclone.ui.transfer_text import review_text
 
@@ -103,6 +104,8 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
         discard_review(controller, run)
         return
     controller.preparing = True
+    if run.temporary:
+        controller.progress.set_run(run)
 
     def execute() -> TransferRun:
         try:
@@ -110,7 +113,12 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
         finally:
             service.revoke_review(run.run_id)
 
-    owner.submit(execute, controller.started, "transfer", failed=controller.failed)
+    def failed(issue: Issue) -> None:
+        if run.temporary:
+            controller.progress.launch_issue = issue
+        controller.failed(issue)
+
+    owner.submit(execute, controller.started, "transfer", failed=failed)
     controller.enable()
 
 

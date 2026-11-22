@@ -6,6 +6,7 @@ import pytest
 import wx
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
+from native_setup_helpers import click
 from test_native import pump
 
 from btclone.application.transfers import TransferService
@@ -36,6 +37,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     )
     target = state.root / "temporary-output"
     payload = b"temporary transfer"
+    bandwidth = 0
     state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(payload))
     ui.reload()
     pump(app, lambda: ui.loaded and not owner.busy)
@@ -68,6 +70,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
                 if accept_form:
                     dialog.fields["source"].ChangeValue(str(state.backend))
                     dialog.fields["destination"].ChangeValue(str(target))
+                    dialog.fields["bandwidth"].ChangeValue(str(bandwidth))
                     dialog.save()
                 else:
                     dialog.EndModal(wx.ID_CANCEL)
@@ -160,3 +163,73 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert history[0] == ui.current and not history[0].preview
     assert history[0].profile == reviews[2].profile
     assert tuple(run.run_id for run in history[1:]) == dismissed_ids
+
+    progress = frame.transfer_progress
+    assert progress.IsShownOnScreen() and progress.run == history[0]
+    assert progress.details.IsEnabled() and not progress.cancel.IsEnabled()
+    assert frame.notebook.GetCurrentPage() == frame.activity
+    assert frame.transfer_history.selected_run() is None
+    opened = []
+    monkeypatch.setattr(ui.history, "show", opened.append)
+    click(progress.details)
+    assert opened == [history[0]]
+
+    # Give rclone enough data to observe progress before requesting cancellation.
+    target = state.root / "cancelled-output"
+    bandwidth = 128 * 1024
+    state.read_on_worker(
+        lambda: (state.backend / "payload.txt").write_bytes(payload * 100_000)
+    )
+    preparation = []
+    started = ui.started
+
+    def observe_start(run):
+        if not run.preview:
+            preparation.append(
+                (
+                    progress.run,
+                    progress.metrics.IsShown(),
+                    progress.details.IsEnabled(),
+                    progress.cancel.IsEnabled(),
+                )
+            )
+        started(run)
+
+    monkeypatch.setattr(ui, "started", observe_start)
+    open_temporary()
+
+    def measured():
+        run = progress.run
+        return (
+            run is not None
+            and run.state == TransferState.RUNNING
+            and run.metrics.bytes is not None
+            and run.metrics.total is not None
+            and 0 < run.metrics.bytes < run.metrics.total
+        )
+
+    pump(app, measured, timeout=20)
+    assert preparation == [(reviews[-1], False, False, True)]
+    assert "%" in progress.metrics.GetLabel()
+    assert frame.notebook.GetCurrentPage() == frame.activity
+    assert wx.Window.FindFocus() == frame.activity_text
+    assert frame.activity_text.Navigate(wx.NavigationKeyEvent.IsForward)
+    assert wx.Window.FindFocus() == progress.details
+    assert progress.details.Navigate(wx.NavigationKeyEvent.IsForward)
+    assert wx.Window.FindFocus() == progress.cancel
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+    frame.remotes.table.SetFocus()
+    app.Yield()
+    before = progress.run.metrics.bytes
+    pump(app, lambda: measured() and progress.run.metrics.bytes > before)
+    assert progress.IsShownOnScreen() and wx.Window.FindFocus() == frame.remotes.table
+    run_id = progress.run.run_id
+    click(progress.cancel)
+    assert progress.run.state == TransferState.RUNNING
+    assert not progress.cancel.IsEnabled()
+    pump(app, lambda: progress.run.state == TransferState.CANCELLED)
+    assert frame.notebook.GetCurrentPage() == frame.remotes
+    assert progress.run.run_id == run_id and not progress.cancel.IsEnabled()
+    click(progress.details)
+    assert opened[-1] == progress.run
+    assert not errors and not state.errors

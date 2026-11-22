@@ -125,10 +125,11 @@ def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
 
 
 @pytest.mark.parametrize("state", [TransferState.FAILED, TransferState.SUCCEEDED])
+@pytest.mark.parametrize("temporary", [False, True])
 def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
-    monkeypatch, state
+    monkeypatch, state, temporary
 ):
-    finished = run(state=state, preview=False)
+    finished = run(state=state, preview=False, temporary=temporary)
     next_preview = run(state=TransferState.PREVIEWING, preview=True)
     owner, service, scheduler = MagicMock(), MagicMock(), MagicMock()
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
@@ -139,7 +140,8 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
     service.latest.return_value = (next_preview, finished)
     scheduler.advance.return_value = finished
     scheduler.tick.return_value = next_preview
-    ui = SimpleNamespace(
+    ui = TransferController.__new__(TransferController)
+    vars(ui).update(
         _=lambda text: text,
         owner=owner,
         service=service,
@@ -149,13 +151,13 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
             size_unit=SizeUnit.AUTOMATIC,
         ),
         history_view=MagicMock(),
+        progress=SimpleNamespace(run=None, set_run=MagicMock()),
         loaded=True,
         saved_profile_id="",
         preview_dialog=None,
         failed=MagicMock(),
         enable=MagicMock(),
     )
-    ui.render = lambda result: TransferController.render(ui, result)
     ui.history = TransferHistory(ui)
     modal = MagicMock()
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: None)
@@ -166,6 +168,10 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
     scheduler.tick.assert_called_once_with(event=finished, dispatch=True)
 
     render(result)
+    if temporary:
+        ui.progress.set_run.assert_called_once_with(finished)
+    else:
+        ui.progress.set_run.assert_not_called()
     render(result)
 
     assert ui.current == next_preview
