@@ -46,13 +46,22 @@ def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
     return state_text(run.state, _)
 
 
+def run_name(run: TransferRun, _: Callable[[str], str]) -> str:
+    """Translate the automatic name of a temporary run in the current language."""
+    return _("Temporary transfer") if run.temporary else run.profile.name
+
+
 def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
     result = run_state_text(run, _)
     if run.issue != Issue.NONE:
         result += "\n" + _run_issue_text(run, _)
     if run.state == TransferState.FAILED or run.diagnostics:
-        result += "\n" + _(
-            "Open Transfer details from the profile's context menu to review the recorded error messages."
+        result += "\n" + (
+            _("Open Run details in Transfer history to review the recorded messages.")
+            if run.temporary
+            else _(
+                "Open Transfer details from the profile's context menu to review the recorded error messages."
+            )
         )
     return result
 
@@ -178,9 +187,13 @@ def detail_text(
         return byte_size(v, language, size_unit) if v is not None else unknown
 
     sections = [
-        _("Profile: %(profile)s · %(operation)s\nState: %(state)s")
+        (
+            _("%(profile)s · %(operation)s\nState: %(state)s")
+            if run.temporary
+            else _("Profile: %(profile)s · %(operation)s\nState: %(state)s")
+        )
         % {
-            "profile": p.name,
+            "profile": run_name(run, _),
             "operation": operation_text(p.kind, _),
             "state": run_state_text(run, _),
         }

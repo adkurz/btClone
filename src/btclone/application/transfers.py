@@ -99,7 +99,9 @@ class TransferService:
     def profiles(self) -> tuple[TransferProfile, ...]:
         return self.store.profiles()
 
-    def defaults(self, config_id: str) -> TransferDefaults:
+    def defaults(
+        self, config_id: str, *, include_bisync: bool = True
+    ) -> TransferDefaults:
         """Query the selected rclone afresh on the worker for every editor opening."""
         binding = self.configurations.verified_active()
         if binding.config_id != config_id:
@@ -107,9 +109,10 @@ class TransferService:
         context = self.configurations.context(binding)
         with self.remotes.controller(binding).running() as rc:
             result = parse_defaults(rc.call("options/info", {"blocks": "main"}))
-        result = replace(
-            result, bisync=read_bisync_defaults(context, self.configurations.cancel)
-        )
+        if include_bisync:
+            result = replace(
+                result, bisync=read_bisync_defaults(context, self.configurations.cancel)
+            )
         if self.configurations.context(binding) != context:
             raise OperationError(Issue.CHANGED)
         return result
@@ -198,12 +201,20 @@ class TransferService:
         *,
         reset_cancel: bool = True,
         bisync_resync: str = "",
+        temporary: bool = False,
     ) -> TransferRun:
+        if temporary and (
+            not isinstance(identity, TransferProfile)
+            or identity.kind == TransferKind.BISYNC
+            or bisync_resync
+        ):
+            raise OperationError(Issue.TRANSFER_INPUT)
         return self._start(
             identity,
             preview=True,
             reset_cancel=reset_cancel,
             bisync_resync=bisync_resync,
+            temporary=temporary,
         )
 
     def start(
@@ -227,6 +238,7 @@ class TransferService:
         preview: bool,
         reset_cancel: bool,
         bisync_resync: str,
+        temporary: bool = False,
     ) -> TransferRun:
         self._require_launch_ready()
         self.discard_preview()
@@ -239,10 +251,14 @@ class TransferService:
             try:
                 prepared = prepare(self.remotes, profile, self.cancel)
             except Exception as exc:
-                self._record_failure(profile, preview, exc)
+                self._record_failure(profile, preview, exc, temporary=temporary)
                 raise
             return self._launch(
-                profile, prepared, preview=preview, bisync_resync=bisync_resync
+                profile,
+                prepared,
+                preview=preview,
+                bisync_resync=bisync_resync,
+                temporary=temporary,
             )
         finally:
             self.launching = False
@@ -269,7 +285,12 @@ class TransferService:
         self.launching = True
         try:
             try:
-                profile = self.profile(run.profile.profile_id)
+                # The reviewed snapshot is the only definition of a temporary job.
+                profile = (
+                    run.profile
+                    if run.temporary
+                    else self.profile(run.profile.profile_id)
+                )
                 if profile != run.profile:
                     raise OperationError(Issue.TRANSFER_REVIEW)
                 prepared = prepare(self.remotes, profile, self.cancel)
@@ -283,7 +304,7 @@ class TransferService:
                     self.completed = _validation_result(run, exc)
                     self.store.record(self.completed)
                     raise OperationError(Issue.TRANSFER_REVIEW) from exc
-                self._record_failure(run.profile, False, exc)
+                self._record_failure(run.profile, False, exc, temporary=run.temporary)
                 raise
             self.discard_preview()
             return self._launch(
@@ -291,6 +312,7 @@ class TransferService:
                 prepared,
                 preview=False,
                 bisync_resync=run.bisync_resync,
+                temporary=run.temporary,
             )
         finally:
             self.launching = False
@@ -302,6 +324,7 @@ class TransferService:
         *,
         preview: bool,
         bisync_resync: str = "",
+        temporary: bool = False,
     ) -> TransferRun:
         if self.cancel.is_set() or self.configurations.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
@@ -315,6 +338,7 @@ class TransferService:
             destination=prepared.destination,
             config_path=prepared.context.binding.path,
             bisync_resync=bisync_resync,
+            temporary=temporary,
         )
         self.store.record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(
@@ -360,6 +384,8 @@ class TransferService:
         preview: bool,
         error: Exception,
         run: TransferRun | None = None,
+        *,
+        temporary: bool = False,
     ) -> None:
         """Retain safe preparation/start failures without storing exception text."""
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
@@ -371,6 +397,7 @@ class TransferService:
             TransferState.FAILED,
             datetime.now(UTC).isoformat(),
             preview=preview,
+            temporary=temporary,
         )
         failed = replace(
             run,

@@ -163,7 +163,8 @@ class Controller:
             TransferController(self, transfers, scheduler) if transfers else None
         )
         if not self.transfers:
-            frame.GetMenuBar().Enable(frame.actions["transfer_create"], False)
+            for key in ("transfer_create", "transfer_temporary"):
+                frame.GetMenuBar().Enable(frame.actions[key], False)
         if self.configuration:
             self.configuration.enable()
 

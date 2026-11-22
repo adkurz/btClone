@@ -252,6 +252,7 @@ class TransferRun:
     additions_only: bool = False
     # One reviewed run only. Never save initialization as a recurring profile flag.
     bisync_resync: str = ""
+    temporary: bool = False
 
     def __post_init__(self) -> None:
         identity(self.run_id)
@@ -276,6 +277,7 @@ class TransferRun:
             type(self.state) is not TransferState
             or type(self.issue) is not Issue
             or type(self.preview) is not bool
+            or type(self.temporary) is not bool
             or type(self.additions_only) is not bool
             or (
                 self.additions_only
@@ -309,7 +311,12 @@ class TransferRun:
         )
 
     def require_review(self) -> None:
-        if self.state != TransferState.REVIEW or not self.preview or self.report_errors:
+        if (
+            self.state != TransferState.REVIEW
+            or not self.preview
+            or self.report_errors
+            or (self.temporary and self.profile.kind == TransferKind.BISYNC)
+        ):
             raise OperationError(Issue.TRANSFER_REVIEW)
         if (
             self.profile.kind == TransferKind.SYNC

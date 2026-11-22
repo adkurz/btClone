@@ -160,6 +160,10 @@ class TransferRecovery:
             )
             + "\n\n"
             + ui._(
+                "For a one-time transfer, choose File > New > Temporary transfer or press Ctrl+Shift+T. OK opens the preview. The run appears in Transfer history."
+            )
+            + "\n\n"
+            + ui._(
                 "Choose Schedule in the profile's context menu to run it at an interval, daily, at "
                 "Windows sign-in or after a successful transfer. Run transfers "
                 "automatically without confirmation starts the scheduled transfer directly "

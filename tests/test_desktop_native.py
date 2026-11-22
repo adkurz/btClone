@@ -61,7 +61,12 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert new_menu is not None
         create_ids = [
             frame.actions[key]
-            for key in ("remote_create", "mount_create", "transfer_create")
+            for key in (
+                "remote_create",
+                "mount_create",
+                "transfer_create",
+                "transfer_temporary",
+            )
         ]
         assert [item.GetId() for item in new_menu.GetMenuItems()] == create_ids
         assert not any(item.IsEnabled() for item in new_menu.GetMenuItems())

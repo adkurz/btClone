@@ -31,11 +31,13 @@ class TransferForm(wx.Dialog):
         *,
         defaults: TransferDefaults,
         submit: Callable[[TransferProfile], None] | None = None,
+        temporary: bool = False,
     ) -> None:
         self._ = _ = translation.gettext
+        self.temporary = temporary
         super().__init__(
             parent,
-            title=_("Transfer profile"),
+            title=_("Temporary transfer") if temporary else _("Transfer profile"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.config_id = config_id
@@ -71,18 +73,21 @@ class TransferForm(wx.Dialog):
             self.fields[key] = control
             return label
 
-        text("name", _("Profile &name"), profile.name if profile else "")
+        if not temporary:
+            text("name", _("Profile &name"), profile.name if profile else "")
         layout.Add(wx.StaticText(body, label=_("&Operation")), 0, wx.LEFT | wx.TOP, 10)
-        self.kind = wx.Choice(
-            body,
-            choices=[
-                _("Copy"),
-                _("Move (remove source files)"),
-                _("One-way sync (delete destination-only files)"),
-                _("Bisync (bidirectional synchronization)"),
-            ],
-        )
-        self.kind.SetSelection(list(TransferKind).index(profile.kind) if profile else 0)
+        operations = {
+            TransferKind.COPY: _("Copy"),
+            TransferKind.MOVE: _("Move (remove source files)"),
+            TransferKind.SYNC: _("One-way sync (delete destination-only files)"),
+        }
+        if not temporary:
+            operations[TransferKind.BISYNC] = _(
+                "Bisync (bidirectional synchronization)"
+            )
+        self.operations = tuple(operations)
+        self.kind = wx.Choice(body, choices=list(operations.values()))
+        self.kind.SetSelection(self.operations.index(profile.kind) if profile else 0)
         layout.Add(self.kind, 0, wx.EXPAND | wx.ALL, 10)
 
         def limit_value(key: str) -> int:
@@ -143,14 +148,16 @@ class TransferForm(wx.Dialog):
             ),
             str(self.inactive_max_delete),
         )
-        self.bisync_notice = wx.StaticText(
-            body,
-            label=_(
-                "Bisync changes both directories. Source is Path1 and destination is Path2. Use Initialize / resync separately for the first run or recovery. Schedules never initialize automatically."
-            ),
-        )
-        self.bisync_notice.Wrap(self.FromDIP(520))
-        layout.Add(self.bisync_notice, 0, wx.EXPAND | wx.ALL, 10)
+        self.bisync_notice: wx.StaticText | None = None
+        if not temporary:
+            self.bisync_notice = wx.StaticText(
+                body,
+                label=_(
+                    "Bisync changes both directories. Source is Path1 and destination is Path2. Use Initialize / resync separately for the first run or recovery. Schedules never initialize automatically."
+                ),
+            )
+            self.bisync_notice.Wrap(self.FromDIP(520))
+            layout.Add(self.bisync_notice, 0, wx.EXPAND | wx.ALL, 10)
         self.advanced = wx.CheckBox(body, label=_("Show advanc&ed settings"))
         layout.Add(self.advanced, 0, wx.ALL, 10)
         self.advanced_settings = advanced = wx.Panel(body)
@@ -160,15 +167,16 @@ class TransferForm(wx.Dialog):
         self.backup_notice = wx.StaticText(advanced)
         settings.Add(self.backup_notice, 0, wx.EXPAND | wx.ALL, 10)
         add_endpoint("backup", advanced, ("", "", ""))
-        add_endpoint(
-            "source_backup",
-            advanced,
-            (
-                _("Path1 backup location (Bisync)"),
-                _("Path1 backup directory (empty disables version backups)"),
-                _("Choose Path1 backup folder..."),
-            ),
-        )
+        if not temporary:
+            add_endpoint(
+                "source_backup",
+                advanced,
+                (
+                    _("Path1 backup location (Bisync)"),
+                    _("Path1 backup directory (empty disables version backups)"),
+                    _("Choose Path1 backup folder..."),
+                ),
+            )
         for key, caption, value in (
             (
                 "includes",
@@ -203,13 +211,15 @@ class TransferForm(wx.Dialog):
                 multiline=key in {"includes", "excludes"},
                 parent=self.advanced_settings,
             )
-        self.bisync_options = BisyncOptionsPanel(
-            self.advanced_settings,
-            _,
-            profile.bisync if profile else BisyncOptions(),
-            defaults.bisync,
-        )
-        settings.Add(self.bisync_options, 0, wx.EXPAND | wx.ALL, 8)
+        self.bisync_options: BisyncOptionsPanel | None = None
+        if not temporary:
+            self.bisync_options = BisyncOptionsPanel(
+                self.advanced_settings,
+                _,
+                profile.bisync if profile else BisyncOptions(),
+                defaults.bisync,
+            )
+            settings.Add(self.bisync_options, 0, wx.EXPAND | wx.ALL, 8)
         self.checksum = wx.CheckBox(
             self.advanced_settings,
             label=_("Compare with &checksums where supported (otherwise size only)"),
@@ -218,7 +228,9 @@ class TransferForm(wx.Dialog):
         settings.Add(self.checksum, 0, wx.ALL, 10)
         defaults_notice = wx.StaticText(
             self.advanced_settings,
-            label=_(
+            label=_("The selected rclone installation supplies the initial settings.")
+            if temporary
+            else _(
                 "New profiles start with defaults read from the selected rclone installation. Saved profiles keep their values."
             ),
         )
@@ -253,18 +265,20 @@ class TransferForm(wx.Dialog):
         self.advanced.Bind(wx.EVT_CHECKBOX, self.update_advanced)
         self.update_kind()
         self.CentreOnParent()
-        self.fields["name"].SetFocus()
+        self.fields.get("name", self.kind).SetFocus()
 
     def operation(self) -> TransferKind:
-        return list(TransferKind)[self.kind.GetSelection()]
+        return self.operations[self.kind.GetSelection()]
 
     def update_kind(self, event: wx.CommandEvent | None = None) -> None:
         _ = self._
         bisync = self.operation() == TransferKind.BISYNC
         sync = self.operation() == TransferKind.SYNC
-        self.bisync_notice.Show(bisync)
-        self.bisync_options.Show(bisync)
-        self.endpoints["source_backup"].show(bisync)
+        if self.bisync_notice is not None:
+            self.bisync_notice.Show(bisync)
+        if self.bisync_options is not None:
+            self.bisync_options.Show(bisync)
+            self.endpoints["source_backup"].show(bisync)
         self.deletion_label.Show(sync)
         self.fields["max_delete"].Show(sync)
         backup = self.endpoints["backup"]
@@ -336,26 +350,26 @@ class TransferForm(wx.Dialog):
             if kind == TransferKind.BISYNC and self.fields["source_backup"].GetValue()
             else None
         )
-        try:
-            bisync = (
-                self.bisync_options.collect()
-                if kind == TransferKind.BISYNC
-                else BisyncOptions()
-            )
-        except BisyncOptionError as exc:
-            raise TransferInputError(str(exc), exc.control) from None
-        except ValueError:
-            raise TransferInputError(
-                self._(
-                    "Review the Bisync options. The deletion percentage must be between 0 and 100, or empty for the rclone default."
-                ),
-                self.bisync_options.controls["max_delete"],
-            ) from None
+        bisync = BisyncOptions()
+        if kind == TransferKind.BISYNC and self.bisync_options is not None:
+            try:
+                bisync = self.bisync_options.collect()
+            except BisyncOptionError as exc:
+                raise TransferInputError(str(exc), exc.control) from None
+            except ValueError:
+                raise TransferInputError(
+                    self._(
+                        "Review the Bisync options. The deletion percentage must be between 0 and 100, or empty for the rclone default."
+                    ),
+                    self.bisync_options.controls["max_delete"],
+                ) from None
 
         result = TransferProfile(
             self.profile_id,
             self.config_id,
-            self.fields["name"].GetValue(),
+            self._("Temporary transfer")
+            if self.temporary
+            else self.fields["name"].GetValue(),
             source,
             destination,
             kind,
@@ -393,6 +407,10 @@ class TransferForm(wx.Dialog):
                 str(exc)
                 if isinstance(exc, TransferInputError)
                 else self._(
+                    "Review the directories, filters and numeric limits. Source and destination must differ."
+                )
+                if self.temporary
+                else self._(
                     "Review the profile name, directories, filters and numeric limits. Source and destination must differ."
                 )
             )
@@ -406,7 +424,7 @@ class TransferForm(wx.Dialog):
             control = (
                 exc.control
                 if isinstance(exc, TransferInputError)
-                else self.fields["name"]
+                else self.fields.get("name", self.fields["source"])
             )
             if self.advanced_settings.IsDescendant(control):
                 self.advanced.SetValue(True)
@@ -436,6 +454,8 @@ class TransferForm(wx.Dialog):
             # Move focus out of the controls being disabled, to reviewable text
             # rather than the otherwise unhelpful ScrolledPanel container.
             self.save_status.SetFocus()
+        if self.bisync_options is not None:
+            self.bisync_options.Enable(not pending)
         for control in (
             *self.fields.values(),
             *(endpoint.location for endpoint in self.endpoints.values()),
@@ -443,7 +463,6 @@ class TransferForm(wx.Dialog):
             self.kind,
             self.advanced,
             self.checksum,
-            self.bisync_options,
             self.FindWindowById(wx.ID_OK, self),
             self.FindWindowById(wx.ID_CANCEL, self),
         ):

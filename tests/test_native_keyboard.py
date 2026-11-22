@@ -76,14 +76,21 @@ def test_native_check_runs_after_already_posted_keyboard_message(app):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("state", ["ready", "disabled", "activity", "shift"])
-def test_ctrl_t_dispatches_only_when_transfer_creation_is_available(app, state):
+@pytest.mark.parametrize("shift", [False, True])
+@pytest.mark.parametrize("state", ["ready", "disabled", "activity"])
+def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shift):
     language = Language.ENGLISH
     frame = MainFrame(Translation(language), language)
-    action = frame.actions["transfer_create"]
+    key = "transfer_temporary" if shift else "transfer_create"
+    action = frame.actions[key]
     frame.GetMenuBar().Enable(action, state != "disabled")
     commands, processed = [], []
-    frame.Bind(wx.EVT_MENU, lambda event: commands.append(event.GetId()), id=action)
+    for key in ("transfer_create", "transfer_temporary"):
+        frame.Bind(
+            wx.EVT_MENU,
+            lambda event: commands.append(event.GetId()),
+            id=frame.actions[key],
+        )
     frame.Show()
     frame.Raise()
     focus = frame.remotes.table
@@ -96,7 +103,7 @@ def test_ctrl_t_dispatches_only_when_transfer_creation_is_available(app, state):
     try:
         assert wx.Window.FindFocus() == focus
         modifiers = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
-        if state == "shift":
+        if shift:
             modifiers += (win32con.VK_SHIFT, win32con.VK_LSHIFT)
         with keyboard_modifiers(modifiers):
             post_key(focus, ord("T"))

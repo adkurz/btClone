@@ -164,6 +164,21 @@ def test_report_review_deletion_limit_and_no_snapshot_claim():
     ).require_review()
 
 
+def test_legacy_temporary_bisync_remains_readable_without_start_authority(workspace):
+    review = run(
+        profile=replace(profile(), kind=TransferKind.BISYNC),
+        state=TransferState.REVIEW,
+        temporary=True,
+        bisync_resync="path1",
+    )
+    store = TransferStore(workspace)
+    store.record(review)
+    (retained,) = store.history()
+    assert retained == review
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        retained.require_review()
+
+
 @pytest.mark.parametrize("limit", [None, -1, 0, 7, 1000000])
 def test_sync_deletion_limit_persistence_and_execution(workspace, limit):
     store = TransferStore(workspace)

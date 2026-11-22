@@ -297,6 +297,12 @@ checks that writes have completed and keeps cached file contents.
 
 ## Transfer files
 
+For a one-time copy, move or one-way sync, choose **File > New > Temporary
+transfer** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
+preview. Review the changes and choose **Start this transfer**. The run
+appears in **Transfer history** without creating a profile. Use a transfer
+profile for Bisync.
+
 Choose **File > New > Transfer profile...** (`Ctrl+T`). On the
 **Transfer profiles** tab, **Add transfer...** is available in the list's
 context menu even when the list is empty. Open the menu by right-clicking
@@ -535,6 +541,7 @@ details dialogs and in **Activity (Ctrl+L)**.
 | `F2` | Renames the selected remote. |
 | `Ctrl+M` | Adds a mount. |
 | `Ctrl+T` | Creates a transfer profile. |
+| `Ctrl+Shift+T` | Opens the settings for a temporary transfer. |
 | `F5` or `Ctrl+R` | Reloads the configuration in **Remotes** and in the **Configuration** dialog. In **Installations**, it runs **Search again**. |
 | `Delete` | Removes the selected entry after confirmation if the action is available. |
 | `Ctrl+L` | Opens **Activity (Ctrl+L)**. |

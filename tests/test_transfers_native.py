@@ -669,8 +669,9 @@ def test_native_defaults_failure_reports_error_without_opening_form(
     pump(state.app, lambda: ui.loaded and not owner.busy)
     calls = []
 
-    def unavailable(config_id):
+    def unavailable(config_id, *, include_bisync):
         assert threading.current_thread() is not threading.main_thread()
+        assert include_bisync
         calls.append(config_id)
         raise OperationError(Issue.TRANSFER_DEFAULTS)
 

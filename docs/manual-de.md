@@ -307,6 +307,13 @@ und behält zwischengespeicherte Dateiinhalte.
 
 ## Dateien übertragen
 
+Zum einmaligen Kopieren, Verschieben oder einseitigen Synchronisieren wählen
+Sie **Datei > Neu > Temporäre Übertragung** (`Strg+Umschalt+T`). Stellen Sie die
+Übertragung ein und wählen Sie **OK**, um die Vorschau zu öffnen. Prüfen Sie die
+Änderungen und wählen Sie **Diese Übertragung starten**. Der Lauf erscheint im
+**Übertragungsverlauf**, ohne dass ein Profil angelegt wird. Verwenden Sie für
+Bisync ein Übertragungsprofil.
+
 Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer
 Liste im Kontextmenü. Es öffnet sich per Rechtsklick, `Umschalt+F10` oder
@@ -563,6 +570,7 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | `F2` | Benennt die ausgewählte Verbindung um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
 | `Strg+T` | Erstellt ein Übertragungsprofil. |
+| `Strg+Umschalt+T` | Öffnet die Einstellungen für eine temporäre Übertragung. |
 | `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
 | `Entf` | Entfernt den ausgewählten Eintrag nach Bestätigung, sofern die Aktion verfügbar ist. |
 | `Strg+L` | Öffnet Aktivitäten bzw. Einstellungen. |

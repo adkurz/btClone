@@ -289,6 +289,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Rclone `copy`, `move`, and **one-way `sync`** with source/destination selection, local-to-remote, remote-to-local, and remote-to-remote operations.
 - Per-job progress, throughput, ETA where actually available, cancel, result, retry, history and errors.
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
+- File > New > Temporary transfer opens the settings for a single Copy, Move
+  or one-way Sync job. OK starts a dry-run. Refresh and Start use that same
+  draft, with explicit Start required. Runs appear in history without creating
+  a profile. Bisync is available through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
 - A name-only edit keeps the saved endpoints and options and verifies the active configuration and selected remotes. New profiles, changed transfer settings and launches check local paths against mount caches. Rclone handles transfer links and directory contents.
@@ -381,6 +385,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `F2` | Rename the selected remote on the Remotes tab |
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
+| `Ctrl+Shift+T` | Create temporary transfer |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
 | `Enter` | Open details / default action, never silently delete or unmount |

@@ -81,7 +81,8 @@ def review_and_start(
     finally:
         controller.preparing = result is True
         controller.review_id = ""
-        restore_profile_focus(controller)
+        if not run.temporary:
+            restore_profile_focus(controller)
         controller.enable()
         if result is False:
             discard_review(controller, run)
@@ -89,6 +90,7 @@ def review_and_start(
         wx.CallAfter(
             controller.start,
             **({"bisync_resync": run.bisync_resync} if run.bisync_resync else {}),
+            **({"draft": run.profile} if run.temporary else {}),
         )
     elif result:
         start_reviewed(controller, run)

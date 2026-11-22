@@ -9,6 +9,7 @@ import wx
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, NotificationMode
+from btclone.domain.remotes import Remote
 from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import (
     TransferDefaults,
@@ -98,6 +99,11 @@ class TransferController:
         owner.frame.Bind(
             wx.EVT_MENU, self.create, id=owner.frame.actions["transfer_create"]
         )
+        owner.frame.Bind(
+            wx.EVT_MENU,
+            self.create_temporary,
+            id=owner.frame.actions["transfer_temporary"],
+        )
         for table, details, selection_changed in (
             (self.view.table, self.details, self.selection_changed),
             (
@@ -151,9 +157,10 @@ class TransferController:
 
     def enable(self) -> None:
         frame = self.owner.frame
-        frame.GetMenuBar().Enable(
-            frame.actions["transfer_create"], self.availability()["create"]
-        )
+        availability = self.availability()
+        menu = frame.GetMenuBar()
+        menu.Enable(frame.actions["transfer_create"], availability["create"])
+        menu.Enable(frame.actions["transfer_temporary"], availability["temporary"])
         self.history_selection_changed()
         self.history.enable()
 
@@ -175,6 +182,7 @@ class TransferController:
         )
         return {
             "create": idle and ready,
+            "temporary": idle and ready and not self.scheduling.paused,
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.paused,
@@ -290,11 +298,17 @@ class TransferController:
     def create(self, event=None) -> None:
         self.form()
 
+    def create_temporary(self, event: wx.CommandEvent | None = None) -> None:
+        if self.availability()["temporary"]:
+            self.form(temporary=True)
+
     def edit(self, event=None) -> None:
         if self.view.selected():
             self.form(self.view.selected())
 
-    def form(self, profile=None) -> None:
+    def form(
+        self, profile: TransferProfile | None = None, *, temporary: bool = False
+    ) -> None:
         if not self.owner.remotes or not self.owner.configuration:
             return
         binding = self.owner.configuration.current.binding
@@ -303,9 +317,11 @@ class TransferController:
         rows = self.owner.frame.remotes.rows
         focus = wx.Window.FindFocus()
         self.owner.submit(
-            lambda: self.service.defaults(binding.config_id),
+            lambda: self.service.defaults(
+                binding.config_id, include_bisync=not temporary
+            ),
             lambda defaults: self.show_form(
-                binding.config_id, rows, profile, defaults, focus
+                binding.config_id, rows, profile, defaults, focus, temporary=temporary
             ),
             "transfer",
             failed=self.failed,
@@ -314,10 +330,12 @@ class TransferController:
     def show_form(
         self,
         config_id: str,
-        rows,
+        rows: tuple[Remote, ...],
         profile: TransferProfile | None,
         defaults: TransferDefaults,
         focus: wx.Window | None,
+        *,
+        temporary: bool = False,
     ) -> None:
         """Build widgets only after the worker resolved the selected rclone defaults."""
 
@@ -341,14 +359,15 @@ class TransferController:
             rows,
             profile,
             defaults=defaults,
-            submit=submit,
+            submit=None if temporary else submit,
+            temporary=temporary,
         )
         try:
-            saved = dialog.ShowModal() == wx.ID_OK and dialog.result
+            result = dialog.result if dialog.ShowModal() == wx.ID_OK else None
         finally:
             dialog.Destroy()
-        if saved:
-            self.saved_profile_id = saved.profile_id
+        if result and not temporary:
+            self.saved_profile_id = result.profile_id
             self.owner.frame.notebook.SetSelection(
                 self.owner.frame.notebook.FindPage(self.view)
             )
@@ -361,6 +380,8 @@ class TransferController:
             and focus.IsEnabled()
         ):
             focus.SetFocus()
+        if result and temporary:
+            self.start(draft=result)
 
     def delete(self, event=None) -> None:
         if (profile := self.view.selected()) and confirmation(
@@ -433,12 +454,18 @@ class TransferController:
         )
         self.enable()
 
-    def start(self, event=None, *, bisync_resync="") -> None:
+    def start(
+        self,
+        event: wx.CommandEvent | None = None,
+        *,
+        bisync_resync: str = "",
+        draft: TransferProfile | None = None,
+    ) -> None:
         """Prepare a fresh dry-run, then offer explicit review on the GUI thread."""
-        profile = self.view.selected()
+        profile = draft if draft is not None else self.view.selected()
         if (
             profile is None
-            or self.owner.busy
+            or (self.owner.busy and not (draft is not None and self.owner.background))
             or self.owner.closing
             or self.scheduling.paused
             or self.preparing
@@ -460,14 +487,17 @@ class TransferController:
         try:
             self.owner.submit(
                 lambda: self.service.preview(
-                    profile.profile_id,
+                    draft if draft is not None else profile.profile_id,
                     reset_cancel=False,
-                    **({"bisync_resync": bisync_resync} if bisync_resync else {}),
+                    bisync_resync=bisync_resync,
+                    temporary=draft is not None,
                 ),
                 self.started,
                 "transfer",
                 failed=self.failed,
             )
+            if not self.preparing:
+                return
             dialog.ShowModal()
             run = self.current
             if (
@@ -483,7 +513,7 @@ class TransferController:
                     )
                 )
                 or (run.state == TransferState.REVIEW and self.review_id != run.run_id)
-                or self.view.selected() != run.profile
+                or (draft if draft is not None else self.view.selected()) != run.profile
             ):
                 abandoned = run
                 return
@@ -494,7 +524,8 @@ class TransferController:
             self.review_id = ""
             dialog.finish()
             dialog.Destroy()
-            restore_profile_focus(self)
+            if draft is None:
+                restore_profile_focus(self)
             self.enable()
             if abandoned is not None and abandoned.state == TransferState.REVIEW:
                 discard_review(self, abandoned)

@@ -14,7 +14,7 @@ from btclone.ui.name_order import name_order
 from btclone.ui.schedule_dialog import state_text as schedule_state_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
-from btclone.ui.transfer_text import operation_text, run_state_text
+from btclone.ui.transfer_text import operation_text, run_name, run_state_text
 
 
 class TransferProfilesPanel(wx.Panel):
@@ -135,7 +135,7 @@ class TransferHistoryPanel(wx.Panel):
         history.Add(wx.StaticText(self, label=caption), 0, wx.ALL, 8)
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for i, (label, width) in enumerate(
-            ((_("Profile"), 180), (_("State"), 245), (_("Started"), 165))
+            ((_("Transfer"), 180), (_("State"), 245), (_("Started"), 165))
         ):
             self.table.InsertColumn(i, label, width=self.FromDIP(width))
         history.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
@@ -162,7 +162,7 @@ class TransferHistoryPanel(wx.Panel):
 
     def _cells(self, run: TransferRun) -> tuple[str, ...]:
         return (
-            run.profile.name,
+            run_name(run, self._),
             run_state_text(run, self._),
             self.translation.time(datetime.fromisoformat(run.started_at)),
         )

@@ -1,0 +1,153 @@
+"""Temporary transfers use the real editor, review and rclone worker."""
+
+import time
+
+import pytest
+import wx
+from native_mount_helpers import UI_CASES
+from native_mount_helpers import native_mount as native_mount
+from test_native import pump
+
+from btclone.application.transfers import TransferService
+from btclone.domain.transfers import TransferKind, TransferState
+from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_review_dialog import TransferReviewDialog
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
+    native_mount, monkeypatch, source, mode, language
+):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+
+    def unexpected_bisync_defaults(*args):
+        raise AssertionError(
+            "Opening a temporary transfer must not query Bisync defaults"
+        )
+
+    monkeypatch.setattr(
+        "btclone.application.transfers.read_bisync_defaults", unexpected_bisync_defaults
+    )
+    target = state.root / "temporary-output"
+    payload = b"temporary transfer"
+    state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(payload))
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    frame.activity_text.SetFocus()
+    app.Yield()
+
+    accept_form = False
+    forms, reviews, errors = [], [], []
+    show_form = TransferForm.ShowModal
+    show_review = TransferReviewDialog.ShowModal
+
+    def edit(dialog):
+        def enter():
+            try:
+                forms.append(dialog.profile_id)
+                assert "name" not in dialog.fields
+                assert dialog.bisync_options is None
+                assert "source_backup" not in dialog.endpoints
+                kinds = []
+                for index in range(dialog.kind.GetCount()):
+                    dialog.kind.SetSelection(index)
+                    kinds.append(dialog.operation())
+                assert kinds == [
+                    TransferKind.COPY,
+                    TransferKind.MOVE,
+                    TransferKind.SYNC,
+                ]
+                dialog.kind.SetSelection(0)
+                if accept_form:
+                    dialog.fields["source"].ChangeValue(str(state.backend))
+                    dialog.fields["destination"].ChangeValue(str(target))
+                    dialog.save()
+                else:
+                    dialog.EndModal(wx.ID_CANCEL)
+            except BaseException as exc:
+                errors.append(exc)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(enter)
+        return show_form(dialog)
+
+    def review(dialog):
+        reviews.append(dialog.run)
+        deadline = time.monotonic() + 15
+
+        def choose():
+            try:
+                if time.monotonic() > deadline:
+                    raise AssertionError("Temporary preview did not become ready")
+                if owner.busy or not dialog.valid():
+                    wx.CallLater(25, choose)
+                    return
+                assert dialog.run.temporary
+                assert frame.transfers.rows == ()
+                assert not target.exists()
+                if len(reviews) == 1:
+                    dialog.renew()
+                elif len(reviews) == 2:
+                    dialog.EndModal(wx.ID_CANCEL)
+                else:
+                    dialog.accept()
+            except BaseException as exc:
+                errors.append(exc)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(choose)
+        return show_review(dialog)
+
+    monkeypatch.setattr(TransferForm, "ShowModal", edit)
+    monkeypatch.setattr(TransferReviewDialog, "ShowModal", review)
+
+    def open_temporary():
+        identity = frame.actions["transfer_temporary"]
+        assert frame.GetMenuBar().IsEnabled(identity)
+        frame.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, identity)
+        )
+
+    open_temporary()
+    pump(app, lambda: len(forms) == 1 and not owner.busy)
+    assert not reviews and not state.read_on_worker(service.history)
+
+    accept_form = True
+    open_temporary()
+    pump(
+        app,
+        lambda: len(reviews) == 2 and not owner.busy and not ui.preparing,
+        timeout=25,
+    )
+    assert not errors and not state.errors
+    assert reviews[0].profile == reviews[1].profile
+    assert reviews[0].run_id != reviews[1].run_id
+    assert service.review is None
+    assert wx.Window.FindFocus() == frame.activity_text
+
+    open_temporary()
+    pump(
+        app,
+        lambda: (
+            not owner.busy
+            and ui.current is not None
+            and ui.current.state == TransferState.SUCCEEDED
+        ),
+        timeout=25,
+    )
+    assert not errors and not state.errors and len(forms) == len(reviews) == 3
+    assert wx.Window.FindFocus() == frame.activity_text
+    assert not state.read_on_worker(service.profiles)
+    assert (
+        state.read_on_worker(lambda: (target / "payload.txt").read_bytes()) == payload
+    )
+    history = state.read_on_worker(service.history)
+    assert all(run.temporary for run in history)
+    assert len(history) == 4 and not history[0].preview

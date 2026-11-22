@@ -8,7 +8,7 @@ import wx
 from btclone.domain.models import NotificationMode
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.ui.dialogs import show_details, show_error
-from btclone.ui.transfer_text import detail_text, profile_text, run_state_text
+from btclone.ui.transfer_text import detail_text, profile_text, run_name, run_state_text
 
 if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
@@ -58,15 +58,14 @@ class TransferHistory:
                 and not run.preview
                 and run.state == TransferState.SUCCEEDED
             ):
+                name = run_name(run, ui._)
                 owner.frame.SetStatusText(
-                    ui._("Transfer completed: %(name)s") % {"name": run.profile.name}
+                    ui._("Transfer completed: %(name)s") % {"name": name}
                 )
                 now = monotonic()
                 if owner.desktop.tray.installed and now >= self.balloon_after:
                     self.balloon_after = now + 30
-                    owner.desktop.tray.ShowBalloon(
-                        ui._("Transfer completed"), run.profile.name
-                    )
+                    owner.desktop.tray.ShowBalloon(ui._("Transfer completed"), name)
             return
         focus = wx.Window.FindFocus()
         try:

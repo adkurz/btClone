@@ -1,5 +1,17 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Temporary transfers
+
+File > New > Temporary transfer opens the same settings without a profile
+name. OK opens the normal dry-run and review. Refresh reuses the unsaved
+settings. Start consumes the matching review and revalidates the live
+configuration and endpoints. The same history and process ownership apply.
+The settings are retained as part of the run record and do not create a
+profile or a schedule.
+
+Temporary transfers support Copy, Move and one-way Sync. Bisync uses a
+transfer profile with retained comparison state.
+
 ### Direct execution
 
 Run now sends the selected profile to rclone using current definitions.
