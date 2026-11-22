@@ -321,9 +321,8 @@ Sie **Datei > Neu > Temporäre Übertragung** (`Strg+Umschalt+T`). Stellen Sie d
 Änderungen und wählen Sie **Diese Übertragung starten**. Unter den Tabs zeigt
 der Bereich **Temporäre Übertragung** den aktuellen Fortschritt und das Ergebnis.
 Mit `Alt+M` springen Sie in die Liste der Messwerte. Lesen Sie die Zeilen mit
-den Pfeiltasten. Der gerade fokussierte Messwert bleibt beim Lesen stehen.
-Drücken Sie erneut `Alt+M`, um ihn zu aktualisieren. Mit `Tab` gelangen Sie zu
-den verfügbaren Aktionen.
+den Pfeiltasten. Auch die fokussierte Zeile wird live aktualisiert. Mit `Tab`
+gelangen Sie zu den verfügbaren Aktionen.
 Mit **Übertragung abbrechen** fordern Sie den Abbruch an. **Laufdetails** öffnet
 die Details zu diesem Lauf. Er erscheint auch im **Übertragungsverlauf**, ohne
 dass ein Profil angelegt wird. Verwenden Sie für Bisync ein Übertragungsprofil.

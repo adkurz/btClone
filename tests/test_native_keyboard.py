@@ -172,7 +172,7 @@ def test_temporary_transfer_mnemonic_focuses_measurements(app, state):
 
 
 @pytest.mark.native
-def test_temporary_transfer_reading_holds_one_row_until_requested(app):
+def test_temporary_transfer_live_update_keeps_focused_row(app):
     language = Language.ENGLISH
     frame = MainFrame(Translation(language), language)
     progress = frame.transfer_progress
@@ -200,12 +200,8 @@ def test_temporary_transfer_reading_holds_one_row_until_requested(app):
         transferred = table.GetItemText(1)
         percent = table.GetItemText(2)
         refresh(replace(active, metrics=replace(active.metrics, bytes=35_000_000)))
-        assert table.GetItemText(1) == transferred
+        assert table.GetItemText(1) != transferred
         assert table.GetItemText(2) != percent
-        assert table.GetFocusedItem() == table.GetFirstSelected() == 1
-        with keyboard_modifiers((win32con.VK_MENU, win32con.VK_LMENU)):
-            post_key(table, ord("M"))
-            pump(app, lambda: table.GetItemText(1) != transferred)
         assert table.GetFocusedItem() == table.GetFirstSelected() == 1
         assert wx.Window.FindFocus() == table
     finally:

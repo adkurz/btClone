@@ -18,7 +18,6 @@ class TransferProgressPanel(wx.Panel):
         self.translation = translation
         self.run: TransferRun | None = None
         self.launch_issue = Issue.NONE
-        self._rows: tuple[str, ...] = ()
         _ = translation.gettext
         caption = _("Te&mporary transfer")
         self.mnemonic = caption.replace("&&", "").partition("&")[2][:1]
@@ -42,8 +41,6 @@ class TransferProgressPanel(wx.Panel):
         )
         self.metrics.Select(0)
         self.metrics.Focus(0)
-        self.metrics.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._measurement_focus_changed)
-        self.metrics.Bind(wx.EVT_KILL_FOCUS, self._measurement_focus_changed)
         self.details = wx.Button(box, label=_("Run detai&ls..."))
         self.cancel = wx.Button(box, label=_("&Cancel transfer"))
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -56,9 +53,8 @@ class TransferProgressPanel(wx.Panel):
         self.Hide()
 
     def focus_metrics(self, event: wx.CommandEvent) -> None:
-        """Read the latest value on entry or when Alt+M is pressed again."""
+        """Focus the selected measurement when the group is visible."""
         if self.IsShownOnScreen():
-            self._update_measurements(include_focused=True)
             self.metrics.SetFocus()
 
     def set_run(self, run: TransferRun) -> None:
@@ -87,8 +83,7 @@ class TransferProgressPanel(wx.Panel):
             "operation": operation_text(run.profile.kind, _),
             "state": state,
         }
-        self._rows = (status, *self._measurement_rows(run, size_unit))
-        self._update_measurements()
+        self._update_measurements((status, *self._measurement_rows(run, size_unit)))
         if not self.IsShown():
             self.Show()
             self.GetParent().Layout()
@@ -98,19 +93,9 @@ class TransferProgressPanel(wx.Panel):
                 (self.details if self.details.IsEnabled() else self.metrics).SetFocus()
             self.cancel.Enable(can_cancel)
 
-    def _measurement_focus_changed(self, event: wx.ListEvent | wx.FocusEvent) -> None:
-        event.Skip()
-        wx.CallAfter(self._update_measurements)
-
-    def _update_measurements(self, *, include_focused: bool = False) -> None:
-        if not self or self.IsBeingDeleted():
-            return
-        reading = self.metrics.GetFocusedItem() if self.metrics.HasFocus() else -1
+    def _update_measurements(self, rows: tuple[str, ...]) -> None:
         changed = False
-        for index, text in enumerate(self._rows):
-            # Native list items announce name changes. Hold the measurement being read.
-            if index > 0 and index == reading and not include_focused:
-                continue
+        for index, text in enumerate(rows):
             if self.metrics.GetItemText(index) != text:
                 self.metrics.SetItemText(index, text)
                 changed = True

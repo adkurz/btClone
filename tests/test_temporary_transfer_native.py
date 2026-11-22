@@ -225,8 +225,14 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     progress.metrics.Focus(1)
     before_text = progress.metrics.GetItemText(1)
     before = progress.run.metrics.bytes
-    pump(app, lambda: measured() and progress.run.metrics.bytes > before)
-    assert progress.metrics.GetItemText(1) == before_text
+    pump(
+        app,
+        lambda: (
+            measured()
+            and progress.run.metrics.bytes > before
+            and progress.metrics.GetItemText(1) != before_text
+        ),
+    )
     assert wx.Window.FindFocus() == progress.metrics
     assert progress.metrics.GetFocusedItem() == progress.metrics.GetFirstSelected() == 1
     assert progress.metrics.Navigate(wx.NavigationKeyEvent.IsForward)
@@ -236,7 +242,6 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     frame.remotes.table.SetFocus()
     app.Yield()
-    assert progress.metrics.GetItemText(1) != before_text
     assert progress.IsShownOnScreen() and wx.Window.FindFocus() == frame.remotes.table
     run_id = progress.run.run_id
     click(progress.cancel)
