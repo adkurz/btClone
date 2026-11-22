@@ -33,11 +33,15 @@ class TransferGauge(wx.Gauge):
 
 
 class TransferProgressPanel(wx.Panel):
-    def __init__(self, parent: wx.Window, translation: Translation) -> None:
+    def __init__(
+        self, parent: wx.Window, translation: Translation, *, return_focus: wx.Window
+    ) -> None:
         super().__init__(parent)
         self.translation = translation
         self.run: TransferRun | None = None
         self.launch_issue = Issue.NONE
+        self._return_focus = return_focus
+        self._dismissed_draft_id = ""
         _ = translation.gettext
         caption = _("Te&mporary transfer")
         self.mnemonic = caption.replace("&&", "").partition("&")[2][:1]
@@ -64,10 +68,14 @@ class TransferProgressPanel(wx.Panel):
         self.metrics.Focus(0)
         self.details = wx.Button(box, label=_("Run detai&ls..."))
         self.cancel = wx.Button(box, label=_("&Cancel transfer"))
+        self.hide_area = wx.Button(box, label=_("Hide area"))
+        self.hide_area.Bind(wx.EVT_BUTTON, self._dismiss)
+        self.hide_area.Hide()
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         gap = self.FromDIP(6)
         buttons.Add(self.details, 0, wx.RIGHT, gap)
         buttons.Add(self.cancel)
+        buttons.Add(self.hide_area, 0, wx.LEFT, gap)
         for item in (label, self.gauge, self.metrics, buttons):
             group.Add(item, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, gap)
         self.SetSizer(group)
@@ -80,11 +88,31 @@ class TransferProgressPanel(wx.Panel):
 
     def set_run(self, run: TransferRun) -> None:
         """Keep the confirmed review until its actual run is available."""
+        # The review and execution have different run IDs for the same draft.
+        if run.profile.profile_id == self._dismissed_draft_id:
+            return
         self.run = run
         self.launch_issue = Issue.NONE
 
+    def _dismiss(self, event: wx.CommandEvent) -> None:
+        if self.run is None or not self.hide_area.IsShownOnScreen():
+            return
+        focus = wx.Window.FindFocus()
+        restore_focus = focus is not None and self.IsDescendant(focus)
+        self._dismissed_draft_id = self.run.profile.profile_id
+        self.run = None
+        self.Hide()
+        self.GetParent().Layout()
+        if restore_focus:
+            self._return_focus.SetFocus()
+
     def refresh(
-        self, size_unit: SizeUnit, *, can_cancel: bool, cancel_requested: bool
+        self,
+        size_unit: SizeUnit,
+        *,
+        can_cancel: bool,
+        cancel_requested: bool,
+        launch_active: bool = False,
     ) -> None:
         run = self.run
         if run is None:
@@ -113,8 +141,15 @@ class TransferProgressPanel(wx.Panel):
             active=self.launch_issue == Issue.NONE
             and (run.preview or run.state.active),
         )
-        if self.Show() or gauge_changed:
+        finished = (
+            self.launch_issue != Issue.NONE and not launch_active
+            if run.preview
+            else not run.state.active
+        )
+        hide_changed = self.hide_area.Show(finished)
+        if self.Show() or gauge_changed or hide_changed:
             self.GetParent().Layout()
+            self.Layout()
         self.details.Enable(not run.preview)
         if self.cancel.IsEnabled() != can_cancel:
             if not can_cancel and self.cancel.HasFocus():

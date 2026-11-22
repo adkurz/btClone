@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 21:46+0100\n"
+"POT-Creation-Date: 2026-11-22 22:04+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -189,7 +189,7 @@ msgstr ""
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:146 ui/mounts_panel.py:181
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_progress.py:138
+#: ui/transfer_preview.py:74 ui/transfer_progress.py:173
 #: ui/transfer_text.py:184 ui/transfer_text.py:326 ui/transfers_panel.py:153
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
@@ -1173,7 +1173,7 @@ msgstr "Datei bereits nicht mehr vorhanden"
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:131
+#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:133
 #: ui/transfer_form.py:248 ui/transfer_form.py:448
 msgid "Ready"
 msgstr "Bereit"
@@ -1323,7 +1323,7 @@ msgstr "Erneut s&uchen"
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:202
+#: ui/dependencies_dialog.py:47 ui/frame.py:204
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1426,79 +1426,79 @@ msgstr "Übertragungsprofile"
 msgid "Transfer history"
 msgstr "Übertragungsverlauf"
 
-#: ui/frame.py:64
+#: ui/frame.py:66
 msgid "&New"
 msgstr "&Neu"
 
-#: ui/frame.py:66
+#: ui/frame.py:68
 msgid "&Remote...\tCtrl+N"
 msgstr "&Verbindung...\tCtrl+N"
 
-#: ui/frame.py:67
+#: ui/frame.py:69
 msgid "&Mount...\tCtrl+M"
 msgstr "&Einbindung...\tCtrl+M"
 
-#: ui/frame.py:68
+#: ui/frame.py:70
 msgid "&Transfer profile...\tCtrl+T"
 msgstr "Übertragungs&profil...\tCtrl+T"
 
-#: ui/frame.py:69
+#: ui/frame.py:71
 msgid "Tem&porary transfer\tCtrl+Shift+T"
 msgstr "Te&mporäre Übertragung\tCtrl+Shift+T"
 
-#: ui/frame.py:73
+#: ui/frame.py:75
 msgid "View user &manual\tF1"
 msgstr "&Benutzerhandbuch anzeigen\tF1"
 
-#: ui/frame.py:76
+#: ui/frame.py:78
 msgid "View &changelog"
 msgstr "Änderungs&protokoll anzeigen"
 
-#: ui/frame.py:84
+#: ui/frame.py:86
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:85
+#: ui/frame.py:87
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:86 ui/mount_actions.py:87
+#: ui/frame.py:88 ui/mount_actions.py:87
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:87 ui/mount_actions.py:85
+#: ui/frame.py:89 ui/mount_actions.py:85
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:88
+#: ui/frame.py:90
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:93
+#: ui/frame.py:95
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:94
+#: ui/frame.py:96
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:98
+#: ui/frame.py:100
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:99
+#: ui/frame.py:101
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:100
+#: ui/frame.py:102
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:168
+#: ui/frame.py:170
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:170
+#: ui/frame.py:172
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1506,11 +1506,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:173
+#: ui/frame.py:175
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:175
+#: ui/frame.py:177
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1518,7 +1518,7 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:179
+#: ui/frame.py:181
 #, python-format
 msgid ""
 "When running from source, generate the HTML files from the repository "
@@ -1527,23 +1527,23 @@ msgstr ""
 "Beim Start aus dem Quellcode erzeugen Sie die HTML-Dateien im Repository-"
 "Stammverzeichnis mit %(command)s."
 
-#: ui/frame.py:197
+#: ui/frame.py:199
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:201
+#: ui/frame.py:203
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:205
+#: ui/frame.py:207
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:217
+#: ui/frame.py:219
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:245
+#: ui/frame.py:247
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 
@@ -3504,7 +3504,7 @@ msgstr "Keine"
 msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:153 ui/transfer_text.py:287
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:188 ui/transfer_text.py:287
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
@@ -3558,7 +3558,7 @@ msgstr ""
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:148 ui/transfer_progress.py:159
+#: ui/mounts_panel.py:148 ui/transfer_progress.py:194
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
@@ -5084,7 +5084,7 @@ msgstr "Übertragung &hinzufügen..."
 msgid "R&un now"
 msgstr "&Jetzt ausführen"
 
-#: ui/transfer_controller.py:88 ui/transfer_progress.py:66
+#: ui/transfer_controller.py:88 ui/transfer_progress.py:70
 msgid "&Cancel transfer"
 msgstr "Übertragung &abbrechen"
 
@@ -5112,11 +5112,11 @@ msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:436
+#: ui/transfer_controller.py:437
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:438
+#: ui/transfer_controller.py:439
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5124,7 +5124,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:592 ui/transfer_progress.py:97
+#: ui/transfer_controller.py:593 ui/transfer_progress.py:125
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5132,7 +5132,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:654 ui/transfer_progress.py:65
+#: ui/transfer_controller.py:655 ui/transfer_progress.py:69
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
@@ -5459,44 +5459,48 @@ msgstr ""
 "Abweichende Dateien: %(changed)s\n"
 "Nur am Ziel vorhandene Dateien: %(removed)s"
 
-#: ui/transfer_progress.py:42
+#: ui/transfer_progress.py:46
 msgid "Te&mporary transfer"
 msgstr "Te&mporäre Übertragung"
 
-#: ui/transfer_progress.py:46 ui/transfers_panel.py:49
+#: ui/transfer_progress.py:50 ui/transfers_panel.py:49
 msgid "Transfer progress"
 msgstr "Übertragungsfortschritt"
 
-#: ui/transfer_progress.py:100
+#: ui/transfer_progress.py:71
+msgid "Hide area"
+msgstr "Bereich ausblenden"
+
+#: ui/transfer_progress.py:128
 msgid "Preparing transfer"
 msgstr "Übertragung wird vorbereitet"
 
-#: ui/transfer_progress.py:103
+#: ui/transfer_progress.py:131
 #, python-format
 msgid "Status: %(operation)s · %(state)s"
 msgstr "Status: %(operation)s · %(state)s"
 
-#: ui/transfer_progress.py:139 ui/transfer_progress.py:145
+#: ui/transfer_progress.py:174 ui/transfer_progress.py:180
 #, python-format
 msgid "Transferred: %(size)s"
 msgstr "Übertragen: %(size)s"
 
-#: ui/transfer_progress.py:147
+#: ui/transfer_progress.py:182
 #, python-format
 msgid "Transferred: %(bytes)s of %(total)s"
 msgstr "Übertragen: %(bytes)s von %(total)s"
 
-#: ui/transfer_progress.py:162
+#: ui/transfer_progress.py:197
 #, python-format
 msgid "Progress: %(percent)s"
 msgstr "Fortschritt: %(percent)s"
 
-#: ui/transfer_progress.py:164
+#: ui/transfer_progress.py:199
 #, python-format
 msgid "Speed: %(speed)s"
 msgstr "Geschwindigkeit: %(speed)s"
 
-#: ui/transfer_progress.py:165
+#: ui/transfer_progress.py:200
 #, python-format
 msgid "Remaining time: %(time)s"
 msgstr "Restzeit: %(time)s"

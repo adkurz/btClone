@@ -18,6 +18,8 @@ After launch, its cancel request also targets that run's ID on the worker.
 Alt+M focuses the native measurements list. Each row includes its label and
 value in the same list item. Updates replace changed text in place, including
 in the focused row, and preserve the selected tab, selection and keyboard focus.
+Hide area appears once the run ends. It returns focus to the notebook when
+focus was in the group. A subsequent temporary transfer opens the area again.
 
 Once an execution is recorded, history hides earlier ready or expired previews
 for the same temporary draft, including previews replaced by Refresh. This also

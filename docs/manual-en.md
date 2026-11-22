@@ -310,8 +310,9 @@ The measurements list shows live progress and the result.
 Press `Alt+M` to focus the measurements list. Use the arrow keys to read each
 row. The focused row updates live. Press `Tab` to reach the available actions.
 Use **Cancel transfer** to request cancellation or **Run details...** to open
-the details of that run. The run also appears in **Transfer history** without
-creating a profile. Use a transfer profile for Bisync.
+the details of that run. Once the run ends, choose **Hide area** to close the
+area. The run stays in **Transfer history** without creating a profile.
+Use a transfer profile for Bisync.
 
 Choose **File > New > Transfer profile...** (`Ctrl+T`). On the
 **Transfer profiles** tab, **Add transfer...** is available in the list's

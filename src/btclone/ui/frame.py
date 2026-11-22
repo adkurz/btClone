@@ -50,7 +50,9 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(2, self.transfers, _("Transfer profiles"))
         self.transfer_history = TransferHistoryPanel(self.notebook, translation)
         self.notebook.InsertPage(3, self.transfer_history, _("Transfer history"))
-        self.transfer_progress = TransferProgressPanel(content, translation)
+        self.transfer_progress = TransferProgressPanel(
+            content, translation, return_focus=self.notebook
+        )
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(self.notebook, 1, wx.EXPAND)
         layout.Add(self.transfer_progress, 0, wx.EXPAND | wx.ALL, self.FromDIP(6))

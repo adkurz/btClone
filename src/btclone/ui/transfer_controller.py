@@ -182,6 +182,7 @@ class TransferController:
                 self.view.size_unit,
                 can_cancel=active and not cancel_requested and not self.owner.closing,
                 cancel_requested=cancel_requested,
+                launch_active=run.preview and self.service.active(),
             )
 
     def availability(self) -> dict[str, bool]:

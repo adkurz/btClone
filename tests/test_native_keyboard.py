@@ -17,7 +17,7 @@ from test_native import app as app
 from test_native import pump
 from test_transfers import run
 
-from btclone.domain.models import Language, SizeUnit
+from btclone.domain.models import Issue, Language, SizeUnit
 from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
@@ -204,6 +204,62 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
         assert table.GetItemText(2) != percent
         assert table.GetFocusedItem() == table.GetFirstSelected() == 1
         assert wx.Window.FindFocus() == table
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("failed_during_launch", [False, True])
+def test_failed_temporary_transfer_area_can_be_hidden_with_keyboard(
+    app, failed_during_launch
+):
+    language = Language.ENGLISH
+    frame = MainFrame(Translation(language), language)
+    progress = frame.transfer_progress
+    failed = run(temporary=True, state=TransferState.FAILED, preview=False)
+
+    def refresh(*, launch_active=False):
+        progress.refresh(
+            SizeUnit.AUTOMATIC,
+            can_cancel=False,
+            cancel_requested=False,
+            launch_active=launch_active,
+        )
+
+    try:
+        if failed_during_launch:
+            progress.set_run(
+                replace(
+                    run(temporary=True, state=TransferState.REVIEW),
+                    profile=failed.profile,
+                )
+            )
+            progress.launch_issue = Issue.TRANSFER_FAILED
+            refresh(launch_active=True)
+            assert not progress.hide_area.IsShown()
+        else:
+            progress.set_run(replace(failed, state=TransferState.CANCELLING))
+            refresh()
+            assert not progress.hide_area.IsShown()
+            progress.set_run(failed)
+        refresh()
+        frame.Show()
+        frame.Raise()
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+        (progress.metrics if failed_during_launch else progress.details).SetFocus()
+        app.Yield()
+        assert progress.hide_area.IsShownOnScreen()
+        assert wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsForward)
+        assert wx.Window.FindFocus() == progress.hide_area
+        with keyboard_modifiers():
+            post_key(progress.hide_area, win32con.VK_SPACE)
+            pump(app, lambda: not progress.IsShownOnScreen())
+        assert frame.notebook.GetCurrentPage() == frame.activity
+        assert wx.Window.FindFocus() == frame.notebook
+        progress.set_run(failed)
+        refresh()
+        assert not progress.IsShown()
     finally:
         frame.Destroy()
         app.Yield()

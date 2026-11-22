@@ -325,8 +325,10 @@ Mit `Alt+M` springen Sie in die Liste der Messwerte. Lesen Sie die Zeilen mit
 den Pfeiltasten. Auch die fokussierte Zeile wird live aktualisiert. Mit `Tab`
 gelangen Sie zu den verfügbaren Aktionen.
 Mit **Übertragung abbrechen** fordern Sie den Abbruch an. **Laufdetails** öffnet
-die Details zu diesem Lauf. Er erscheint auch im **Übertragungsverlauf**, ohne
-dass ein Profil angelegt wird. Verwenden Sie für Bisync ein Übertragungsprofil.
+die Details zu diesem Lauf. Sobald der Lauf beendet ist, können Sie den
+**Bereich ausblenden**. Der Lauf bleibt im **Übertragungsverlauf**, ohne dass
+ein Profil angelegt wird.
+Verwenden Sie für Bisync ein Übertragungsprofil.
 
 Wählen Sie **Datei > Neu > Übertragungsprofil** (`Strg+T`). Im Tab
 **Übertragungsprofile** finden Sie **Übertragung hinzufügen** auch bei leerer

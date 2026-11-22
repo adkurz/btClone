@@ -301,9 +301,10 @@ Run catalog and locale checks for English and German. Check focus and accessible
   a profile. After explicit Start, a native area below the main-window tabs
   shows a native progress bar during preparation and execution. Its
   keyboard-focusable list shows measurements and the result, and its rows
-  stay selected during updates. It offers direct run
-  details and cancellation without changing the selected tab. Bisync is
-  available through transfer profiles.
+  stay selected during updates. It offers direct run details and cancellation
+  without changing the selected tab. Once the run ends, Hide area dismisses
+  the group while the result stays in transfer history. Bisync is available
+  through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
 - Transfer filters, excludes, read-only preflight, bandwidth limits, concurrency, backup-dir/versioning where supported, and checksum/integrity checks.
 - A name-only edit keeps the saved endpoints and options and verifies the active configuration and selected remotes. New profiles, changed transfer settings and launches check local paths against mount caches. Rclone handles transfer links and directory contents.

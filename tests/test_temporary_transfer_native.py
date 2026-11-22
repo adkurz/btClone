@@ -170,12 +170,19 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert progress.IsShownOnScreen() and progress.run == history[0]
     assert not progress.gauge.IsShown()
     assert progress.details.IsEnabled() and not progress.cancel.IsEnabled()
+    assert progress.hide_area.IsShownOnScreen()
     assert frame.notebook.GetCurrentPage() == frame.activity
     assert frame.transfer_history.selected_run() is None
     opened = []
     monkeypatch.setattr(ui.history, "show", opened.append)
     click(progress.details)
     assert opened == [history[0]]
+    click(progress.hide_area)
+    assert not progress.IsShownOnScreen()
+    ui.reload()
+    pump(app, lambda: not owner.busy)
+    assert not progress.IsShownOnScreen()
+    assert frame.transfer_history.runs == history
 
     # Give rclone enough data to observe progress before requesting cancellation.
     target = state.root / "cancelled-output"
@@ -192,6 +199,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     def observe_start(run):
         if not run.preview:
             assert gauge.IsShownOnScreen()
+            assert not progress.hide_area.IsShown()
             assert (
                 win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
             )  # PBS_MARQUEE
@@ -232,6 +240,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
         == progress.run.metrics.bytes * 100 // progress.run.metrics.total
     )
     assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
+    assert not progress.hide_area.IsShown()
     assert frame.notebook.GetCurrentPage() == frame.activity
     assert wx.Window.FindFocus() == frame.activity_text
     assert frame.activity_text.Navigate(wx.NavigationKeyEvent.IsForward)
@@ -262,10 +271,12 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     click(progress.cancel)
     assert progress.run.state == TransferState.RUNNING
     assert not progress.cancel.IsEnabled()
+    assert not progress.hide_area.IsShown()
     pump(app, lambda: progress.run.state == TransferState.CANCELLED)
     assert frame.notebook.GetCurrentPage() == frame.remotes
     assert progress.run.run_id == run_id and not progress.cancel.IsEnabled()
     assert not gauge.IsShown()
+    assert progress.hide_area.IsShownOnScreen()
     click(progress.details)
     assert opened[-1] == progress.run
     assert not errors and not state.errors
