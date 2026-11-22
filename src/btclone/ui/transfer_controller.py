@@ -610,6 +610,3 @@ class TransferController:
             self.delete()
         else:
             event.Skip()
-
-    def help(self) -> None:
-        self.recovery.help()

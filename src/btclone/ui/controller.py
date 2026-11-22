@@ -102,12 +102,14 @@ class Controller:
                 [
                     (wx.ACCEL_NORMAL, wx.WXK_F5, search.GetId()),
                     (wx.ACCEL_CTRL, ord("R"), search.GetId()),
+                    (wx.ACCEL_NORMAL, wx.WXK_F1, frame.actions["manual"]),
                 ]
             )
         )
         frame.Bind(
             wx.EVT_MENU, self.open_installations, id=frame.actions["installations"]
         )
+        self.view.Bind(wx.EVT_MENU, frame.open_user_manual, id=frame.actions["manual"])
         self.view.buttons["select"].Bind(wx.EVT_BUTTON, self.select)
         self.view.buttons["select"].Disable()
         self.view.buttons["details"].Bind(wx.EVT_BUTTON, self._review)
@@ -130,7 +132,6 @@ class Controller:
         frame.Bind(
             wx.EVT_MENU, lambda event: self.desktop.exit(), id=frame.actions["exit"]
         )
-        frame.Bind(wx.EVT_MENU, self.help, id=frame.actions["help"])
         frame.Bind(
             wx.EVT_MENU,
             lambda event: wx.LaunchDefaultBrowser("https://rclone.org/install/"),
@@ -184,9 +185,7 @@ class Controller:
         self.view.open(fallback=fallback)
 
     def _selector_key(self, event: wx.KeyEvent) -> None:
-        if event.GetKeyCode() == wx.WXK_F1:
-            self.help(event)
-        elif event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
+        if event.ControlDown() and event.GetKeyCode() in (ord("L"), ord(",")):
             self.view.Close()
             if event.GetKeyCode() == ord("L"):
                 self._page(self.frame.activity)
@@ -811,31 +810,6 @@ class Controller:
         )
         if focus and not focus.IsBeingDeleted():
             focus.SetFocus()
-
-    def help(self, event: wx.Event) -> None:
-        if self.transfers and self.frame.notebook.GetCurrentPage() in (
-            self.frame.transfers,
-            self.frame.transfer_history,
-        ):
-            self.transfers.help()
-            return
-        if self.mounts and self.frame.notebook.GetCurrentPage() == self.frame.mounts:
-            self.mounts.help()
-            return
-        if self.remotes and self.frame.notebook.GetCurrentPage() == self.frame.remotes:
-            self.remotes.help()
-            return
-        show_error(
-            self.view if self.view.IsShown() else self.frame,
-            self._("Help"),
-            self._(
-                "Open Tools > Installations to review the saved rclone selection. Use a detected installation, choose an existing rclone.exe, or search again. WinFsp is checked separately and is required only for mounting. Install dependencies outside btClone. Installation details are available from the overview. Use Preferences to save the interface language. Activity keeps recent results and errors."
-            ),
-            self._(
-                "Ctrl+L: Activity\nCtrl+,: Preferences\nShift+F10 / Menu key: row actions\nEnter: review details\nAlt+F4: close"
-            ),
-            self._("Keyboard shortcuts"),
-        )
 
     def _close(self, event: wx.CloseEvent) -> None:
         explicit = self.desktop.exit_requested

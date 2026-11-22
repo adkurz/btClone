@@ -36,7 +36,7 @@ Its workflows support keyboard navigation and screen readers. Errors and status
 details can be selected and copied, and row actions are available through
 right-click, `Shift+F10` or the Menu key.
 
-`Ctrl+,` opens Preferences, `Ctrl+L` opens Activity and `F1` opens Help.
+`Ctrl+,` opens Preferences, `Ctrl+L` opens Activity and `F1` opens the user manual.
 The default global shortcut, `Ctrl+Alt+Shift+C`, shows or hides btClone and can be
 changed in Preferences. Interface language and appearance changes take effect
 after exiting and reopening the application.

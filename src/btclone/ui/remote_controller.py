@@ -254,9 +254,6 @@ class RemoteController:
             self.handlers[key](event)
 
     def key(self, event: wx.KeyEvent) -> None:
-        if event.GetKeyCode() == wx.WXK_F1:
-            self.help()
-            return
         focus = wx.Window.FindFocus()
         # Text editing keys remain owned by native editors, including diagnostics.
         if isinstance(focus, (wx.TextCtrl, wx.ComboBox)):
@@ -280,15 +277,6 @@ class RemoteController:
             handler(event)
         else:
             event.Skip()
-
-    def help(self) -> None:
-        show_details(
-            self.view,
-            self._("Remotes"),
-            self._(
-                "Ctrl+N: create remote\nCtrl+E: edit selected remote\nF2: rename selected remote\nF5 or Ctrl+R: reload configuration\nDelete: remove selected definition after confirmation\nShift+F10 or Menu key: contextual actions\nEnter: review selected remote details\nF1: this help\n\nRemote tests list one directory without recursion. Empty directories are valid. Rclone writes remote changes to the selected configuration."
-            ),
-        )
 
     def context(self, event: wx.Event | None = None) -> None:
         table = self.view.table

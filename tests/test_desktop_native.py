@@ -47,7 +47,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert tray.installed, "A real Windows notification area is required"
         assert owner.desktop.hotkey.issue == Issue.NONE, "Test shortcut unavailable"
         assert "diagnostics" not in frame.actions
-        assert "desktop_help" not in frame.actions
         menu_bar = frame.GetMenuBar()
         assert [
             menu_bar.GetMenuLabelText(i) for i in range(menu_bar.GetMenuCount())
@@ -86,8 +85,10 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             item.GetId() for item in help_menu.GetMenuItems() if not item.IsSeparator()
         ] == [
             frame.actions[key]
-            for key in ("manual", "changelog", "rclone_help", "winfsp_help", "help")
+            for key in ("manual", "changelog", "rclone_help", "winfsp_help")
         ]
+        manual = help_menu.FindItemById(frame.actions["manual"])
+        assert manual.GetAccel().GetKeyCode() == wx.WXK_F1
         tools_index = next(
             i
             for i in range(menu_bar.GetMenuCount())
@@ -108,6 +109,14 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         ).GetItemLabel() == ("E&xit application\tCtrl+Q")
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
+        opened_documents = []
+        monkeypatch.setattr(frame, "_open_document", opened_documents.append)
+        post_key(frame.summary_details, win32con.VK_F1)
+        pump(app, lambda: opened_documents == ["manual"])
+        owner.open_installations()
+        post_key(frame.installation_window.rclone_list, win32con.VK_F1)
+        pump(app, lambda: opened_documents == ["manual", "manual"])
+        frame.installation_window.Close()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(frame.summary_details, ord("L"))
             pump(app, lambda: frame.notebook.GetCurrentPage() == frame.activity)

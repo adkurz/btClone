@@ -63,9 +63,9 @@ class MainFrame(wx.Frame):
         ):
             self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
-        manual_item = help_menu.Append(wx.ID_ANY, _("View user &manual"))
+        manual_item = help_menu.Append(wx.ID_ANY, _("View user &manual\tF1"))
         self.actions["manual"] = manual_item.GetId()
-        self.Bind(wx.EVT_MENU, lambda event: self._open_document("manual"), manual_item)
+        self.Bind(wx.EVT_MENU, self.open_user_manual, manual_item)
         changelog_item = help_menu.Append(wx.ID_ANY, _("View &changelog"))
         self.actions["changelog"] = changelog_item.GetId()
         self.Bind(
@@ -88,8 +88,6 @@ class MainFrame(wx.Frame):
         ):
             item = help_menu.Append(wx.ID_ANY, caption)
             self.actions[key] = item.GetId()
-        help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
-        self.actions["help"] = help_item.GetId()
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
@@ -100,7 +98,7 @@ class MainFrame(wx.Frame):
                     (wx.ACCEL_CTRL, ord("Q"), self.actions["exit"]),
                     (wx.ACCEL_CTRL, ord("L"), self.actions["activity"]),
                     (wx.ACCEL_CTRL, ord(","), self.actions["preferences"]),
-                    (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["help"]),
+                    (wx.ACCEL_NORMAL, wx.WXK_F1, self.actions["manual"]),
                     (wx.ACCEL_CTRL, ord("N"), self.actions["remote_create"]),
                     (wx.ACCEL_CTRL, ord("M"), self.actions["mount_create"]),
                     (wx.ACCEL_CTRL, ord("T"), self.actions["transfer_create"]),
@@ -116,6 +114,10 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))
         self._initial_focus_pending = True
+
+    def open_user_manual(self, event: wx.CommandEvent) -> None:
+        """Open the localized manual from the menu or a window accelerator."""
+        self._open_document("manual")
 
     def _open_document(self, document: Document) -> None:
         menu = self.GetMenuBar()

@@ -28,7 +28,6 @@ from btclone.ui.mount_guidance import mount_issue_text
 from btclone.ui.mount_notifications import MountNotifications
 from btclone.ui.mounts_panel import (
     detail_text,
-    help_text,
     recovery_text,
     state_text,
     write_text,
@@ -738,13 +737,6 @@ class MountController:
                 self.view.language,
             )
             show_details(self._dialog_parent(), self._("Mount details"), message)
-
-    def help(self) -> None:
-        show_details(
-            self.owner.frame,
-            self._("Mount help"),
-            help_text(self._),
-        )
 
     def request_exit(self) -> bool:
         launching = self.service.launch_pending() or (

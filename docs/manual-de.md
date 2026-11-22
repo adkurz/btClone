@@ -116,7 +116,8 @@ aktuellen Zustand ab. Die Menüleiste enthält **Datei**, **Extras** und
 Einstellungen. **Hilfe > Benutzerhandbuch anzeigen** öffnet dieses
 Handbuch im Standardbrowser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
-`F1` zeigt die Hilfe zum aktuellen Bereich an.
+Mit `F1` öffnen Sie das Benutzerhandbuch im Hauptfenster oder im Fenster
+**Installationen**.
 
 Unter **Datei > Neu** legen Sie eine Verbindung, eine Einbindung oder ein
 Übertragungsprofil an.
@@ -152,7 +153,14 @@ vertrauen**. Prüfen Sie Server und Port
 und gleichen Sie den angezeigten Fingerabdruck über einen unabhängigen,
 vertrauenswürdigen Weg mit Ihrem Serverbetreiber ab. Speichern Sie den Schlüssel erst nach dieser Prüfung.
 Dabei ersetzt btClone die bisherige Einstellung für Hostschlüssel dieser
-Verbindung. Testen Sie die Verbindung anschließend erneut.
+Verbindung. Testen Sie die Verbindung anschließend erneut. Bei SFTP gelten
+die Hostschlüssel-Einstellungen von rclone. Sie können eine Datei mit
+bekannten Hostschlüsseln angeben oder einen Hostschlüssel für die Verbindung
+hinterlegen.
+
+WebDAV erfordert HTTPS für Server außerhalb des eigenen Rechners. FTP
+überträgt Zugangsdaten ohne Transportverschlüsselung, sofern Sie kein TLS
+wählen.
 
 Wählen Sie vor dem Umbenennen oder Entfernen im Kontextmenü **Abhängige
 Verbindungen**, um Verweise auf den Namen zu prüfen, etwa aus einer
@@ -574,7 +582,7 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | `F5` oder `Strg+R` | Lädt die Konfiguration unter **Verbindungen** und im Dialog **Konfiguration** neu. Im Dialog **Installationen** startet das Kürzel die Suche erneut. |
 | `Entf` | Entfernt den ausgewählten Eintrag nach Bestätigung, sofern die Aktion verfügbar ist. |
 | `Strg+L` | Öffnet Aktivitäten bzw. Einstellungen. |
-| `F1` | Öffnet die Hilfe zum aktuellen Bereich. |
+| `F1` | Öffnet das Benutzerhandbuch im Standardbrowser. |
 | `Alt+F4` | Beendet oder minimiert das Hauptfenster in den Infobereich, gemäß der jeweiligen Einstellung. |
 | `Strg+Q` | Beendet btClone vollständig |
 

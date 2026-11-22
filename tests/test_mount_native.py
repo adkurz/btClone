@@ -208,8 +208,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert details and item.config_id in details[-1]
     assert "Disposable-config-unlock" not in details[-1]
     assert str(mounts.processes[item.profile_id].cache) in details[-1]
-    owner.help(wx.CommandEvent())
-    assert ("Ctrl+M") in details[-1]
     skipped = []
     ui.key(
         SimpleNamespace(

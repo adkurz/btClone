@@ -121,7 +121,8 @@ The installer includes the offline English and German user manuals and
 changelogs. **Help > View user manual** and **Help > View changelog** are the
 first group in the Help menu. They open the corresponding offline HTML
 document through the Windows HTML file association, in the interface language
-with English as the fallback. The source checkout uses the same HTML build.
+with English as the fallback. `F1` opens the manual from the main window or
+Installations. The source checkout uses the same HTML build.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.
@@ -372,7 +373,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 - List actions use native context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details from the context menu or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
 - Standard **File**, **Tools**, and **Help** menus. **File > New** offers **Remote**, **Mount**, and **Transfer profile**. File also offers **Hide to notification area** and **Exit application**. Context-menu actions are accessible by keyboard.
 - Right-click context menus for remotes, mounts, and job rows; `Shift+F10` and the **Application/Menu key** must open the **identical** menu for the focused selection. On empty space, enable only actions that apply without a selection.
-- Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details/help, or absent consistently.
+- Context-menu actions must adapt dynamically to state and selection; invalid actions are disabled with a helpful explanation in Details, or absent consistently.
 - The mount list context menu starts with **Add mount** and disables commands
   that are unavailable for the current selection or operation. It only shows
   cancellation commands for the corresponding active operation while it can
@@ -394,7 +395,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Shift+F10` / Menu key | Selection context menu |
 | `Ctrl+L` | Open sanitized logs/activity. The Activity tab label shows the shortcut. |
 | `Ctrl+,` | Preferences |
-| `F1` | Context-sensitive Help |
+| `F1` | Open the user manual in the default browser |
 | `Ctrl+Q` | Exit application through the safe-stop workflow |
 | `Alt+F4` | Standard close-window behavior (respect chosen close-to-tray setting) |
 

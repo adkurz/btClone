@@ -109,7 +109,8 @@ current state. The menu bar contains **File**, **Tools**, and **Help**.
 Under **Tools**, you will find **Installations...**, **Configuration...**,
 and **Preferences...**. **Help > View user manual** opens this manual in your
 default browser, including when you are offline. **Help > View changelog**
-opens the release notes. `F1` opens help for the current area.
+opens the release notes. Press `F1` in the main window or in **Installations...**
+to open the user manual.
 
 Use **File > New** to create a remote, a mount, or a transfer profile.
 
@@ -144,7 +145,11 @@ has changed, btClone can show the key for review. Choose
 and port and verify the displayed fingerprint with your server operator
 through an independent, trusted channel. Save the key only after verifying
 it. btClone replaces the existing host key setting for that remote. Test
-the connection again afterward.
+the connection again afterward. SFTP uses the host key settings in rclone.
+You can specify a known hosts file or pin a host key for the remote.
+
+WebDAV requires HTTPS for servers outside your own computer. FTP sends
+credentials without transport encryption unless you select TLS.
 
 Before renaming or removing a remote, choose **Dependent remotes...** from
 its context menu to check for references to its name, such as from a Crypt
@@ -546,7 +551,7 @@ details dialogs and in **Activity (Ctrl+L)**.
 | `Delete` | Removes the selected entry after confirmation if the action is available. |
 | `Ctrl+L` | Opens **Activity (Ctrl+L)**. |
 | `Ctrl+,` | Opens **Preferences**. |
-| `F1` | Opens help for the current area. |
+| `F1` | Opens the user manual in the default browser. |
 | `Alt+F4` | Closes the main window or hides it in the notification area, depending on your preferences. |
 | `Ctrl+Q` | Exits btClone completely. |
 

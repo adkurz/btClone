@@ -8,9 +8,7 @@ from btclone.domain.models import OperationError
 from btclone.domain.remotes import Option, RemoteEditor, remote_name
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.crypt_target import CryptTarget
-from btclone.ui.dialogs import show_details
 from btclone.ui.option_input import OptionInput
-from btclone.ui.remote_text import security_help
 
 
 class RemoteForm(wx.Dialog):
@@ -108,13 +106,7 @@ class RemoteForm(wx.Dialog):
         self.error = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.error.SetMinSize(self.FromDIP((-1, 55)))
         layout.Add(self.error, 0, wx.EXPAND | wx.ALL, 12)
-        help_button = wx.Button(self, label=_("Remote &help..."))
-        help_button.Bind(
-            wx.EVT_BUTTON,
-            lambda event: show_details(self, _("Remote setup help"), security_help(_)),
-        )
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        buttons.Add(help_button, 0, wx.RIGHT, 8)
         buttons.AddStretchSpacer()
         self.back = wx.Button(self, label=_("&Back"))
         self.next = wx.Button(self, wx.ID_OK, _("&Next"))
