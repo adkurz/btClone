@@ -64,7 +64,7 @@ def test_real_review_list_search_details_and_older_preview_choices(
     def choose(warning):
         review = warning.GetParent()
         assert isinstance(review, TransferReviewDialog) and review.IsModal()
-        assert warning.GetMessageDialogStyle() & wx.CANCEL_DEFAULT
+        assert not warning.GetMessageDialogStyle() & (wx.NO_DEFAULT | wx.CANCEL_DEFAULT)
         labels = warning.GetYesLabel(), warning.GetNoLabel(), warning.GetCancelLabel()
         assert labels == (
             owner._("&Refresh preview"),

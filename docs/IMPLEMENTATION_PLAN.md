@@ -950,8 +950,8 @@ shutdown, tray and pending-write safety.
   invalid previews with a text warning and retain the start guards.
   When Start is selected for a preview more than five minutes old, explain
   that it may no longer be accurate. The native prompt offers Refresh preview,
-  Run transfer anyway and Cancel transfer. Cancel is the default and closes
-  both the prompt and the review.
+  Run transfer anyway and Cancel transfer. Refresh preview is the default.
+  Cancel closes both the prompt and the review.
 - **Preview items (user clarification, 2026-10-24):** include a searchable native
   virtual list with Name as the first column and explicit affected Source or
   Destination for every operation. Filter/sort without GUI-thread I/O and expose

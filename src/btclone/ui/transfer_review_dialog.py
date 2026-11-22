@@ -205,7 +205,7 @@ class TransferReviewDialog(wx.Dialog):
         self.EndModal(wx.ID_YES)
 
     def confirm_older_preview(self) -> int:
-        """Ask what to do with an older preview, defaulting to cancellation."""
+        """Ask what to do with an older preview, defaulting to refresh."""
         _ = self._
         dialog = wx.MessageDialog(
             self,
@@ -213,7 +213,7 @@ class TransferReviewDialog(wx.Dialog):
                 "This preview is more than five minutes old. The source or destination may have changed, so the preview may no longer accurately show what the transfer will do."
             ),
             _("Transfer preview may be out of date"),
-            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_WARNING,
+            wx.YES_NO | wx.CANCEL | wx.YES_DEFAULT | wx.ICON_WARNING,
         )
         try:
             dialog.SetYesNoCancelLabels(

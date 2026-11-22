@@ -116,9 +116,9 @@ directory removal where supported. Existing empty-directory transfer settings
 remain unchanged; this feature does not enable creation of empty source directories.
 
 Starting from a preview more than five minutes old opens a warning that the
-preview may no longer be accurate. **Refresh preview** runs a new dry-run
-and opens a fresh review. **Run transfer anyway** proceeds through the usual
-start checks. **Cancel transfer**, the default, closes the prompt and the review.
+preview may no longer be accurate. **Refresh preview**, the default, runs a new
+dry-run and opens a fresh review. **Run transfer anyway** proceeds through the
+usual start checks. **Cancel transfer** closes the prompt and the review.
 Incomplete or ambiguous reports and unreadable lists block Start. An incomplete
 preview with collected results can be inspected without granting execution
 authority. File rows require matching structured

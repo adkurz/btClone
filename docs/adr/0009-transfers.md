@@ -290,9 +290,10 @@ and avoids combined-report limitations for whole-directory server moves.
 The optional dry-run opens an explicit selectable native review with Cancel as
 the default. Start consumes the session-only review once. If it is more than
 five minutes old, Start first opens a native warning about possible changes.
-Refresh runs a new dry-run, Run transfer anyway accepts the current review,
-and Cancel closes both dialogs. Execution revalidates the profile, config identity,
-observed generation, executable and endpoint resolution. Source/destination data
+Refresh runs a new dry-run and is the default. Run transfer anyway accepts the
+current review. Cancel closes both dialogs.
+Execution revalidates the profile, config identity, observed generation,
+executable and endpoint resolution. Source/destination data
 can change after review: a preview is an estimate, not a transaction. Per the user
 clarification on 2026-10-22, new profiles start with numeric values read from the
 selected rclone and persist those values on Save. This supersedes empty-input
