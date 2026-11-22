@@ -15,7 +15,12 @@ cancellation and the terminal result. Only measured counters determine the
 percentage, and only process completion determines the result. Run details
 targets the displayed run independently of the history page or selection.
 After launch, its cancel request also targets that run's ID on the worker.
-Updates leave the selected tab and the user's focus in place.
+Alt+M focuses the native measurements list. Each row includes its label and
+value in the same list item. Updates replace only changed text and preserve the
+selected tab, selected measurement and keyboard focus. While a measurement
+has focus, hold its displayed value to avoid repeated native name-change events.
+A second Alt+M reads the current value in place, and moving focus resumes live
+updates of the previous row. Transfer state changes remain visible immediately.
 
 Once an execution is recorded, history hides earlier ready or expired previews
 for the same temporary draft, including previews replaced by Refresh. This also

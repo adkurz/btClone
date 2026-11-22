@@ -122,7 +122,7 @@ class MainFrame(wx.Frame):
             )
             self.Bind(
                 wx.EVT_MENU,
-                self.transfer_progress.focus_actions,
+                self.transfer_progress.focus_metrics,
                 id=self._transfer_progress_id,
             )
         self.SetAcceleratorTable(wx.AcceleratorTable(shortcuts))

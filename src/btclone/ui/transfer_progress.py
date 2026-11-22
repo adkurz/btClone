@@ -18,35 +18,48 @@ class TransferProgressPanel(wx.Panel):
         self.translation = translation
         self.run: TransferRun | None = None
         self.launch_issue = Issue.NONE
+        self._rows: tuple[str, ...] = ()
         _ = translation.gettext
         caption = _("Te&mporary transfer")
         self.mnemonic = caption.replace("&&", "").partition("&")[2][:1]
         group = wx.StaticBoxSizer(wx.VERTICAL, self, caption)
         box = group.GetStaticBox()
-        self.status = wx.StaticText(box)
-        self.metrics = wx.StaticText(box)
-        self.metrics.Hide()
-        self._text = ("", "")
-        self._width = 0
+        label = wx.StaticText(box, label=_("Transfer progress"))
+        self.metrics = wx.ListCtrl(
+            box,
+            style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL,
+            name=label.GetLabel(),
+        )
+        self.metrics.InsertColumn(0, label.GetLabel())
+        for index in range(5):
+            self.metrics.InsertItem(index, "")
+        self.metrics.SetMinSize(
+            (
+                1,
+                self.metrics.GetItemRect(0).height * self.metrics.GetItemCount()
+                + self.FromDIP(6),
+            )
+        )
+        self.metrics.Select(0)
+        self.metrics.Focus(0)
+        self.metrics.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._measurement_focus_changed)
+        self.metrics.Bind(wx.EVT_KILL_FOCUS, self._measurement_focus_changed)
         self.details = wx.Button(box, label=_("Run detai&ls..."))
         self.cancel = wx.Button(box, label=_("&Cancel transfer"))
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         gap = self.FromDIP(6)
         buttons.Add(self.details, 0, wx.RIGHT, gap)
         buttons.Add(self.cancel)
-        for item in (self.status, self.metrics, buttons):
+        for item in (label, self.metrics, buttons):
             group.Add(item, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, gap)
         self.SetSizer(group)
-        self.Bind(wx.EVT_SIZE, self._resize)
         self.Hide()
 
-    def focus_actions(self, event: wx.CommandEvent) -> None:
-        """Enter the visible group at its first available action."""
+    def focus_metrics(self, event: wx.CommandEvent) -> None:
+        """Read the latest value on entry or when Alt+M is pressed again."""
         if self.IsShownOnScreen():
-            if self.details.IsEnabled():
-                self.details.SetFocus()
-            elif self.cancel.IsEnabled():
-                self.cancel.SetFocus()
+            self._update_measurements(include_focused=True)
+            self.metrics.SetFocus()
 
     def set_run(self, run: TransferRun) -> None:
         """Keep the confirmed review until its actual run is available."""
@@ -70,77 +83,75 @@ class TransferProgressPanel(wx.Panel):
             state = _("Preparing transfer")
         else:
             state = run_state_text(run, _)
-        status = _("%(operation)s · %(state)s") % {
+        status = _("Status: %(operation)s · %(state)s") % {
             "operation": operation_text(run.profile.kind, _),
             "state": state,
         }
-        metrics = "" if run.preview else self._metrics_text(run, size_unit)
-        if self._text != (status, metrics):
-            previous = self._text
-            self._text = (status, metrics)
-            self._wrap(previous)
+        self._rows = (status, *self._measurement_rows(run, size_unit))
+        self._update_measurements()
+        if not self.IsShown():
             self.Show()
             self.GetParent().Layout()
         self.details.Enable(not run.preview)
         if self.cancel.IsEnabled() != can_cancel:
-            if not can_cancel and self.details.IsEnabled() and self.cancel.HasFocus():
-                self.details.SetFocus()
+            if not can_cancel and self.cancel.HasFocus():
+                (self.details if self.details.IsEnabled() else self.metrics).SetFocus()
             self.cancel.Enable(can_cancel)
 
-    def _resize(self, event: wx.SizeEvent) -> None:
-        if self.IsShown() and self._wrap_width() != self._width:
-            self._wrap()
-            self.GetParent().Layout()
+    def _measurement_focus_changed(self, event: wx.ListEvent | wx.FocusEvent) -> None:
         event.Skip()
+        wx.CallAfter(self._update_measurements)
 
-    def _wrap_width(self) -> int:
-        return max(1, self.GetParent().GetClientSize().width - self.FromDIP(42))
+    def _update_measurements(self, *, include_focused: bool = False) -> None:
+        if not self or self.IsBeingDeleted():
+            return
+        reading = self.metrics.GetFocusedItem() if self.metrics.HasFocus() else -1
+        changed = False
+        for index, text in enumerate(self._rows):
+            # Native list items announce name changes. Hold the measurement being read.
+            if index > 0 and index == reading and not include_focused:
+                continue
+            if self.metrics.GetItemText(index) != text:
+                self.metrics.SetItemText(index, text)
+                changed = True
+        if changed:
+            self.metrics.SetColumnWidth(0, wx.LIST_AUTOSIZE)
 
-    def _wrap(self, previous: tuple[str, str] = ("", "")) -> None:
-        width = self._wrap_width()
-        for label, value, old in zip(
-            (self.status, self.metrics), self._text, previous, strict=True
-        ):
-            if value != old or width != self._width:
-                label.SetLabel(value)
-                label.Wrap(width)
-                label.Show(bool(value))
-        self._width = width
-
-    def _metrics_text(self, run: TransferRun, size_unit: SizeUnit) -> str:
+    def _measurement_rows(
+        self, run: TransferRun, size_unit: SizeUnit
+    ) -> tuple[str, ...]:
         _ = self.translation.gettext
         language = self.translation.language
+        unknown = _("Unknown")
+        transferred = _("Transferred: %(size)s") % {"size": unknown}
+        percent = speed = eta = unknown
         m = run.metrics
-        parts = []
-        if m.bytes is not None:
-            transferred = byte_size(m.bytes, language, size_unit)
+        if not run.preview and m.bytes is not None:
+            amount = byte_size(m.bytes, language, size_unit)
             if m.total is None:
-                parts.append(_("Transferred: %(size)s") % {"size": transferred})
+                transferred = _("Transferred: %(size)s") % {"size": amount}
             else:
-                parts.append(
-                    _("Transferred: %(bytes)s of %(total)s")
-                    % {
-                        "bytes": transferred,
-                        "total": byte_size(m.total, language, size_unit),
-                    }
-                )
+                transferred = _("Transferred: %(bytes)s of %(total)s") % {
+                    "bytes": amount,
+                    "total": byte_size(m.total, language, size_unit),
+                }
                 if m.total > 0:
-                    percent = min(100, m.bytes * 100 // m.total)
-                    parts.append(
-                        format_percent(percent / 100, format="0 %", locale=language)
+                    percentage = min(100, m.bytes * 100 // m.total)
+                    percent = format_percent(
+                        percentage / 100, format="0 %", locale=language
                     )
         if run.state == TransferState.RUNNING:
             if m.speed is not None:
-                parts.append(
-                    _("%(size)s/s") % {"size": byte_size(m.speed, language, size_unit)}
-                )
+                speed = _("%(size)s/s") % {
+                    "size": byte_size(m.speed, language, size_unit)
+                }
             if m.eta is not None:
-                parts.append(
-                    _("About %(time)s remaining")
-                    % {
-                        "time": format_timedelta(
-                            int(m.eta), format="short", locale=language
-                        )
-                    }
-                )
-        return " · ".join(parts)
+                eta = format_timedelta(int(m.eta), format="short", locale=language)
+        elif not run.preview and not run.state.active:
+            speed = eta = _("Unavailable")
+        return (
+            transferred,
+            _("Progress: %(percent)s") % {"percent": percent},
+            _("Speed: %(speed)s") % {"speed": speed},
+            _("Remaining time: %(time)s") % {"time": eta},
+        )

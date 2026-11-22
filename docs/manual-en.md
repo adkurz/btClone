@@ -306,7 +306,9 @@ For a one-time copy, move or one-way sync, choose **File > New > Temporary
 transfer** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
 preview. Review the changes and choose **Start this transfer**. The
 **Temporary transfer** area below the tabs shows live progress and the result.
-Press `Alt+M` to move focus to the actions in that area.
+Press `Alt+M` to focus the measurements list. Use the arrow keys to read each
+row. The focused measurement holds its value while you read it. Press `Alt+M`
+again to refresh it. Press `Tab` to reach the available actions.
 Use **Cancel transfer** to request cancellation or **Run details...** to open
 the details of that run. The run also appears in **Transfer history** without
 creating a profile. Use a transfer profile for Bisync.

@@ -1,5 +1,7 @@
 """Synthetic input restores only its test-thread state on success and failure."""
 
+from dataclasses import replace
+
 import pytest
 import win32api
 import win32con
@@ -16,7 +18,7 @@ from test_native import pump
 from test_transfers import run
 
 from btclone.domain.models import Language, SizeUnit
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
 
@@ -123,7 +125,7 @@ def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shif
     "state",
     [None, TransferState.REVIEW, TransferState.RUNNING, TransferState.SUCCEEDED],
 )
-def test_temporary_transfer_mnemonic_focuses_first_available_action(app, state):
+def test_temporary_transfer_mnemonic_focuses_measurements(app, state):
     language = Language.ENGLISH
     frame = MainFrame(Translation(language), language)
     progress = frame.transfer_progress
@@ -155,14 +157,57 @@ def test_temporary_transfer_mnemonic_focuses_first_available_action(app, state):
             post_key(activity, ord("M"))
             after_native_messages(lambda: processed.append(True))
             pump(app, lambda: bool(processed))
-        expected = {
-            None: activity,
-            TransferState.REVIEW: progress.cancel,
-            TransferState.RUNNING: progress.details,
-            TransferState.SUCCEEDED: progress.details,
-        }[state]
+        expected = activity if state is None else progress.metrics
         assert wx.Window.FindFocus() == expected
+        if state is not None:
+            assert (
+                progress.metrics.GetFocusedItem()
+                == progress.metrics.GetFirstSelected()
+                == 0
+            )
         assert frame.notebook.GetCurrentPage() == frame.activity
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_temporary_transfer_reading_holds_one_row_until_requested(app):
+    language = Language.ENGLISH
+    frame = MainFrame(Translation(language), language)
+    progress = frame.transfer_progress
+    table = progress.metrics
+    active = run(
+        temporary=True,
+        state=TransferState.RUNNING,
+        preview=False,
+        metrics=TransferMetrics(bytes=20_000_000, total=100_000_000),
+    )
+
+    def refresh(current):
+        progress.set_run(current)
+        progress.refresh(SizeUnit.AUTOMATIC, can_cancel=True, cancel_requested=False)
+
+    try:
+        refresh(active)
+        frame.Show()
+        frame.Raise()
+        table.SetFocus()
+        app.Yield()
+        with keyboard_modifiers():
+            post_key(table, win32con.VK_DOWN)
+            pump(app, lambda: table.GetFirstSelected() == 1)
+        transferred = table.GetItemText(1)
+        percent = table.GetItemText(2)
+        refresh(replace(active, metrics=replace(active.metrics, bytes=35_000_000)))
+        assert table.GetItemText(1) == transferred
+        assert table.GetItemText(2) != percent
+        assert table.GetFocusedItem() == table.GetFirstSelected() == 1
+        with keyboard_modifiers((win32con.VK_MENU, win32con.VK_LMENU)):
+            post_key(table, ord("M"))
+            pump(app, lambda: table.GetItemText(1) != transferred)
+        assert table.GetFocusedItem() == table.GetFirstSelected() == 1
+        assert wx.Window.FindFocus() == table
     finally:
         frame.Destroy()
         app.Yield()

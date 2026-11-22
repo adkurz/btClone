@@ -178,7 +178,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     target = state.root / "cancelled-output"
     bandwidth = 128 * 1024
     state.read_on_worker(
-        lambda: (state.backend / "payload.txt").write_bytes(payload * 100_000)
+        lambda: (state.backend / "payload.txt").write_bytes(payload * 400_000)
     )
     preparation = []
     started = ui.started
@@ -188,7 +188,10 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
             preparation.append(
                 (
                     progress.run,
-                    progress.metrics.IsShown(),
+                    tuple(
+                        progress.metrics.GetItemText(index)
+                        for index in range(1, progress.metrics.GetItemCount())
+                    ),
                     progress.details.IsEnabled(),
                     progress.cancel.IsEnabled(),
                 )
@@ -209,19 +212,31 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
         )
 
     pump(app, measured, timeout=20)
-    assert preparation == [(reviews[-1], False, False, True)]
-    assert "%" in progress.metrics.GetLabel()
+    assert len(preparation) == 1
+    reviewed, rows, details_enabled, cancel_enabled = preparation[0]
+    assert reviewed == reviews[-1] and not details_enabled and cancel_enabled
+    assert len(rows) == 4 and all(owner._("Unknown") in row for row in rows)
+    assert "%" in progress.metrics.GetItemText(2)
     assert frame.notebook.GetCurrentPage() == frame.activity
     assert wx.Window.FindFocus() == frame.activity_text
     assert frame.activity_text.Navigate(wx.NavigationKeyEvent.IsForward)
+    assert wx.Window.FindFocus() == progress.metrics
+    progress.metrics.Select(1)
+    progress.metrics.Focus(1)
+    before_text = progress.metrics.GetItemText(1)
+    before = progress.run.metrics.bytes
+    pump(app, lambda: measured() and progress.run.metrics.bytes > before)
+    assert progress.metrics.GetItemText(1) == before_text
+    assert wx.Window.FindFocus() == progress.metrics
+    assert progress.metrics.GetFocusedItem() == progress.metrics.GetFirstSelected() == 1
+    assert progress.metrics.Navigate(wx.NavigationKeyEvent.IsForward)
     assert wx.Window.FindFocus() == progress.details
     assert progress.details.Navigate(wx.NavigationKeyEvent.IsForward)
     assert wx.Window.FindFocus() == progress.cancel
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     frame.remotes.table.SetFocus()
     app.Yield()
-    before = progress.run.metrics.bytes
-    pump(app, lambda: measured() and progress.run.metrics.bytes > before)
+    assert progress.metrics.GetItemText(1) != before_text
     assert progress.IsShownOnScreen() and wx.Window.FindFocus() == frame.remotes.table
     run_id = progress.run.run_id
     click(progress.cancel)

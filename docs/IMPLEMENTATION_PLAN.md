@@ -296,7 +296,8 @@ Run catalog and locale checks for English and German. Check focus and accessible
   draft, with explicit Start required. Once an execution is recorded, its
   ready or expired previews are hidden from history. Runs appear without creating
   a profile. After explicit Start, a native area below the main-window tabs
-  shows preparation, measured progress and the result. It offers direct run
+  shows preparation, measured progress and the result in a keyboard-focusable
+  list whose rows stay selected during updates. It offers direct run
   details and cancellation without changing the selected tab. Bisync is
   available through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.
