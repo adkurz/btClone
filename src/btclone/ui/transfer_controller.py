@@ -2,6 +2,7 @@
 
 import time
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING
 
 import wx
@@ -95,7 +96,7 @@ class TransferController:
             "start": self.start,
             "run": self.run,
             "resync": self.resync,
-            "cancel": self.cancel,
+            "cancel": self.cancel_from_menu,
             "details": self.details,
             "schedule": self.scheduling.open,
         }
@@ -213,7 +214,11 @@ class TransferController:
             and selected is not None
             and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
-            "cancel": (self.service.active() or self.preparing)
+            "cancel": (
+                self.preparing
+                or (self.current is not None and self.current.state.active)
+                and self.service.active()
+            )
             and not self.owner.closing,
             "details": selected is not None,
         }
@@ -577,8 +582,11 @@ class TransferController:
 
         review_and_start(self, run, confirm_transfer)
 
-    def cancel(self, event=None) -> None:
-        self.service.cancel.set()
+    def cancel(self, event=None, *, run_id: str | None = None) -> None:
+        if run_id is None:
+            self.service.cancel.set()
+        else:
+            self.service.cancel_run_id = run_id
         self.view.status.set_text(
             self._(
                 "Cancellation requested; waiting for the owned process to exit. Completed changes cannot be undone."
@@ -586,6 +594,21 @@ class TransferController:
         )
         self.next_poll = 0
         self.enable()
+
+    def cancel_from_menu(
+        self, event: wx.CommandEvent, *, run: TransferRun | None, preparing: bool
+    ) -> None:
+        """Cancel the operation displayed when the profile menu was opened."""
+        current = self.current
+        if self.owner.closing:
+            return
+        if preparing:
+            # Preparation has no run ID yet. Only use the launch signal while
+            # that preparation is still pending on the GUI.
+            if self.preparing and current is run:
+                self.cancel()
+        elif run and current and current.run_id == run.run_id and current.state.active:
+            self.cancel(run_id=run.run_id)
 
     def _track_progress(self, run: TransferRun | None) -> None:
         if run is not None and run.temporary and not run.preview:
@@ -634,6 +657,7 @@ class TransferController:
                 return
             availability = self.availability()
             selected = self.view.selected()
+            current, preparing = self.current, self.preparing
             for key, caption in self.captions.items():
                 # Cancellation applies to the current operation, regardless of selection.
                 without_selection = key == "create" or (
@@ -647,7 +671,10 @@ class TransferController:
                     continue
                 item = menu.Append(wx.ID_ANY, caption)
                 item.Enable(availability[key])
-                menu.Bind(wx.EVT_MENU, self.handlers[key], id=item.GetId())
+                handler = self.handlers[key]
+                if key == "cancel":
+                    handler = partial(handler, run=current, preparing=preparing)
+                menu.Bind(wx.EVT_MENU, handler, id=item.GetId())
             self.recovery.append_context_action(menu)
             if menu.GetMenuItemCount():
                 table.PopupMenu(menu)

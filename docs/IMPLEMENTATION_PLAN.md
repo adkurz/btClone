@@ -925,7 +925,9 @@ shutdown, tray and pending-write safety.
   history tabs in the main window. The Transfer profiles tab shows the profile
   list and status. Profile commands are available from the list context menu.
   **Cancel transfer** is available during an active transfer or preparation
-  even without a selected profile. Use **File > New > Transfer profile** or **Add transfer**
+  even without a selected profile. It targets the operation shown when the
+  menu opened, even if the scheduler has since started a subsequent run.
+  Use **File > New > Transfer profile** or **Add transfer**
   from the list context menu, including when the list is empty.
   Select and reveal the saved profile after creating or editing it. Transfer
   history provides its own Run details action and paging controls. Enter and the

@@ -2,21 +2,31 @@
 
 import time
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pprint import pformat
+from threading import Event
 from types import SimpleNamespace
 
 import pytest
 import wx
 from native_context_helpers import context_command
 from native_focus_helpers import focus_state
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
+from test_transfers_integration import wait
 
+from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Language, SizeUnit, State
-from btclone.domain.transfers import TransferKind, TransferState
+from btclone.domain.scheduling import Schedule, ScheduleState
+from btclone.domain.transfers import (
+    Endpoint,
+    TransferKind,
+    TransferProfile,
+    TransferState,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
@@ -434,7 +444,17 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
-    "state", ["ready", "busy", "active", "unavailable", "missing_rclone", "other"]
+    "state",
+    [
+        "ready",
+        "busy",
+        "active",
+        "preparing",
+        "unobserved",
+        "unavailable",
+        "missing_rclone",
+        "other",
+    ],
 )
 @pytest.mark.parametrize("kind", list(TransferKind))
 def test_native_transfer_context_actions_and_empty_space(
@@ -470,9 +490,18 @@ def test_native_transfer_context_actions_and_empty_space(
             operations=SimpleNamespace(open_recovery=recoveries.append),
         ),
     )
-    ui = TransferController(owner, SimpleNamespace(active=lambda: state == "active"))
+    service = SimpleNamespace(
+        active=lambda: state in {"active", "unobserved"},
+        cancel=Event(),
+        cancel_run_id=None,
+    )
+    ui = TransferController(owner, service)
     ui.loaded = True
-    frame.transfers.render((p,), (run(profile=p),))
+    ui.preparing = state == "preparing"
+    latest = run(profile=p)
+    if state == "active":
+        ui.current = latest
+    frame.transfers.render((p,), (latest,))
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     frame.Show()
     app.Yield()
@@ -481,9 +510,16 @@ def test_native_transfer_context_actions_and_empty_space(
     table.Focus(0)
     menus = []
     invoked = []
-    ui.handlers = {
-        key: lambda event, key=key: invoked.append(key) for key in ui.handlers
-    }
+
+    def record_cancel(event, **target):
+        ui.cancel_from_menu(event, **target)
+        invoked.append("cancel")
+
+    for key in ui.handlers:
+        if key == "cancel":
+            ui.handlers[key] = record_cancel
+        else:
+            ui.handlers[key] = lambda event, key=key: invoked.append(key)
 
     def capture(menu):
         menus.append(
@@ -533,7 +569,8 @@ def test_native_transfer_context_actions_and_empty_space(
             enabled.add("create")
         if state == "ready" and kind == TransferKind.BISYNC:
             enabled.add("resync")
-        if state == "active":
+        can_cancel = state in {"active", "preparing"}
+        if can_cancel:
             enabled.add("cancel")
         assert (
             menus[0]
@@ -547,13 +584,16 @@ def test_native_transfer_context_actions_and_empty_space(
             + system_action
         )
         assert invoked == [key for key in order if key in enabled] * 2
+        assert service.cancel.is_set() == (state == "preparing")
+        if state == "active":
+            assert service.cancel_run_id == latest.run_id
         context(table.ClientToScreen((10, table.GetClientSize().height - 5)))
         assert (
             menus[-1]
             == [
                 (ui.captions["create"], state in {"ready", "other"}),
             ]
-            + ([(ui.captions["cancel"], True)] if state == "active" else [])
+            + ([(ui.captions["cancel"], True)] if can_cancel else [])
             + system_action
         )
         context(wx.DefaultPosition)
@@ -600,6 +640,85 @@ def test_native_transfer_context_actions_and_empty_space(
         frame.Destroy()
         app.Yield()
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_profile_menu_cancel_cannot_stop_unreported_scheduled_transfer(
+    native_mount, monkeypatch
+):
+    state = native_mount
+    owner, frame = state.owner, state.owner.frame
+    destination = state.root / "scheduled-output"
+    payload = b"scheduled follow-up\n" * 16_384
+
+    def start_first():
+        (state.backend / "payload.txt").write_bytes(payload)
+        binding = state.config.verified_active()
+        service = TransferService(state.config)
+        scheduler = Scheduler(service)
+        initial = TransferProfile.new(
+            binding.config_id,
+            "Initial copy",
+            Endpoint(str(state.backend)),
+            Endpoint(str(state.root / "initial-output")),
+        )
+        scheduled = TransferProfile.new(
+            binding.config_id,
+            "Scheduled copy",
+            initial.source,
+            Endpoint(str(destination)),
+        )
+        service.save(initial)
+        service.save(scheduled)
+        scheduler.save(
+            Schedule(
+                scheduled,
+                binding.source,
+                binding.path,
+                binding.cwd,
+                binding.location_context,
+                automatic_run=True,
+                state=ScheduleState.ENABLED,
+            ),
+            datetime.now(UTC) - timedelta(hours=2),
+        )
+        return service, scheduler, service.start(initial.profile_id), scheduled
+
+    service, scheduler, initial, scheduled = state.read_on_worker(start_first)
+    owner.transfers = ui = TransferController(owner, service, scheduler)
+    ui.started(initial)
+    ui.next_poll = float("inf")
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+
+    def launch_after_completion():
+        completed = wait(service)
+        assert completed.run_id == initial.run_id
+        assert completed.state == TransferState.SUCCEEDED
+        return ui.scheduling.tick(completed)
+
+    try:
+        # The worker has launched a follow-up, but its readback is not yet visible.
+        following = state.read_on_worker(launch_after_completion)
+        assert following is not None and following.profile == scheduled
+        assert ui.current == initial and service.active()
+        context_command(monkeypatch, frame.transfers.table, ui.captions["cancel"])
+        ui.next_poll = float("inf")
+        assert not service.cancel.is_set()
+        assert service.cancel_run_id == initial.run_id
+
+        def verify():
+            result = wait(service)
+            assert result.run_id == following.run_id
+            assert result.state == TransferState.SUCCEEDED
+            assert (destination / "payload.txt").read_bytes() == payload
+
+        state.read_on_worker(verify)
+    finally:
+        if service.active():
+            service.cancel.set()
+            state.read_on_worker(lambda: wait(service))
 
 
 @pytest.mark.native

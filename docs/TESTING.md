@@ -198,6 +198,11 @@ Exit, hold an admitted schedule in validation and confirm that Yes cancels
 before process creation and closes btClone. No allows the scheduled preview
 or transfer to complete.
 
+`test_transfers_native.py::test_profile_menu_cancel_cannot_stop_unreported_scheduled_transfer`
+uses real local copies with default plaintext and explicit encrypted sources.
+It invokes the profile context command before the GUI receives the scheduled
+follow-up and verifies that the follow-up copies the exact payload.
+
 ## Workflow selections
 
 Retired additions-only execution is covered by `test_transfer_legacy_history.py`:
