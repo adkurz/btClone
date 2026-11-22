@@ -323,7 +323,7 @@ Verzeichnis relativ zu deren Stammverzeichnis an, beispielsweise `Rechnungen/202
 Lassen Sie das Verzeichnisfeld leer, um das Stammverzeichnis zu wählen.
 rclone überträgt den Inhalt des Quellordners direkt in den Zielordner. Wenn in
 `Rechnungen/2026` die Datei `Abrechnung.pdf` liegt und das Ziel `Archiv` ist, landet die
-Datei unter `Archiv/Bild.jpg`.
+Datei unter `Archiv/Abrechnung.pdf`.
 
 | Typ | Wirkung |
 | --- | --- |
