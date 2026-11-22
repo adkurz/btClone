@@ -159,7 +159,12 @@ class TransferReviewDialog(wx.Dialog):
         )
 
     def update(self, event=None) -> None:
-        if (
+        paused = self.controller.scheduling.launch_paused
+        if paused:
+            message = self._(
+                "Starting the transfer or refreshing the preview is paused while Windows is shutting down or btClone is exiting."
+            )
+        elif (
             not self.reviewable
             or (self.browser is not None and self.browser.error)
             or (
@@ -184,15 +189,25 @@ class TransferReviewDialog(wx.Dialog):
             self.warning.Wrap(max(1, self.GetClientSize().width - self.FromDIP(16)))
             self.warning.Show(bool(message))
             self.Layout()
-        self.start.Enable(self.valid() and not self.controller.owner.busy)
-        self.refresh.Enable(not self.controller.owner.busy)
+        available = not paused and not self.controller.owner.busy
+        self.start.Enable(available and self.valid())
+        self.refresh.Enable(available)
+
+    def _can_submit(self) -> bool:
+        return (
+            self.IsModal()
+            and not self.controller.owner.busy
+            and not self.controller.scheduling.launch_paused
+        )
 
     def accept(self, event=None) -> None:
         review = self.controller.service.review
-        if review is None or self.controller.owner.busy or not self.valid():
+        if review is None or not self._can_submit() or not self.valid():
             return
         if time.monotonic() - review[2] > PREVIEW_WARNING_AGE_SECONDS:
             choice = self.confirm_older_preview()
+            if not self.IsModal():
+                return
             if choice == wx.ID_YES:
                 self.renew()
                 return
@@ -200,7 +215,7 @@ class TransferReviewDialog(wx.Dialog):
                 self.EndModal(wx.ID_CANCEL)
                 return
             # The nested dialog processes events while waiting for a choice.
-            if self.controller.owner.busy or not self.valid():
+            if not self._can_submit() or not self.valid():
                 return
         self.EndModal(wx.ID_YES)
 
@@ -226,7 +241,7 @@ class TransferReviewDialog(wx.Dialog):
             dialog.Destroy()
 
     def renew(self, event=None) -> None:
-        if not self.controller.owner.busy:
+        if self._can_submit():
             self.EndModal(wx.ID_APPLY)
 
     def key(self, event) -> None:

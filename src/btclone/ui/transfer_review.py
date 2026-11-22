@@ -100,16 +100,21 @@ def review_and_start(
 def start_reviewed(controller: TransferController, run: TransferRun) -> None:
     """Dispatch the explicit start from the optional preview."""
     owner, service = controller.owner, controller.service
-    if owner.closing or service.cancel.is_set():
+    if owner.closing or controller.scheduling.launch_paused or service.cancel.is_set():
         discard_review(controller, run)
         return
     controller.preparing = True
     if run.temporary:
         controller.progress.set_run(run)
 
-    def execute() -> TransferRun:
+    def execute() -> TransferRun | Issue:
         try:
-            return service.execute(run.run_id, confirmed=True)
+            # Shutdown can arrive after the dialog closes, before the worker
+            # admits the start. Use the same gate as scheduled transfers.
+            with controller.scheduling.dispatch() as admitted:
+                if not admitted:
+                    return Issue.CANCELLED
+                return service.execute(run.run_id, confirmed=True)
         finally:
             service.revoke_review(run.run_id)
 
@@ -118,7 +123,13 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
             controller.progress.launch_issue = issue
         controller.failed(issue)
 
-    owner.submit(execute, controller.started, "transfer", failed=failed)
+    def complete(result: TransferRun | Issue) -> None:
+        if isinstance(result, Issue):
+            failed(result)
+        else:
+            controller.started(result)
+
+    owner.submit(execute, complete, "transfer", failed=failed)
     controller.enable()
 
 

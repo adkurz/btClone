@@ -512,7 +512,7 @@ Mit **Nein** bleibt btClone geöffnet und die Übertragung läuft weiter. Bei ak
 Einbindungen fragt btClone vor dem Beenden und Aushängen nach. Wenn das sichere Aushängen blockiert ist, bleibt btClone geöffnet,
 damit Sie den Upload- oder Dateistatus prüfen können.
 
-Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start geplanter
+Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start neuer
 Übertragungen aus und versucht, aktive Einbindungen automatisch auszuhängen.
 Bei beschreibbaren Einbindungen mit ausgeschaltetem VFS-Cache oder im
 Cachemodus **Minimal** müssen Sie bestätigen, dass Dateien und Programme
@@ -523,6 +523,11 @@ Wenn Sie zum Desktop zurückkehren und noch eine Übertragung läuft, fragt der
 Dialog **Herunterfahren angehalten** nach. Wählen Sie **Ja**, um die Übertragung
 abzubrechen, oder **Nein**, um sie weiterlaufen zu lassen. Starten Sie das
 Herunterfahren erneut, sobald die Übertragung beendet ist.
+
+Eine geöffnete Übertragungsvorschau bleibt während des Herunterfahrens lesbar.
+Wenn Sie das Windows-Herunterfahren abbrechen und die Vorschau geöffnet lassen,
+können Sie sie aktualisieren oder die Übertragung ausdrücklich starten.
+
 Speichern Sie bei einer blockierten Einbindung Ihre Änderungen, schließen Sie
 die Dateien und Programme, die die Einbindung verwenden, und warten Sie auf
 das Ende der Uploads. Wählen Sie **Erneut sicher aushängen** oder verwenden Sie

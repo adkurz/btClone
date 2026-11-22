@@ -92,6 +92,13 @@ cases remain serial. `--workers 1` forces serial execution. See
 [test performance](TEST_PERFORMANCE.md) for standalone runner commands and the
 rules for extending parallel selection.
 
+`test_session_shutdown_native.py::test_open_review_waits_for_cancelled_session_end`
+checks the shutdown pause in an open profile review and during the older-preview
+confirmation for a temporary transfer. Both reviews remain readable and can
+start after Windows cancels shutdown and the user confirms the start again.
+`test_transfer_review_release.py` also checks a shutdown during the handoff from
+the closed review to the worker.
+
 ## Test scope
 
 Choose tests by behavioral impact, including negative paths, rather than only

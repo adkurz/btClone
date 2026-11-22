@@ -205,6 +205,11 @@ the session end, the same confirmation is available even from the notification
 area. Yes requests cancellation, and the application continues polling the
 result. The user retries Windows shutdown after the transfer stops. Resume
 dispatch when Windows has cancelled the query and the blocker has cleared.
+An open transfer review pauses Start and Refresh, including when the query
+arrives in the older-preview confirmation. The worker checks the same launch
+gate before consuming the review. After Windows cancels shutdown, keeping an
+open review releases its shutdown blocker and restores both actions. Starting
+still requires explicit confirmation.
 Observe cancellation messages on the GUI thread because wx emits an app-wide
 query but only emits an end event for committed session end. Keep graceful
 mount stop checks on the serialized worker. A normal Windows query allows up

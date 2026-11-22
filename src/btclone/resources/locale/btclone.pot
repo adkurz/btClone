@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 21:03+0100\n"
+"POT-Creation-Date: 2026-11-22 21:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2137,12 +2137,12 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/mount_controller.py:61 ui/transfer_controller.py:84
+#: ui/mount_controller.py:61 ui/transfer_controller.py:85
 msgid "&Edit..."
 msgstr ""
 
 #: ui/mount_controller.py:62 ui/remote_controller.py:56
-#: ui/transfer_controller.py:85
+#: ui/transfer_controller.py:86
 msgid "&Remove..."
 msgstr ""
 
@@ -4071,7 +4071,7 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:156
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:157
 #: ui/transfer_history.py:109 ui/transfers_panel.py:165
 msgid "No recorded run"
 msgstr ""
@@ -4177,97 +4177,97 @@ msgid ""
 "time, or select a preceding profile."
 msgstr ""
 
-#: ui/session_shutdown.py:65
+#: ui/session_shutdown.py:66
 msgid "Cancel Windows shutdown to choose whether to stop the transfer."
 msgstr ""
 
-#: ui/session_shutdown.py:69
+#: ui/session_shutdown.py:70
 msgid "Cancel shutdown to let btClone finish checking transfers."
 msgstr ""
 
-#: ui/session_shutdown.py:87
+#: ui/session_shutdown.py:88
 msgid "btClone is unmounting its drives."
 msgstr ""
 
-#: ui/session_shutdown.py:93
+#: ui/session_shutdown.py:94
 msgid "Cancel shutdown to let btClone safely unmount its drives."
 msgstr ""
 
-#: ui/session_shutdown.py:236
+#: ui/session_shutdown.py:251
 msgid "Mounts are safely unmounted. Start Windows shutdown again."
 msgstr ""
 
-#: ui/session_shutdown.py:256 ui/transfer_exit.py:69
+#: ui/session_shutdown.py:271 ui/transfer_exit.py:69
 msgid "Windows shutdown paused"
 msgstr ""
 
-#: ui/session_shutdown.py:260
+#: ui/session_shutdown.py:275
 msgid ""
 "Save your changes, close all files and programs using the mounts, and let"
 " uploads finish. Then retry safe unmount or use the Mounts tab. Start "
 "Windows shutdown again after the mounts are safely unmounted."
 msgstr ""
 
-#: ui/session_shutdown.py:262
+#: ui/session_shutdown.py:277
 msgid "Retry safe unmount"
 msgstr ""
 
-#: ui/transfer_controller.py:81
+#: ui/transfer_controller.py:82
 msgid "Review and &start..."
 msgstr ""
 
-#: ui/transfer_controller.py:82
+#: ui/transfer_controller.py:83
 msgid "&Initialize / resync Bisync..."
 msgstr ""
 
-#: ui/transfer_controller.py:83
+#: ui/transfer_controller.py:84
 msgid "&Add transfer..."
 msgstr ""
 
-#: ui/transfer_controller.py:86
+#: ui/transfer_controller.py:87
 msgid "R&un now"
 msgstr ""
 
-#: ui/transfer_controller.py:87 ui/transfer_progress.py:66
+#: ui/transfer_controller.py:88 ui/transfer_progress.py:66
 msgid "&Cancel transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:88
+#: ui/transfer_controller.py:89
 msgid "Transfer &details..."
 msgstr ""
 
-#: ui/transfer_controller.py:89
+#: ui/transfer_controller.py:90
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/transfer_controller.py:142
+#: ui/transfer_controller.py:143
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:158 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:159 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:428
+#: ui/transfer_controller.py:436
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:430
+#: ui/transfer_controller.py:438
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:581 ui/transfer_progress.py:97
+#: ui/transfer_controller.py:592 ui/transfer_progress.py:97
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:628 ui/transfer_progress.py:65
+#: ui/transfer_controller.py:654 ui/transfer_progress.py:65
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr ""
@@ -4647,7 +4647,7 @@ msgstr ""
 msgid "Planned changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:220
+#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:235
 msgid "&Refresh preview"
 msgstr ""
 
@@ -4655,28 +4655,34 @@ msgstr ""
 msgid "&Start this transfer"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:175
+#: ui/transfer_review_dialog.py:165
+msgid ""
+"Starting the transfer or refreshing the preview is paused while Windows "
+"is shutting down or btClone is exiting."
+msgstr ""
+
+#: ui/transfer_review_dialog.py:180
 msgid ""
 "This preview cannot authorize a start. Review the summary and create a "
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:213
+#: ui/transfer_review_dialog.py:228
 msgid ""
 "This preview is more than five minutes old. The source or destination may"
 " have changed, so the preview may no longer accurately show what the "
 "transfer will do."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:215
+#: ui/transfer_review_dialog.py:230
 msgid "Transfer preview may be out of date"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:221
+#: ui/transfer_review_dialog.py:236
 msgid "Run transfer &anyway"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:222
+#: ui/transfer_review_dialog.py:237
 msgid "Cancel &transfer"
 msgstr ""
 

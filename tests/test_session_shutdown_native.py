@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 import win32con
@@ -41,6 +42,8 @@ from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.windows_shutdown import ENDSESSION_CRITICAL
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
+from btclone.ui.transfer_review import confirm_transfer, review_and_start
+from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 
 def controller(
@@ -310,6 +313,123 @@ def test_schedule_waits_for_cancelled_session_end(app, configs, monkeypatch):
             service.cancel.set()
             pump(app, lambda: not service.active() and not owner.busy)
         dialog.Destroy()
+        dispose(app, owner)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "source,protection,temporary",
+    [
+        (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.PLAINTEXT, False),
+        (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.ENCRYPTED, True),
+    ],
+    ids=["profile-current-preview", "temporary-older-preview"],
+)
+def test_open_review_waits_for_cancelled_session_end(
+    app, configs, monkeypatch, source, protection, temporary
+):
+    _, service, schedule, _, destination, config = configured(
+        configs, monkeypatch, source, protection
+    )
+    profile = schedule.profile
+    if temporary:
+        profile = replace(profile, profile_id=str(uuid4()))
+    service.preview(profile if temporary else profile.profile_id, temporary=temporary)
+    preview = wait(service)
+    assert preview.state == TransferState.REVIEW
+    if temporary:
+        run, prepared, _ = service.review
+        service.review = run, prepared, time.monotonic() - 600
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+    )
+    ui = owner.transfers
+    ui.current = preview
+    owner.frame.Show()
+    original_modal = TransferReviewDialog.ShowModal
+    errors, prompts = [], []
+
+    def choose(message):
+        if message.GetMessageDialogStyle() & wx.CANCEL:
+            if not prompts:
+                assert not query(message.GetParent(), cancel=False)
+            prompts.append("old-preview")
+        else:
+            prompts.append("shutdown")
+        return wx.ID_NO
+
+    def show(dialog):
+        deadline = time.monotonic() + 15
+        checked_pause = False
+
+        def step():
+            nonlocal checked_pause
+            try:
+                assert time.monotonic() < deadline
+                if owner.busy or not dialog.valid():
+                    wx.CallLater(25, step)
+                    return
+                if not checked_pause:
+                    if not temporary:
+                        assert not query(dialog, cancel=False)
+                    # The stale-preview case receives the query inside the
+                    # old-preview confirmation, before its affirmative action.
+                    dialog.accept()
+                    assert dialog.IsModal() and ui.scheduling.launch_paused
+                    dialog.update()
+                    assert (
+                        not dialog.start.IsEnabled() and not dialog.refresh.IsEnabled()
+                    )
+                    assert dialog.warning.IsShown() and dialog.cancel.IsEnabled()
+                    dialog.renew()
+                    assert dialog.IsModal() and not service.active()
+                    assert not (destination / "new.txt").exists()
+                    checked_pause = True
+                    win32gui.SendMessage(
+                        dialog.GetHandle(), win32con.WM_ENDSESSION, 0, 0
+                    )
+                    wx.CallLater(25, step)
+                    return
+                if ui.scheduling.launch_paused:
+                    wx.CallLater(25, step)
+                    return
+                assert not shutdown_reason(owner.frame)
+                assert service.review[0].run_id == preview.run_id
+                dialog.update()
+                assert dialog.start.IsEnabled() and dialog.refresh.IsEnabled()
+                dialog.accept()
+            except BaseException as exc:
+                errors.append(exc)
+                if dialog.IsModal():
+                    dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(step)
+        return original_modal(dialog)
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
+    monkeypatch.setattr(TransferReviewDialog, "ShowModal", show)
+    try:
+        review_and_start(ui, preview, confirm_transfer)
+        assert not errors
+        assert prompts == (
+            ["old-preview", "shutdown", "old-preview"] if temporary else ["shutdown"]
+        )
+        pump(
+            app,
+            lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED,
+            timeout=20,
+        )
+        assert (destination / "new.txt").read_bytes() == b"scheduled exact payload"
+        assert sum(not run.preview for run in service.history()) == 1
+    finally:
+        win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
+        if service.active():
+            service.cancel.set()
+            pump(app, lambda: not service.active() and not owner.busy)
         dispose(app, owner)
 
 

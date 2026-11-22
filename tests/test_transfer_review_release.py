@@ -13,6 +13,7 @@ from test_transfers import run
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError, SizeUnit
 from btclone.domain.transfers import TransferState
+from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_review import (
     restore_profile_focus,
@@ -41,7 +42,7 @@ def controller():
         cancel=threading.Event(),
         running_mounts=MagicMock(return_value=False),
         execute=MagicMock(),
-        revoke_review=MagicMock(),
+        revoke_review=MagicMock(return_value=None),
     )
     ui = SimpleNamespace(
         owner=SimpleNamespace(
@@ -50,7 +51,6 @@ def controller():
             submit=lambda *a, **k: pending.append((a, k)),
         ),
         service=service,
-        scheduling=SimpleNamespace(launch_paused=False),
         view=SimpleNamespace(
             table=MagicMock(),
             translation=SimpleNamespace(language="en"),
@@ -64,6 +64,7 @@ def controller():
         preparing=False,
         review_id="old",
     )
+    ui.scheduling = SchedulingController(ui, None)
     return ui, pending
 
 
@@ -140,6 +141,33 @@ def test_accepting_review_keeps_authority_until_execution():
     ui.service.execute.assert_called_once_with(reviewed.run_id, confirmed=True)
     ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
     ui.started.assert_called_once_with(executed)
+
+
+@pytest.mark.parametrize(
+    "queued", [False, True], ids=["dialog-closed", "worker-queued"]
+)
+def test_shutdown_discards_start_after_the_review_closed(queued):
+    ui, pending = controller()
+    reviewed = run(state=TransferState.REVIEW)
+    if queued:
+        start_reviewed(ui, reviewed)
+        assert ui.preparing
+        assert not ui.scheduling.pause()
+        args, _ = pending.pop()
+        result = args[0]()
+        assert result == Issue.CANCELLED
+        args[1](result)
+        ui.failed.assert_called_once_with(Issue.CANCELLED)
+    else:
+        ui.scheduling.pause()
+        start_reviewed(ui, reviewed)
+        args, _ = pending.pop()
+        assert args[0]() is None
+        args[1](None)
+        assert not ui.preparing
+    ui.service.execute.assert_not_called()
+    ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
+    ui.started.assert_not_called()
 
 
 @pytest.mark.parametrize("reason", ["cancelled", "selection-changed"])

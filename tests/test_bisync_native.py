@@ -172,6 +172,7 @@ def test_native_bisync_form_defaults_options_and_report(
             review=(r, None, time.monotonic()), preview_catalog=report
         ),
         owner=SimpleNamespace(busy=False),
+        scheduling=SimpleNamespace(launch_paused=False),
         _=_,
     )
     dialog = TransferReviewDialog(

@@ -486,8 +486,8 @@ If mounts are active, btClone asks for confirmation before unmounting and
 exiting. If safe unmounting is blocked, btClone stays open so you can check
 the upload or file status.
 
-When Windows shuts down, restarts, or signs you out, btClone pauses the start
-of scheduled transfers and tries to unmount active mounts automatically.
+When Windows shuts down, restarts, or signs you out, btClone pauses new
+transfers and tries to unmount active mounts automatically.
 For writable mounts with the VFS cache off or in **Minimal** mode, confirm
 that files and programs are closed. When Windows says btClone is unmounting
 its drives, wait up to 30 seconds. If btClone asks you to cancel shutdown,
@@ -497,6 +497,11 @@ If a transfer is running, the **Windows shutdown paused** dialog asks whether
 to cancel it when you return to the desktop. Choose **Yes** to cancel the
 transfer or **No** to let it continue. Start Windows shutdown again once the
 transfer has stopped.
+
+During shutdown, you can read an open transfer preview. After you cancel
+Windows shutdown and choose to keep the preview open, you can refresh it or
+explicitly start the transfer.
+
 If a mount is blocked, save your changes, close the files and programs
 using the mount, and wait for uploads to finish. Choose
 **Retry safe unmount** or use the **Mounts** tab. If btClone unmounts the

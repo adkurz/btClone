@@ -10,6 +10,7 @@ from btclone.domain.models import Issue
 from btclone.infrastructure.windows_shutdown import SessionMessages, ShutdownReason
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
+from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -177,7 +178,21 @@ class SessionShutdown:
                 or not transfers.blocks_exit()
             ):
                 return
-            transfers.exit.confirm_stop(shutdown=True)
+            if (
+                not transfers.exit.confirm_stop(shutdown=True)
+                and not self.awaiting_end
+                and not transfers.service.active()
+                and any(
+                    isinstance(window, TransferReviewDialog)
+                    and window.controller is transfers
+                    and window.IsModal()
+                    for window in wx.GetTopLevelWindows()
+                )
+            ):
+                # Keeping an open review after the cancelled shutdown must not
+                # hold the pause until the user dismisses that same review.
+                self.transfer_blocked = False
+                self.reason.clear()
         finally:
             self.transfer_reviewing = False
 

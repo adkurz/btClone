@@ -410,6 +410,7 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
         current=reviewed,
         service=SimpleNamespace(review=(reviewed, None, time.monotonic())),
         owner=SimpleNamespace(busy=False),
+        scheduling=SimpleNamespace(launch_paused=False),
         view=SimpleNamespace(translation=translation, size_unit=SizeUnit.AUTOMATIC),
         _=_,
     )
