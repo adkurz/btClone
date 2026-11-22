@@ -118,9 +118,10 @@ On the final interactive setup page, the option to launch btClone is selected
 by default and can be cleared.
 
 The installer includes the offline English and German user manuals and
-changelogs. **Help > User manual** and **Help > View changelog** open the
-corresponding HTML document in the interface language, with English as the
-fallback.
+changelogs. **Help > View user manual** and **Help > View changelog** are the
+first group in the Help menu. They open the corresponding offline HTML
+document through the Windows HTML file association, in the interface language
+with English as the fallback. The source checkout uses the same HTML build.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.

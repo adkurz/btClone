@@ -15,7 +15,7 @@ from importlib.metadata import distributions
 from importlib.metadata import version as distribution_version
 from pathlib import Path, PurePosixPath
 
-from build_documentation import CONTENTS_TITLES, build_document
+from build_documentation import BUNDLED_DOCUMENTS, build_documentation
 from package_resources import trim_runtime_resources
 from versioning import project_version, write_windows_version
 
@@ -39,11 +39,6 @@ REQUIRED_LOCALE_RESOURCES = (
     "de/LC_MESSAGES/rclone_options.mo",
     "en/LC_MESSAGES/rclone_options.mo",
     "rclone_options.LICENSE.txt",
-)
-BUNDLED_DOCUMENTS = tuple(
-    (f"{document}-{language}", language)
-    for document in ("manual", "changelog")
-    for language in CONTENTS_TITLES
 )
 REQUIRED_PACKAGE_DOCUMENTS = (
     "SCHEDULING.md",
@@ -325,12 +320,7 @@ def main() -> int:
         Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
     )
     shutil.copyfile(ROOT / "docs/SCHEDULING.md", directory / "SCHEDULING.md")
-    for name, language in BUNDLED_DOCUMENTS:
-        build_document(
-            ROOT / f"docs/{name}.md",
-            directory / f"_internal/docs/{name}.html",
-            language=language,
-        )
+    build_documentation(ROOT / "docs", directory / "_internal/docs")
     evidence = check_artifact(directory, resources=resources)
     evidence["payload_bytes"] = sum(
         path.stat().st_size for path in directory.rglob("*") if path.is_file()

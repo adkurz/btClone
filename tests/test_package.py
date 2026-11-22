@@ -92,9 +92,8 @@ def test_check_only_accepts_complete_package_without_release_manifest(
 
 @pytest.mark.parametrize("language", ["de", "en"])
 def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, language):
-    source = packager.ROOT / f"docs/manual-{language}.md"
-    destination = tmp_path / f"docs/manual-{language}.html"
-    packager.build_document(source, destination, language=language)
+    packager.build_documentation(packager.ROOT / "docs", tmp_path)
+    destination = tmp_path / f"manual-{language}.html"
     html = destination.read_text(encoding="utf-8")
     assert f'<html lang="{language}">' in html
     anchors = re.findall(r'<h[1-6] id="([^"]+)"', html)
@@ -109,13 +108,15 @@ def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, la
 
 @pytest.mark.parametrize("document", ["manual", "changelog"])
 def test_document_keeps_raw_html_inert(packager, tmp_path, document):
+    from build_documentation import build_document
+
     source = tmp_path / f"{document}.md"
     source.write_text(
         "# Manual\n\n<script>alert(1)</script>\n\nText with <b>raw HTML</b>.\n",
         encoding="utf-8",
     )
     destination = tmp_path / f"{document}.html"
-    packager.build_document(source, destination, language="en")
+    build_document(source, destination, language="en")
     html = destination.read_text(encoding="utf-8")
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "&lt;b&gt;raw HTML&lt;/b&gt;" in html

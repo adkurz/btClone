@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 15:44+0100\n"
+"POT-Creation-Date: 2026-11-22 17:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -689,7 +689,7 @@ msgstr ""
 msgid "btClone — %(name)s"
 msgstr ""
 
-#: ui/config_location.py:35 ui/frame.py:23
+#: ui/config_location.py:35 ui/frame.py:27
 msgid "btClone"
 msgstr ""
 
@@ -997,7 +997,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: ui/controller.py:454 ui/controller.py:484 ui/frame.py:115
+#: ui/controller.py:454 ui/controller.py:484 ui/frame.py:117
 #: ui/transfer_form.py:248 ui/transfer_form.py:448
 msgid "Ready"
 msgstr ""
@@ -1162,7 +1162,7 @@ msgstr ""
 msgid "&Details..."
 msgstr ""
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:156
+#: ui/dependencies_dialog.py:47 ui/frame.py:184
 msgid "WinFsp: checking..."
 msgstr ""
 
@@ -1223,139 +1223,146 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/frame.py:31
+#: ui/frame.py:35
 msgid "Overview"
 msgstr ""
 
-#: ui/frame.py:32
+#: ui/frame.py:36
 msgid "Activity (Ctrl+L)"
 msgstr ""
 
-#: ui/frame.py:40 ui/remote_controller.py:287
+#: ui/frame.py:44 ui/remote_controller.py:287
 msgid "Remotes"
 msgstr ""
 
-#: ui/frame.py:42 ui/preferences_dialog.py:51
+#: ui/frame.py:46 ui/preferences_dialog.py:51
 msgid "Mounts"
 msgstr ""
 
-#: ui/frame.py:44 ui/transfers_panel.py:30
+#: ui/frame.py:48 ui/transfers_panel.py:30
 msgid "Transfer profiles"
 msgstr ""
 
-#: ui/frame.py:46
+#: ui/frame.py:50
 msgid "Transfer history"
 msgstr ""
 
-#: ui/frame.py:53
+#: ui/frame.py:57
 msgid "&New"
 msgstr ""
 
-#: ui/frame.py:55
+#: ui/frame.py:59
 msgid "&Remote...\tCtrl+N"
 msgstr ""
 
-#: ui/frame.py:56
+#: ui/frame.py:60
 msgid "&Mount...\tCtrl+M"
 msgstr ""
 
-#: ui/frame.py:57
+#: ui/frame.py:61
 msgid "&Transfer profile...\tCtrl+T"
 msgstr ""
 
-#: ui/frame.py:58
+#: ui/frame.py:62
 msgid "Tem&porary transfer\tCtrl+Shift+T"
 msgstr ""
 
-#: ui/frame.py:64
-msgid "Hide to notification a&rea"
+#: ui/frame.py:66
+msgid "View user &manual"
 msgstr ""
 
-#: ui/frame.py:65
-msgid "E&xit application\tCtrl+Q"
-msgstr ""
-
-#: ui/frame.py:66 ui/mount_actions.py:87
-msgid "&Installations..."
-msgstr ""
-
-#: ui/frame.py:67 ui/mount_actions.py:85
-msgid "Con&figuration..."
-msgstr ""
-
-#: ui/frame.py:68
-msgid "&Preferences...\tCtrl+,"
-msgstr ""
-
-#: ui/frame.py:73
-msgid "Rclone instructions"
-msgstr ""
-
-#: ui/frame.py:74
-msgid "WinFsp instructions"
-msgstr ""
-
-#: ui/frame.py:78
-msgid "&Help\tF1"
-msgstr ""
-
-#: ui/frame.py:81
-msgid "User &manual"
-msgstr ""
-
-#: ui/frame.py:85
+#: ui/frame.py:69
 msgid "View &changelog"
 msgstr ""
 
-#: ui/frame.py:91
-msgid "&File"
+#: ui/frame.py:77
+msgid "Hide to notification a&rea"
 msgstr ""
 
-#: ui/frame.py:92
-msgid "&Tools"
+#: ui/frame.py:78
+msgid "E&xit application\tCtrl+Q"
+msgstr ""
+
+#: ui/frame.py:79 ui/mount_actions.py:87
+msgid "&Installations..."
+msgstr ""
+
+#: ui/frame.py:80 ui/mount_actions.py:85
+msgid "Con&figuration..."
+msgstr ""
+
+#: ui/frame.py:81
+msgid "&Preferences...\tCtrl+,"
+msgstr ""
+
+#: ui/frame.py:86
+msgid "Rclone instructions"
+msgstr ""
+
+#: ui/frame.py:87
+msgid "WinFsp instructions"
+msgstr ""
+
+#: ui/frame.py:91
+msgid "&Help\tF1"
 msgstr ""
 
 #: ui/frame.py:93
+msgid "&File"
+msgstr ""
+
+#: ui/frame.py:94
+msgid "&Tools"
+msgstr ""
+
+#: ui/frame.py:95
 msgid "&Help"
 msgstr ""
 
-#: ui/frame.py:126
+#: ui/frame.py:150
 msgid "User manual"
 msgstr ""
 
-#: ui/frame.py:128
+#: ui/frame.py:152
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:131
+#: ui/frame.py:155
 msgid "Changelog"
 msgstr ""
 
-#: ui/frame.py:133
+#: ui/frame.py:157
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
 msgstr ""
 
-#: ui/frame.py:151
+#: ui/frame.py:161
+#, python-format
+msgid ""
+"When running from source, generate the HTML files from the repository "
+"root with %(command)s."
+msgstr ""
+
+#: ui/frame.py:179
 msgid "Installation status"
 msgstr ""
 
-#: ui/frame.py:155
+#: ui/frame.py:183
 msgid "Rclone: checking..."
 msgstr ""
 
-#: ui/frame.py:159
+#: ui/frame.py:187
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr ""
 
-#: ui/frame.py:171
+#: ui/frame.py:199
 msgid "Installation &details..."
 msgstr ""
 
-#: ui/frame.py:199
+#: ui/frame.py:227
 msgid "Recent activity (newest entries at the end)"
 msgstr ""
 

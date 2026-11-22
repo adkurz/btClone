@@ -113,7 +113,7 @@ Das Kontextmenü einer Liste öffnen Sie per Rechtsklick, `Umschalt+F10` oder
 der Taste "Anwendungen". Die verfügbaren Befehle sind Kontextabhängig, hängen also vom ausgewählten Eintrag und vom
 aktuellen Zustand ab. Die Menüleiste enthält **Datei**, **Extras** und
 **Hilfe**. Unter **Extras** finden Sie Installationen, Konfiguration und
-Einstellungen. **Hilfe > Benutzerhandbuch** öffnet dieses
+Einstellungen. **Hilfe > Benutzerhandbuch anzeigen** öffnet dieses
 Handbuch im Standardbrowser, auch ohne Internetverbindung.
 **Hilfe > Änderungsprotokoll anzeigen** öffnet die Versionshinweise.
 `F1` zeigt die Hilfe zum aktuellen Bereich an.

@@ -2,12 +2,16 @@
 
 import sys
 from collections.abc import Callable
-from pathlib import Path
+from threading import Thread
 from typing import Literal
 
 import wx
 
-from btclone.infrastructure.documentation import open_document
+from btclone.infrastructure.documentation import (
+    Document,
+    documentation_directory,
+    open_document,
+)
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.dialogs import show_details
@@ -59,6 +63,15 @@ class MainFrame(wx.Frame):
         ):
             self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
+        manual_item = help_menu.Append(wx.ID_ANY, _("View user &manual"))
+        self.actions["manual"] = manual_item.GetId()
+        self.Bind(wx.EVT_MENU, lambda event: self._open_document("manual"), manual_item)
+        changelog_item = help_menu.Append(wx.ID_ANY, _("View &changelog"))
+        self.actions["changelog"] = changelog_item.GetId()
+        self.Bind(
+            wx.EVT_MENU, lambda event: self._open_document("changelog"), changelog_item
+        )
+        help_menu.AppendSeparator()
         tools_menu = wx.Menu()
         for menu, key, caption in (
             (file_menu, "hide", _("Hide to notification a&rea")),
@@ -77,17 +90,6 @@ class MainFrame(wx.Frame):
             self.actions[key] = item.GetId()
         help_item = help_menu.Append(wx.ID_ANY, _("&Help\tF1"))
         self.actions["help"] = help_item.GetId()
-        if getattr(sys, "frozen", False):
-            manual_item = help_menu.Append(wx.ID_ANY, _("User &manual"))
-            self.Bind(
-                wx.EVT_MENU, lambda event: self._open_document("manual"), manual_item
-            )
-            changelog_item = help_menu.Append(wx.ID_ANY, _("View &changelog"))
-            self.Bind(
-                wx.EVT_MENU,
-                lambda event: self._open_document("changelog"),
-                changelog_item,
-            )
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
@@ -115,24 +117,50 @@ class MainFrame(wx.Frame):
         self.SetStatusText(_("Ready"))
         self._initial_focus_pending = True
 
-    def _open_document(self, document: Literal["manual", "changelog"]) -> None:
-        _ = self.translation.gettext
-        try:
-            open_document(
-                Path(sys._MEIPASS) / "docs", document, self.translation.ui_language
-            )
-        except OSError:
-            if document == "manual":
-                title = _("User manual")
-                message = _(
-                    "The user manual could not be opened. Check that the application folder is complete and that Windows can open HTML files."
-                )
+    def _open_document(self, document: Document) -> None:
+        menu = self.GetMenuBar()
+        if not menu.IsEnabled(self.actions[document]):
+            return
+        self._enable_documents(False)
+        language = self.translation.ui_language
+
+        def launch() -> None:
+            try:
+                open_document(documentation_directory(), document, language)
+            except OSError:
+                wx.CallAfter(self._document_opened, document, False)
             else:
-                title = _("Changelog")
-                message = _(
-                    "The changelog could not be opened. Check that the application folder is complete and that Windows can open HTML files."
-                )
-            show_details(self, title, message)
+                wx.CallAfter(self._document_opened, document, True)
+
+        Thread(target=launch, name="documentation", daemon=True).start()
+
+    def _enable_documents(self, enabled: bool) -> None:
+        menu = self.GetMenuBar()
+        for key in ("manual", "changelog"):
+            menu.Enable(self.actions[key], enabled)
+
+    def _document_opened(self, document: Document, opened: bool) -> None:
+        if not self or self.IsBeingDeleted():
+            return
+        self._enable_documents(True)
+        if opened:
+            return
+        _ = self.translation.gettext
+        if document == "manual":
+            title = _("User manual")
+            message = _(
+                "The user manual could not be opened. Check that the application folder is complete and that Windows can open HTML files."
+            )
+        else:
+            title = _("Changelog")
+            message = _(
+                "The changelog could not be opened. Check that the application folder is complete and that Windows can open HTML files."
+            )
+        if not getattr(sys, "frozen", False):
+            message += "\n\n" + _(
+                "When running from source, generate the HTML files from the repository root with %(command)s."
+            ) % {"command": "uv run --locked scripts/build_documentation.py"}
+        show_details(self, title, message)
 
     def _editing_key(self, event: wx.KeyEvent) -> None:
         focus = wx.Window.FindFocus()

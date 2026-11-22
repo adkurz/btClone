@@ -8,31 +8,32 @@ from btclone.infrastructure.documentation import open_document
 
 
 @pytest.mark.parametrize(
-    ("language", "german_available", "attempts"),
+    ("language", "german_available", "expected"),
     [
-        ("de", True, ["de"]),
-        ("de_AT", True, ["de"]),
-        ("de", False, ["de", "en"]),
-        ("fr", True, ["en"]),
+        ("de", True, "de"),
+        ("de_AT", True, "de"),
+        ("de", False, "en"),
+        ("en", True, "en"),
+        ("fr", True, "en"),
     ],
 )
-def test_changelog_opens_in_the_ui_language_with_english_fallback(
-    tmp_path, monkeypatch, language, german_available, attempts
+@pytest.mark.parametrize("document", ["manual", "changelog"])
+def test_document_opens_in_the_ui_language_with_english_fallback(
+    tmp_path, monkeypatch, document, language, german_available, expected
 ):
-    german = tmp_path / "changelog-de.html"
+    (tmp_path / f"{document}-en.html").touch()
+    if german_available:
+        (tmp_path / f"{document}-de.html").touch()
     opened = []
-
-    def startfile(path):
-        opened.append(path)
-        if path == german and not german_available:
-            raise FileNotFoundError(path)
-
-    monkeypatch.setattr(os, "startfile", startfile)
-    open_document(tmp_path, "changelog", language)
-    assert opened == [tmp_path / f"changelog-{code}.html" for code in attempts]
+    monkeypatch.setattr(os, "startfile", opened.append)
+    open_document(tmp_path, document, language)
+    assert opened == [tmp_path / f"{document}-{expected}.html"]
 
 
 def test_changelog_surfaces_windows_shell_failure(tmp_path, monkeypatch):
+    (tmp_path / "changelog-de.html").touch()
+    (tmp_path / "changelog-en.html").touch()
+
     def startfile(path):
         assert path == tmp_path / "changelog-de.html"
         raise OSError("No HTML association")

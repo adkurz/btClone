@@ -82,8 +82,11 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         ]
         assert file_menu.FindItemById(hide_id).IsEnabled()
         help_menu = menu_bar.GetMenu(menu_bar.GetMenuCount() - 1)
-        assert [item.GetId() for item in help_menu.GetMenuItems()] == [
-            frame.actions[key] for key in ("rclone_help", "winfsp_help", "help")
+        assert [
+            item.GetId() for item in help_menu.GetMenuItems() if not item.IsSeparator()
+        ] == [
+            frame.actions[key]
+            for key in ("manual", "changelog", "rclone_help", "winfsp_help", "help")
         ]
         tools_index = next(
             i

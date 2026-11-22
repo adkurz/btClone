@@ -37,6 +37,8 @@
   compiled catalogs by path. On restart, Preferences discovers the compiled
   locale and marks it as rclone-only if the application uses its English
   fallback for that locale.
+- `build_documentation.py`: generates the offline user manuals and changelogs
+  for source runs in `target/documentation`. The installer uses the same renderer.
 - `package.py --smoke`: PyInstaller onedir, license notices,
   forbidden-payload scan and real English starts.
   Renders `docs/manual-{en,de}.md` and `docs/changelog-{en,de}.md` into offline

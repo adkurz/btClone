@@ -107,7 +107,7 @@ Open a list's context menu by right-clicking, pressing `Shift+F10`, or pressing
 the Menu key. The available commands depend on the selected entry and its
 current state. The menu bar contains **File**, **Tools**, and **Help**.
 Under **Tools**, you will find **Installations...**, **Configuration...**,
-and **Preferences...**. **Help > User manual** opens this manual in your
+and **Preferences...**. **Help > View user manual** opens this manual in your
 default browser, including when you are offline. **Help > View changelog**
 opens the release notes. `F1` opens help for the current area.
 

@@ -3,13 +3,16 @@
 import os
 import sys
 from pathlib import Path
+from threading import current_thread, main_thread
 
 import pytest
 import win32gui
 import wx
 from test_native import app as app
+from test_native import pump
 
 from btclone.domain.models import Language
+from btclone.infrastructure import documentation
 from btclone.infrastructure.localization import Translation
 from btclone.ui import frame as frame_module
 
@@ -62,37 +65,57 @@ def test_package_window_uses_owned_native_menu_and_rejects_ambiguity(monkeypatch
 
 
 @pytest.mark.native
-@pytest.mark.parametrize(
-    ("document", "label"), [("manual", "User manual"), ("changelog", "View changelog")]
-)
+@pytest.mark.parametrize("document", ["manual", "changelog"])
+@pytest.mark.parametrize("frozen", [False, True])
 @pytest.mark.parametrize("missing", [False, True])
-def test_packaged_help_menu_opens_document_or_shows_error(
-    app, monkeypatch, tmp_path, document, label, missing
+def test_help_menu_opens_document_or_shows_error(
+    app, monkeypatch, tmp_path, document, frozen, missing
 ):
-    bundle = tmp_path / "btClone Portable ä" / "_internal"
-    path = bundle / f"docs/{document}-en.html"
+    root = tmp_path / "btClone ä"
+    monkeypatch.setattr(sys, "frozen", frozen, raising=False)
+    if frozen:
+        bundle = root / "_internal"
+        monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+        directory = bundle / "docs"
+    else:
+        monkeypatch.setattr(
+            documentation,
+            "__file__",
+            str(root / "src/btclone/infrastructure/documentation.py"),
+        )
+        directory = root / "target/documentation"
+    path = directory / f"{document}-en.html"
     path.parent.mkdir(parents=True)
     (path.parent / f"{document}-de.html").touch()
     if not missing:
         path.touch()
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
     opened, errors = [], []
 
     def startfile(path):
-        with path.open("rb"):
-            opened.append(path)
+        opened.append((path, current_thread()))
 
     monkeypatch.setattr(os, "startfile", startfile)
     monkeypatch.setattr(frame_module, "show_details", lambda *args: errors.append(args))
     frame = frame_module.MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     try:
         menus = frame.GetMenuBar()
-        command_id = menus.FindMenuItem("Help", label)
-        assert command_id != wx.NOT_FOUND
+        help_menu = menus.GetMenu(menus.FindMenu("Help"))
+        manual, changelog, separator, *_ = help_menu.GetMenuItems()
+        assert manual.GetId() == frame.actions["manual"]
+        assert changelog.GetId() == frame.actions["changelog"]
+        assert separator.IsSeparator()
+        command_id = frame.actions[document]
         assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command_id))
-        assert opened == ([] if missing else [path])
+        assert not menus.IsEnabled(command_id)
+        pump(app, lambda: menus.IsEnabled(command_id))
         assert bool(errors) == missing
+        if missing:
+            assert not opened
+            assert errors[0][0] is frame
+        else:
+            [(opened_path, thread)] = opened
+            assert opened_path == path
+            assert thread is not main_thread()
     finally:
         frame.Destroy()
         app.Yield()

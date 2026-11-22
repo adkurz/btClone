@@ -7,6 +7,11 @@ from markdown import Markdown
 from markdown.extensions.toc import TocExtension, slugify_unicode
 
 CONTENTS_TITLES = {"en": "Contents", "de": "Inhalt"}
+BUNDLED_DOCUMENTS = tuple(
+    (f"{document}-{language}", language)
+    for document in ("manual", "changelog")
+    for language in CONTENTS_TITLES
+)
 
 
 def build_document(source: Path, destination: Path, *, language: str) -> None:
@@ -60,3 +65,18 @@ code {{ overflow-wrap: anywhere; }}
 """,
         encoding="utf-8",
     )
+
+
+def build_documentation(source: Path, destination: Path) -> None:
+    """Render the same manual and changelog files for source and installer use."""
+    for name, language in BUNDLED_DOCUMENTS:
+        build_document(
+            source / f"{name}.md", destination / f"{name}.html", language=language
+        )
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    destination = root / "target" / "documentation"
+    build_documentation(root / "docs", destination)
+    print(f"HTML documentation written to {destination}")

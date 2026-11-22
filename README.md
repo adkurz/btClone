@@ -62,10 +62,10 @@ their backups contain sensitive data.
 ## Installation and use
 
 The user manual covers setup, everyday use and troubleshooting in
-[English](docs/manual-en.md) and [German](docs/manual-de.md). In the packaged
-application, open **Help > User manual** to read it offline in your browser.
-**Help > View changelog** opens the bundled release notes in the interface
-language, with English as the fallback.
+[English](docs/manual-en.md) and [German](docs/manual-de.md).
+**Help > View user manual** and **Help > View changelog** open the offline
+documents in your default browser, in the interface language with English as
+the fallback.
 
 Run `btClone-<version>-setup-windows-x64.exe` to install btClone for the
 current Windows user. The default folder is `%LOCALAPPDATA%\Programs\btClone`.
@@ -124,8 +124,12 @@ Run these commands from the repository root on Windows:
 uv sync --locked
 uv run --locked scripts/translations.py compile
 uv run --locked scripts/rclone_translations.py compile
+uv run --locked scripts/build_documentation.py
 uv run --locked btclone
 ```
+
+Rerun `scripts/build_documentation.py` after editing the Markdown files to
+refresh the offline HTML in `target/documentation`.
 
 If CPython 3.15.2 is unavailable through uv, the Python install manager can extract
 it into a separate development directory. Run the extraction once into a new
@@ -138,7 +142,8 @@ uv sync --locked
 Remove-Item Env:UV_PYTHON
 ```
 
-Then compile the catalogs and launch the application with the commands above.
+Then use the commands above to compile the catalogs, generate the offline
+documentation and launch the application.
 The product and Windows executable use **btClone**; the Python package, module
 and GUI command use `btclone`.
 
