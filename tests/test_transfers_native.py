@@ -190,8 +190,19 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     monkeypatch.setattr(
         "btclone.ui.transfer_controller.confirm_transfer", lambda *args: True
     )
+    started = ui.started
+    gauge = frame.transfers.gauge
+    launched_with_gauge = []
+
+    def observe_start(run):
+        started(run)
+        if not run.preview:
+            launched_with_gauge.append(gauge.IsShownOnScreen())
+
+    monkeypatch.setattr(ui, "started", observe_start)
     ui.start()
     pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
+    assert launched_with_gauge == [True] and not gauge.IsShown()
     assert (
         state.read_on_worker(
             lambda: (state.root / "transfer-output" / "payload.txt").read_bytes()

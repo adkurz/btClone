@@ -319,7 +319,8 @@ Zum einmaligen Kopieren, Verschieben oder einseitigen Synchronisieren wählen
 Sie **Datei > Neu > Temporäre Übertragung** (`Strg+Umschalt+T`). Stellen Sie die
 Übertragung ein und wählen Sie **OK**, um die Vorschau zu öffnen. Prüfen Sie die
 Änderungen und wählen Sie **Diese Übertragung starten**. Unter den Tabs zeigt
-der Bereich **Temporäre Übertragung** den aktuellen Fortschritt und das Ergebnis.
+der Bereich **Temporäre Übertragung** während des Laufs einen Fortschrittsbalken.
+Die Messwertliste zeigt den aktuellen Fortschritt und das Ergebnis.
 Mit `Alt+M` springen Sie in die Liste der Messwerte. Lesen Sie die Zeilen mit
 den Pfeiltasten. Auch die fokussierte Zeile wird live aktualisiert. Mit `Tab`
 gelangen Sie zu den verfügbaren Aktionen.
@@ -337,6 +338,10 @@ Lassen Sie das Verzeichnisfeld leer, um das Stammverzeichnis zu wählen.
 rclone überträgt den Inhalt des Quellordners direkt in den Zielordner. Wenn in
 `Rechnungen/2026` die Datei `Abrechnung.pdf` liegt und das Ziel `Archiv` ist, landet die
 Datei unter `Archiv/Abrechnung.pdf`.
+
+Unter der Profilliste stehen der Name und der Fortschrittsbalken des laufenden
+Profils. Solange rclone keine verwertbare Gesamtgröße meldet, bewegen sich die
+Balken ohne Prozentangabe.
 
 | Typ | Wirkung |
 | --- | --- |

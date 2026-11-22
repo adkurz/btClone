@@ -1,15 +1,35 @@
-"""Persistent native progress for a confirmed temporary transfer."""
+"""Native progress indicators and persistent temporary transfer measurements."""
 
 import wx
 from babel.dates import format_timedelta
-from babel.numbers import format_percent
 
 from btclone.domain.models import Issue, SizeUnit
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.messages import issue_text
-from btclone.ui.transfer_metrics import byte_size
+from btclone.ui.transfer_metrics import byte_size, percentage_text, transfer_percentage
 from btclone.ui.transfer_text import operation_text, run_state_text
+
+
+class TransferGauge(wx.Gauge):
+    def __init__(self, parent: wx.Window, caption: str) -> None:
+        super().__init__(parent, range=100, name=caption)
+        self._pulsing = False
+        self.Hide()
+
+    def render(self, percentage: int | None, *, active: bool) -> bool:
+        """Animate unknown progress and report whether layout needs updating."""
+        changed = self.Show(active)
+        if active and percentage is None:
+            if not self._pulsing:
+                self.Pulse()
+                self._pulsing = True
+        else:
+            value = (percentage or 0) if active else 0
+            if self._pulsing or self.GetValue() != value:
+                self.SetValue(value)
+                self._pulsing = False
+        return changed
 
 
 class TransferProgressPanel(wx.Panel):
@@ -24,6 +44,7 @@ class TransferProgressPanel(wx.Panel):
         group = wx.StaticBoxSizer(wx.VERTICAL, self, caption)
         box = group.GetStaticBox()
         label = wx.StaticText(box, label=_("Transfer progress"))
+        self.gauge = TransferGauge(box, label.GetLabel())
         self.metrics = wx.ListCtrl(
             box,
             style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL,
@@ -47,7 +68,7 @@ class TransferProgressPanel(wx.Panel):
         gap = self.FromDIP(6)
         buttons.Add(self.details, 0, wx.RIGHT, gap)
         buttons.Add(self.cancel)
-        for item in (label, self.metrics, buttons):
+        for item in (label, self.gauge, self.metrics, buttons):
             group.Add(item, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, gap)
         self.SetSizer(group)
         self.Hide()
@@ -83,9 +104,16 @@ class TransferProgressPanel(wx.Panel):
             "operation": operation_text(run.profile.kind, _),
             "state": state,
         }
-        self._update_measurements((status, *self._measurement_rows(run, size_unit)))
-        if not self.IsShown():
-            self.Show()
+        percentage = transfer_percentage(run)
+        self._update_measurements(
+            (status, *self._measurement_rows(run, size_unit, percentage))
+        )
+        gauge_changed = self.gauge.render(
+            percentage,
+            active=self.launch_issue == Issue.NONE
+            and (run.preview or run.state.active),
+        )
+        if self.Show() or gauge_changed:
             self.GetParent().Layout()
         self.details.Enable(not run.preview)
         if self.cancel.IsEnabled() != can_cancel:
@@ -103,13 +131,13 @@ class TransferProgressPanel(wx.Panel):
             self.metrics.SetColumnWidth(0, wx.LIST_AUTOSIZE)
 
     def _measurement_rows(
-        self, run: TransferRun, size_unit: SizeUnit
+        self, run: TransferRun, size_unit: SizeUnit, percentage: int | None
     ) -> tuple[str, ...]:
         _ = self.translation.gettext
         language = self.translation.language
         unknown = _("Unknown")
         transferred = _("Transferred: %(size)s") % {"size": unknown}
-        percent = speed = eta = unknown
+        speed = eta = unknown
         m = run.metrics
         if not run.preview and m.bytes is not None:
             amount = byte_size(m.bytes, language, size_unit)
@@ -120,11 +148,6 @@ class TransferProgressPanel(wx.Panel):
                     "bytes": amount,
                     "total": byte_size(m.total, language, size_unit),
                 }
-                if m.total > 0:
-                    percentage = min(100, m.bytes * 100 // m.total)
-                    percent = format_percent(
-                        percentage / 100, format="0 %", locale=language
-                    )
         if run.state == TransferState.RUNNING:
             if m.speed is not None:
                 speed = _("%(size)s/s") % {
@@ -136,7 +159,8 @@ class TransferProgressPanel(wx.Panel):
             speed = eta = _("Unavailable")
         return (
             transferred,
-            _("Progress: %(percent)s") % {"percent": percent},
+            _("Progress: %(percent)s")
+            % {"percent": percentage_text(percentage, self.translation)},
             _("Speed: %(speed)s") % {"speed": speed},
             _("Remaining time: %(time)s") % {"time": eta},
         )

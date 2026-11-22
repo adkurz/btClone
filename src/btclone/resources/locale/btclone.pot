@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 20:42+0100\n"
+"POT-Creation-Date: 2026-11-22 21:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,7 +90,7 @@ msgid "Enabled"
 msgstr ""
 
 #: ui/bisync_options.py:56 ui/schedule_dialog.py:28 ui/transfer_text.py:116
-#: ui/transfer_text.py:137 ui/transfers_panel.py:94
+#: ui/transfer_text.py:137 ui/transfers_panel.py:138
 msgid "Disabled"
 msgstr ""
 
@@ -174,10 +174,11 @@ msgstr ""
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:512
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:146 ui/mounts_panel.py:181
-#: ui/preview_text.py:48 ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_progress.py:110 ui/transfer_text.py:184 ui/transfer_text.py:326
-#: ui/transfers_panel.py:109 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
-#: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
+#: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
+#: ui/transfer_preview.py:74 ui/transfer_progress.py:138
+#: ui/transfer_text.py:184 ui/transfer_text.py:326 ui/transfers_panel.py:153
+#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
+#: ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr ""
 
@@ -1109,8 +1110,8 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: ui/dependencies_dialog.py:27 ui/transfers_panel.py:37
-#: ui/transfers_panel.py:138
+#: ui/dependencies_dialog.py:27 ui/transfers_panel.py:38
+#: ui/transfers_panel.py:182
 msgid "State"
 msgstr ""
 
@@ -1212,7 +1213,7 @@ msgstr ""
 msgid "Mounts"
 msgstr ""
 
-#: ui/frame.py:50 ui/transfers_panel.py:30
+#: ui/frame.py:50 ui/transfers_panel.py:31
 msgid "Transfer profiles"
 msgstr ""
 
@@ -2846,8 +2847,8 @@ msgstr ""
 msgid "%(size)s uploaded"
 msgstr ""
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:130 ui/transfer_text.py:287
-#: ui/transfers_panel.py:116
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:153 ui/transfer_text.py:287
+#: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
 msgstr ""
@@ -2885,7 +2886,7 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: ui/mounts_panel.py:148 ui/transfer_progress.py:136
+#: ui/mounts_panel.py:148 ui/transfer_progress.py:159
 msgid "Unavailable"
 msgstr ""
 
@@ -4071,7 +4072,7 @@ msgid ""
 msgstr ""
 
 #: ui/schedule_dialog.py:69 ui/transfer_controller.py:156
-#: ui/transfer_history.py:109 ui/transfers_panel.py:121
+#: ui/transfer_history.py:109 ui/transfers_panel.py:165
 msgid "No recorded run"
 msgstr ""
 
@@ -4154,7 +4155,7 @@ msgid ""
 "the problem and enable it again."
 msgstr ""
 
-#: ui/schedule_dialog.py:205 ui/transfers_panel.py:35
+#: ui/schedule_dialog.py:205 ui/transfers_panel.py:36
 msgid "Profile"
 msgstr ""
 
@@ -4227,7 +4228,7 @@ msgstr ""
 msgid "R&un now"
 msgstr ""
 
-#: ui/transfer_controller.py:87 ui/transfer_progress.py:45
+#: ui/transfer_controller.py:87 ui/transfer_progress.py:66
 msgid "&Cancel transfer"
 msgstr ""
 
@@ -4246,7 +4247,7 @@ msgid ""
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:158 ui/transfers_panel.py:49
+#: ui/transfer_controller.py:158 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
@@ -4260,14 +4261,14 @@ msgid ""
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:579 ui/transfer_progress.py:76
+#: ui/transfer_controller.py:581 ui/transfer_progress.py:97
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:626 ui/transfer_progress.py:44
-#: ui/transfers_panel.py:143
+#: ui/transfer_controller.py:628 ui/transfer_progress.py:65
+#: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr ""
 
@@ -4550,44 +4551,44 @@ msgid ""
 "Destination-only files: %(removed)s"
 msgstr ""
 
-#: ui/transfer_progress.py:22
+#: ui/transfer_progress.py:42
 msgid "Te&mporary transfer"
 msgstr ""
 
-#: ui/transfer_progress.py:26
+#: ui/transfer_progress.py:46 ui/transfers_panel.py:49
 msgid "Transfer progress"
 msgstr ""
 
-#: ui/transfer_progress.py:79
+#: ui/transfer_progress.py:100
 msgid "Preparing transfer"
 msgstr ""
 
-#: ui/transfer_progress.py:82
+#: ui/transfer_progress.py:103
 #, python-format
 msgid "Status: %(operation)s · %(state)s"
 msgstr ""
 
-#: ui/transfer_progress.py:111 ui/transfer_progress.py:117
+#: ui/transfer_progress.py:139 ui/transfer_progress.py:145
 #, python-format
 msgid "Transferred: %(size)s"
 msgstr ""
 
-#: ui/transfer_progress.py:119
+#: ui/transfer_progress.py:147
 #, python-format
 msgid "Transferred: %(bytes)s of %(total)s"
 msgstr ""
 
-#: ui/transfer_progress.py:139
+#: ui/transfer_progress.py:162
 #, python-format
 msgid "Progress: %(percent)s"
 msgstr ""
 
-#: ui/transfer_progress.py:140
+#: ui/transfer_progress.py:164
 #, python-format
 msgid "Speed: %(speed)s"
 msgstr ""
 
-#: ui/transfer_progress.py:141
+#: ui/transfer_progress.py:165
 #, python-format
 msgid "Remaining time: %(time)s"
 msgstr ""
@@ -4960,47 +4961,52 @@ msgid ""
 "changes. Failed transfers are not retried automatically."
 msgstr ""
 
-#: ui/transfers_panel.py:36
+#: ui/transfers_panel.py:37
 msgid "Operation"
 msgstr ""
 
-#: ui/transfers_panel.py:38
+#: ui/transfers_panel.py:39
 msgid "Transferred"
 msgstr ""
 
-#: ui/transfers_panel.py:39
+#: ui/transfers_panel.py:40
 msgid "Total"
 msgstr ""
 
-#: ui/transfers_panel.py:40
+#: ui/transfers_panel.py:41
 msgid "Speed"
 msgstr ""
 
-#: ui/transfers_panel.py:41
+#: ui/transfers_panel.py:42
 msgid "ETA seconds"
 msgstr ""
 
-#: ui/transfers_panel.py:42
+#: ui/transfers_panel.py:43
 msgid "Schedule"
 msgstr ""
 
-#: ui/transfers_panel.py:134
+#: ui/transfers_panel.py:113
+#, python-format
+msgid "Progress for %(profile)s: %(percent)s"
+msgstr ""
+
+#: ui/transfers_panel.py:178
 msgid "Run history (newest first)"
 msgstr ""
 
-#: ui/transfers_panel.py:138
+#: ui/transfers_panel.py:182
 msgid "Transfer"
 msgstr ""
 
-#: ui/transfers_panel.py:138
+#: ui/transfers_panel.py:182
 msgid "Started"
 msgstr ""
 
-#: ui/transfers_panel.py:144
+#: ui/transfers_panel.py:188
 msgid "Ne&west runs"
 msgstr ""
 
-#: ui/transfers_panel.py:145
+#: ui/transfers_panel.py:189
 msgid "&Older runs"
 msgstr ""
 

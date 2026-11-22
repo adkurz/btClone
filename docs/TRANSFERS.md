@@ -52,6 +52,13 @@ the same files through the mount during a transfer. btClone runs one transfer at
 a time and coordinates changes to the selected config source and its protection
 with active workloads.
 
+The profile tab and the temporary transfer area show a native progress bar
+while a transfer runs. The bar uses measured rclone byte counts and stays
+indeterminate when a percentage is unavailable. The profile bar identifies
+the running profile by name. If there are several running profiles, it follows
+the focused running row. The bar disappears when the run ends. Its result
+remains available in the profile list or the temporary transfer measurements.
+
 If configuration-dependent actions are disabled, btClone automatically checks
 the configuration when either transfer tab is active, even without a selected
 profile. Related errors during preparation or profile editing also trigger a

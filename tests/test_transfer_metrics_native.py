@@ -3,6 +3,8 @@
 from dataclasses import replace
 
 import pytest
+import win32con
+import win32gui
 import wx
 from test_transfers import run
 
@@ -89,6 +91,67 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
         assert [table.GetItemText(0, c) for c in range(3, 7)] == [
             translation.gettext("Unknown")
         ] * 4
+        assert wx.Window.FindFocus() == table
+    finally:
+        parent.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+def test_profile_gauge_follows_focused_running_row_with_multiple_runs():
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    parent = wx.Frame(None)
+    panel = TransferProfilesPanel(parent, Translation(Language.ENGLISH))
+    first, second, idle = (
+        run(
+            preview=False,
+            state=TransferState.RUNNING,
+            metrics=TransferMetrics(bytes=amount, total=100),
+        )
+        for amount in (30, 75, 0)
+    )
+    first = replace(first, profile=replace(first.profile, name="A & B"))
+    second = replace(second, profile=replace(second.profile, name="Second"))
+    idle = replace(idle, profile=replace(idle.profile, name="Third"))
+    profiles = (first.profile, second.profile, idle.profile)
+    table, gauge = panel.table, panel.gauge
+    handle = gauge.GetHandle()
+    try:
+        parent.Show()
+        panel.render(profiles, ())
+        assert not gauge.IsShown()
+        assert win32gui.GetClassName(handle) == "msctls_progress32"
+        assert gauge.GetName() and gauge.GetPrevSibling() == panel.progress_label
+        assert not gauge.AcceptsFocusFromKeyboard()
+        table.Select(0)
+        table.Focus(0)
+        table.SetFocus()
+        app.Yield()
+
+        panel.render(profiles, (first, second))
+        assert gauge.IsShownOnScreen() and gauge.GetValue() == 30
+        assert first.profile.name in panel.progress_label.GetLabelText()
+        table.Focus(1)
+        app.Yield()
+        assert table.GetFirstSelected() == 0 and table.GetFocusedItem() == 1
+        assert gauge.GetValue() == 75
+        assert second.profile.name in panel.progress_label.GetLabelText()
+        table.Focus(2)
+        app.Yield()
+        assert not gauge.IsShown()
+
+        preview = replace(first, preview=True, state=TransferState.PREVIEWING)
+        unknown = replace(second, metrics=TransferMetrics(bytes=0, total=0))
+        panel.render(profiles, (preview, unknown))
+        assert gauge.IsShownOnScreen()
+        assert win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08  # PBS_MARQUEE
+        panel.render(profiles, (preview, second))
+        assert gauge.GetValue() == 75
+        assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
+        panel.render(profiles, (preview, replace(second, state=TransferState.FAILED)))
+        assert not gauge.IsShown()
         assert wx.Window.FindFocus() == table
     finally:
         parent.Destroy()

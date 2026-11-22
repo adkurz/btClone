@@ -290,14 +290,18 @@ Run catalog and locale checks for English and German. Check focus and accessible
 
 - Rclone `copy`, `move`, and **one-way `sync`** with source/destination selection, local-to-remote, remote-to-local, and remote-to-remote operations.
 - Per-job progress, throughput, ETA where actually available, cancel, result, retry, history and errors.
+- The profile tab shows a native progress bar for the running transfer. If
+  several profiles are running, the bar follows the focused running row.
+  A bar is indeterminate until rclone provides a usable byte total.
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - File > New > Temporary transfer opens the settings for a single Copy, Move
   or one-way Sync job. OK starts a dry-run. Refresh and Start use that same
   draft, with explicit Start required. Once an execution is recorded, its
   ready or expired previews are hidden from history. Runs appear without creating
   a profile. After explicit Start, a native area below the main-window tabs
-  shows preparation, measured progress and the result in a keyboard-focusable
-  list whose rows stay selected during updates. It offers direct run
+  shows a native progress bar during preparation and execution. Its
+  keyboard-focusable list shows measurements and the result, and its rows
+  stay selected during updates. It offers direct run
   details and cancellation without changing the selected tab. Bisync is
   available through transfer profiles.
 - Task scheduling at login, at time intervals, daily times, and on user-selected events; persisted jobs and deduplication/locking to prevent overlapping runs.

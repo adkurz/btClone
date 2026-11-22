@@ -13,7 +13,8 @@ from btclone.infrastructure.localization import Translation
 from btclone.ui.name_order import name_order
 from btclone.ui.schedule_dialog import state_text as schedule_state_text
 from btclone.ui.summary import Summary
-from btclone.ui.transfer_metrics import byte_size
+from btclone.ui.transfer_metrics import byte_size, percentage_text, transfer_percentage
+from btclone.ui.transfer_progress import TransferGauge
 from btclone.ui.transfer_text import operation_text, run_name, run_state_text
 
 
@@ -44,12 +45,17 @@ class TransferProfilesPanel(wx.Panel):
         ):
             self.table.InsertColumn(i, label, width=self.FromDIP(width))
         profiles.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
+        self.progress_label = Summary(self)
+        self.gauge = TransferGauge(self, _("Transfer progress"))
+        profiles.Add(self.progress_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        profiles.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.status = Summary(
             self,
             _("Add a transfer profile to run it or preview its changes."),
         )
         profiles.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(profiles)
+        self.table.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._on_row_focused)
 
     def selected(self) -> TransferProfile | None:
         row = self.table.GetFirstSelected()
@@ -78,6 +84,44 @@ class TransferProfilesPanel(wx.Panel):
         _render_rows(
             self.table, previous, self.rows, lambda p: p.profile_id, self._cells
         )
+        self._refresh_progress()
+
+    def show_started(self, run: TransferRun) -> None:
+        """Show a newly launched profile while waiting for the next readback."""
+        latest = tuple(
+            r
+            for r in self.latest_runs
+            if r.profile.profile_id != run.profile.profile_id
+        )
+        self.render(self.rows, (run, *latest))
+
+    def _on_row_focused(self, event: wx.ListEvent) -> None:
+        self._refresh_progress()
+        event.Skip()
+
+    def _refresh_progress(self) -> None:
+        active = tuple(r for r in self.latest_runs if not r.preview and r.state.active)
+        run = None
+        if len(active) == 1:
+            run = active[0]
+        elif active and 0 <= (row := self.table.GetFocusedItem()) < len(self.rows):
+            profile_id = self.rows[row].profile_id
+            run = next((r for r in active if r.profile.profile_id == profile_id), None)
+        percentage = transfer_percentage(run) if run else None
+        gauge_changed = self.gauge.render(percentage, active=run is not None)
+        label = (
+            self._("Progress for %(profile)s: %(percent)s")
+            % {
+                "profile": wx.Control.EscapeMnemonics(run.profile.name),
+                "percent": percentage_text(percentage, self.translation),
+            }
+            if run
+            else ""
+        )
+        if label != self.progress_label.text:
+            self.progress_label.set_text(label)
+        elif gauge_changed:
+            self.Layout()
 
     def _cells(self, item: TransferProfile) -> tuple[str, ...]:
         run = next(

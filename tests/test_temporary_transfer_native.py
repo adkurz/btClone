@@ -3,6 +3,8 @@
 import time
 
 import pytest
+import win32con
+import win32gui
 import wx
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
@@ -166,6 +168,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
 
     progress = frame.transfer_progress
     assert progress.IsShownOnScreen() and progress.run == history[0]
+    assert not progress.gauge.IsShown()
     assert progress.details.IsEnabled() and not progress.cancel.IsEnabled()
     assert frame.notebook.GetCurrentPage() == frame.activity
     assert frame.transfer_history.selected_run() is None
@@ -182,9 +185,16 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     )
     preparation = []
     started = ui.started
+    gauge = progress.gauge
+    handle = gauge.GetHandle()
+    assert win32gui.GetClassName(handle) == "msctls_progress32"
 
     def observe_start(run):
         if not run.preview:
+            assert gauge.IsShownOnScreen()
+            assert (
+                win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
+            )  # PBS_MARQUEE
             preparation.append(
                 (
                     progress.run,
@@ -217,6 +227,11 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert reviewed == reviews[-1] and not details_enabled and cancel_enabled
     assert len(rows) == 4 and all(owner._("Unknown") in row for row in rows)
     assert "%" in progress.metrics.GetItemText(2)
+    assert (
+        gauge.GetValue()
+        == progress.run.metrics.bytes * 100 // progress.run.metrics.total
+    )
+    assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
     assert frame.notebook.GetCurrentPage() == frame.activity
     assert wx.Window.FindFocus() == frame.activity_text
     assert frame.activity_text.Navigate(wx.NavigationKeyEvent.IsForward)
@@ -250,6 +265,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     pump(app, lambda: progress.run.state == TransferState.CANCELLED)
     assert frame.notebook.GetCurrentPage() == frame.remotes
     assert progress.run.run_id == run_id and not progress.cancel.IsEnabled()
+    assert not gauge.IsShown()
     click(progress.details)
     assert opened[-1] == progress.run
     assert not errors and not state.errors

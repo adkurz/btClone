@@ -447,6 +447,8 @@ class TransferController:
         self.preparing = False
         self.current = run
         self._track_progress(run)
+        if not run.preview and not run.temporary:
+            self.view.show_started(run)
         self.next_poll = 0
         self.view.status.set_text(run_state_text(run, self._))
         self.enable()

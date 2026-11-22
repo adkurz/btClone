@@ -2,9 +2,26 @@
 
 from decimal import ROUND_HALF_UP, Decimal, getcontext, localcontext
 
-from babel.numbers import format_decimal
+from babel.numbers import format_decimal, format_percent
 
 from btclone.domain.models import SizeUnit
+from btclone.domain.transfers import TransferRun
+from btclone.infrastructure.localization import Translation
+
+
+def transfer_percentage(run: TransferRun) -> int | None:
+    """Calculate byte progress only from an actual run with a measured total."""
+    m = run.metrics
+    if run.preview or m.bytes is None or not m.total:
+        return None
+    return min(100, m.bytes * 100 // m.total)
+
+
+def percentage_text(percentage: int | None, translation: Translation) -> str:
+    _ = translation.gettext
+    if percentage is None:
+        return _("Unknown")
+    return format_percent(percentage / 100, format="0 %", locale=translation.language)
 
 
 def byte_size(
