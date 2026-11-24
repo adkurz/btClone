@@ -4,14 +4,16 @@ import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
+import win32con
 import wx
-from native_mount_helpers import MOUNT_CASES
+from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Issue, Language, OperationError
 from btclone.domain.scheduling import OccurrenceState, Schedule, ScheduleState
 from btclone.domain.transfer_preview import PreviewQuery
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
@@ -21,16 +23,21 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+@pytest.mark.parametrize(
+    "action,source,mode",
+    [
+        ("button", ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT),
+        ("escape", ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.ENCRYPTED),
+        ("close", ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.PLAINTEXT),
+    ],
+)
 def test_cancelled_native_review_allows_another_scheduled_profile(
-    native_mount, monkeypatch, source, mode, language
+    native_mount, monkeypatch, action
 ):
     state, owner = native_mount, native_mount.owner
     gui_thread = threading.get_ident()
     instant = datetime.now(UTC)
-    action = ("button", "escape", "close")[
-        MOUNT_CASES.index((source, mode, language)) % 3
-    ]
     payload = b"isolated manual cancellation and scheduled copy"
     manual_target, automatic_target = (
         state.root / "cancelled-target",
@@ -98,24 +105,37 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
                 assert dialog.run.profile == manual
                 if action == "close":
                     dialog.Close()
+                elif action == "escape":
+                    assert wx.Window.FindFocus() == dialog.summary
+                    post_key(dialog.summary, win32con.VK_ESCAPE)
                 else:
-                    # Native Escape uses the dialog's wx.ID_CANCEL dispatch.
-                    target = dialog if action == "escape" else dialog.cancel
-                    target.GetEventHandler().ProcessEvent(
+                    dialog.cancel.GetEventHandler().ProcessEvent(
                         wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_CANCEL)
                     )
             except BaseException as exc:
                 errors.append(exc)
                 dialog.EndModal(wx.ID_CANCEL)
 
+        def timed_out():
+            errors.append(
+                AssertionError(f"{action} did not dismiss the transfer review")
+            )
+            dialog.EndModal(wx.ID_CANCEL)
+
         wx.CallAfter(cancel)
-        return original_modal(dialog)
+        timeout = wx.CallLater(8000, timed_out)
+        try:
+            with keyboard_modifiers():
+                return original_modal(dialog)
+        finally:
+            timeout.Stop()
 
     monkeypatch.setattr(TransferReviewDialog, "ShowModal", show)
     ui.start()
     pump(state.app, lambda: not owner.busy and not ui.preparing)
     ui.next_poll = float("inf")
-    assert not errors and len(reviews) == 1
+    assert not errors, errors
+    assert len(reviews) == 1
     assert service.review is None and not service.active() and not ui.review_id
     assert wx.Window.FindFocus() == ui.view.table
 

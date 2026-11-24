@@ -31,13 +31,15 @@ remain serial. See [runner isolation and evidence](TEST_PERFORMANCE.md).
 `test_live_rclone_config_integration.py` covers startup after external writes,
 live provider setup before OAuth completion, cancellation after a write,
 copy and rename through rclone's configuration menu, an enabled schedule
-that follows an external remote edit, and remote creation after a live edit.
+that follows an external remote edit, and create, rename and duplicate guards
+against the same name added by an independent rclone writer after catalog read.
 `test_remote_review_regressions.py::test_create_catalog_cannot_cross_configurations`
 checks that switching sources blocks submission from the old catalog.
 Use isolated source/protection fixtures.
 `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`
-checks that a normal mount or enabled login mount uploads the exact queued bytes
-from a retained WinFsp cache.
+checks that a manual mount after a late WinFsp close and an enabled login mount
+with an already queued write each upload the exact retained bytes in both
+protection modes.
 
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths
@@ -128,9 +130,10 @@ with global input, repeated focus assignment or arbitrary sleeps.
 `test_native_labels.py` uses arrow keys on the main tab strip to reach Transfer
 profiles and Transfer history, and Tab to enter each list.
 `test_transfer_focus_native.py` starts via the profile list context menu and holds the
-reviewed transfer's worker launch while navigating to transfer history or
-Activity, then completes a real transfer. Delivery must preserve the focused
-control. `test_transfer_mounts_native.py` runs direct and reviewed transfers
+reviewed transfer's worker launch. Each of the three cases keeps focus in the
+profiles list or moves it to transfer history or Activity before the real
+transfer completes. Both protection modes are represented.
+`test_transfer_mounts_native.py` runs direct and reviewed transfers
 alongside the same owned WinFsp mount and checks the payload and run history.
 `test_native_focus_diagnostics.py` covers safe foreground process/thread/class
 metadata, including a window closing during the snapshot. A foreign foreground
@@ -228,8 +231,10 @@ Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
 read-only selectable summary, Cancel default, start-readiness guard, explicit
 start/refresh/cancel results and focus restoration. Use `test_preview_native.py`
-and `test_transfer_review_release_native.py` for real worker/catalog, the
-three choices for older previews, dismissal and subsequent-launch workflows.
+for real worker/catalog and all three choices for older previews in `UI_CASES`.
+`test_preview_table_native.py` renders all five size units on the native list.
+`test_transfer_review_release_native.py` exercises the Cancel button, native
+Escape key and window close once each and verifies the subsequent scheduled copy.
 Retain the Bisync report cases in `test_bisync_native.py`.
 `test_transfer_review_release_integration.py` checks that an automatic run
 can supersede a completed manual preview and that the old preview cannot
@@ -287,6 +292,10 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 
 All filenames in the table are under `tests/`. Extend these starting selections
 according to the actual behavioral impact and the policies above.
+
+The multiple-mount removal workflow in `test_mounts.py` exercises each of the six
+source/protection pairs with either fixed or network drives. The automatic drive
+round-trip in the same file crosses every pair with both drive types.
 
 ## Full check suite
 

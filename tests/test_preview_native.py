@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
-from native_mount_helpers import MOUNT_CASES
+from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
@@ -20,16 +20,15 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", MOUNT_CASES)
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_real_review_list_search_details_and_older_preview_choices(
-    native_mount, monkeypatch, source, mode, language
+    native_mount, monkeypatch
 ):
     state = native_mount
     owner, app, frame = state.owner, state.app, state.owner.frame
     service = state.read_on_worker(lambda: TransferService(state.config))
     owner.transfers = ui = TransferController(owner, service)
-    unit = list(SizeUnit)[MOUNT_CASES.index((source, mode, language)) % 5]
-    frame.transfers.size_unit = unit
+    frame.transfers.size_unit = SizeUnit.BYTES
     source = state.backend
     target = state.root / "preview-native-output"
 
@@ -167,14 +166,7 @@ def test_real_review_list_search_details_and_older_preview_choices(
                 assert table.GetItemCount() == 1
                 assert table.GetItemText(0, 0) == "Übertragung.txt"
                 assert table.GetItemText(0, 1) == owner._("Destination")
-                expected = {
-                    SizeUnit.AUTOMATIC: "0.02 KB",
-                    SizeUnit.BYTES: "19.00 Bytes",
-                    SizeUnit.KB: "0.02 KB",
-                    SizeUnit.MB: "0.00 MB",
-                    SizeUnit.GB: "0.00 GB",
-                }[unit]
-                assert table.GetItemText(0, 4) == expected
+                assert table.GetItemText(0, 4) == "19.00 Bytes"
                 table.Select(0)
                 table.Focus(0)
                 table.SetFocus()

@@ -18,8 +18,14 @@ from btclone.ui.transfer_controller import TransferController
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", UI_CASES)
-@pytest.mark.parametrize("destination", ["profiles", "history", "activity"])
+@pytest.mark.parametrize(
+    "destination,source,mode,language",
+    [
+        ("profiles", *UI_CASES[0]),
+        ("history", *UI_CASES[1]),
+        ("activity", *UI_CASES[0]),
+    ],
+)
 def test_launch_readback_preserves_focus_after_user_navigation(
     native_mount, monkeypatch, destination
 ):

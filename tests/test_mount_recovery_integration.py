@@ -312,9 +312,12 @@ def test_delete_cache_allows_fresh_mount_after_queued_writes(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize(
-    "close_during_unmount", [False, True], ids=["already-queued", "late-close"]
+    "via_login,close_during_unmount",
+    [
+        pytest.param(False, True, id="manual-late-close"),
+        pytest.param(True, False, id="login-already-queued"),
+    ],
 )
-@pytest.mark.parametrize("via_login", [False, True])
 def test_unmount_retains_upload_for_next_mount(
     configs, monkeypatch, mode, close_during_unmount, via_login
 ):

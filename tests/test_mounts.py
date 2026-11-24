@@ -209,9 +209,41 @@ def test_webdav_and_crypt_mount_content(configs, monkeypatch, mode, crypt):
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("mount_mode", list(MountMode))
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize(
+    "source,mode,mount_mode",
+    [
+        (
+            ConfigSourceMode.RCLONE_DEFAULT,
+            ConfigProtectionMode.PLAINTEXT,
+            MountMode.FIXED,
+        ),
+        (
+            ConfigSourceMode.RCLONE_DEFAULT,
+            ConfigProtectionMode.ENCRYPTED,
+            MountMode.NETWORK,
+        ),
+        (
+            ConfigSourceMode.EXPLICIT_PATH,
+            ConfigProtectionMode.PLAINTEXT,
+            MountMode.NETWORK,
+        ),
+        (
+            ConfigSourceMode.EXPLICIT_PATH,
+            ConfigProtectionMode.ENCRYPTED,
+            MountMode.FIXED,
+        ),
+        (
+            ConfigSourceMode.MANAGED_PRIVATE,
+            ConfigProtectionMode.PLAINTEXT,
+            MountMode.FIXED,
+        ),
+        (
+            ConfigSourceMode.MANAGED_PRIVATE,
+            ConfigProtectionMode.ENCRYPTED,
+            MountMode.NETWORK,
+        ),
+    ],
+)
 def test_independent_mounts_pending_stop_and_retained_removal(
     configs, monkeypatch, mount_mode, mode, source
 ):

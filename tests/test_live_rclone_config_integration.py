@@ -42,17 +42,20 @@ def test_startup_and_mutations_use_the_live_file(configs, monkeypatch, mode, sou
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_create_rejects_remote_added_after_catalog_read(
+def test_remote_mutations_preserve_name_added_after_catalog_read(
     configs, monkeypatch, mode, source
 ):
     service, remotes, _ = ready(configs, mode, source, monkeypatch)
+    remotes.begin("original", "local", {})
+    original = selected(remotes, "original")
     catalog = remotes.catalog()
     name = "existing-remote"
     assert name not in {row.name for row in catalog.remotes}
     before = external_remote_change(
         remotes, "create", name, {"nounc": "true"}, type="local"
     )
-    original = selected(remotes, name)
+    occupied = selected(remotes, name)
+    path = Path(service.verified_active().path)
 
     with pytest.raises(OperationError, match=Issue.REMOTE_NAME_EXISTS):
         remotes.begin(
@@ -62,34 +65,19 @@ def test_create_rejects_remote_added_after_catalog_read(
             expected_config_id=catalog.config_id,
         )
 
-    assert Path(service.verified_active().path).read_bytes() == before
-    assert selected(remotes, name) == original
-    created = remotes.begin(
-        "another-remote", "local", {}, expected_config_id=catalog.config_id
-    )
-    assert {"another-remote", name} <= {remote.name for remote in created.remotes}
-
-
-@pytest.mark.integration
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
-def test_rename_and_copy_reject_occupied_destination(
-    configs, monkeypatch, mode, source
-):
-    service, remotes, _ = ready(configs, mode, source, monkeypatch)
-    remotes.begin("original", "local", {})
-    original = selected(remotes, "original")
-    before = external_remote_change(
-        remotes, "create", "occupied", {"nounc": "true"}, type="local"
-    )
-    path = Path(service.verified_active().path)
-
+    assert path.read_bytes() == before
     for action in ("rename", "duplicate"):
         with pytest.raises(OperationError) as failure:
-            remotes.basic(action, original, "occupied")
+            remotes.basic(action, original, name)
         assert failure.value.issue == Issue.REMOTE_NAME_EXISTS
         assert path.read_bytes() == before
     assert selected(remotes, "original").remote_id == original.remote_id
+    assert selected(remotes, name) == occupied
+
+    created = remotes.begin(
+        "another-remote", "local", {}, expected_config_id=catalog.config_id
+    )
+    assert {"another-remote", "original", name} <= {row.name for row in created.remotes}
 
 
 @pytest.mark.integration
