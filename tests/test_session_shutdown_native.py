@@ -647,7 +647,7 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
     app, configs, monkeypatch, source, mode, pending
 ):
     config, mounts, profile, backend = fixture(
-        configs, monkeypatch, mode, source, delay=6
+        configs, monkeypatch, mode, source, delay=600
     )
     owner = controller(config.repository.directory, mounts, configuration=config)
     reviews = []
@@ -663,7 +663,11 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         payload = b"queued writes survive Windows session stop"
         if pending:
             (Path(target + "\\") / "pending.bin").write_bytes(payload)
-            assert mounts.inspect(identity).writes.queued
+            # WinFsp can deliver the close between rclone's separate samples.
+            deadline = time.monotonic() + 5
+            while (writes := mounts.inspect(identity).writes).queued != 1:
+                assert time.monotonic() < deadline, writes
+                time.sleep(0.05)
         else:
             assert idle(mounts, identity).writes.clear
         reload = config.reload
@@ -688,6 +692,15 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         status_column = 4
         assert table.GetItemText(0, status_column) == "Unmounted (resume)"
         assert mounts.start(identity, recover=True).ready
+        if pending:
+            process = mounts.processes[identity]
+            (entry,) = process.call("vfs/queue")["queue"]
+            assert entry["name"] == "pending.bin" and process.client is not None
+            # Release the test-owned upload only after verifying it survived remount.
+            process.client.post(
+                process.url + "/vfs/queue-set-expiry",
+                json={"id": entry["id"], "expiry": -1},
+            ).raise_for_status()
         assert idle(mounts, identity).writes.clear
         owner.mounts.reload()
         pump(app, lambda: not owner.busy)

@@ -9,7 +9,7 @@ import win32con
 import wx
 from native_context_helpers import context_command
 from native_focus_helpers import focus_state
-from native_keyboard_helpers import post_key
+from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_native import pump
 
 from btclone.application.config_transactions import ConfigTransactions
@@ -584,8 +584,14 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         opened_documents = []
         monkeypatch.setattr(frame, "_open_document", opened_documents.append)
         panel.table.SetFocus()
-        post_key(panel.table, win32con.VK_F1)
-        pump(app, lambda: opened_documents == ["manual"])
+        app.Yield()
+        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
+        dispatched = []
+        with keyboard_modifiers():
+            post_key(panel.table, win32con.VK_F1)
+            after_native_messages(lambda: dispatched.append(True))
+            pump(app, lambda: bool(dispatched))
+        assert opened_documents == ["manual"], focus_state(panel.table)
     finally:
         frame.Close()
         app.Yield()

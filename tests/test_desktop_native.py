@@ -111,11 +111,13 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         frame.summary_details.SetFocus()
         opened_documents = []
         monkeypatch.setattr(frame, "_open_document", opened_documents.append)
-        post_key(frame.summary_details, win32con.VK_F1)
-        pump(app, lambda: opened_documents == ["manual"])
+        with keyboard_modifiers():
+            post_key(frame.summary_details, win32con.VK_F1)
+            pump(app, lambda: opened_documents == ["manual"])
         owner.open_installations()
-        post_key(frame.installation_window.rclone_list, win32con.VK_F1)
-        pump(app, lambda: opened_documents == ["manual", "manual"])
+        with keyboard_modifiers():
+            post_key(frame.installation_window.rclone_list, win32con.VK_F1)
+            pump(app, lambda: opened_documents == ["manual", "manual"])
         frame.installation_window.Close()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(frame.summary_details, ord("L"))
