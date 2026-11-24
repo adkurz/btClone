@@ -34,10 +34,12 @@ def test_real_queue_cache_capability_and_metadata_safety(
         "VFS diagnostics",
         str(backend),
         "auto",
-        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=30),
+        vfs=VfsSettings(cache_mode=CacheMode.WRITES, write_back_s=600),
     )
     service.save(profile)
     before = Path(config.repository.active().path).read_bytes()
+    queued_name = "queued ü.txt"
+    payload = b"pending exact payload"
     try:
         observation = service.start(profile.profile_id)
         assert observation.ready
@@ -46,17 +48,26 @@ def test_real_queue_cache_capability_and_metadata_safety(
         assert result.issue == Issue.NONE, result
         assert result.queue == () and result.bytes_used == 0
         assert "vfs/forget" in result.routes and result.features is not None
-        (target / "queued ü.txt").write_bytes(b"pending exact payload")
+        (target / queued_name).write_bytes(payload)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             queued = diagnostics(service, profile.profile_id)
             if queued.queue:
                 break
             time.sleep(0.05)
-        assert queued.queue and queued.queue[0].name == "queued ü.txt", queued
-        assert queued.queue[0].size == len(b"pending exact payload")
+        assert queued.queue and queued.queue[0].name == queued_name, queued
+        assert queued.queue[0].size == len(payload)
         with pytest.raises(OperationError, match="mount_writes"):
             forget_directories(service, profile.profile_id, confirmed=True)
+        # Release the test-owned upload after verifying that pending writes block forgetting.
+        process = service.processes[profile.profile_id]
+        (entry,) = process.call("vfs/queue")["queue"]
+        assert entry["name"] == queued_name and not entry["uploading"]
+        assert process.client is not None
+        process.client.post(
+            process.url + "/vfs/queue-set-expiry",
+            json={"id": entry["id"], "expiry": -1},
+        ).raise_for_status()
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             observed = service.inspect(profile.profile_id)
@@ -64,7 +75,7 @@ def test_real_queue_cache_capability_and_metadata_safety(
                 break
             time.sleep(0.1)
         assert observed.writes.clear, observed
-        assert (backend / "queued ü.txt").read_bytes() == b"pending exact payload"
+        assert (backend / queued_name).read_bytes() == payload
         assert (
             forget_directories(service, profile.profile_id, confirmed=True).issue
             == Issue.NONE

@@ -98,6 +98,10 @@ The ordinary WinFsp round trip likewise runs its six directory cases in
 parallel and keeps the twelve automatic-drive cases serial. The identical-file
 Move previews and locked-source deletion test work inside per-case local
 directories and clean up the owned transfer and preview on failure.
+The wrapped transfer cache check runs all 18 source/protection/backend cases in
+parallel. Its cache path is inside the case's private state directory. The real
+transfer and independent rclone config edit use case-owned local files and
+authenticated loopback listeners, independent of shared WinFsp targets.
 The groups never overlap in time. A function's new parameters must retain its reviewed
 isolation assumptions. To extend the list, inspect all fixtures, environment and
 process ownership, shared ports/names/volumes, module fixture scope, teardown and

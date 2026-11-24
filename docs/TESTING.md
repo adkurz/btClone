@@ -212,6 +212,11 @@ follow-up and verifies that the follow-up copies the exact payload.
 
 ## Workflow selections
 
+`test_vfs_maintenance_integration.py` verifies that queued writes block forgetting
+directory metadata on a real mount in all six source/protection pairs. After the
+rejection, it releases the specific test upload through the mount's authenticated
+RC and checks the exact backend bytes before forgetting the metadata successfully.
+
 Retired additions-only execution is covered by `test_transfer_legacy_history.py`:
 retain old true/false/missing fields, strict malformed-record rejection,
 interruption recovery and localized history details. Historical metadata must

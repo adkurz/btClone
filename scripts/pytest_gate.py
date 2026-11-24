@@ -47,6 +47,7 @@ PARALLEL_TESTS = {
         "test_copy_uses_rclone_junction_handling",
     ),
     "tests/test_transfer_namespace_integration.py": (
+        "test_wrapped_mount_cache_rechecked_at_save_preview_and_run",
         "test_wrapped_namespace_blocks_save_existing_preview_and_changed_review",
     ),
     "tests/test_transfer_overlap_integration.py": (
