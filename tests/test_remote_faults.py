@@ -10,7 +10,7 @@ from btclone.application.remote_testing import test_connection as connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remotes import ConnectionState
+from btclone.domain.remotes import ConnectionStage, ConnectionState
 from btclone.infrastructure.config_rc import ConfigController
 
 
@@ -175,16 +175,20 @@ def test_removed_secret_empty_input_and_snapshot_faults(configs, monkeypatch):
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("fault", ["malformed", "network", "cancelled", "changed"])
+@pytest.mark.parametrize(
+    "fault", ["malformed", "timeout", "configuration", "cancelled", "changed"]
+)
 def test_connection_failures_cleanup(configs, monkeypatch, fault):
     service, remotes, root, remote = ready(configs)
     original_call = ConfigController.call
 
     def call(rc, route, values):
+        if route == "config/dump" and fault == "configuration":
+            raise OperationError(Issue.RC)
         if route == "operations/list":
             if fault == "malformed":
                 return {"list": "invalid"}
-            if fault == "network":
+            if fault == "timeout":
                 raise OperationError(Issue.TIMEOUT)
             if fault == "cancelled":
                 raise OperationError(Issue.CANCELLED)
@@ -201,5 +205,16 @@ def test_connection_failures_cleanup(configs, monkeypatch, fault):
     elif fault == "changed":
         assert connection(remotes, remote, str(root)).state == ConnectionState.SUCCESS
     else:
-        assert connection(remotes, remote, str(root)).state == ConnectionState.NETWORK
+        result = connection(remotes, remote, str(root))
+        assert result.state == (
+            ConnectionState.LOCAL_CONTROL_TIMEOUT
+            if fault == "timeout"
+            else ConnectionState.LOCAL_CONTROL
+        )
+        assert result.stage == (
+            ConnectionStage.READ_CONFIGURATION
+            if fault == "configuration"
+            else ConnectionStage.LIST_DIRECTORY
+        )
+        assert result.provider_status is None
     assert not list((service.repository.directory / "remote-tests").rglob("*.conf"))

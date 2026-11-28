@@ -7,7 +7,13 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.remotes import Provider, ProviderCatalog, RemoteEditor, RemoteResult
+from btclone.domain.remotes import (
+    ConnectionState,
+    Provider,
+    ProviderCatalog,
+    RemoteEditor,
+    RemoteResult,
+)
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.provider_picker import ProviderPicker
@@ -15,6 +21,7 @@ from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_setup import RemoteSetup
+from btclone.ui.remote_text import connection_details, connection_text
 
 if TYPE_CHECKING:
     from btclone.ui.remote_controller import RemoteController
@@ -258,8 +265,6 @@ class RemoteWorkflows:
                 f"{key} = " + self._("Redacted") for key in sorted(editor.present)
             )
             if tested := self.view.tests.get(remote.remote_id):
-                from btclone.ui.remote_text import connection_text
-
                 text += (
                     "\n\n"
                     + connection_text(tested.state, self._)
@@ -274,7 +279,15 @@ class RemoteWorkflows:
                         "revision": tested.remote.revision,
                     }
                 )
-            show_details(self.view, self._("Remote details"), text)
+            show_details(
+                self.view,
+                self._("Remote details"),
+                text,
+                technical_details=connection_details(tested, self._)
+                if tested and tested.state != ConnectionState.SUCCESS
+                else "",
+                _=self._,
+            )
             self.view.table.SetFocus()
 
         self.owner.submit(

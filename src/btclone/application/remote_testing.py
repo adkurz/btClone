@@ -7,7 +7,12 @@ from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import RemoteGraph
-from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
+from btclone.domain.remotes import (
+    ConnectionResult,
+    ConnectionStage,
+    ConnectionState,
+    Remote,
+)
 from btclone.infrastructure.remote_connection import ConnectionFailure
 
 
@@ -16,24 +21,33 @@ def test_connection(
     service: RemoteService, remote: Remote, path: str = ""
 ) -> ConnectionResult:
     """List one directory using rclone and the selected live configuration."""
-    binding, definitions, remotes = service.snapshot()
-    service.selected(remote, binding)
-    remote = next(row for row in remotes if row.remote_id == remote.remote_id)
-    if len(path) > 32768 or any(ord(c) < 32 for c in path):
-        raise OperationError(Issue.REMOTE_INPUT)
-    # A listing can execute backend commands or send credentials through a wrapper.
-    registry = service.registry(binding)
-    providers = {provider.name: provider for provider in registry}
-    for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
-        remote.name
-    ):
-        secure_options(
-            providers[definitions[name]["type"]],
-            definitions[name],
-            allow_external_ssh=True,
-        )
+    selected = service.service.executable
+    version = selected.version if selected is not None else ""
+    stage = ConnectionStage.READ_CONFIGURATION
+    provider_status = control_status = None
     try:
+        binding, definitions, remotes = service.snapshot()
+        service.selected(remote, binding)
+        remote = next(row for row in remotes if row.remote_id == remote.remote_id)
+        if len(path) > 32768 or any(ord(c) < 32 for c in path):
+            raise OperationError(Issue.REMOTE_INPUT)
+
+        stage = ConnectionStage.READ_BACKENDS
+        # A listing can execute backend commands or send credentials through a wrapper.
+        registry = service.registry(binding)
+        providers = {provider.name: provider for provider in registry}
+        for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
+            remote.name
+        ):
+            secure_options(
+                providers[definitions[name]["type"]],
+                definitions[name],
+                allow_external_ssh=True,
+            )
+
+        stage = ConnectionStage.START_CONTROL
         with service.controller(binding).running() as rc:
+            stage = ConnectionStage.LIST_DIRECTORY
             result = rc.call(
                 "operations/list",
                 {
@@ -53,8 +67,22 @@ def test_connection(
         state = ConnectionState.SUCCESS
     except ConnectionFailure as exc:
         state = exc.state
+        provider_status = exc.provider_status
+        control_status = exc.control_status
     except OperationError as exc:
         if exc.issue not in {Issue.RC, Issue.TIMEOUT}:
             raise
-        state = ConnectionState.NETWORK
-    return ConnectionResult(remote, state, datetime.now(UTC).isoformat())
+        state = (
+            ConnectionState.LOCAL_CONTROL_TIMEOUT
+            if exc.issue == Issue.TIMEOUT
+            else ConnectionState.LOCAL_CONTROL
+        )
+    return ConnectionResult(
+        remote,
+        state,
+        datetime.now(UTC).isoformat(),
+        stage,
+        version,
+        provider_status,
+        control_status,
+    )

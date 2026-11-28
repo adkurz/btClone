@@ -8,7 +8,7 @@ import wx
 from btclone.domain.configuration import ConfigView
 from btclone.domain.models import Issue
 from btclone.infrastructure.config_location import open_configuration_folder
-from btclone.ui.dialogs import show_error
+from btclone.ui.dialogs import copy_text, show_error
 
 if TYPE_CHECKING:
     from btclone.ui.config_controller import ConfigurationController
@@ -50,15 +50,7 @@ class ConfigurationLocation:
         """Copy only the displayed absolute path through the native GUI clipboard."""
         if not self.available():
             return
-        copied = False
-        if wx.TheClipboard.Open():
-            try:
-                copied = wx.TheClipboard.SetData(wx.TextDataObject(self.path))
-                if copied:
-                    copied = wx.TheClipboard.Flush()
-            finally:
-                wx.TheClipboard.Close()
-        if not copied:
+        if not copy_text(self.path):
             self.error(
                 self.parent._("The configuration path could not be copied."),
                 self.parent._("Copy the path from the read-only field, or try again."),

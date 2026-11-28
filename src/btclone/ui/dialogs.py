@@ -1,10 +1,30 @@
 """Resizable native dialogs with selectable errors and persistent labels."""
 
+from collections.abc import Callable
+
 import wx
 
 
+def copy_text(text: str) -> bool:
+    """Transfer the selected text to the Windows clipboard on the GUI thread."""
+    if not wx.TheClipboard.Open():
+        return False
+    try:
+        return (
+            wx.TheClipboard.SetData(wx.TextDataObject(text)) and wx.TheClipboard.Flush()
+        )
+    finally:
+        wx.TheClipboard.Close()
+
+
 def show_details(
-    parent: wx.Window | None, title: str, details: str, *, action: str | None = None
+    parent: wx.Window | None,
+    title: str,
+    details: str,
+    *,
+    action: str | None = None,
+    technical_details: str = "",
+    _: Callable[[str], str] = str,
 ) -> bool:
     """Keep technical evidence selectable on demand and restore the caller's focus."""
     focus = wx.Window.FindFocus() if parent is not None else None
@@ -21,11 +41,44 @@ def show_details(
         )
         text.SetName(title)
         layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        buttons = dialog.CreateButtonSizer(wx.OK)
+        copy_button = None
+        if technical_details:
+            label = _("Technical details")
+            layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, margin)
+            technical = wx.TextCtrl(
+                dialog, value=technical_details, style=wx.TE_MULTILINE | wx.TE_READONLY
+            )
+            technical.SetName(label)
+            layout.Add(technical, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+            copy_button = wx.Button(dialog, label=_("&Copy details"))
+
+            def copy_details(event: wx.Event) -> None:
+                if not copy_text(technical_details):
+                    wx.MessageBox(
+                        _(
+                            "The details could not be copied. You can select and copy the text from the technical details field."
+                        ),
+                        title,
+                        wx.OK | wx.ICON_WARNING,
+                        dialog,
+                    )
+                    technical.SetFocus()
+
+            copy_button.Bind(wx.EVT_BUTTON, copy_details)
+        action_button = None
         if action:
-            extra = wx.Button(dialog, label=action)
-            extra.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_APPLY))
-            buttons.Prepend(extra, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, margin)
+            action_button = wx.Button(dialog, label=action)
+            action_button.Bind(
+                wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_APPLY)
+            )
+        # Create the standard OK button last so Tab follows the reading order.
+        buttons = dialog.CreateButtonSizer(wx.OK)
+        if action_button is not None:
+            buttons.Prepend(
+                action_button, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, margin
+            )
+        if copy_button is not None:
+            buttons.Prepend(copy_button, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, margin)
         layout.Add(buttons, 0, wx.ALL | wx.ALIGN_RIGHT, margin)
         dialog.SetSizer(layout)
         dialog.SetMinSize(dialog.FromDIP((500, 300)))

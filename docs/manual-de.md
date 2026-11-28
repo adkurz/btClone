@@ -143,7 +143,11 @@ SFTP-Server oder einem verschlüsselten Ordner führen.
    unter **Verbindungen**, ob ein unvollständiger Eintrag vorhanden ist. Dort
    können Sie ihn bearbeiten oder entfernen.
 6. Wählen Sie im Kontextmenü der Verbindung **Testen**, um ein Verzeichnis
-   aufzulisten. Ein leeres Verzeichnis kann den Test bestehen.
+   aufzulisten. Ein leeres Verzeichnis kann den Test bestehen. Schlägt der Test
+   fehl, zeigt btClone die erkennbare Ursache und schlägt vor, was Sie prüfen
+   können. Mit **Details kopieren** übernehmen Sie die Diagnose für eine
+   Fehlermeldung in die Zwischenablage. Das letzte Ergebnis finden Sie unter
+   **Details** der Verbindung.
 
 Sie können Verbindungen bearbeiten, umbenennen, duplizieren oder bei Bedarf
 **Erneut autorisieren**. Wenn eine SFTP-Verbindung wegen eines unbekannten oder

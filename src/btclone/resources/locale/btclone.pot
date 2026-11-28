@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 22:04+0100\n"
+"POT-Creation-Date: 2026-11-28 15:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:232 ui/config_location.py:90 ui/controller.py:809
+#: main.py:232 ui/config_location.py:82 ui/controller.py:809
 #: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:422
 #: ui/transfer_history.py:77
 msgid "Details"
@@ -533,7 +533,7 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
-#: ui/config_dialog.py:96 ui/config_dialog.py:192 ui/remote_controller.py:151
+#: ui/config_dialog.py:96 ui/config_dialog.py:192 ui/remote_controller.py:155
 msgid "No active configuration"
 msgstr ""
 
@@ -694,23 +694,23 @@ msgstr ""
 msgid "btClone"
 msgstr ""
 
-#: ui/config_location.py:63
+#: ui/config_location.py:55
 msgid "The configuration path could not be copied."
 msgstr ""
 
-#: ui/config_location.py:64
+#: ui/config_location.py:56
 msgid "Copy the path from the read-only field, or try again."
 msgstr ""
 
-#: ui/config_location.py:77
+#: ui/config_location.py:69
 msgid "The configuration folder could not be opened."
 msgstr ""
 
-#: ui/config_location.py:79
+#: ui/config_location.py:71
 msgid "Check that the folder exists and that you can access it, then try again."
 msgstr ""
 
-#: ui/config_location.py:87
+#: ui/config_location.py:79
 msgid "Configuration location"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 msgid "Choose how to open or create a configuration file."
 msgstr ""
 
-#: ui/config_operations.py:125
+#: ui/config_operations.py:125 ui/dialogs.py:46
 msgid "Technical details"
 msgstr ""
 
@@ -937,7 +937,7 @@ msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
 #: ui/config_work.py:264 ui/controller.py:808 ui/mount_form.py:441
-#: ui/mount_form.py:457 ui/transfer_form.py:421
+#: ui/mount_form.py:457 ui/remote_text.py:117 ui/transfer_form.py:421
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Search &again"
 msgstr ""
 
-#: ui/dependencies_dialog.py:40 ui/remote_controller.py:57
+#: ui/dependencies_dialog.py:40 ui/remote_controller.py:61
 #: ui/remotes_panel.py:49
 msgid "&Details..."
 msgstr ""
@@ -1195,6 +1195,16 @@ msgstr ""
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
+msgstr ""
+
+#: ui/dialogs.py:53
+msgid "&Copy details"
+msgstr ""
+
+#: ui/dialogs.py:59
+msgid ""
+"The details could not be copied. You can select and copy the text from "
+"the technical details field."
 msgstr ""
 
 #: ui/frame.py:37
@@ -2141,7 +2151,7 @@ msgstr ""
 msgid "&Edit..."
 msgstr ""
 
-#: ui/mount_controller.py:62 ui/remote_controller.py:56
+#: ui/mount_controller.py:62 ui/remote_controller.py:60
 #: ui/transfer_controller.py:86
 msgid "&Remove..."
 msgstr ""
@@ -2789,7 +2799,7 @@ msgstr ""
 msgid "Stop blocked"
 msgstr ""
 
-#: ui/mounts_panel.py:44 ui/remote_text.py:37
+#: ui/mounts_panel.py:44 ui/remote_text.py:52
 msgid "Failed"
 msgstr ""
 
@@ -3409,47 +3419,47 @@ msgstr ""
 msgid "No dependent remotes in this verified configuration revision."
 msgstr ""
 
-#: ui/remote_controller.py:48
+#: ui/remote_controller.py:52
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/remote_controller.py:49
+#: ui/remote_controller.py:53
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/remote_controller.py:50
+#: ui/remote_controller.py:54
 msgid "&Test..."
 msgstr ""
 
-#: ui/remote_controller.py:51
+#: ui/remote_controller.py:55
 msgid "Trust SSH &host key..."
 msgstr ""
 
-#: ui/remote_controller.py:52
+#: ui/remote_controller.py:56
 msgid "Authori&ze again..."
 msgstr ""
 
-#: ui/remote_controller.py:53
+#: ui/remote_controller.py:57
 msgid "Dependent re&motes..."
 msgstr ""
 
-#: ui/remote_controller.py:54
+#: ui/remote_controller.py:58
 msgid "D&uplicate..."
 msgstr ""
 
-#: ui/remote_controller.py:55
+#: ui/remote_controller.py:59
 msgid "Re&name...\tF2"
 msgstr ""
 
-#: ui/remote_controller.py:58
+#: ui/remote_controller.py:62
 msgid "Re&load remotes"
 msgstr ""
 
-#: ui/remote_controller.py:154
+#: ui/remote_controller.py:158
 msgid "Configuration changed. Open Configuration."
 msgstr ""
 
-#: ui/remote_controller.py:162
+#: ui/remote_controller.py:166
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -3457,34 +3467,34 @@ msgid ""
 "Configuration protection: %(protection)s"
 msgstr ""
 
-#: ui/remote_controller.py:170
+#: ui/remote_controller.py:174
 msgid ""
 "This configuration is read-only. Details, reload and remote tests remain "
 "available; configuration changes are disabled."
 msgstr ""
 
-#: ui/remote_controller.py:216
+#: ui/remote_controller.py:220
 msgid ""
 "Directory to list without recursion (empty means remote root). For a "
 "local backend, enter an existing absolute directory."
 msgstr ""
 
-#: ui/remote_controller.py:218
+#: ui/remote_controller.py:222
 msgid "Read-only remote test"
 msgstr ""
 
-#: ui/remote_controller.py:238
+#: ui/remote_controller.py:242
 msgid "Remote test result"
 msgstr ""
 
-#: ui/remote_controller.py:239
+#: ui/remote_controller.py:243
 #, python-format
 msgid ""
 "Remote: %(name)s\n"
 "Result: %(result)s"
 msgstr ""
 
-#: ui/remote_controller.py:246
+#: ui/remote_controller.py:250
 msgid "Review SSH host key..."
 msgstr ""
 
@@ -3690,150 +3700,278 @@ msgid ""
 "expires ten minutes after it began."
 msgstr ""
 
-#: ui/remote_text.py:15
+#: ui/remote_text.py:22
 msgid "Use browser authorization"
 msgstr ""
 
-#: ui/remote_text.py:16
+#: ui/remote_text.py:23
 msgid "Replace existing authorization"
 msgstr ""
 
-#: ui/remote_text.py:17
+#: ui/remote_text.py:24
 msgid "Authorization token (private input)"
 msgstr ""
 
-#: ui/remote_text.py:18
+#: ui/remote_text.py:25
 msgid "Authorization code (private input)"
 msgstr ""
 
-#: ui/remote_text.py:24
+#: ui/remote_text.py:31
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr ""
 
-#: ui/remote_text.py:31
+#: ui/remote_text.py:38
 msgid "Successful"
 msgstr ""
 
-#: ui/remote_text.py:32
-msgid "Failed: authentication/access"
+#: ui/remote_text.py:39
+msgid "Failed: authentication"
 msgstr ""
 
-#: ui/remote_text.py:33
-msgid "Failed: server identity"
+#: ui/remote_text.py:40
+msgid "Failed: access denied"
 msgstr ""
 
-#: ui/remote_text.py:34
+#: ui/remote_text.py:41
+msgid "Failed: SSH host key"
+msgstr ""
+
+#: ui/remote_text.py:42
+msgid "Failed: TLS"
+msgstr ""
+
+#: ui/remote_text.py:43
 msgid "Unsupported"
 msgstr ""
 
-#: ui/remote_text.py:35
+#: ui/remote_text.py:44
+msgid "Failed: name resolution"
+msgstr ""
+
+#: ui/remote_text.py:45
 msgid "Failed: network"
 msgstr ""
 
-#: ui/remote_text.py:36
+#: ui/remote_text.py:46
+msgid "Failed: server timeout"
+msgstr ""
+
+#: ui/remote_text.py:47
 msgid "Failed: directory"
 msgstr ""
 
-#: ui/remote_text.py:44
+#: ui/remote_text.py:48
+msgid "Failed: rate limit"
+msgstr ""
+
+#: ui/remote_text.py:49
+msgid "Failed: service unavailable"
+msgstr ""
+
+#: ui/remote_text.py:50
+msgid "Failed: local rclone control"
+msgstr ""
+
+#: ui/remote_text.py:51
+msgid "Failed: local rclone timeout"
+msgstr ""
+
+#: ui/remote_text.py:59
 msgid ""
 "Remote verified by a read-only directory listing. Empty directories are "
 "valid; capacity was not required."
 msgstr ""
 
-#: ui/remote_text.py:47
+#: ui/remote_text.py:62
 msgid ""
-"Authentication or access was rejected. Check backend credentials and "
-"permissions; no raw server error is displayed."
+"Authentication failed. Check the remote's credentials or authorize the "
+"remote again if it uses browser authorization."
 msgstr ""
 
-#: ui/remote_text.py:50
+#: ui/remote_text.py:65
 msgid ""
-"Server identity verification failed. Check the TLS certificate or trusted"
-" SSH host key; verification was not disabled."
+"Access to the directory was denied. Check whether the account can open "
+"and list the directory."
 msgstr ""
 
-#: ui/remote_text.py:53
+#: ui/remote_text.py:68
+msgid ""
+"SSH host key verification failed. Review the server's trusted host key "
+"before trying again."
+msgstr ""
+
+#: ui/remote_text.py:71
+msgid ""
+"The TLS connection or certificate check failed. Check the server address "
+"and certificate, and verify the Windows date and time."
+msgstr ""
+
+#: ui/remote_text.py:74
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
 msgstr ""
 
-#: ui/remote_text.py:56
+#: ui/remote_text.py:77
 msgid ""
-"The server could not be reached within the deadline. Check its address, "
-"port and network, then retry."
+"The server name could not be resolved. Check the hostname and whether the"
+" required network or VPN is connected."
 msgstr ""
 
-#: ui/remote_text.py:59
+#: ui/remote_text.py:80
+msgid ""
+"Rclone could not establish or maintain the connection. Check the server "
+"address, port and network, then retry."
+msgstr ""
+
+#: ui/remote_text.py:83
+msgid ""
+"The request to the server timed out. Check whether the service is "
+"responding, then retry."
+msgstr ""
+
+#: ui/remote_text.py:86
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
 msgstr ""
 
-#: ui/remote_text.py:62
+#: ui/remote_text.py:89
 msgid ""
-"The directory test failed without a reliable error classification. Review"
-" backend settings; no credentials are included in diagnostics."
+"The server rejected the request because its rate limit was reached. Wait "
+"before testing again."
 msgstr ""
 
-#: ui/remote_text.py:71
+#: ui/remote_text.py:92
+msgid ""
+"The server or its gateway could not handle the request. Check the service"
+" status and try again later."
+msgstr ""
+
+#: ui/remote_text.py:95
+msgid ""
+"The local rclone control interface did not return a usable response. "
+"Retry the test. If the problem persists, open Tools > Installations and "
+"recheck the selected rclone executable."
+msgstr ""
+
+#: ui/remote_text.py:98
+msgid ""
+"The local rclone control interface did not respond in time. Retry the "
+"test. If the problem persists, open Tools > Installations and recheck the"
+" selected rclone executable."
+msgstr ""
+
+#: ui/remote_text.py:101
+msgid ""
+"Rclone reported a failure while listing the directory. Check the test "
+"path and remote settings. Include the technical details if you report the"
+" problem."
+msgstr ""
+
+#: ui/remote_text.py:109
+msgid "Read the selected configuration"
+msgstr ""
+
+#: ui/remote_text.py:110
+msgid "Read the supported remote types"
+msgstr ""
+
+#: ui/remote_text.py:111
+msgid "Start the local rclone control interface"
+msgstr ""
+
+#: ui/remote_text.py:112
+msgid "List the directory"
+msgstr ""
+
+#: ui/remote_text.py:115
+msgid "Operation: remote connection test"
+msgstr ""
+
+#: ui/remote_text.py:116
+#, python-format
+msgid "Step: %(step)s"
+msgstr ""
+
+#: ui/remote_text.py:120
+#, python-format
+msgid "Backend: %(backend)s"
+msgstr ""
+
+#: ui/remote_text.py:123
+#, python-format
+msgid "rclone version: %(version)s"
+msgstr ""
+
+#: ui/remote_text.py:127
+#, python-format
+msgid "Reported provider status: HTTP %(status)s"
+msgstr ""
+
+#: ui/remote_text.py:132
+#, python-format
+msgid "Local rclone control status: HTTP %(status)s"
+msgstr ""
+
+#: ui/remote_text.py:142
 msgid "The provider denied authorization."
 msgstr ""
 
-#: ui/remote_text.py:73
+#: ui/remote_text.py:144
 msgid "The provider's token exchange failed."
 msgstr ""
 
-#: ui/remote_text.py:74
+#: ui/remote_text.py:145
 msgid "The server rejected the credentials."
 msgstr ""
 
-#: ui/remote_text.py:75
+#: ui/remote_text.py:146
 msgid "Access was denied."
 msgstr ""
 
-#: ui/remote_text.py:76
+#: ui/remote_text.py:147
 msgid "The TLS connection or certificate check failed."
 msgstr ""
 
-#: ui/remote_text.py:77
+#: ui/remote_text.py:148
 msgid "The SSH host key check failed."
 msgstr ""
 
-#: ui/remote_text.py:78
+#: ui/remote_text.py:149
 msgid "The server name could not be resolved."
 msgstr ""
 
-#: ui/remote_text.py:80
+#: ui/remote_text.py:151
 msgid "Rclone could not establish or maintain the connection."
 msgstr ""
 
-#: ui/remote_text.py:82
+#: ui/remote_text.py:153
 msgid "Rclone's request timed out."
 msgstr ""
 
-#: ui/remote_text.py:84
+#: ui/remote_text.py:155
 msgid "The local authorization port is already in use."
 msgstr ""
 
-#: ui/remote_text.py:87
+#: ui/remote_text.py:158
 msgid "A required file, directory or server resource was not found."
 msgstr ""
 
-#: ui/remote_text.py:90
+#: ui/remote_text.py:161
 msgid "Rclone rejected a backend or configuration option."
 msgstr ""
 
-#: ui/remote_text.py:93
+#: ui/remote_text.py:164
 msgid "The server rejected the request because its rate limit was reached."
 msgstr ""
 
-#: ui/remote_text.py:96
+#: ui/remote_text.py:167
 msgid "The server is currently unavailable."
 msgstr ""
 
-#: ui/remote_text.py:99
+#: ui/remote_text.py:170
 msgid "Rclone could not save the selected configuration file."
 msgstr ""
 
@@ -3902,43 +4040,43 @@ msgid ""
 "connection test again to check authentication and directory access."
 msgstr ""
 
-#: ui/remote_workflows.py:150
+#: ui/remote_workflows.py:157
 msgid "Authorize remote again"
 msgstr ""
 
-#: ui/remote_workflows.py:167
+#: ui/remote_workflows.py:174
 msgid "Remote added"
 msgstr ""
 
-#: ui/remote_workflows.py:169
+#: ui/remote_workflows.py:176
 #, python-format
 msgid "Rclone added the remote %(name)s to the selected configuration."
 msgstr ""
 
-#: ui/remote_workflows.py:208
+#: ui/remote_workflows.py:215
 msgid "New remote name"
 msgstr ""
 
-#: ui/remote_workflows.py:209
+#: ui/remote_workflows.py:216
 msgid "Duplicate remote"
 msgstr ""
 
-#: ui/remote_workflows.py:211
+#: ui/remote_workflows.py:218
 msgid "Rename remote"
 msgstr ""
 
-#: ui/remote_workflows.py:222
+#: ui/remote_workflows.py:229
 msgid "Remove remote definition"
 msgstr ""
 
-#: ui/remote_workflows.py:224
+#: ui/remote_workflows.py:231
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Remotes that "
 "reference this name may stop working."
 msgstr ""
 
-#: ui/remote_workflows.py:249
+#: ui/remote_workflows.py:256
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -3949,16 +4087,16 @@ msgid ""
 "Read-only diagnostics: every stored option value is redacted."
 msgstr ""
 
-#: ui/remote_workflows.py:258
+#: ui/remote_workflows.py:265
 msgid "Redacted"
 msgstr ""
 
-#: ui/remote_workflows.py:268
+#: ui/remote_workflows.py:273
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr ""
 
-#: ui/remote_workflows.py:277
+#: ui/remote_workflows.py:284
 msgid "Remote details"
 msgstr ""
 

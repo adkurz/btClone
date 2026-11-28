@@ -2,7 +2,14 @@
 
 from collections.abc import Callable
 
-from btclone.domain.remotes import ConnectionState, Option, SetupFailureReason
+from btclone.domain.remotes import (
+    ConnectionResult,
+    ConnectionStage,
+    ConnectionState,
+    Option,
+    SetupFailureReason,
+    safe_backend,
+)
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 
 
@@ -29,11 +36,19 @@ def connection_status(state: ConnectionState, _: Callable[[str], str]) -> str:
     """Summarize the actual listing outcome without implying unsupported tests passed."""
     return {
         ConnectionState.SUCCESS: _("Successful"),
-        ConnectionState.AUTHENTICATION: _("Failed: authentication/access"),
-        ConnectionState.TRUST: _("Failed: server identity"),
+        ConnectionState.AUTHENTICATION: _("Failed: authentication"),
+        ConnectionState.PERMISSION: _("Failed: access denied"),
+        ConnectionState.TRUST: _("Failed: SSH host key"),
+        ConnectionState.TLS: _("Failed: TLS"),
         ConnectionState.UNSUPPORTED: _("Unsupported"),
+        ConnectionState.DNS: _("Failed: name resolution"),
         ConnectionState.NETWORK: _("Failed: network"),
+        ConnectionState.TIMEOUT: _("Failed: server timeout"),
         ConnectionState.PATH: _("Failed: directory"),
+        ConnectionState.RATE_LIMIT: _("Failed: rate limit"),
+        ConnectionState.SERVICE_UNAVAILABLE: _("Failed: service unavailable"),
+        ConnectionState.LOCAL_CONTROL: _("Failed: local rclone control"),
+        ConnectionState.LOCAL_CONTROL_TIMEOUT: _("Failed: local rclone timeout"),
         ConnectionState.FAILED: _("Failed"),
     }[state]
 
@@ -44,24 +59,80 @@ def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
             "Remote verified by a read-only directory listing. Empty directories are valid; capacity was not required."
         ),
         ConnectionState.AUTHENTICATION: _(
-            "Authentication or access was rejected. Check backend credentials and permissions; no raw server error is displayed."
+            "Authentication failed. Check the remote's credentials or authorize the remote again if it uses browser authorization."
+        ),
+        ConnectionState.PERMISSION: _(
+            "Access to the directory was denied. Check whether the account can open and list the directory."
         ),
         ConnectionState.TRUST: _(
-            "Server identity verification failed. Check the TLS certificate or trusted SSH host key; verification was not disabled."
+            "SSH host key verification failed. Review the server's trusted host key before trying again."
+        ),
+        ConnectionState.TLS: _(
+            "The TLS connection or certificate check failed. Check the server address and certificate, and verify the Windows date and time."
         ),
         ConnectionState.UNSUPPORTED: _(
             "This backend does not support the requested directory listing. This is not evidence of failed authentication."
         ),
+        ConnectionState.DNS: _(
+            "The server name could not be resolved. Check the hostname and whether the required network or VPN is connected."
+        ),
         ConnectionState.NETWORK: _(
-            "The server could not be reached within the deadline. Check its address, port and network, then retry."
+            "Rclone could not establish or maintain the connection. Check the server address, port and network, then retry."
+        ),
+        ConnectionState.TIMEOUT: _(
+            "The request to the server timed out. Check whether the service is responding, then retry."
         ),
         ConnectionState.PATH: _(
             "The requested directory does not exist or is unavailable. Review the test path."
         ),
+        ConnectionState.RATE_LIMIT: _(
+            "The server rejected the request because its rate limit was reached. Wait before testing again."
+        ),
+        ConnectionState.SERVICE_UNAVAILABLE: _(
+            "The server or its gateway could not handle the request. Check the service status and try again later."
+        ),
+        ConnectionState.LOCAL_CONTROL: _(
+            "The local rclone control interface did not return a usable response. Retry the test. If the problem persists, open Tools > Installations and recheck the selected rclone executable."
+        ),
+        ConnectionState.LOCAL_CONTROL_TIMEOUT: _(
+            "The local rclone control interface did not respond in time. Retry the test. If the problem persists, open Tools > Installations and recheck the selected rclone executable."
+        ),
         ConnectionState.FAILED: _(
-            "The directory test failed without a reliable error classification. Review backend settings; no credentials are included in diagnostics."
+            "Rclone reported a failure while listing the directory. Check the test path and remote settings. Include the technical details if you report the problem."
         ),
     }[state]
+
+
+def connection_details(result: ConnectionResult, _: Callable[[str], str]) -> str:
+    """Format fixed diagnostic fields for display and copying."""
+    stage = {
+        ConnectionStage.READ_CONFIGURATION: _("Read the selected configuration"),
+        ConnectionStage.READ_BACKENDS: _("Read the supported remote types"),
+        ConnectionStage.START_CONTROL: _("Start the local rclone control interface"),
+        ConnectionStage.LIST_DIRECTORY: _("List the directory"),
+    }[result.stage]
+    lines = [
+        _("Operation: remote connection test"),
+        _("Step: %(step)s") % {"step": stage},
+        _("Safe diagnostic code: %(code)s") % {"code": result.state.value},
+    ]
+    if backend := safe_backend(result.remote.backend):
+        lines.append(_("Backend: %(backend)s") % {"backend": backend})
+    if result.rclone_version:
+        lines.append(
+            _("rclone version: %(version)s") % {"version": result.rclone_version}
+        )
+    if result.provider_status is not None:
+        lines.append(
+            _("Reported provider status: HTTP %(status)s")
+            % {"status": result.provider_status}
+        )
+    elif result.control_status is not None:
+        lines.append(
+            _("Local rclone control status: HTTP %(status)s")
+            % {"status": result.control_status}
+        )
+    return "\n".join(lines)
 
 
 def setup_failure_text(reason: SetupFailureReason, _: Callable[[str], str]) -> str:

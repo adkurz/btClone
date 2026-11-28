@@ -90,6 +90,33 @@ def test_real_empty_bad_credentials_and_host_trust(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_webdav_reports_provider_status_without_exposing_response(configs, mode):
+    service, _ = configs
+    ConfigTransactions(service).create(
+        None,
+        ConfigSourceMode.MANAGED_PRIVATE,
+        mode,
+        "Remote-status-unlock-ä!" if mode == ConfigProtectionMode.ENCRYPTED else None,
+    )
+    remotes = RemoteService(service)
+    with webdav(forbidden_body=b"secret-canary: 401 Unauthorized") as fields:
+        remote = remotes.begin("webdavfixture", "webdav", fields).remotes[0]
+        result = connection(remotes, remote)
+        assert result.state == ConnectionState.PERMISSION
+        assert result.provider_status == 403 and result.control_status == 500
+        assert result.rclone_version == service.executable.version
+        assert "secret-canary" not in repr(result)
+
+        updated = remotes.begin(
+            remote.name, remote.backend, {"pass": "WrongBackendPassword!"}, remote
+        ).remotes[0]
+        result = connection(remotes, updated)
+        assert result.state == ConnectionState.AUTHENTICATION
+        assert result.provider_status == 401 and result.control_status == 500
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_real_untrusted_https_certificate_is_rejected(configs, mode):
     service, root = configs
     ConfigTransactions(service).create(
@@ -101,4 +128,4 @@ def test_real_untrusted_https_certificate_is_rejected(configs, mode):
     remotes = RemoteService(service)
     with webdav(root) as fields:
         remote = remotes.begin("httpsfixture", "webdav", fields).remotes[0]
-        assert connection(remotes, remote).state == ConnectionState.TRUST
+        assert connection(remotes, remote).state == ConnectionState.TLS

@@ -262,7 +262,13 @@ class ConfigController:
                     raise OperationError(Issue.RC)
                 return cast(dict[str, Any], result)
         except (httpx.HTTPError, ValueError, TypeError) as exc:
-            raise OperationError(Issue.RC) from exc
+            issue = (
+                Issue.TIMEOUT
+                if route == "operations/list"
+                and isinstance(exc, httpx.TimeoutException)
+                else Issue.RC
+            )
+            raise OperationError(issue) from exc
         finally:
             client.cookies.clear()
 
@@ -274,7 +280,7 @@ class ConfigController:
                     connection_error,
                 )
 
-                raise connection_error(bytes(buffer))
+                raise connection_error(buffer, status)
             if route == "config/providers":
                 raise OperationError(Issue.REMOTE_METADATA)
             if (

@@ -235,18 +235,39 @@ class Question:
 class ConnectionState(StrEnum):
     SUCCESS = "success"
     AUTHENTICATION = "authentication"
+    PERMISSION = "permission"
     TRUST = "trust"
+    TLS = "tls"
     UNSUPPORTED = "unsupported"
+    DNS = "dns"
     NETWORK = "network"
+    TIMEOUT = "timeout"
     PATH = "path"
+    RATE_LIMIT = "rate_limit"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+    LOCAL_CONTROL = "local_control"
+    LOCAL_CONTROL_TIMEOUT = "local_control_timeout"
     FAILED = "failed"
+
+
+class ConnectionStage(StrEnum):
+    READ_CONFIGURATION = "read_configuration"
+    READ_BACKENDS = "read_backends"
+    START_CONTROL = "start_control"
+    LIST_DIRECTORY = "list_directory"
 
 
 @dataclass(frozen=True)
 class ConnectionResult:
+    """Only typed evidence and public metadata leave the connection-test worker."""
+
     remote: Remote
     state: ConnectionState
     checked_at: str
+    stage: ConnectionStage = ConnectionStage.LIST_DIRECTORY
+    rclone_version: str = ""
+    provider_status: int | None = None
+    control_status: int | None = None
 
 
 @dataclass(frozen=True)

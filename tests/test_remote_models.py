@@ -190,23 +190,58 @@ def test_sftp_host_key_policy_is_delegated_to_rclone(fields):
 
 
 @pytest.mark.parametrize(
-    "message,state",
+    ("message", "state", "status"),
     [
-        ("certificate invalid", "trust"),
-        ("530 wrong password", "authentication"),
-        ("operation not supported", "unsupported"),
-        ("404 not found", "path"),
-        ("connection refused", "network"),
-        ("secret unclassified failure", "failed"),
+        ("certificate invalid", "tls", None),
+        ("knownhosts: key mismatch", "trust", None),
+        ("530 wrong password", "authentication", None),
+        ("401 Unauthorized", "authentication", 401),
+        ("provider message: 401 Unauthorized: 403 Forbidden", "permission", 403),
+        ("operation error S3: status code: 403, RequestID: secret", "permission", 403),
+        ("local path: permission denied", "permission", None),
+        ("operation not supported", "unsupported", None),
+        ("404 not found", "path", 404),
+        ("connection refused", "network", None),
+        ("dial tcp: lookup host: no such host", "dns", None),
+        ("context deadline exceeded", "timeout", None),
+        ("429 Too Many Requests", "rate_limit", 429),
+        ("HTTP/1.1 503", "service_unavailable", 503),
+        ("render failed at https://host/path/401?token=secret", "failed", None),
+        ("secret unclassified failure", "failed", None),
     ],
 )
-def test_sanitized_server_failures(message, state):
+def test_sanitized_server_failures(message, state, status):
     import json
 
-    error = connection_error(json.dumps({"error": message}).encode())
-    assert error.state == state and message not in str(error)
+    error = connection_error(
+        json.dumps(
+            {
+                "error": message + " secret-canary",
+                "input": {"path": "401 Unauthorized", "password": "secret-canary"},
+                "status": 500,
+            }
+        ).encode(),
+        500,
+    )
+    assert error.state == state
+    assert error.provider_status == status and error.control_status == 500
+    assert "secret-canary" not in repr(error) + repr(vars(error))
 
 
-@pytest.mark.parametrize("body", [b"bad json secret", b"[]", b'{"error":0}'])
-def test_malformed_failure_is_unknown(body):
-    assert connection_error(body).state == "failed"
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (500, b"bad json secret"),
+        (500, b"[]"),
+        (500, b'{"error":0}'),
+        (500, b'{"input":{"fs":"403 Forbidden"}}'),
+        (401, b'{"error":"401 Unauthorized"}'),
+        (403, b'{"error":"403 Forbidden"}'),
+        (404, b"""{"error":"couldn't find method"}"""),
+        (400, b'{"error":"failed to read input JSON"}'),
+    ],
+)
+def test_local_control_errors_do_not_become_backend_errors(status, body):
+    error = connection_error(body, status)
+    assert error.state == "local_control"
+    assert error.provider_status is None and error.control_status == status

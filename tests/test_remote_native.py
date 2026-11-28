@@ -86,10 +86,10 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
     )
     monkeypatch.setattr(
         "btclone.ui.remote_workflows.show_details",
-        lambda *args: diagnostics.append(args[-1]),
+        lambda *args, **kwargs: diagnostics.append(args[-1]),
     )
 
-    def result_dialog(*args):
+    def result_dialog(*args, **kwargs):
         assert threading.get_ident() == gui_thread
         test_results.append(args)
         diagnostics.append(args[-1])

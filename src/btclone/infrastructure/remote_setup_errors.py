@@ -1,8 +1,7 @@
 """Recognize setup failures without passing arbitrary provider text to the UI."""
 
-import json
-
 from btclone.domain.remotes import RemoteSetupError, SetupFailureReason
+from btclone.infrastructure.rclone_diagnostics import rc_error_message
 
 _CAUSES = (
     (
@@ -91,8 +90,4 @@ def setup_error(message: object) -> RemoteSetupError:
 
 def setup_response_error(body: bytearray) -> RemoteSetupError:
     """Extract the error field only. RC can echo request inputs elsewhere."""
-    try:
-        result = json.loads(body)
-    except ValueError, RecursionError:
-        return setup_error(None)
-    return setup_error(result.get("error") if isinstance(result, dict) else None)
+    return setup_error(rc_error_message(body))

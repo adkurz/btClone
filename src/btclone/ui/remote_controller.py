@@ -15,7 +15,11 @@ from btclone.ui.config_dialog import (
     source_text,
 )
 from btclone.ui.dialogs import show_details
-from btclone.ui.remote_text import connection_status, connection_text
+from btclone.ui.remote_text import (
+    connection_details,
+    connection_status,
+    connection_text,
+)
 from btclone.ui.remote_trust import RemoteTrust
 from btclone.ui.remote_workflows import RemoteWorkflows
 
@@ -243,7 +247,11 @@ class RemoteController:
             }
             + "\n\n"
             + connection_text(result.state, self._),
-            **({"action": self._("Review SSH host key...")} if trust else {}),
+            action=self._("Review SSH host key...") if trust else None,
+            technical_details=connection_details(result, self._)
+            if result.state != ConnectionState.SUCCESS
+            else "",
+            _=self._,
         )
         self.view.table.SetFocus()
         if requested and trust:

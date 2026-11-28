@@ -218,6 +218,16 @@ preserves the manager process's `PATH` for command names such as `ssh` and
 in the configuration's working directory is disabled. Dependency probes and
 default-configuration discovery use their separate environments.
 
+Tests retain the failed step and a typed cause, distinguishing local rclone
+control failures from provider responses. Recognize supported protocol status
+forms only in the rclone error field. The loopback HTTP status and any reported
+provider status are separate. Show a localized explanation and selectable
+technical details in the native result dialog and the remote's details. The copy
+action uses only fixed diagnostic fields (step, cause, backend, selected rclone
+version and available status). Provider bodies, request inputs, remote names and
+paths are excluded from the copy action. Unclassified provider errors retain
+the observed listing step and a generic diagnostic code.
+
 ### Explicit SSH host trust (2026-11-08)
 
 The Remotes menu and an SSH trust failure's result dialog expose native host-key
