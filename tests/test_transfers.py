@@ -624,11 +624,11 @@ def test_service_guards_failure_paths_and_missing_approval(workspace, monkeypatc
     assert not service.active() and service.history()[0].state == TransferState.FAILED
     fake.process = MagicMock()
     fake.process.poll.return_value = None
-    fake.request_cancel = MagicMock()
+    fake.stop_after_failed_start = MagicMock()
     with pytest.raises(OperationError):
         service.preview(p.profile_id)
     assert service.active()
-    fake.request_cancel.assert_called_once()
+    fake.stop_after_failed_start.assert_called_once_with(Issue.HASH)
     service.process = None
     service.delete(p.profile_id)
     assert not service.profiles()

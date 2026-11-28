@@ -490,7 +490,9 @@ retained results reachable with bounded reads.
 
 Preparation failures retain a profile snapshot, safe issue and finish timestamp
 without persisting exception text. Process-start failures retain the original
-safe issue and any already-collected diagnostics. Completed results remain
+safe issue in history while the worker stops an already-created child and drains
+its pipes. The final result keeps that issue and includes observed exit and
+diagnostic evidence. Completed results remain
 pending for GUI delivery if configuration readback or the history query fails;
 later readback cannot consume or replace the original run error. A clean preview
 whose readback fails becomes a durable failed result and loses review authority.

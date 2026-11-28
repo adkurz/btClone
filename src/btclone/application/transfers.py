@@ -371,9 +371,15 @@ class TransferService:
             try:
                 self._record_failure(profile, preview, exc, process.run)
             finally:
-                if process.process is not None and process.process.poll() is None:
-                    process.request_cancel()
-                    # Keep ownership if native teardown is still pending.
+                if process.process is not None and (
+                    process.process.poll() is None or process.readers
+                ):
+                    # Keep supervising until the child has exited and its pipes drain.
+                    process.stop_after_failed_start(
+                        exc.issue
+                        if isinstance(exc, OperationError)
+                        else Issue.UNEXPECTED
+                    )
                 else:
                     self.process = None
                     self.prepared = None
@@ -453,6 +459,9 @@ class TransferService:
         ):
             process.request_cancel()
         run = process.inspect()
+        if run.state.active and run.failure_stage == TransferFailureStage.START:
+            # Keep the durable failure visible while its child is being stopped.
+            return None
         if not run.state.active:
             self.preview_catalog = process.catalog
             self.review = None

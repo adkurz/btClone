@@ -1,5 +1,6 @@
 """Failure evidence survives preparation, readback, retention and restart."""
 
+import io
 import threading
 import time
 from dataclasses import replace
@@ -19,6 +20,7 @@ from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Trigger
 from btclone.domain.transfers import TransferFailureStage, TransferState
+from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
@@ -337,3 +339,67 @@ def test_launch_error_survives_cleanup_or_storage_failure(
     assert failed.failure_stage == TransferFailureStage.START
     assert failed.rclone_version == "1.76.0"
     catalog.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    "preview, exit_at_failure", [(False, None), (True, None), (True, 0)]
+)
+def test_launch_error_survives_owned_child_teardown(
+    workspace, monkeypatch, preview, exit_at_failure
+):
+    service = service_for(workspace, monkeypatch)
+    p = profile()
+    child = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
+    child.poll.return_value = exit_at_failure
+    tree = MagicMock()
+    reader = MagicMock()
+    reader.is_alive.return_value = True
+    catalog = MagicMock(finalized=False) if preview else None
+
+    def start(process, *_args):
+        process.process, process.tree, process.catalog = child, tree, catalog
+        process.readers.append(reader)
+        raise OperationError(Issue.CHECK_FAILED)
+
+    prepared = SimpleNamespace(
+        context=SimpleNamespace(
+            binding=SimpleNamespace(path="C:/config"), rclone_version="1.76.0"
+        ),
+        source="source",
+        destination="destination",
+        backup="",
+        local_roots=(),
+    )
+    monkeypatch.setattr(TransferProcess, "start", start)
+    monkeypatch.setattr("btclone.application.transfers.prepare", lambda *_: prepared)
+
+    launch = service.preview if preview else service.start
+    with pytest.raises(OperationError, match=Issue.CHECK_FAILED):
+        launch(p)
+    tree.close.assert_called_once()
+    initial = service.history()[0]
+    assert initial.state == TransferState.FAILED
+    assert initial.issue == Issue.CHECK_FAILED
+    assert initial.failure_stage == TransferFailureStage.START
+
+    if not preview:
+        service.cancel.set()
+    assert service.poll() is None
+    assert service.active() and service.history() == (initial,)
+    child.poll.return_value = 0
+    assert service.poll() is None
+    assert service.active() and not child.stderr.closed
+    service.process._read(
+        io.BytesIO(b'{"level":"error","msg":"503 Service Unavailable"}\n'), False
+    )
+    reader.is_alive.return_value = False
+
+    failed = service.poll()
+    assert failed is not None and failed.run_id == initial.run_id
+    assert failed.state == TransferState.FAILED and failed.issue == initial.issue
+    assert failed.failure_stage == initial.failure_stage and failed.exit_code == 0
+    assert failed.diagnostics[0].status == 503
+    assert not service.active() and service.review is None and child.stderr.closed
+    assert TransferStore(workspace).history() == (failed,)
+    if catalog is not None:
+        assert catalog.finish.call_args.args[0] is False

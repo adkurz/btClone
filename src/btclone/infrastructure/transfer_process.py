@@ -13,6 +13,7 @@ from typing import Any, cast
 from btclone.domain.configuration import LaunchContext
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfers import (
+    TransferFailureStage,
     TransferKind,
     TransferMetrics,
     TransferRun,
@@ -266,6 +267,15 @@ class TransferProcess:
             # Early startup failures can precede JSON logging.
             self.run = retain_unstructured(self.run, line.decode("utf-8", "replace"))
 
+    def stop_after_failed_start(self, issue: Issue) -> None:
+        """Preserve the launch failure while releasing the owned process tree."""
+        with self.lock:
+            self.run = replace(
+                self.run, issue=issue, failure_stage=TransferFailureStage.START
+            )
+        if self.tree:
+            self.tree.close()
+
     def request_cancel(self) -> None:
         if self.process is not None and self.process.poll() is None:
             self.cancelled = True
@@ -278,7 +288,12 @@ class TransferProcess:
         """Finalize only drained evidence; keep real and ambiguous errors blocking."""
         if self.catalog is None or self.catalog.finalized:
             return
-        clean_exit = code == 0 and self.issue == Issue.NONE and not self.cancelled
+        clean_exit = (
+            code == 0
+            and self.issue == Issue.NONE
+            and not self.cancelled
+            and self.run.failure_stage != TransferFailureStage.START
+        )
         try:
             if (
                 clean_exit
@@ -336,7 +351,14 @@ class TransferProcess:
         with self.lock:
             self._finish_catalog(code)
             issue = self.issue
-            if self.cancelled:
+            if self.run.failure_stage == TransferFailureStage.START:
+                issue = self.run.issue
+                state = (
+                    TransferState.CANCELLED
+                    if issue == Issue.CANCELLED
+                    else TransferState.FAILED
+                )
+            elif self.cancelled:
                 state, issue = TransferState.CANCELLED, Issue.CANCELLED
             elif (
                 code != 0
