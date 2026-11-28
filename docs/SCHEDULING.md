@@ -29,12 +29,14 @@ retain their entered `HH:MM`, profile, state and automatic-execution consent;
 the retired zone and UTC deadline are replaced the same way. Interval, login and
 success-event triggers keep their existing semantics.
 
-If the Windows clock is corrected backwards and a schedule is enabled/saved
-again, its next deadline can match an occurrence already in history. At that
-deadline, interval/daily schedules skip the consumed occurrence and persist the
-next future deadline from the current dispatch check. No duplicate preview or
-transfer starts and history remains intact. The corrected deadline survives
-restart. Busy work defers this correction; login/event deduplication is unchanged.
+If the Windows clock is corrected backwards and a schedule is saved again,
+its next deadline can match a previously claimed interval or daily occurrence.
+btClone skips that occurrence and saves the next future deadline. The protection
+survives restarts and history pruning. Busy work defers the check.
+
+Time claims are kept until the transfer profile is removed. When upgrading
+an existing database, btClone creates a recovery backup and carries over the
+time claims still present in its occurrence history.
 
 Enable **Run transfers automatically without confirmation** to run the saved
 profile unattended. This covers COPY with overwrites, MOVE with removal from the

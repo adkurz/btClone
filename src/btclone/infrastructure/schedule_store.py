@@ -25,6 +25,7 @@ from btclone.infrastructure.paths import (
     prepare_directory,
     verify_leaf,
 )
+from btclone.infrastructure.schedule_migration import prepare_schema
 from btclone.infrastructure.transfer_store import profile_from
 
 
@@ -95,11 +96,32 @@ def _paused(schedule: Schedule, issue: Issue) -> Schedule:
     return result
 
 
+def _advance_consumed_time(
+    before: Schedule,
+    after: Schedule,
+    occurrence: Occurrence,
+    history: tuple[str] | None,
+) -> Schedule:
+    """Move only the cursor for a previously claimed, now due UTC key."""
+    if history is not None:
+        previous = occurrence_from(history[0])
+        if (previous.schedule_id, previous.key) != (
+            occurrence.schedule_id,
+            occurrence.key,
+        ) or previous.state in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}:
+            raise OperationError(Issue.STATE_STORAGE)
+    if not after.next_at or not utc(after.next_at) > utc(occurrence.started_at) >= utc(
+        before.next_at
+    ):
+        raise OperationError(Issue.STATE_STORAGE)
+    return replace(before, next_at=after.next_at)
+
+
 class ScheduleStore:
     """At most 128 schedules and 500 successful/review history entries.
 
-    Unresolved failures are retained. The current cursor plus unique occurrence
-    keys prevent replay; one global partial index excludes overlapping claims.
+    Time claims survive history pruning. Unresolved failures are retained.
+    One global partial index excludes overlapping occurrences.
     Never open this store from the GUI thread.
     """
 
@@ -110,28 +132,7 @@ class ScheduleStore:
         if not self.path.exists():
             create_state_file(self.path)
         with self.connect() as db:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            app = db.execute("PRAGMA application_id").fetchone()[0]
-            tables = db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-            if (version, app, tables) == (0, 0, []):
-                db.execute("BEGIN IMMEDIATE")
-                db.execute(
-                    "CREATE TABLE schedules (id TEXT PRIMARY KEY, value TEXT NOT NULL)"
-                )
-                db.execute(
-                    "CREATE TABLE occurrences (schedule TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)), PRIMARY KEY(schedule,key))"
-                )
-                db.execute(
-                    "CREATE UNIQUE INDEX single_active ON occurrences(active) WHERE active=1"
-                )
-                db.execute("PRAGMA application_id=1112818515")
-                db.execute("PRAGMA user_version=1")
-            elif (version, app) != (1, 1112818515):
-                raise OperationError(Issue.STATE_STORAGE)
-            if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-                raise OperationError(Issue.STATE_STORAGE)
+            prepare_schema(db, self.path)
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -140,6 +141,7 @@ class ScheduleStore:
             verify_leaf(self.path)
             db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=2)
             db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA foreign_keys=ON")
             db.execute("PRAGMA synchronous=FULL")
             with db:
                 yield db
@@ -211,7 +213,7 @@ class ScheduleStore:
             raise OperationError(Issue.TRANSFER_BUSY)
 
     def remove(self, schedule_id: str) -> None:
-        """Remove only idle trigger metadata; all occurrence history is retained."""
+        """Remove an idle schedule and its time claims, retaining occurrence history."""
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             self._require_idle(db, schedule_id)
@@ -243,44 +245,48 @@ class ScheduleStore:
                 return False
             if db.execute("SELECT 1 FROM occurrences WHERE active=1").fetchone():
                 return False
-            duplicate = db.execute(
-                "SELECT value FROM occurrences WHERE schedule=? AND key=?",
-                (before.schedule_id, occurrence.key),
+            identity = (before.schedule_id, occurrence.key)
+            history = db.execute(
+                "SELECT value FROM occurrences WHERE schedule=? AND key=?", identity
             ).fetchone()
-            if duplicate is not None:
+            time_key = occurrence.key.startswith("time:")
+            consumed = history is not None or (
+                time_key
+                and db.execute(
+                    "SELECT 1 FROM time_claims WHERE schedule=? AND key=?", identity
+                ).fetchone()
+                is not None
+            )
+            if consumed:
                 if (
                     before.trigger not in {Trigger.INTERVAL, Trigger.DAILY}
                     or not before.next_at
                     or occurrence.key != "time:" + before.next_at
                 ):
                     return False
-                previous = occurrence_from(duplicate[0])
+                after = _advance_consumed_time(before, after, occurrence, history)
+            else:
                 if (
-                    (previous.schedule_id, previous.key)
-                    != (before.schedule_id, occurrence.key)
-                    or previous.state
-                    in {OccurrenceState.PREVIEW, OccurrenceState.RUNNING}
-                    or not after.next_at
-                    or not utc(after.next_at)
-                    > utc(occurrence.started_at)
-                    >= utc(before.next_at)
+                    time_key
+                    and db.execute(
+                        "INSERT INTO time_claims (schedule,key) VALUES (?,?)", identity
+                    ).rowcount
+                    != 1
                 ):
                     raise OperationError(Issue.STATE_STORAGE)
-                # A clock correction/Save can regenerate an already-used UTC
-                # identity. Keep its history and authority; move only the cursor.
-                after = replace(before, next_at=after.next_at)
-            else:
-                db.execute(
+                inserted = db.execute(
                     "INSERT INTO occurrences VALUES (?,?,?,1)",
-                    (before.schedule_id, occurrence.key, encode(occurrence)),
+                    (*identity, encode(occurrence)),
                 )
+                if inserted.rowcount != 1:
+                    raise OperationError(Issue.STATE_STORAGE)
             changed = db.execute(
                 "UPDATE schedules SET value=? WHERE id=?",
                 (encode(after), before.schedule_id),
             )
             if changed.rowcount != 1:
                 raise OperationError(Issue.STATE_STORAGE)
-        return duplicate is None
+        return not consumed
 
     def record(
         self, occurrence: Occurrence, *, pause_issue: Issue | None = None

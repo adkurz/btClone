@@ -240,7 +240,9 @@ Retain the Bisync report cases in `test_bisync_native.py`.
 can supersede a completed manual preview and that the old preview cannot
 start a second transfer.
 `test_schedule_clock_recovery_integration.py` verifies one actual transfer per
-due automatic occurrence across a repeated deadline and restart. The atomicity
+due automatic occurrence across a repeated deadline and restart, including after
+history pruning. The storage tests also exercise migration of retained time
+claims and rollback of a failed initial claim. The atomicity
 integration fails a direct Sync while retaining the destination file, then
 checks durable pause and non-replay after an injected SQLite fault.
 

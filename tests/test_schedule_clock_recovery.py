@@ -1,5 +1,7 @@
 """Consumed time deadlines must advance after a clock correction, without replay."""
 
+import sqlite3
+from contextlib import closing, contextmanager
 from dataclasses import replace
 from datetime import timedelta
 from uuid import uuid4
@@ -49,6 +51,126 @@ def consumed_time(
     store.record(replace(pending, state=state))
     store.save(before)
     return store, before, after, pending
+
+
+def prune_occurrence(store, terminal):
+    """Exercise production retention with disposable newer terminal rows."""
+    retired_profile_id = str(uuid4())
+    with store.connect() as db:
+        for _ in range(500):
+            entry = replace(
+                terminal,
+                schedule_id=retired_profile_id,
+                key="event:" + str(uuid4()),
+                run_id="",
+            )
+            db.execute(
+                "INSERT INTO occurrences VALUES (?,?,?,0)",
+                (entry.schedule_id, entry.key, encode(entry)),
+            )
+    store.record(terminal)
+    with store.connect() as db:
+        assert (
+            db.execute(
+                "SELECT 1 FROM occurrences WHERE schedule=? AND key=?",
+                (terminal.schedule_id, terminal.key),
+            ).fetchone()
+            is None
+        )
+
+
+def restore_v1_schema(store):
+    with store.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DROP TABLE time_claims")
+        db.execute("PRAGMA user_version=1")
+
+
+def test_migration_preserves_existing_time_claim_after_history_pruning(
+    workspace, schedule
+):
+    store, before, after, pending = consumed_time(workspace, schedule)
+    terminal = replace(pending, state=OccurrenceState.SUCCEEDED)
+    restore_v1_schema(store)
+
+    migrated = ScheduleStore(workspace)
+    assert migrated.schedules() == (before,)
+    assert migrated.history() == (terminal,)
+    (backup,) = workspace.glob("schedules-v1-*.sqlite3.backup")
+    with closing(sqlite3.connect(backup)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+        assert db.execute("SELECT value FROM occurrences").fetchone() == (
+            encode(terminal),
+        )
+
+    prune_occurrence(migrated, terminal)
+    restarted = ScheduleStore(workspace)
+    assert not restarted.claim(before, after, pending)
+    assert restarted.schedules() == (after,)
+    assert tuple(workspace.glob("schedules-v1-*.sqlite3.backup")) == (backup,)
+    restarted.remove(before.schedule_id)
+    with restarted.connect() as db:
+        assert db.execute("SELECT 1 FROM time_claims").fetchone() is None
+
+
+def test_failed_migration_keeps_v1_data_and_can_retry(workspace, schedule, monkeypatch):
+    store, before, _, pending = consumed_time(workspace, schedule)
+    terminal = replace(pending, state=OccurrenceState.SUCCEEDED)
+    restore_v1_schema(store)
+    connect = ScheduleStore.connect
+
+    def authorize(action, first, second, database, trigger):
+        if action == sqlite3.SQLITE_INSERT and first == "time_claims":
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    @contextmanager
+    def failing(self):
+        with connect(self) as db:
+            db.set_authorizer(authorize)
+            yield db
+
+    with monkeypatch.context() as faults:
+        faults.setattr(ScheduleStore, "connect", failing)
+        with pytest.raises(OperationError, match="state_storage"):
+            ScheduleStore(workspace)
+
+    with store.connect() as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+        assert (
+            db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='time_claims'"
+            ).fetchone()
+            is None
+        )
+    assert store.schedules() == (before,) and store.history() == (terminal,)
+    migrated = ScheduleStore(workspace)
+    assert migrated.schedules() == (before,) and migrated.history() == (terminal,)
+
+
+@pytest.mark.parametrize("boundary", ["schedule-ignore", "commit"])
+def test_failed_initial_claim_rolls_back_time_key(
+    workspace, schedule, monkeypatch, boundary
+):
+    store = ScheduleStore(workspace)
+    before = replace(schedule, next_at=NOW.isoformat(), interval_s=60)
+    after = replace(before, next_at=before.following(NOW))
+    pending = Occurrence(
+        before.schedule_id,
+        "time:" + before.next_at,
+        NOW.isoformat(),
+        OccurrenceState.RUNNING,
+    )
+    store.save(before)
+
+    with monkeypatch.context() as faults:
+        refuse_write(store, faults, boundary)
+        with pytest.raises(OperationError, match="state_storage"):
+            store.claim(before, after, pending)
+
+    assert store.schedules() == (before,) and store.history() == ()
+    assert store.claim(before, after, pending)
+    assert store.history() == (pending,)
 
 
 @pytest.mark.parametrize("trigger", [Trigger.INTERVAL, Trigger.DAILY])
