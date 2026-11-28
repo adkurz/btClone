@@ -132,7 +132,8 @@ encrypted folder.
    setup. Answer any questions from the provider and check which account you
    are using if you sign in through your browser. When setup succeeds,
    **Remote added** appears. If it fails, **Remote setup failed** shows the
-   details. rclone can save settings during setup. After a failure or
+   step and any recognized cause. Choose **Copy details** for a support report.
+   Rclone can save settings during setup. After a failure or
    cancellation, check **Remotes** for an incomplete entry. You can edit or
    remove it there.
 6. Choose **Test...** from the remote's context menu to list a directory.
@@ -303,6 +304,10 @@ the root directory again. Use **Forget directory metadata...** to reload the
 cached directory listings. First close any programs using the mount. btClone
 checks that writes have completed and keeps cached file contents.
 
+After a mount problem, open **Mount details...** for the observed step and
+any cause reported by rclone. **Copy details** copies the diagnostic fields
+without including the mountpoint or cache path.
+
 ## Transfer files
 
 For a one-time copy, move or one-way sync, choose **File > New > Temporary
@@ -446,7 +451,9 @@ is running. Multiple missed times on a daily or recurring schedule may be
 combined into a single run. Errors can pause a schedule, for example if a
 required remote is missing or the file cannot be unlocked. Check the history
 on the **History** tab of the **Transfer schedule** dialog and open
-**Run details...** in **Transfer history**.
+**Run details...** in **Transfer history**. Failed previews and transfers show
+any recognized cause. Use **Copy details** in the failure dialog or run
+details to copy the diagnosis for a support report.
 Resolve the issue, then enable and save the schedule again.
 
 ## Preferences

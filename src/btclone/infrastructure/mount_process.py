@@ -10,6 +10,7 @@ import secrets
 import subprocess
 import threading
 import time
+from contextlib import suppress
 from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
@@ -22,6 +23,7 @@ from btclone.domain.configuration import LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountProfile, WriteStatus
+from btclone.domain.rclone_diagnostics import RcloneFailure
 from btclone.domain.vfs_diagnostics import count
 from btclone.infrastructure.config_environment import (
     config_arguments,
@@ -30,6 +32,7 @@ from btclone.infrastructure.config_environment import (
 from btclone.infrastructure.config_files import digest, write_private
 from btclone.infrastructure.config_limits import CONFIG_SIZE_LIMIT
 from btclone.infrastructure.config_runtime import verified_executable
+from btclone.infrastructure.mount_diagnostics import MountStartupDiagnostics
 from btclone.infrastructure.mount_targets import MountVolume, ready
 from btclone.infrastructure.mount_uploads import (
     MountUploads,
@@ -143,6 +146,10 @@ class MountProcess:
         self.client: httpx.Client | None = None
         self.buffer = bytearray()
         self.suppressed = 0
+        self.backend = ""
+        self.startup_diagnostics = MountStartupDiagnostics()
+        self.startup_complete = False
+        self.cache_start_failure: RcloneFailure | None = None
         self.drain_stop = threading.Event()
         self.drain_lock = threading.Lock()
         self.drain_issue = Issue.NONE
@@ -260,6 +267,8 @@ class MountProcess:
                     break
                 chunk = os.read(process.stderr.fileno(), min(4096, available))
                 self.suppressed = min(self.suppressed + len(chunk), 2**63 - 1)
+                if not self.startup_complete:
+                    self.startup_diagnostics.feed(chunk)
                 if not self.url:
                     self.buffer.extend(chunk)
                     match = re.search(
@@ -274,6 +283,18 @@ class MountProcess:
         except pywintypes.error as exc:
             if exc.winerror not in {109, 232} and self.alive():
                 raise OperationError(Issue.MOUNT_START) from None
+
+    def mark_ready(self) -> None:
+        """End startup evidence collection after Windows verifies the filesystem."""
+        with self.drain_lock:
+            # WinFsp can report a ready filesystem after rclone disables a
+            # failed VFS cache. Keep the classified cache error for readback.
+            with suppress(OSError, OperationError):
+                self.drain()
+            self.startup_complete = True
+            if self.startup_diagnostics.cache_error:
+                self.cache_start_failure = self.startup_diagnostics.failure
+            self.startup_diagnostics.clear()
 
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None
@@ -396,6 +417,14 @@ class MountProcess:
             self.drain_stop.set()
             if self.drainer:
                 self.drainer.join(timeout=1)
+            with self.drain_lock:
+                if not self.startup_complete:
+                    # The child can exit between the last background read and
+                    # the stop signal. Retain its final bounded error record.
+                    # An unavailable pipe does not change cleanup or recovery.
+                    with suppress(OSError, OperationError):
+                        self.drain()
+                    self.startup_diagnostics.finish()
             if self.process.stderr:
                 self.process.stderr.close()
         if self.client:

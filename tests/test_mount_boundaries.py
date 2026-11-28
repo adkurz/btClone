@@ -21,9 +21,11 @@ from btclone.domain.mounts import (
     CacheMode,
     MountMode,
     MountProfile,
+    MountStage,
     MountState,
     VfsSettings,
 )
+from btclone.domain.rclone_diagnostics import RcloneCause, RcloneFailure
 from btclone.infrastructure.mount_process import write_status
 from btclone.infrastructure.mount_store import MountStore, decode
 from btclone.infrastructure.mount_targets import (
@@ -371,6 +373,7 @@ def mount_service(configs):
     service.store.save(item)
     process = MagicMock()
     process.force_requested = False
+    process.cache_start_failure = None
     process.live_configuration = None
     process.profile = item
     process.target, process.suppressed = "Z:", 0
@@ -467,6 +470,19 @@ def test_refresh_failure_does_not_invent_success(unit_configs):
         service.refresh(item.profile_id)
     with pytest.raises(OperationError, match="mount_busy"):
         service.refresh("missing")
+
+
+def test_disabled_vfs_cache_keeps_its_reported_startup_cause(unit_configs):
+    service, item, process = mount_service(unit_configs)
+    process.cache_start_failure = RcloneFailure(RcloneCause.SPACE)
+    process.call.return_value = {}
+    process.call.side_effect = None
+    state = service.inspect(item.profile_id)
+    assert state.state == MountState.DEGRADED and state.issue == Issue.MOUNT_IDENTITY
+    assert state.stage == MountStage.CACHE
+    assert state.rclone_failure == RcloneFailure(RcloneCause.SPACE)
+    assert service.processes[item.profile_id] is process
+    process.dispose.assert_not_called()
 
 
 def test_force_and_unexpected_exit_preserve_recovery(unit_configs):

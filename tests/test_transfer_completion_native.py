@@ -32,7 +32,8 @@ def test_real_preview_reads_current_config_after_external_write(
     ui.next_poll = float("inf")
     errors = []
     monkeypatch.setattr(
-        "btclone.ui.transfer_history.show_error", lambda *args: errors.append(args)
+        "btclone.ui.transfer_history.show_details",
+        lambda *args, **kwargs: errors.append(args),
     )
 
     def save_profile():

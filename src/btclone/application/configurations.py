@@ -93,7 +93,11 @@ class ConfigBindingService:
         if selected is None or selected.state != State.READY:
             raise OperationError(Issue.CHECK_FAILED)
         return LaunchContext(
-            selected.path, selected.sha256, binding, str(self.repository.directory)
+            selected.path,
+            selected.sha256,
+            binding,
+            str(self.repository.directory),
+            selected.version,
         )
 
     def discover(self, cwd: Path) -> Path:

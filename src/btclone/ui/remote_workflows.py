@@ -279,15 +279,16 @@ class RemoteWorkflows:
                         "revision": tested.remote.revision,
                     }
                 )
-            show_details(
-                self.view,
-                self._("Remote details"),
-                text,
-                technical_details=connection_details(tested, self._)
-                if tested and tested.state != ConnectionState.SUCCESS
-                else "",
-                _=self._,
-            )
+            if tested and tested.state != ConnectionState.SUCCESS:
+                show_details(
+                    self.view,
+                    self._("Remote details"),
+                    text,
+                    technical_details=connection_details(tested, self._),
+                    _=self._,
+                )
+            else:
+                show_details(self.view, self._("Remote details"), text)
             self.view.table.SetFocus()
 
         self.owner.submit(

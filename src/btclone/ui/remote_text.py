@@ -7,10 +7,9 @@ from btclone.domain.remotes import (
     ConnectionStage,
     ConnectionState,
     Option,
-    SetupFailureReason,
-    safe_backend,
 )
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
+from btclone.ui.rclone_diagnostics import diagnostic_fields
 
 
 def option_label(
@@ -111,62 +110,15 @@ def connection_details(result: ConnectionResult, _: Callable[[str], str]) -> str
         ConnectionStage.START_CONTROL: _("Start the local rclone control interface"),
         ConnectionStage.LIST_DIRECTORY: _("List the directory"),
     }[result.stage]
-    lines = [
-        _("Operation: remote connection test"),
-        _("Step: %(step)s") % {"step": stage},
-        _("Safe diagnostic code: %(code)s") % {"code": result.state.value},
-    ]
-    if backend := safe_backend(result.remote.backend):
-        lines.append(_("Backend: %(backend)s") % {"backend": backend})
-    if result.rclone_version:
-        lines.append(
-            _("rclone version: %(version)s") % {"version": result.rclone_version}
+    return "\n".join(
+        diagnostic_fields(
+            _("Remote connection test"),
+            stage,
+            result.state.value,
+            _,
+            backend=result.remote.backend,
+            version=result.rclone_version,
+            provider_status=result.provider_status,
+            control_status=result.control_status,
         )
-    if result.provider_status is not None:
-        lines.append(
-            _("Reported provider status: HTTP %(status)s")
-            % {"status": result.provider_status}
-        )
-    elif result.control_status is not None:
-        lines.append(
-            _("Local rclone control status: HTTP %(status)s")
-            % {"status": result.control_status}
-        )
-    return "\n".join(lines)
-
-
-def setup_failure_text(reason: SetupFailureReason, _: Callable[[str], str]) -> str:
-    """Display only causes recognized in rclone's response or save diagnostic."""
-    return {
-        SetupFailureReason.AUTHORIZATION_DENIED: _(
-            "The provider denied authorization."
-        ),
-        SetupFailureReason.TOKEN_EXCHANGE: _("The provider's token exchange failed."),
-        SetupFailureReason.AUTHENTICATION: _("The server rejected the credentials."),
-        SetupFailureReason.PERMISSION: _("Access was denied."),
-        SetupFailureReason.TLS: _("The TLS connection or certificate check failed."),
-        SetupFailureReason.SSH_HOST_KEY: _("The SSH host key check failed."),
-        SetupFailureReason.DNS: _("The server name could not be resolved."),
-        SetupFailureReason.CONNECTION: _(
-            "Rclone could not establish or maintain the connection."
-        ),
-        SetupFailureReason.TIMEOUT: _("Rclone's request timed out."),
-        SetupFailureReason.PORT_IN_USE: _(
-            "The local authorization port is already in use."
-        ),
-        SetupFailureReason.PATH: _(
-            "A required file, directory or server resource was not found."
-        ),
-        SetupFailureReason.INVALID_OPTION: _(
-            "Rclone rejected a backend or configuration option."
-        ),
-        SetupFailureReason.RATE_LIMIT: _(
-            "The server rejected the request because its rate limit was reached."
-        ),
-        SetupFailureReason.SERVICE_UNAVAILABLE: _(
-            "The server is currently unavailable."
-        ),
-        SetupFailureReason.CONFIG_SAVE: _(
-            "Rclone could not save the selected configuration file."
-        ),
-    }[reason]
+    )

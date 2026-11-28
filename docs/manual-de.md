@@ -138,7 +138,9 @@ SFTP-Server oder einem verschlüsselten Ordner führen.
 5. Wählen Sie **Weiter**, um die Einrichtung zu starten. Beantworten Sie etwaige Fragen des Anbieters und prüfen Sie bei
    einer Browseranmeldung, welches Konto Sie verwenden. Bei Erfolg erscheint
    **Verbindung hinzugefügt**. Der Dialog **Verbindungseinrichtung fehlgeschlagen**
-   zeigt bei einem Fehler die Details. Rclone kann Einstellungen bereits
+   zeigt den fehlgeschlagenen Schritt und die erkennbare Ursache. Mit
+   **Details kopieren** übernehmen Sie die Diagnose für eine Fehlermeldung.
+   Rclone kann Einstellungen bereits
    während der Einrichtung speichern. Prüfen Sie nach einem Fehler oder Abbruch
    unter **Verbindungen**, ob ein unvollständiger Eintrag vorhanden ist. Dort
    können Sie ihn bearbeiten oder entfernen.
@@ -317,6 +319,11 @@ Verzeichnislisten neu einlesen. Schließen Sie vorher alle Programme, die die
 Einbindung verwenden. btClone prüft, ob Schreibvorgänge abgeschlossen sind,
 und behält zwischengespeicherte Dateiinhalte.
 
+Öffnen Sie bei einem Problem die **Einbindungsdetails**. Dort sehen Sie den
+betroffenen Schritt und eine eventuell von rclone gemeldete Ursache. Mit
+**Details kopieren** übernehmen Sie die Diagnose ohne Einbindungspunkt oder
+Cachepfad in die Zwischenablage.
+
 ## Dateien übertragen
 
 Zum einmaligen Kopieren, Verschieben oder einseitigen Synchronisieren wählen
@@ -473,7 +480,10 @@ Zeitplan. Mehrere verpasste Zeitpunkte eines täglichen oder wiederkehrenden
 Zeitplans können zu einem Lauf zusammengefasst werden. Fehler können den
 Zeitplan pausieren, etwa wenn eine benötigte Verbindung fehlt oder die Datei
 sich nicht entsperren lässt. Prüfen Sie den Verlauf im Dialog **Zeitplan** und die
-**Laufdetails** im **Übertragungsverlauf**. Beheben Sie die Ursache und
+**Laufdetails** im **Übertragungsverlauf**. Fehlgeschlagene Vorschauen und
+Übertragungen zeigen die erkennbare Ursache. Mit **Details kopieren** im
+Fehlerdialog oder in den Laufdetails übernehmen Sie die Diagnose für eine
+Fehlermeldung. Beheben Sie die Ursache und
 aktivieren und speichern Sie den Zeitplan erneut.
 
 ## Einstellungen

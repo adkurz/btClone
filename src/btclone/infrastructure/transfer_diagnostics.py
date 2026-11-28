@@ -3,7 +3,6 @@
 import re
 from collections.abc import Mapping
 from dataclasses import replace
-from http import HTTPStatus
 
 from btclone.domain.transfers import (
     MAX_DIAGNOSTICS,
@@ -14,34 +13,23 @@ from btclone.domain.transfers import (
 from btclone.domain.transfers import (
     TransferDiagnosticKind as Kind,
 )
-
-_PLAIN_ERROR = re.compile(
-    r"^(?:\d{4}[-/]\d{2}[-/]\d{2}[T ][0-9:.Z+-]+\s+)?"
-    r"(?:(?:ERROR|CRITICAL|FATAL)\s*:\s*|(?=Failed(?:\s|:)))",
-    re.IGNORECASE,
+from btclone.infrastructure.rclone_diagnostics import (
+    classify_rclone_failure,
+    clean_log_message,
+    plain_log_error,
 )
+
 _FAILURE_SUMMARY = re.compile(
     r"^Failed to ([a-z]+)(?:: | with [0-9]+ errors: last error was: )"
 )
 _FATAL_LEVELS = ("fatal", "critical", "alert", "emergency")
-_SGR = re.compile(r"\x1b\[[0-9;]*m")
-_HTTP_ERROR = re.compile(
-    r"\bHTTP (?:status(?: code)?[: ]+|error[: ]+)?([45][0-9]{2})\b"
-    r"|(?<![\w./-])("
-    + "|".join(
-        re.escape(f"{status.value} {status.phrase}")
-        for status in HTTPStatus
-        if 400 <= status <= 599
-    )
-    + r")\b",
-    re.IGNORECASE,
-)
+_CAUSE_KINDS = {kind.value: kind for kind in Kind}
 
 
 def _classify(message: str, kind: TransferKind, summary: bool) -> TransferDiagnostic:
     """Only copy a three-digit status. Categories describe reported errors."""
     # Bisync emits terminal colors even in JSON logs written to a pipe.
-    message = _SGR.sub("", message).strip()
+    message = clean_log_message(message)
     if kind == TransferKind.BISYNC:
         if message.startswith("Access test failed:") or message == (
             "Bisync critical error: check file check failed"
@@ -51,12 +39,15 @@ def _classify(message: str, kind: TransferKind, summary: bool) -> TransferDiagno
             ("Must run --resync", "Bisync aborted. Must run --resync")
         ):
             return TransferDiagnostic(Kind.BISYNC_RESYNC)
-    if match := _HTTP_ERROR.search(message):
-        return TransferDiagnostic(Kind.HTTP, int((match[1] or match[2])[:3]))
+    failure = classify_rclone_failure(message)
+    if failure.provider_status is not None:
+        return TransferDiagnostic(Kind.HTTP, failure.provider_status)
+    if failure.cause is not None and (
+        diagnostic_kind := _CAUSE_KINDS.get(failure.cause.value)
+    ):
+        return TransferDiagnostic(diagnostic_kind)
     if message.startswith("Failed to create file system"):
         return TransferDiagnostic(Kind.FILESYSTEM)
-    if "permission denied" in message.lower() or "access is denied" in message.lower():
-        return TransferDiagnostic(Kind.PERMISSION)
     return TransferDiagnostic(Kind.COMMAND_FAILED if summary else Kind.ERROR)
 
 
@@ -97,6 +88,6 @@ def retain_log(run: TransferRun, entry: Mapping[str, object]) -> TransferRun:
 
 def retain_unstructured(run: TransferRun, line: str) -> TransferRun:
     """Accept known startup error prefixes and discard the remaining pipe debris."""
-    if match := _PLAIN_ERROR.match(line):
-        return _retain(run, line[match.end() :].partition("\n")[0])
+    if (message := plain_log_error(line)) is not None:
+        return _retain(run, message)
     return replace(run, diagnostics_truncated=True)

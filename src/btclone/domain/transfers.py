@@ -9,6 +9,11 @@ from uuid import UUID, uuid4
 
 from btclone.domain.bisync import RESYNC_MODES, BisyncOptions
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import (
+    RcloneCause,
+    http_cause,
+    valid_rclone_version,
+)
 
 MAX_DIAGNOSTICS = 12
 
@@ -18,6 +23,18 @@ class TransferDiagnosticKind(StrEnum):
     COMMAND_FAILED = "command_failed"
     FILESYSTEM = "filesystem"
     PERMISSION = "permission"
+    AUTHENTICATION = "authentication"
+    TLS = "tls"
+    SSH_HOST_KEY = "ssh_host_key"
+    DNS = "dns"
+    CONNECTION = "connection"
+    TIMEOUT = "timeout"
+    PATH = "path"
+    RATE_LIMIT = "rate_limit"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+    INVALID_OPTION = "invalid_option"
+    UNSUPPORTED = "unsupported"
+    SPACE = "space"
     HTTP = "http"
     BISYNC_ACCESS = "bisync_access"
     BISYNC_RESYNC = "bisync_resync"
@@ -38,6 +55,15 @@ class TransferDiagnostic:
                 raise ValueError("Invalid HTTP error status")
         elif self.status is not None:
             raise ValueError("Unexpected HTTP error status")
+
+    @property
+    def cause(self) -> RcloneCause | None:
+        if self.kind == TransferDiagnosticKind.HTTP:
+            return http_cause(self.status)
+        return _TRANSFER_CAUSES.get(self.kind.value)
+
+
+_TRANSFER_CAUSES = {cause.value: cause for cause in RcloneCause}
 
 
 class TransferKind(StrEnum):
@@ -227,6 +253,11 @@ class TransferMetrics:
                 raise ValueError("Invalid measured rate")
 
 
+class TransferFailureStage(StrEnum):
+    PREPARE = "prepare"
+    START = "start"
+
+
 @dataclass(frozen=True)
 class TransferRun:
     run_id: str
@@ -253,9 +284,15 @@ class TransferRun:
     # One reviewed run only. Never save initialization as a recurring profile flag.
     bisync_resync: str = ""
     temporary: bool = False
+    rclone_version: str = ""
+    failure_stage: TransferFailureStage | None = None
 
     def __post_init__(self) -> None:
         identity(self.run_id)
+        if type(self.rclone_version) is not str or (
+            self.rclone_version and not valid_rclone_version(self.rclone_version)
+        ):
+            raise ValueError("Invalid rclone version")
         if type(self.bisync_resync) is not str or (
             self.bisync_resync
             and (
@@ -269,6 +306,10 @@ class TransferRun:
             or len(self.diagnostics) > MAX_DIAGNOSTICS
             or any(type(d) is not TransferDiagnostic for d in self.diagnostics)
             or type(self.diagnostics_truncated) is not bool
+            or (
+                self.failure_stage is not None
+                and type(self.failure_stage) is not TransferFailureStage
+            )
         ):
             raise ValueError("Invalid transfer diagnostics")
         for value in (self.source, self.destination, self.config_path):

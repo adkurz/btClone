@@ -289,7 +289,7 @@ class ConfigController:
             ):
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)
             if route in _CONFIG_WRITE_ROUTES or route == "core/obscure":
-                raise setup_response_error(buffer)
+                raise setup_response_error(buffer, status)
             raise OperationError(
                 Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC
             )

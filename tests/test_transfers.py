@@ -606,7 +606,9 @@ def test_service_guards_failure_paths_and_missing_approval(workspace, monkeypatc
     with pytest.raises(OperationError, match=Issue.CANCELLED):
         service._launch(p, prepared, preview=True)
     config.cancel.clear()
-    prepared.context = SimpleNamespace(binding=SimpleNamespace(path="C:/config"))
+    prepared.context = SimpleNamespace(
+        binding=SimpleNamespace(path="C:/config"), rclone_version="1.76.0"
+    )
     prepared.source, prepared.destination, prepared.backup = "s", "d", ""
     fake = SimpleNamespace(
         process=None,

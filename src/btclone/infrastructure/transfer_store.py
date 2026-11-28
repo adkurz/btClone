@@ -15,6 +15,7 @@ from btclone.domain.transfers import (
     Endpoint,
     TransferDiagnostic,
     TransferDiagnosticKind,
+    TransferFailureStage,
     TransferKind,
     TransferMetrics,
     TransferProfile,
@@ -100,6 +101,8 @@ def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
         raw["state"] = TransferState(raw["state"])
         raw["metrics"] = TransferMetrics(**raw["metrics"])
         raw["issue"] = Issue(raw["issue"])
+        if raw.get("failure_stage") is not None:
+            raw["failure_stage"] = TransferFailureStage(raw["failure_stage"])
         if "diagnostics" in raw:
             if not isinstance(raw["diagnostics"], list):
                 raise ValueError("Invalid transfer diagnostics")

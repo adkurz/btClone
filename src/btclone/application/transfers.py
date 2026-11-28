@@ -18,6 +18,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
 from btclone.domain.transfers import (
     TransferDefaults,
+    TransferFailureStage,
     TransferKind,
     TransferProfile,
     TransferRun,
@@ -339,6 +340,7 @@ class TransferService:
             source=prepared.source,
             destination=prepared.destination,
             config_path=prepared.context.binding.path,
+            rclone_version=prepared.context.rclone_version,
             bisync_resync=bisync_resync,
             temporary=temporary,
         )
@@ -393,6 +395,9 @@ class TransferService:
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
         if run is None and issue == Issue.CANCELLED:
             return  # Cancelled preparation has neither a child nor a failure.
+        stage = (
+            TransferFailureStage.PREPARE if run is None else TransferFailureStage.START
+        )
         run = run or TransferRun(
             str(uuid4()),
             profile,
@@ -408,6 +413,7 @@ class TransferService:
             else TransferState.FAILED,
             issue=issue,
             finished_at=datetime.now(UTC).isoformat(),
+            failure_stage=stage,
         )
         try:
             self.store.record(failed)

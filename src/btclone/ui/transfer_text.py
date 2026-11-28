@@ -8,6 +8,7 @@ from babel.dates import format_datetime
 from btclone.domain.models import Issue, SizeUnit
 from btclone.domain.transfers import (
     TransferDiagnostic,
+    TransferFailureStage,
     TransferKind,
     TransferProfile,
     TransferRun,
@@ -18,6 +19,7 @@ from btclone.domain.transfers import (
 )
 from btclone.ui.bisync_text import access_check_failure
 from btclone.ui.messages import issue_text
+from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 from btclone.ui.transfer_metrics import byte_size, megabytes
 
 
@@ -74,7 +76,7 @@ def _run_issue_text(run: TransferRun, _: Callable[[str], str]) -> str:
     """A preview failure cannot imply that the authorized transfer has started."""
     if run.preview and run.issue == Issue.TRANSFER_FAILED:
         return _(
-            "The preview failed. No transfer was started. Review the recorded error messages, correct network access, permissions or limits, then explicitly create a new preview before retrying. Raw provider errors are withheld to protect credentials."
+            "The preview failed. Review the diagnostic details and create a new preview after correcting the problem."
         )
     return issue_text(run.issue, _)
 
@@ -303,17 +305,49 @@ def detail_text(
 def diagnostic_text(diagnostic: TransferDiagnostic, _: Callable[[str], str]) -> str:
     """Render only application-owned text and the reported status code."""
     if diagnostic.kind == DiagnosticKind.HTTP:
-        return _("Reported HTTP status: %(status)s") % {"status": diagnostic.status}
+        status = _("Reported HTTP status: %(status)s") % {"status": diagnostic.status}
+        return (
+            f"{cause_text(diagnostic.cause, _)} {status}"
+            if diagnostic.cause
+            else status
+        )
+    if diagnostic.cause is not None:
+        return cause_text(diagnostic.cause, _)
     return {
         DiagnosticKind.ERROR: _("rclone reported an error."),
         DiagnosticKind.COMMAND_FAILED: _("rclone reported that the command failed."),
         DiagnosticKind.FILESYSTEM: _("rclone could not open a transfer endpoint."),
-        DiagnosticKind.PERMISSION: _("rclone reported a permission error."),
         DiagnosticKind.BISYNC_ACCESS: _(
             "rclone reported a Bisync access check failure."
         ),
         DiagnosticKind.BISYNC_RESYNC: _("rclone requires a Bisync resync."),
     }[diagnostic.kind]
+
+
+def transfer_diagnostic_fields(run: TransferRun, _: Callable[[str], str]) -> str:
+    """Copy measured run facts and typed errors without paths or profile names."""
+    if run.failure_stage == TransferFailureStage.PREPARE:
+        step = _("Prepare the transfer")
+    elif run.failure_stage == TransferFailureStage.START:
+        step = _("Start rclone")
+    elif run.preview and run.exit_code == 0 and run.state == TransferState.FAILED:
+        step = _("Validate the preview result")
+    else:
+        step = _("Run the preview") if run.preview else _("Run the transfer")
+    lines = diagnostic_fields(
+        operation_text(run.profile.kind, _),
+        step,
+        run.issue.value,
+        _,
+        version=run.rclone_version,
+    )
+    if run.exit_code is not None:
+        lines.append(_("Exit code: %(exit)s") % {"exit": run.exit_code})
+    for diagnostic in run.diagnostics:
+        lines.append(diagnostic_text(diagnostic, _))
+    if run.diagnostics_truncated:
+        lines.append(_("Some diagnostic details are unavailable."))
+    return "\n".join(lines)
 
 
 def _completion_sections(
@@ -357,6 +391,13 @@ def _completion_sections(
                 diagnostic_text(diagnostic, _) for diagnostic in run.diagnostics
             )
         )
+        if run.state == TransferState.FAILED:
+            hints = dict.fromkeys(
+                cause_guidance(diagnostic.cause, _)
+                for diagnostic in run.diagnostics
+                if diagnostic.cause is not None
+            )
+            sections.extend(hints)
     elif run.state == TransferState.FAILED:
         sections.append(
             _(

@@ -228,6 +228,12 @@ version and available status). Provider bodies, request inputs, remote names and
 paths are excluded from the copy action. Unclassified provider errors retain
 the observed listing step and a generic diagnostic code.
 
+The setup assistant uses the same cause recognition. Failed creation, updates,
+provider answers and browser authorization offer localized guidance and safe
+copyable evidence. A configuration save failure identifies the write step.
+The assistant reads back the active file after a failed step so that definitions
+already written by rclone remain visible.
+
 ### Explicit SSH host trust (2026-11-08)
 
 The Remotes menu and an SSH trust failure's result dialog expose native host-key

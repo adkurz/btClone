@@ -7,8 +7,13 @@ import wx
 
 from btclone.domain.models import NotificationMode
 from btclone.domain.transfers import TransferRun, TransferState
-from btclone.ui.dialogs import show_details, show_error
-from btclone.ui.transfer_text import detail_text, profile_text, run_name, run_state_text
+from btclone.ui.dialogs import show_details
+from btclone.ui.transfer_text import (
+    detail_text,
+    profile_text,
+    run_name,
+    transfer_diagnostic_fields,
+)
 
 if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
@@ -67,18 +72,10 @@ class TransferHistory:
                     self.balloon_after = now + 30
                     owner.desktop.tray.ShowBalloon(ui._("Transfer completed"), name)
             return
-        focus = wx.Window.FindFocus()
-        try:
-            show_error(
-                owner.frame,
-                ui._("Preview failed") if run.preview else ui._("Transfer failed"),
-                run_state_text(run, ui._),
-                detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
-                ui._("Details"),
-            )
-        finally:
-            if focus and not focus.IsBeingDeleted():
-                focus.SetFocus()
+        self.show(
+            run,
+            title=ui._("Preview failed") if run.preview else ui._("Transfer failed"),
+        )
 
     def details(self, event=None) -> None:
         ui = self.controller
@@ -109,10 +106,12 @@ class TransferHistory:
                 + ui._("No recorded run"),
             )
 
-    def show(self, run: TransferRun) -> None:
+    def show(self, run: TransferRun, *, title: str = "") -> None:
         ui = self.controller
         show_details(
             ui.owner.frame,
-            ui._("Transfer details"),
+            title or ui._("Transfer details"),
             detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
+            technical_details=transfer_diagnostic_fields(run, ui._),
+            _=ui._,
         )

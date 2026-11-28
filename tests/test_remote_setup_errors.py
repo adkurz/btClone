@@ -44,6 +44,23 @@ def test_rc_failure_carries_only_the_recognized_cause(diagnostic, reason):
     assert setup_error(diagnostic).reason == reason
 
 
+@pytest.mark.parametrize(
+    ("control", "provider", "cause"),
+    [
+        (500, 403, SetupFailureReason.PERMISSION),
+        (401, None, None),
+    ],
+)
+def test_provider_and_local_http_status_remain_distinct(control, provider, cause):
+    failure = setup_response_error(
+        bytearray(b'{"error":"private-canary: 403 Forbidden","status":503}'), control
+    )
+    assert failure.control_status == control and failure.provider_status == provider
+    assert failure.reason == cause
+    assert failure.issue == (Issue.REMOTE_SETUP if provider else Issue.RC)
+    assert "canary" not in repr(vars(failure))
+
+
 def test_malformed_body_and_echoed_request_are_not_diagnostics():
     assert setup_response_error(bytearray(b"{bad json")).reason is None
     assert (

@@ -38,7 +38,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "A new transfer preview is required. The preview is no longer available, the settings, configuration or executable changed, or the deletion limit was exceeded. Review the profile and preview again."
         ),
         Issue.TRANSFER_FAILED: _(
-            "The transfer failed; some changes may already be complete. Review the measured result and destination. Correct network access, permissions or limits, then explicitly preview again before retrying. Raw provider errors are withheld to protect credentials."
+            "The transfer failed. Some changes may already be complete. Review the destination and the diagnostic details before creating a new preview and retrying."
         ),
         Issue.HOTKEY_INVALID: _(
             "Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C. F12 is reserved. You can also record a shortcut."

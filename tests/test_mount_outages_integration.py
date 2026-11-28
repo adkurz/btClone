@@ -15,10 +15,12 @@ from btclone.domain.models import Issue
 from btclone.domain.mounts import (
     CacheMode,
     MountProfile,
+    MountStage,
     MountState,
     UploadRetry,
     VfsSettings,
 )
+from btclone.ui.mount_guidance import mount_diagnostic_fields
 
 
 @pytest.mark.integration
@@ -177,6 +179,10 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
                 and result.attention_issue == Issue.NONE
             )
             assert result.writes.queued == 1 and result.writes.failed
+            assert result.stage == MountStage.UPLOAD
+            assert result.rclone_failure.provider_status == failure_status
+            details = mount_diagnostic_fields(result, str)
+            assert f"HTTP {failure_status}" in details and "pending.bin" not in details
             assert service.processes[identity] is process and process.alive()
             assert not service.supervisor.pending()
             assert service.store.previous(identity) and process.cache.is_dir()
@@ -193,6 +199,7 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             assert (backend / "pending.bin").read_bytes() == payload
             assert result.writes.failed
             assert result.writes.retry is None
+            assert result.rclone_failure.provider_status is None
             assert result.state == MountState.MOUNTED
             assert result.attention_issue == Issue.NONE
             stopped = service.stop(identity, writers_closed=True)

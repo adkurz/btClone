@@ -9,37 +9,30 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import RcloneCause
 
 if TYPE_CHECKING:
     from btclone.domain.configuration import ConfigView
 
 
-class SetupFailureReason(StrEnum):
-    AUTHORIZATION_DENIED = "authorization_denied"
-    TOKEN_EXCHANGE = "token_exchange"
-    AUTHENTICATION = "authentication"
-    PERMISSION = "permission"
-    TLS = "tls"
-    SSH_HOST_KEY = "ssh_host_key"
-    DNS = "dns"
-    CONNECTION = "connection"
-    TIMEOUT = "timeout"
-    PORT_IN_USE = "port_in_use"
-    PATH = "path"
-    INVALID_OPTION = "invalid_option"
-    RATE_LIMIT = "rate_limit"
-    SERVICE_UNAVAILABLE = "service_unavailable"
-    CONFIG_SAVE = "config_save"
+SetupFailureReason = RcloneCause
 
 
 class RemoteSetupError(OperationError):
     """Carry a known cause only. Provider response text stays on the worker."""
 
     def __init__(
-        self, reason: SetupFailureReason | None, issue: Issue = Issue.REMOTE_SETUP
+        self,
+        reason: SetupFailureReason | None,
+        issue: Issue = Issue.REMOTE_SETUP,
+        *,
+        provider_status: int | None = None,
+        control_status: int | None = None,
     ) -> None:
         super().__init__(issue)
         self.reason = reason
+        self.provider_status = provider_status
+        self.control_status = control_status
 
 
 def safe_backend(value: str) -> str:
@@ -285,3 +278,6 @@ class SetupOutcome:
     issue: Issue = Issue.NONE
     reason: SetupFailureReason | None = None
     config_view: ConfigView | None = None
+    provider_status: int | None = None
+    control_status: int | None = None
+    rclone_version: str = ""

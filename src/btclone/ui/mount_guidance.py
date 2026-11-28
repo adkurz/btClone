@@ -3,8 +3,9 @@
 from collections.abc import Callable
 
 from btclone.domain.models import Issue
-from btclone.domain.mounts import MountObservation
+from btclone.domain.mounts import MountObservation, MountStage
 from btclone.ui.messages import issue_text
+from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 
 
 def mount_issue_text(issue: Issue, _: Callable[[str], str]) -> str:
@@ -14,6 +15,61 @@ def mount_issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The mount's local rclone control interface did not return a usable response. rclone may still be writing data or uploading files."
         )
     return issue_text(issue, _)
+
+
+def mount_failure_text(o: MountObservation, _: Callable[[str], str]) -> str:
+    """Attribute a reported cause to its observed operation."""
+    failure = o.rclone_failure
+    if o.stage == MountStage.CACHE:
+        hint = _(
+            "Check available space and Windows permissions for the VFS cache directory in Mount details."
+        )
+        return f"{cause_text(failure.cause, _)} {hint}" if failure.cause else hint
+    if failure.cause is None:
+        if failure.provider_status is not None:
+            return _("Reported provider status: HTTP %(status)s") % {
+                "status": failure.provider_status
+            }
+        return ""
+    cause = cause_text(failure.cause, _)
+    if o.stage == MountStage.UPLOAD:
+        cause = _("Last transfer error reported by rclone: %(cause)s") % {
+            "cause": cause
+        }
+    return cause + " " + cause_guidance(failure.cause, _)
+
+
+def mount_diagnostic_fields(o: MountObservation, _: Callable[[str], str]) -> str:
+    """Keep mountpoint and cache paths in the main dialog, outside the copy action."""
+    stage = {
+        MountStage.PREPARE: _("Prepare the mount"),
+        MountStage.START: _("Start the mount process"),
+        MountStage.CACHE: _("Initialize the VFS cache"),
+        MountStage.READINESS: _("Verify the mounted filesystem"),
+        MountStage.CONTROL: _("Read mount status from local rclone control"),
+        MountStage.UPLOAD: _("Check pending writes"),
+        MountStage.EXIT: _("Observe the mount process exit"),
+        MountStage.STOP: _("Stop the mount"),
+        None: _("Review the mount status"),
+    }[o.stage]
+    lines = diagnostic_fields(
+        _("Mount"),
+        stage,
+        Issue.MOUNT_WRITES.value
+        if o.stage == MountStage.UPLOAD
+        else o.attention_issue.value,
+        _,
+        backend=o.backend,
+        version=o.rclone_version,
+        provider_status=o.rclone_failure.provider_status,
+    )
+    if o.rclone_failure.cause is not None:
+        lines.append(
+            _("Reported cause: %(cause)s") % {"cause": o.rclone_failure.cause.value}
+        )
+    if o.exit_code is not None:
+        lines.append(_("Exit code: %(exit)s") % {"exit": o.exit_code})
+    return "\n".join(lines)
 
 
 def action_text(o: MountObservation, _: Callable[[str], str]) -> str:

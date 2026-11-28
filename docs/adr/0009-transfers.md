@@ -433,7 +433,14 @@ roll back the schema change and retain the backup. Five retained attempts
 require explicit inspection. Results pruned before this upgrade cannot be
 reconstructed; the English/German empty status says No recorded run.
 Schema v3 stores validated diagnostic categories and optional HTTP error status
-codes. The upgrade clears legacy strings across the active history, marks those
+codes. New runs also record the validated rclone version from the launch
+context and identify failures during preparation or process start. Older rows
+can omit this evidence. The shared classifier recognizes
+network, authentication, permissions, trust, path and space errors in addition
+to HTTP statuses. Bisync access and resync markers retain their existing
+meaning. Failed previews, failed transfers and run details can copy only the
+operation, phase, diagnostic categories and codes, version and exit code.
+The copy action excludes profile names, configuration and endpoint paths. The upgrade clears legacy strings across the active history, marks those
 details unavailable and preserves row IDs and other fields. SQLite secure deletion
 is enabled for the update. On a v1 upgrade the scrub commits before the existing
 index migration copies the database. Existing backup files are left in place.

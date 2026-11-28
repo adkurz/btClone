@@ -20,6 +20,7 @@ from btclone.domain.mounts import (
     CacheMode,
     MountMode,
     MountProfile,
+    MountStage,
     MountState,
     VfsSettings,
     WriteStatus,
@@ -546,6 +547,8 @@ def test_real_failed_mount_start_retains_uncertain_launch(configs, monkeypatch, 
     try:
         observation = mounts.start(item.profile_id)
         assert observation.state == MountState.FAILED and not observation.ready
+        assert observation.stage == MountStage.START and observation.exit_code != 0
+        assert observation.backend == "local" and observation.rclone_version
         assert not mounts.active() and mounts.store.uncertain() == (item.profile_id,)
         assert file.read_text() == "must be preserved"
     finally:

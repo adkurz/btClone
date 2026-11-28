@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import RcloneFailure
 
 
 class MountMode(StrEnum):
@@ -195,6 +196,17 @@ class WriteStatus:
         )
 
 
+class MountStage(StrEnum):
+    PREPARE = "prepare"
+    START = "start"
+    CACHE = "cache"
+    READINESS = "readiness"
+    CONTROL = "control"
+    UPLOAD = "upload"
+    EXIT = "exit"
+    STOP = "stop"
+
+
 @dataclass(frozen=True)
 class MountObservation:
     profile_id: str
@@ -213,6 +225,11 @@ class MountObservation:
     retry_at: float = 0
     retained: bool = False
     automatic: bool = False
+    stage: MountStage | None = None
+    rclone_failure: RcloneFailure = field(default_factory=RcloneFailure)
+    backend: str = ""
+    rclone_version: str = ""
+    exit_code: int | None = None
 
     @property
     def attention_issue(self) -> Issue:

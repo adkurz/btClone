@@ -16,8 +16,10 @@ from test_mount_boundaries import profile
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode
+from btclone.domain.rclone_diagnostics import RcloneCause, RcloneFailure
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_diagnostics import MountStartupDiagnostics
 from btclone.infrastructure.mount_process import MountProcess, write_status
 from btclone.infrastructure.paths import prepare_directory
 
@@ -394,6 +396,26 @@ def test_pipe_flood_retains_no_unbounded_backend_output(workspace, monkeypatch):
     item.drain()
     item.drain()
     assert len(item.buffer) <= 65536 and item.suppressed == 131072
+
+
+def test_startup_diagnostics_read_complete_records_and_skip_oversized_ones():
+    records = MountStartupDiagnostics()
+    records.feed(b"2026/11/28 12:00:00 ERROR : private-canary: HTTP 4")
+    records.feed(b"03 Forbidden\r\n")
+    records.feed(b"FATAL: " + b"x" * 65536)
+    records.feed(b" 401 Unauthorized\nNOTICE: 503 Service Unavailable\n")
+    assert records.failure == RcloneFailure(RcloneCause.PERMISSION, 403)
+    records.feed(b"CRITICAL: Fatal error: cannot find WinFsp")
+    records.finish()
+    assert records.failure == RcloneFailure(RcloneCause.WINFSP)
+    assert "private-canary" not in repr(vars(records))
+    assert not records._fragment
+    records.clear()
+    records.feed(
+        b"ERROR : Failed to create vfs cache - disabling: no space left on device\n"
+    )
+    assert records.cache_error
+    assert records.failure == RcloneFailure(RcloneCause.SPACE)
 
 
 def test_auth_cleanup_only_retries_native_sharing(workspace, monkeypatch):

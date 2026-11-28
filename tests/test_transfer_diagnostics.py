@@ -20,7 +20,11 @@ from btclone.domain.transfers import (
 from btclone.domain.transfers import TransferDiagnosticKind as Kind
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore, decode, encode
-from btclone.ui.transfer_text import detail_text, diagnostic_text
+from btclone.ui.transfer_text import (
+    detail_text,
+    diagnostic_text,
+    transfer_diagnostic_fields,
+)
 
 
 @pytest.mark.parametrize(
@@ -91,6 +95,35 @@ def test_typed_history_rejects_arbitrary_data(entry):
         decode(json.dumps(raw), run=True)
 
 
+@pytest.mark.parametrize(
+    ("message", "kind", "status"),
+    [
+        ("lookup private-host-canary: no such host", Kind.DNS, None),
+        ("x509: private-certificate-canary", Kind.TLS, None),
+        ("no space left on device: /private-disk-canary", Kind.SPACE, None),
+        ("private-provider-canary: operation error: StatusCode: 429", Kind.HTTP, 429),
+    ],
+)
+def test_recognized_transfer_causes_round_trip_without_private_data(
+    message, kind, status
+):
+    failed = log_error(
+        replace(
+            run(state=TransferState.FAILED),
+            source="/private-source-canary",
+            destination="/private-destination-canary",
+            config_path="/private-config-canary",
+            rclone_version="1.76.0",
+        ),
+        message,
+    )
+    assert failed.diagnostics == (TransferDiagnostic(kind, status),)
+    restored = decode(encode(failed, 262144), run=True)
+    assert restored == failed
+    fields = transfer_diagnostic_fields(failed, str)
+    assert "1.76.0" in fields and "canary" not in fields
+
+
 def test_reported_statuses_are_deduplicated_independently_of_paths():
     first = log_error(run(), "Failed: 423 Locked", object="folder/content.txt")
     duplicate = log_error(first, "HTTP 423", object="another.txt")
@@ -143,7 +176,7 @@ def test_plain_startup_error_and_failed_attempt_do_not_override_final_success():
     process._read(
         io.BytesIO(b"Failed to create file system: directory not found\n"), False
     )
-    assert process.run.diagnostics == (TransferDiagnostic(Kind.FILESYSTEM),)
+    assert process.run.diagnostics == (TransferDiagnostic(Kind.PATH),)
     process.process = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
     process.process.poll.return_value = 0
     process.run = replace(process.run, metrics=TransferMetrics(errors=0))

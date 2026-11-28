@@ -13,6 +13,7 @@ from btclone.domain.transfers import TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.frame import MainFrame
 from btclone.ui.transfer_history import TransferHistory
+from btclone.ui.transfer_text import run_state_text
 
 
 @pytest.mark.native
@@ -47,7 +48,10 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
         run(state=TransferState.FAILED, preview=preview, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 503 Service Unavailable https://user:private-canary@host/path",
     )
-    observed, errors = [], []
+    observed, errors, copied = [], [], []
+    monkeypatch.setattr(
+        "btclone.ui.dialogs.copy_text", lambda value: copied.append(value) or True
+    )
     original = wx.Dialog.ShowModal
 
     def show(dialog):
@@ -63,11 +67,19 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                     assert not field.IsEditable()
                     field.SelectAll()
                     assert field.GetStringSelection() == field.GetValue()
-                assert fields[0].GetValue() == ui._(
-                    "Preview failed" if preview else "Failed / partial results possible"
+                assert run_state_text(failed, ui._) in fields[0].GetValue()
+                copy = next(
+                    child
+                    for child in dialog.GetChildren()
+                    if isinstance(child, wx.Button)
+                    and child.GetLabel() == ui._("&Copy details")
                 )
-                assert "503" in fields[1].GetValue()
-                assert "private-canary" not in fields[1].GetValue()
+                copy.GetEventHandler().ProcessEvent(
+                    wx.CommandEvent(wx.EVT_BUTTON.typeId, copy.GetId())
+                )
+                assert copied == [fields[1].GetValue()]
+                assert "503" in copied[0] and "private-canary" not in copied[0]
+                assert failed.profile.name not in copied[0]
                 history.notify(failed)  # A nested poll cannot open another modal.
                 observed.append(True)
             except BaseException as exc:

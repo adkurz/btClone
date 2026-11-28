@@ -7,7 +7,7 @@ import wx
 
 from btclone.domain.models import Issue, NotificationMode
 from btclone.domain.mounts import MountObservation, MountProfile, MountState
-from btclone.ui.mount_guidance import mount_issue_text
+from btclone.ui.mount_guidance import mount_failure_text, mount_issue_text
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -57,7 +57,9 @@ class MountNotifications:
 
         if issue != Issue.NONE:
             if issue != previous_issue:
-                self.problem(issue, name)
+                self.problem(
+                    issue, name, detail=mount_failure_text(observation, self._)
+                )
         elif self.owner.service.settings.notifications == NotificationMode.ALL:
             if mounted_pid is not None and mounted_pid != previous_pid:
                 self._balloon(self._("Mount ready"), name)
@@ -81,12 +83,12 @@ class MountNotifications:
         if self.owner.service.settings.notifications == NotificationMode.ALL:
             self._balloon(self._("Mount safely unmounted"), message)
 
-    def problem(self, issue: Issue, name: str = "") -> None:
+    def problem(self, issue: Issue, name: str = "", *, detail: str = "") -> None:
         if issue in {Issue.NONE, Issue.CANCELLED}:
             return
         if self.owner.service.settings.notifications == NotificationMode.QUIET:
             return
-        message = mount_issue_text(issue, self._)
+        message = detail or mount_issue_text(issue, self._)
         if name:
             message = f"{name}\n{message}"
         self._balloon(self._("Mount problem"), message, flags=wx.ICON_WARNING)

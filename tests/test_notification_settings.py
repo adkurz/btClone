@@ -87,7 +87,7 @@ def test_quiet_suppresses_modal_and_all_reports_once(monkeypatch):
     )
     history = TransferHistory(ui)
     modal = MagicMock()
-    monkeypatch.setattr("btclone.ui.transfer_history.show_error", modal)
+    monkeypatch.setattr("btclone.ui.transfer_history.show_details", modal)
     history.notify(run(state=TransferState.FAILED))
     modal.assert_not_called()
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
@@ -162,7 +162,7 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
     ui.history = TransferHistory(ui)
     modal = MagicMock()
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: None)
-    monkeypatch.setattr("btclone.ui.transfer_history.show_error", modal)
+    monkeypatch.setattr("btclone.ui.transfer_history.show_details", modal)
     TransferController.reload(ui)
     work, render, _ = owner.submit.call_args.args
     result = work()

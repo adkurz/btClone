@@ -19,19 +19,20 @@ from test_native import app as app
 from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.models import Issue, Language
 from btclone.domain.remotes import (
     Option,
     Provider,
     Question,
     RemoteEditor,
     RemoteResult,
+    RemoteSetupError,
     SetupFailureReason,
 )
 from btclone.infrastructure.owned_files import held_file
+from btclone.ui.rclone_diagnostics import cause_text
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_setup import RemoteSetup
-from btclone.ui.remote_text import setup_failure_text
 
 
 @pytest.mark.native
@@ -48,7 +49,10 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
     fixture_form.Hide()
     name = "new-native-remote"
     path = Path(read_on_worker(app, setup, service.repository.active).path)
-    reports = []
+    reports, copied = [], []
+    monkeypatch.setattr(
+        "btclone.ui.dialogs.copy_text", lambda value: copied.append(value) or True
+    )
     show_modal = wx.Dialog.ShowModal
 
     def inspect(dialog):
@@ -71,6 +75,14 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
                     isinstance(text, wx.TextCtrl) and not text.IsEditable(),
                 )
             )
+            if locked:
+                copy = next(
+                    child
+                    for child in dialog.GetChildren()
+                    if isinstance(child, wx.Button)
+                    and child.GetLabel() == setup._("&Copy details")
+                )
+                click(copy)
             click(dialog.FindWindow(wx.ID_OK))
 
         parent = dialog.GetParent()
@@ -90,9 +102,12 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
     rows = read_on_worker(app, setup, remotes.list)
     if locked:
         assert isinstance(parent, RemoteForm)
-        assert setup_failure_text(SetupFailureReason.CONFIG_SAVE, setup._) in message
+        assert cause_text(SetupFailureReason.CONFIG_SAVE, setup._) in message
         assert all(row.name != name for row in rows)
+        assert len(copied) == 1 and "config_save" in copied[0]
+        assert str(path) not in copied[0] and name not in copied[0]
     else:
+        assert not copied
         assert parent == frame and name in message
         assert any(row.name == name for row in rows)
 
@@ -272,7 +287,8 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
     launches = []
     reports = []
     monkeypatch.setattr(
-        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+        "btclone.ui.remote_setup.show_details",
+        lambda *args, **kwargs: reports.append(args),
     )
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
@@ -331,7 +347,7 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
                 assert setup.status.GetValue() == setup.failure_message(Issue.TIMEOUT)
             else:
                 assert (
-                    setup_failure_text(SetupFailureReason.AUTHORIZATION_DENIED, setup._)
+                    cause_text(SetupFailureReason.AUTHORIZATION_DENIED, setup._)
                     in reports[0][2]
                 )
             click(setup.cancel)
@@ -402,7 +418,8 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
     monkeypatch.setattr(form, "EndModal", lambda code: None)
     reports = []
     monkeypatch.setattr(
-        "btclone.ui.remote_setup.show_details", lambda *args: reports.append(args)
+        "btclone.ui.remote_setup.show_details",
+        lambda *args, **kwargs: reports.append((args, kwargs)),
     )
     try:
         form.Show()
@@ -445,7 +462,7 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         setup.input.set_value("private-code-never-display")
 
         def fail(question, value):
-            raise OperationError(Issue.REMOTE_SETUP)
+            raise RemoteSetupError(SetupFailureReason.PERMISSION, provider_status=403)
 
         service.answer = fail
         click(form.next)
@@ -453,8 +470,10 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         work, completed = delivered.pop()
         completed(work())
         assert "private-code" not in setup.status.GetValue()
-        assert len(reports) == 1 and reports[0][0] == form
-        assert reports[0][2] == setup.failure_message(Issue.REMOTE_SETUP)
+        assert len(reports) == 1 and reports[0][0][0] == form
+        summary, fields = reports[0][0][2], reports[0][1]["technical_details"]
+        assert setup.failure_message(Issue.REMOTE_SETUP) in summary
+        assert "HTTP 403" in fields and "private-code" not in fields
         assert wx.Window.FindFocus() == setup.status
     finally:
         setup.dispose()

@@ -42,7 +42,7 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
 
     from btclone.domain.models import Issue
     from btclone.infrastructure.transfer_store import TransferStore
-    from btclone.ui.dialogs import show_details
+    from btclone.ui.transfer_history import TransferHistory
 
     store = TransferStore(workspace)
     failed = log_error(
@@ -61,15 +61,32 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
     parent.Show()
     focus.SetFocus()
     app.Yield()
-    observed = []
+    observed, copied = [], []
+    monkeypatch.setattr(
+        "btclone.ui.dialogs.copy_text", lambda value: copied.append(value) or True
+    )
+    history = TransferHistory(
+        SimpleNamespace(
+            owner=SimpleNamespace(frame=parent),
+            history_view=SimpleNamespace(
+                older=wx.Button(parent), newest=wx.Button(parent)
+            ),
+            view=SimpleNamespace(
+                translation=Translation(language), size_unit=SizeUnit.AUTOMATIC
+            ),
+            _=_,
+        )
+    )
     original_modal = wx.Dialog.ShowModal
 
     def show(dialog):
         def inspect():
             try:
                 fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
-                assert len(fields) == 1 and not fields[0].IsEditable()
-                field = fields[0]
+                assert len(fields) == 2 and not any(
+                    field.IsEditable() for field in fields
+                )
+                field, technical = fields
                 assert wx.Window.FindFocus() == field
                 assert field.GetValue() == message
                 assert "423" in field.GetValue()
@@ -77,6 +94,17 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
                 assert "folder/content.txt" not in field.GetValue()
                 field.SelectAll()
                 assert field.GetStringSelection() == message
+                copy = next(
+                    child
+                    for child in dialog.GetChildren()
+                    if isinstance(child, wx.Button)
+                    and child.GetLabel() == _("&Copy details")
+                )
+                copy.GetEventHandler().ProcessEvent(
+                    wx.CommandEvent(wx.EVT_BUTTON.typeId, copy.GetId())
+                )
+                assert copied == [technical.GetValue()]
+                assert "423" in copied[0] and "canary" not in copied[0]
                 observed.append(True)
             finally:
                 dialog.EndModal(wx.ID_OK)
@@ -86,7 +114,7 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", show)
     try:
-        show_details(parent, _("Transfer details"), message)
+        history.show(reopened)
         assert observed and wx.Window.FindFocus() == focus
     finally:
         parent.Destroy()
@@ -238,7 +266,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     captured = []
     monkeypatch.setattr(
         "btclone.ui.transfer_history.show_details",
-        lambda *args: captured.append(args[-1]),
+        lambda *args, **kwargs: captured.append(args[-1]),
     )
     ui.details()
     assert expected_amount in captured[-1]

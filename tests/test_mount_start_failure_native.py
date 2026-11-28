@@ -162,6 +162,17 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
                 )
                 assert ui.availability(ui.view.selected())["stop"]
                 assert ui.availability(ui.view.selected())["force"]
+        details = []
+        monkeypatch.setattr(
+            "btclone.ui.mount_controller.show_details",
+            lambda *args, **kwargs: details.append(kwargs["technical_details"]),
+        )
+        ui.details(profile=profile)
+        assert len(details) == 1
+        # A live child can report a newer RC/readiness fault during readback.
+        assert observation.attention_issue.value in details[0]
+        assert profile.name not in details[0] and str(backend) not in details[0]
+        assert "private-start-error-canary" not in details[0]
         assert any(
             event.code == "error" and event.issue == expected_issue
             for event in owner.events

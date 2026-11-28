@@ -22,7 +22,8 @@ def unready_mount(unit_configs, monkeypatch):
     """Use the real service/store/RC parser with a missing filesystem probe."""
     service, profile, process = mount_service(unit_configs)
     process.context = SimpleNamespace(
-        binding=SimpleNamespace(path=str(process.cache / "config"), observation="same")
+        binding=SimpleNamespace(path=str(process.cache / "config"), observation="same"),
+        rclone_version="1.76.0",
     )
     process.filesystem_ready.return_value = False
     monkeypatch.setattr(

@@ -24,7 +24,11 @@ from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
-from btclone.ui.mount_guidance import mount_issue_text
+from btclone.ui.mount_guidance import (
+    mount_diagnostic_fields,
+    mount_failure_text,
+    mount_issue_text,
+)
 from btclone.ui.mount_notifications import MountNotifications
 from btclone.ui.mounts_panel import (
     detail_text,
@@ -520,6 +524,11 @@ class MountController:
                 if observation.issue != Issue.NONE
                 else ""
             )
+            + (
+                "\n" + failure
+                if (failure := mount_failure_text(observation, self._))
+                else ""
+            )
         )
         if refresh:
             self.reload()
@@ -736,7 +745,15 @@ class MountController:
                 self._,
                 self.view.language,
             )
-            show_details(self._dialog_parent(), self._("Mount details"), message)
+            show_details(
+                self._dialog_parent(),
+                self._("Mount details"),
+                message,
+                technical_details=mount_diagnostic_fields(o, self._)
+                if o.attention_issue != Issue.NONE or o.stage is not None
+                else "",
+                _=self._,
+            )
 
     def request_exit(self) -> bool:
         launching = self.service.launch_pending() or (

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 15:57+0100\n"
+"POT-Creation-Date: 2026-11-28 16:34+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -33,7 +33,6 @@ msgstr ""
 
 #: main.py:232 ui/config_location.py:82 ui/controller.py:809
 #: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:422
-#: ui/transfer_history.py:77
 msgid "Details"
 msgstr "Details"
 
@@ -93,8 +92,8 @@ msgstr "Abschließende Prüfung der Vergleichslisten"
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: ui/bisync_options.py:56 ui/schedule_dialog.py:28 ui/transfer_text.py:116
-#: ui/transfer_text.py:137 ui/transfers_panel.py:138
+#: ui/bisync_options.py:56 ui/schedule_dialog.py:28 ui/transfer_text.py:118
+#: ui/transfer_text.py:139 ui/transfers_panel.py:138
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -185,12 +184,12 @@ msgstr ""
 " den Vergleich für den rclone-Standard leer."
 
 #: ui/bisync_options.py:168 ui/controller.py:599 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:512
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:516
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
-#: ui/mounts_panel.py:111 ui/mounts_panel.py:146 ui/mounts_panel.py:181
+#: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_progress.py:173
-#: ui/transfer_text.py:184 ui/transfer_text.py:326 ui/transfers_panel.py:153
+#: ui/transfer_text.py:186 ui/transfer_text.py:360 ui/transfers_panel.py:153
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -1110,7 +1109,7 @@ msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
 #: ui/config_work.py:264 ui/controller.py:808 ui/mount_form.py:441
-#: ui/mount_form.py:457 ui/remote_text.py:117 ui/transfer_form.py:421
+#: ui/mount_form.py:457 ui/rclone_diagnostics.py:100 ui/transfer_form.py:421
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
@@ -1778,17 +1777,13 @@ msgstr ""
 
 #: ui/messages.py:41
 msgid ""
-"The transfer failed; some changes may already be complete. Review the "
-"measured result and destination. Correct network access, permissions or "
-"limits, then explicitly preview again before retrying. Raw provider "
-"errors are withheld to protect credentials."
+"The transfer failed. Some changes may already be complete. Review the "
+"destination and the diagnostic details before creating a new preview and "
+"retrying."
 msgstr ""
-"Die Übertragung ist fehlgeschlagen; einige Änderungen können bereits "
-"abgeschlossen sein. Prüfen Sie das gemessene Ergebnis und das Ziel. "
-"Korrigieren Sie den Netzwerkzugriff, Berechtigungen oder Grenzwerte und "
-"erstellen Sie vor einem erneuten Versuch ausdrücklich eine neue Vorschau."
-" Ungefilterte Anbieterfehler werden zum Schutz der Zugangsdaten nicht "
-"angezeigt."
+"Die Übertragung ist fehlgeschlagen. Einige Änderungen können bereits "
+"abgeschlossen sein. Prüfen Sie das Ziel und die Diagnose, bevor Sie eine "
+"neue Vorschau erstellen und es erneut versuchen."
 
 #: ui/messages.py:44
 msgid ""
@@ -2647,84 +2642,84 @@ msgstr ""
 msgid "Mount cache deleted."
 msgstr "Einbindungs-Cache wurde gelöscht."
 
-#: ui/mount_controller.py:60
+#: ui/mount_controller.py:64
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/mount_controller.py:61 ui/transfer_controller.py:85
+#: ui/mount_controller.py:65 ui/transfer_controller.py:85
 msgid "&Edit..."
 msgstr "&Bearbeiten..."
 
-#: ui/mount_controller.py:62 ui/remote_controller.py:60
+#: ui/mount_controller.py:66 ui/remote_controller.py:60
 #: ui/transfer_controller.py:86
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
-#: ui/mount_controller.py:63
+#: ui/mount_controller.py:67
 msgid "&Mount"
 msgstr "&Einhängen"
 
-#: ui/mount_controller.py:64
+#: ui/mount_controller.py:68
 msgid "&Unmount..."
 msgstr "&Aushängen..."
 
-#: ui/mount_controller.py:65
+#: ui/mount_controller.py:69
 msgid "Mount a&gain..."
 msgstr "Erneut einb&inden..."
 
-#: ui/mount_controller.py:66
+#: ui/mount_controller.py:70
 msgid "Refresh root dire&ctory"
 msgstr "Stammverzeichnis a&ktualisieren"
 
-#: ui/mount_controller.py:67
+#: ui/mount_controller.py:71
 msgid "VFS &queue and capabilities..."
 msgstr "VF&S-Warteschlange und Fähigkeiten…"
 
-#: ui/mount_controller.py:68
+#: ui/mount_controller.py:72
 msgid "Forget d&irectory metadata..."
 msgstr "Verzeichnis-&Metadaten verwerfen…"
 
-#: ui/mount_controller.py:69
+#: ui/mount_controller.py:73
 msgid "De&lete cache..."
 msgstr "Cache &löschen…"
 
-#: ui/mount_controller.py:70
+#: ui/mount_controller.py:74
 msgid "Open in E&xplorer"
 msgstr "Im E&xplorer öffnen"
 
-#: ui/mount_controller.py:71
+#: ui/mount_controller.py:75
 msgid "Mount &details..."
 msgstr "Einbindungs&details..."
 
-#: ui/mount_controller.py:72
+#: ui/mount_controller.py:76
 msgid "Resolve &problem..."
 msgstr "&Problem beheben..."
 
-#: ui/mount_controller.py:73
+#: ui/mount_controller.py:77
 msgid "&Force stop..."
 msgstr "Stoppen er&zwingen..."
 
-#: ui/mount_controller.py:74
+#: ui/mount_controller.py:78
 msgid "Cancel &start"
 msgstr "Start abbre&chen"
 
-#: ui/mount_controller.py:75
+#: ui/mount_controller.py:79
 msgid "Ca&ncel unmount"
 msgstr "Aushängen abbreche&n"
 
-#: ui/mount_controller.py:76
+#: ui/mount_controller.py:80
 msgid "Enable automatic rec&overy..."
 msgstr "Automatische &Wiederherstellung aktivieren..."
 
-#: ui/mount_controller.py:77
+#: ui/mount_controller.py:81
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/mount_controller.py:342
+#: ui/mount_controller.py:346
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:344
+#: ui/mount_controller.py:348
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2732,21 +2727,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:387
+#: ui/mount_controller.py:391
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:389
+#: ui/mount_controller.py:393
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:421
+#: ui/mount_controller.py:425
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:423
+#: ui/mount_controller.py:427
 msgid ""
 "Enable automatic recovery for this profile? BtClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
@@ -2756,19 +2751,19 @@ msgstr ""
 " einen beendeten Mount bis zu fünfmal neu starten. Rclone verwendet jedes"
 " Mal die ausgewählte Konfiguration und den vorhandenen Cache."
 
-#: ui/mount_controller.py:455 ui/mounts_panel.py:162
+#: ui/mount_controller.py:459 ui/mounts_panel.py:164
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:457 ui/mounts_panel.py:164
+#: ui/mount_controller.py:461 ui/mounts_panel.py:166
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:467
+#: ui/mount_controller.py:471
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2776,7 +2771,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:510
+#: ui/mount_controller.py:514
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2785,11 +2780,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:548
+#: ui/mount_controller.py:557
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:550
+#: ui/mount_controller.py:559
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2804,7 +2799,7 @@ msgstr ""
 "fehlgeschlagenen oder unbekannten Schreibvorgängen behält btClone den "
 "Cache für das nächste Einhängen mit rclone. Jetzt aushängen?"
 
-#: ui/mount_controller.py:592
+#: ui/mount_controller.py:601
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
@@ -2812,11 +2807,11 @@ msgstr ""
 "Laufende Uploads werden geprüft. Wählen Sie vor der Stoppanforderung im "
 "Kontextmenü der Einbindungsliste Aushängen abbrechen."
 
-#: ui/mount_controller.py:610
+#: ui/mount_controller.py:619
 msgid "Unmount cancelled. Review the current mount states."
 msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
 
-#: ui/mount_controller.py:650
+#: ui/mount_controller.py:659
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2826,25 +2821,25 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:654
+#: ui/mount_controller.py:663
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:662
+#: ui/mount_controller.py:671
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:679
+#: ui/mount_controller.py:688
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 "Der von btClone gestartete Mount-Prozess konnte nicht beendet werden. "
 "Wählen Sie erneut „Stoppen erzwingen“."
 
-#: ui/mount_controller.py:739
+#: ui/mount_controller.py:750
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:752
+#: ui/mount_controller.py:769
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2852,11 +2847,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:758
+#: ui/mount_controller.py:775
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:760
+#: ui/mount_controller.py:777
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2871,7 +2866,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:781
+#: ui/mount_controller.py:798
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2989,15 +2984,15 @@ msgstr "Name des neuen &Ordners"
 msgid "Mount &mode"
 msgstr "Einbindungs&modus"
 
-#: ui/mount_form.py:174 ui/mounts_panel.py:280
+#: ui/mount_form.py:174 ui/mounts_panel.py:282
 msgid "Fixed disk"
 msgstr "Festplatte"
 
-#: ui/mount_form.py:174 ui/mounts_panel.py:282
+#: ui/mount_form.py:174 ui/mounts_panel.py:284
 msgid "Network drive"
 msgstr "Netzlaufwerk"
 
-#: ui/mount_form.py:178 ui/mounts_panel.py:286
+#: ui/mount_form.py:178 ui/mounts_panel.py:288
 msgid "Off"
 msgstr "Aus"
 
@@ -3185,7 +3180,7 @@ msgstr ""
 "Prüfen Sie den Profilnamen und das Einbindungsziel. Ordnerziele erfordern"
 " den Modus Festplatte."
 
-#: ui/mount_guidance.py:14
+#: ui/mount_guidance.py:15
 msgid ""
 "The mount's local rclone control interface did not return a usable "
 "response. rclone may still be writing data or uploading files."
@@ -3194,7 +3189,75 @@ msgstr ""
 "Antwort geliefert. rclone schreibt möglicherweise weiterhin Daten oder "
 "lädt Dateien hoch."
 
-#: ui/mount_guidance.py:31
+#: ui/mount_guidance.py:25
+msgid ""
+"Check available space and Windows permissions for the VFS cache directory"
+" in Mount details."
+msgstr ""
+"Prüfen Sie den freien Speicherplatz und die Windows-Berechtigungen für "
+"das VFS-Cacheverzeichnis in den Einbindungsdetails."
+
+#: ui/mount_guidance.py:30 ui/rclone_diagnostics.py:108
+#, python-format
+msgid "Reported provider status: HTTP %(status)s"
+msgstr "Gemeldeter Anbieterstatus: HTTP %(status)s"
+
+#: ui/mount_guidance.py:36
+#, python-format
+msgid "Last transfer error reported by rclone: %(cause)s"
+msgstr "Letzter von rclone gemeldeter Übertragungsfehler: %(cause)s"
+
+#: ui/mount_guidance.py:45
+msgid "Prepare the mount"
+msgstr "Einhängung vorbereiten"
+
+#: ui/mount_guidance.py:46
+msgid "Start the mount process"
+msgstr "Einhängeprozess starten"
+
+#: ui/mount_guidance.py:47
+msgid "Initialize the VFS cache"
+msgstr "VFS-Cache initialisieren"
+
+#: ui/mount_guidance.py:48
+msgid "Verify the mounted filesystem"
+msgstr "Eingehängtes Dateisystem prüfen"
+
+#: ui/mount_guidance.py:49
+msgid "Read mount status from local rclone control"
+msgstr "Status über die lokale rclone-Schnittstelle abfragen"
+
+#: ui/mount_guidance.py:50
+msgid "Check pending writes"
+msgstr "Ausstehende Schreibvorgänge prüfen"
+
+#: ui/mount_guidance.py:51
+msgid "Observe the mount process exit"
+msgstr "Beendigung des Einhängeprozesses feststellen"
+
+#: ui/mount_guidance.py:52
+msgid "Stop the mount"
+msgstr "Einhängung beenden"
+
+#: ui/mount_guidance.py:53
+msgid "Review the mount status"
+msgstr "Status der Einhängung prüfen"
+
+#: ui/mount_guidance.py:56
+msgid "Mount"
+msgstr "Einhängung"
+
+#: ui/mount_guidance.py:68 ui/remote_setup.py:285
+#, python-format
+msgid "Reported cause: %(cause)s"
+msgstr "Gemeldete Ursache: %(cause)s"
+
+#: ui/mount_guidance.py:71 ui/transfer_text.py:345 ui/transfer_text.py:382
+#, python-format
+msgid "Exit code: %(exit)s"
+msgstr "Rückgabecode: %(exit)s"
+
+#: ui/mount_guidance.py:87
 msgid ""
 "Choose Check status to read the current upload counters. If upload errors"
 " persist, choose Test in the remote's context menu. To repair "
@@ -3209,7 +3272,7 @@ msgstr ""
 "aus. Autorisieren Sie die Verbindung erneut und hängen Sie sie wieder "
 "ein, um ausstehende Uploads fortzusetzen."
 
-#: ui/mount_guidance.py:35
+#: ui/mount_guidance.py:91
 msgid ""
 "Details shows the VFS cache directory. Free space on that disk using "
 "Windows storage settings or Explorer, without deleting retained cache "
@@ -3222,7 +3285,7 @@ msgstr ""
 "dann Status prüfen. Bestehende Uploads und der laufende Prozess bleiben "
 "erhalten."
 
-#: ui/mount_guidance.py:39
+#: ui/mount_guidance.py:95
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
@@ -3243,7 +3306,7 @@ msgstr ""
 "und seinen Cache über Profil zwangsweise entfernen endgültig löschen. "
 "Noch nicht hochgeladene Änderungen gehen dabei verloren."
 
-#: ui/mount_guidance.py:43
+#: ui/mount_guidance.py:99
 msgid ""
 "Close files and safely unmount active profiles before changing their "
 "settings. For an inactive profile without retained writes, choose Edit in"
@@ -3260,11 +3323,11 @@ msgstr ""
 "anderes Programm das Ziel, geben Sie es in diesem Programm frei. BtClone "
 "beendet keine fremden Prozesse."
 
-#: ui/mount_guidance.py:49
+#: ui/mount_guidance.py:105
 msgid "Choose Check status to try to read the mount status again."
 msgstr "Wählen Sie „Status prüfen“, um den Einbindungsstatus erneut abzufragen."
 
-#: ui/mount_guidance.py:61
+#: ui/mount_guidance.py:117
 msgid ""
 "Open Tools > Installations and review WinFsp and the saved rclone "
 "selection. Choose rclone.exe if you already have an executable elsewhere."
@@ -3277,7 +3340,7 @@ msgstr ""
 "Reparatur außerhalb von btClone wählen Sie Erneut suchen. Versuchen Sie "
 "anschließend erneut, das Laufwerk einzuhängen."
 
-#: ui/mount_guidance.py:66
+#: ui/mount_guidance.py:122
 msgid ""
 "Check network access and the mount target in Explorer. Then choose "
 "Resolve problem in the mount profile's context menu and choose Recheck "
@@ -3290,7 +3353,7 @@ msgstr ""
 "bestehen, prüfen Sie Extras > Installationen und Extras > Konfiguration. "
 "Hängen Sie die Einbindung vor Einstellungsänderungen sicher aus."
 
-#: ui/mount_guidance.py:69
+#: ui/mount_guidance.py:125
 msgid ""
 "Check network access and whether the mount target is free. Review Tools >"
 " Installations and Tools > Configuration, then choose Mount in the "
@@ -3300,7 +3363,7 @@ msgstr ""
 "Sie Extras > Installationen und Extras > Konfiguration. Wählen Sie dann "
 "im Kontextmenü des Profils Einhängen."
 
-#: ui/mount_guidance.py:73
+#: ui/mount_guidance.py:129
 msgid ""
 "Check free space and Windows permissions for the btClone settings "
 "directory. Preserve the database files, backups and VFS cache; do not "
@@ -3315,7 +3378,7 @@ msgstr ""
 "stellen Sie eine geprüfte Sicherung erst wieder her, nachdem Sie "
 "Einbindungen sicher ausgehängt und btClone geschlossen haben."
 
-#: ui/mount_guidance.py:83
+#: ui/mount_guidance.py:139
 msgid ""
 "On the Remotes tab, use Edit, Test or Authorize again for this remote. "
 "Mount or remount to use the current settings."
@@ -3324,11 +3387,11 @@ msgstr ""
 "Testen oder Erneut autorisieren. Hängen Sie das Profil ein oder erneut "
 "ein, um die aktuellen Einstellungen zu verwenden."
 
-#: ui/mount_guidance.py:86
+#: ui/mount_guidance.py:142
 msgid "No specific error was reported."
 msgstr "Es wurde kein bestimmter Fehler gemeldet."
 
-#: ui/mount_guidance.py:92
+#: ui/mount_guidance.py:148
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
 "Installations. Preserve retained caches. Choose Mount in the profile's "
@@ -3339,7 +3402,7 @@ msgstr ""
 "Wählen Sie im Kontextmenü des Profils Einhängen, um es zu starten oder "
 "fortzusetzen."
 
-#: ui/mount_guidance.py:102
+#: ui/mount_guidance.py:158
 msgid ""
 "Rclone could not read the selected configuration. Check the file in Tools"
 " > Configuration. Use Remount to start with the current settings."
@@ -3348,7 +3411,7 @@ msgstr ""
 "Datei unter Extras > Konfiguration. Wählen Sie Erneut einhängen, um mit "
 "den aktuellen Einstellungen zu starten."
 
-#: ui/mount_guidance.py:106
+#: ui/mount_guidance.py:162
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
@@ -3361,7 +3424,7 @@ msgstr ""
 "Remotes. Wählen Sie die Konfiguration dieses Profils. Wählen Sie im "
 "Kontextmenü des gestoppten Profils Einhängen."
 
-#: ui/mount_guidance.py:110
+#: ui/mount_guidance.py:166
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -3377,7 +3440,7 @@ msgstr ""
 "zur Behebung eines Entsperrfehlers weder die Verschlüsselung noch die "
 "Backend-Schlüssel."
 
-#: ui/mount_guidance.py:114
+#: ui/mount_guidance.py:170
 msgid ""
 "Open Tools > Configuration and reload the selected file. If it is locked,"
 " register its current password. If it is missing or damaged, open Backups"
@@ -3390,7 +3453,7 @@ msgstr ""
 "Sie eine geprüfte Kopie wieder her. Hängen Sie aktive Mounts sicher aus, "
 "bevor Sie die Konfiguration ändern."
 
-#: ui/mount_guidance.py:118
+#: ui/mount_guidance.py:174
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -3408,15 +3471,15 @@ msgstr ""
 "Dateiberechtigungen. Hängen Sie aktive Mounts sicher aus, bevor Sie eine "
 "Datei ersetzen oder wiederherstellen."
 
-#: ui/mount_notifications.py:63
+#: ui/mount_notifications.py:65
 msgid "Mount ready"
 msgstr "Einbindung bereit"
 
-#: ui/mount_notifications.py:71 ui/mount_notifications.py:82
+#: ui/mount_notifications.py:73 ui/mount_notifications.py:84
 msgid "Mount safely unmounted"
 msgstr "Einbindung sicher ausgehängt"
 
-#: ui/mount_notifications.py:92
+#: ui/mount_notifications.py:94
 msgid "Mount problem"
 msgstr "Problem mit einer Einbindung"
 
@@ -3456,7 +3519,7 @@ msgstr "Wird gestoppt"
 msgid "Stop blocked"
 msgstr "Stoppen gesperrt"
 
-#: ui/mounts_panel.py:44 ui/remote_text.py:52
+#: ui/mounts_panel.py:44 ui/remote_text.py:51
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -3506,8 +3569,8 @@ msgstr "Die automatische Wiederherstellung ist für diese Einbindung aktiv."
 msgid "Automatic recovery is inactive for this mount."
 msgstr "Die automatische Wiederherstellung ist für diese Einbindung inaktiv."
 
-#: ui/mounts_panel.py:93 ui/mounts_panel.py:102 ui/mounts_panel.py:147
-#: ui/mounts_panel.py:191 ui/remote_form.py:343
+#: ui/mounts_panel.py:93 ui/mounts_panel.py:102 ui/mounts_panel.py:149
+#: ui/mounts_panel.py:193 ui/remote_form.py:343
 msgid "None"
 msgstr "Keine"
 
@@ -3516,7 +3579,7 @@ msgstr "Keine"
 msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:188 ui/transfer_text.py:287
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:188 ui/transfer_text.py:289
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
@@ -3527,7 +3590,7 @@ msgstr "%(size)s/s"
 msgid "%(progress)s (%(rate)s)"
 msgstr "%(progress)s (%(rate)s)"
 
-#: ui/mounts_panel.py:131
+#: ui/mounts_panel.py:133
 msgid ""
 "The mount status check is still in progress. rclone may still be writing "
 "data or uploading files. Any status shown below comes from an earlier "
@@ -3537,7 +3600,7 @@ msgstr ""
 "möglicherweise weiterhin Daten oder lädt Dateien hoch. Soweit vorhanden, "
 "stammen die folgenden Statusangaben aus einer früheren Prüfung."
 
-#: ui/mounts_panel.py:138
+#: ui/mounts_panel.py:140
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -3566,41 +3629,41 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:148
+#: ui/mounts_panel.py:150
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:148 ui/transfer_progress.py:194
+#: ui/mounts_panel.py:150 ui/transfer_progress.py:194
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
-#: ui/mounts_panel.py:149
+#: ui/mounts_panel.py:151
 msgid "Supported"
 msgstr "Unterstützt"
 
-#: ui/mounts_panel.py:151
+#: ui/mounts_panel.py:153
 msgid "Unsupported or unknown"
 msgstr "Nicht unterstützt oder unbekannt"
 
-#: ui/mounts_panel.py:157
+#: ui/mounts_panel.py:159
 #, python-format
 msgid "Upload progress: %(progress)s"
 msgstr "Uploadfortschritt: %(progress)s"
 
-#: ui/mounts_panel.py:160
+#: ui/mounts_panel.py:162
 #, python-format
 msgid "VFS cache directory: %(path)s"
 msgstr "VFS-Cacheverzeichnis: %(path)s"
 
-#: ui/mounts_panel.py:168
+#: ui/mounts_panel.py:170
 msgid "Mount automatically when btClone starts with Windows: enabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: aktiviert."
 
-#: ui/mounts_panel.py:170
+#: ui/mounts_panel.py:172
 msgid "Mount automatically when btClone starts with Windows: disabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: deaktiviert."
 
-#: ui/mounts_panel.py:178
+#: ui/mounts_panel.py:180
 #, python-format
 msgid ""
 "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; "
@@ -3610,17 +3673,17 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:183 ui/transfer_exit.py:71 ui/transfer_text.py:129
+#: ui/mounts_panel.py:185 ui/transfer_exit.py:71 ui/transfer_text.py:131
 #: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:185 ui/transfer_exit.py:71 ui/transfer_text.py:129
+#: ui/mounts_panel.py:187 ui/transfer_exit.py:71 ui/transfer_text.py:131
 #: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
-#: ui/mounts_panel.py:208
+#: ui/mounts_panel.py:210
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
@@ -3629,44 +3692,44 @@ msgstr ""
 "WinFsp wird nur zum Einhängen benötigt. Stoppen Sie aktive Einbindungen "
 "vor Konfigurationswechseln."
 
-#: ui/mounts_panel.py:215
+#: ui/mounts_panel.py:217
 msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:220 ui/preview_browser.py:70 ui/preview_table.py:24
+#: ui/mounts_panel.py:222 ui/preview_browser.py:70 ui/preview_table.py:24
 #: ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/mounts_panel.py:221
+#: ui/mounts_panel.py:223
 msgid "Remote"
 msgstr "Verbindung"
 
-#: ui/mounts_panel.py:222
+#: ui/mounts_panel.py:224
 msgid "Mountpoint"
 msgstr "Einbindungspunkt"
 
-#: ui/mounts_panel.py:223
+#: ui/mounts_panel.py:225
 msgid "Mode"
 msgstr "Modus"
 
-#: ui/mounts_panel.py:224
+#: ui/mounts_panel.py:226
 msgid "Status"
 msgstr "Status"
 
-#: ui/mounts_panel.py:225
+#: ui/mounts_panel.py:227
 msgid "Write-back"
 msgstr "Schreibvorgänge"
 
-#: ui/mounts_panel.py:226
+#: ui/mounts_panel.py:228
 msgid "Upload progress"
 msgstr "Uploadfortschritt"
 
-#: ui/mounts_panel.py:227
+#: ui/mounts_panel.py:229
 msgid "Autostart"
 msgstr "Autostart"
 
-#: ui/mounts_panel.py:242
+#: ui/mounts_panel.py:244
 msgid ""
 "Choose Resolve problem in the mount profile's context menu for "
 "instructions and recovery actions."
@@ -3674,11 +3737,11 @@ msgstr ""
 "Wählen Sie im Kontextmenü des Einbindungsprofils Problem beheben, um "
 "Anleitungen und Wiederherstellungsaktionen aufzurufen."
 
-#: ui/mounts_panel.py:277
+#: ui/mounts_panel.py:279
 msgid "Unavailable in active configuration"
 msgstr "In aktiver Konfiguration nicht verfügbar"
 
-#: ui/mounts_panel.py:286
+#: ui/mounts_panel.py:288
 msgid "On"
 msgstr "Ein"
 
@@ -4130,6 +4193,180 @@ msgstr "Keine passenden Anbieter gefunden."
 msgid "Untranslated descriptions appear in English."
 msgstr "Unübersetzte Beschreibungen erscheinen auf Englisch."
 
+#: ui/rclone_diagnostics.py:12
+msgid "The provider denied authorization."
+msgstr "Der Anbieter hat die Autorisierung abgelehnt."
+
+#: ui/rclone_diagnostics.py:13
+msgid "The provider's token exchange failed."
+msgstr "Der Token-Austausch mit dem Anbieter ist fehlgeschlagen."
+
+#: ui/rclone_diagnostics.py:14
+msgid "The server rejected the credentials."
+msgstr "Der Server hat die Zugangsdaten abgelehnt."
+
+#: ui/rclone_diagnostics.py:15
+msgid "Access was denied."
+msgstr "Der Zugriff wurde verweigert."
+
+#: ui/rclone_diagnostics.py:16
+msgid "The TLS connection or certificate check failed."
+msgstr "Die TLS-Verbindung oder die Zertifikatsprüfung ist fehlgeschlagen."
+
+#: ui/rclone_diagnostics.py:17
+msgid "The SSH host key check failed."
+msgstr "Die Prüfung des SSH-Hostschlüssels ist fehlgeschlagen."
+
+#: ui/rclone_diagnostics.py:18
+msgid "The server name could not be resolved."
+msgstr "Der Servername konnte nicht aufgelöst werden."
+
+#: ui/rclone_diagnostics.py:20
+msgid "Rclone could not establish or maintain the connection."
+msgstr "Rclone konnte die Verbindung nicht herstellen oder aufrechterhalten."
+
+#: ui/rclone_diagnostics.py:22
+msgid "Rclone's request timed out."
+msgstr "Die Anfrage von rclone hat zu lange gedauert."
+
+#: ui/rclone_diagnostics.py:23
+msgid "The local authorization port is already in use."
+msgstr "Der lokale Port für die Autorisierung ist bereits belegt."
+
+#: ui/rclone_diagnostics.py:25
+msgid "A required file, directory or server resource was not found."
+msgstr ""
+"Eine benötigte Datei, ein Verzeichnis oder eine Serverressource wurde "
+"nicht gefunden."
+
+#: ui/rclone_diagnostics.py:28
+msgid "Rclone rejected a backend or configuration option."
+msgstr "Rclone hat einen Backend-Typ oder eine Konfigurationsoption abgelehnt."
+
+#: ui/rclone_diagnostics.py:31
+msgid "The server rejected the request because its rate limit was reached."
+msgstr ""
+"Der Server hat die Anfrage abgelehnt, weil zu viele Anfragen gestellt "
+"wurden."
+
+#: ui/rclone_diagnostics.py:33
+msgid "The server is currently unavailable."
+msgstr "Der Server ist derzeit nicht verfügbar."
+
+#: ui/rclone_diagnostics.py:35
+msgid "Rclone could not save the selected configuration file."
+msgstr "Rclone konnte die ausgewählte Konfigurationsdatei nicht speichern."
+
+#: ui/rclone_diagnostics.py:37
+msgid "Rclone reported an unsupported operation."
+msgstr "Rclone hat einen nicht unterstützten Vorgang gemeldet."
+
+#: ui/rclone_diagnostics.py:38
+msgid "Rclone reported insufficient disk space."
+msgstr "Rclone hat zu wenig freien Speicherplatz gemeldet."
+
+#: ui/rclone_diagnostics.py:39
+msgid "Rclone could not find WinFsp."
+msgstr "Rclone konnte WinFsp nicht finden."
+
+#: ui/rclone_diagnostics.py:52
+msgid ""
+"Check the account and credentials. If the remote uses browser "
+"authorization, sign in with the intended account."
+msgstr ""
+"Prüfen Sie das Konto und die Zugangsdaten. Falls die Verbindung eine "
+"Autorisierung im Browser verwendet, melden Sie sich mit dem vorgesehenen "
+"Konto an."
+
+#: ui/rclone_diagnostics.py:56
+msgid "Check the account's permissions for the requested operation and directory."
+msgstr ""
+"Prüfen Sie, ob das Konto den angeforderten Vorgang im betroffenen "
+"Verzeichnis ausführen darf."
+
+#: ui/rclone_diagnostics.py:59
+msgid "Verify the server's SSH host key through a trusted channel."
+msgstr ""
+"Überprüfen Sie den SSH-Hostschlüssel des Servers über einen "
+"vertrauenswürdigen Weg."
+
+#: ui/rclone_diagnostics.py:62
+msgid ""
+"Check the server address and certificate, and verify the Windows date and"
+" time."
+msgstr ""
+"Prüfen Sie die Serveradresse, das Zertifikat sowie Datum und Uhrzeit in "
+"Windows."
+
+#: ui/rclone_diagnostics.py:65
+msgid "Check the hostname, port and network or VPN connection."
+msgstr "Prüfen Sie Hostname, Port und die Verbindung zum Netzwerk oder VPN."
+
+#: ui/rclone_diagnostics.py:67
+msgid "Check whether the service is responding, then retry."
+msgstr "Prüfen Sie, ob der Dienst antwortet, und versuchen Sie es erneut."
+
+#: ui/rclone_diagnostics.py:69
+msgid "Wait for the provider's rate limit to reset before retrying."
+msgstr ""
+"Warten Sie, bis der Anbieter wieder Anfragen zulässt, und versuchen Sie "
+"es erneut."
+
+#: ui/rclone_diagnostics.py:71
+msgid "Check the configured directory and whether it is accessible."
+msgstr "Prüfen Sie das eingestellte Verzeichnis und ob es zugänglich ist."
+
+#: ui/rclone_diagnostics.py:73
+msgid "Review the settings for the selected remote type and operation."
+msgstr "Prüfen Sie die Einstellungen für den gewählten Verbindungstyp und Vorgang."
+
+#: ui/rclone_diagnostics.py:75
+msgid "Close the application using the required local port and retry."
+msgstr ""
+"Schließen Sie die Anwendung, die den benötigten lokalen Port belegt, und "
+"versuchen Sie es erneut."
+
+#: ui/rclone_diagnostics.py:77
+msgid "Check that rclone can write to the selected configuration file."
+msgstr ""
+"Prüfen Sie, ob rclone in die ausgewählte Konfigurationsdatei schreiben "
+"kann."
+
+#: ui/rclone_diagnostics.py:79
+msgid "Check the available space on the disk used by this operation."
+msgstr ""
+"Prüfen Sie den freien Speicherplatz auf dem für diesen Vorgang "
+"verwendeten Datenträger."
+
+#: ui/rclone_diagnostics.py:81
+msgid "Open Tools > Installations and recheck WinFsp."
+msgstr "Prüfen Sie WinFsp erneut unter Extras > Installationen."
+
+#: ui/rclone_diagnostics.py:98
+#, python-format
+msgid "Operation: %(operation)s"
+msgstr "Vorgang: %(operation)s"
+
+#: ui/rclone_diagnostics.py:99
+#, python-format
+msgid "Step: %(step)s"
+msgstr "Schritt: %(step)s"
+
+#: ui/rclone_diagnostics.py:103
+#, python-format
+msgid "Backend: %(backend)s"
+msgstr "Verbindungstyp: %(backend)s"
+
+#: ui/rclone_diagnostics.py:105
+#, python-format
+msgid "rclone version: %(version)s"
+msgstr "rclone-Version: %(version)s"
+
+#: ui/rclone_diagnostics.py:112
+#, python-format
+msgid "Local rclone control status: HTTP %(status)s"
+msgstr "Status der lokalen rclone-Schnittstelle: HTTP %(status)s"
+
 #: ui/remote_advanced.py:54
 msgid "Dependent remotes"
 msgstr "Abhängige Verbindungen"
@@ -4266,7 +4503,7 @@ msgid "&Back"
 msgstr "&Zurück"
 
 #: ui/remote_form.py:112 ui/remote_form.py:228 ui/remote_name_dialog.py:37
-#: ui/remote_setup.py:267
+#: ui/remote_setup.py:323
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -4347,7 +4584,7 @@ msgstr "&Name der Verbindung"
 msgid "Enter a valid remote name with at least two characters."
 msgstr "Geben Sie einen gültigen Verbindungsnamen mit mindestens zwei Zeichen ein."
 
-#: ui/remote_setup.py:55 ui/remote_setup.py:154
+#: ui/remote_setup.py:55 ui/remote_setup.py:160
 msgid "Setup status"
 msgstr "Einrichtungsstatus"
 
@@ -4382,19 +4619,39 @@ msgstr ""
 "kann bei Anbieterfragen oder während der Anmeldung in die Datei "
 "schreiben."
 
-#: ui/remote_setup.py:149
+#: ui/remote_setup.py:148
+msgid "Update the remote settings"
+msgstr "Verbindungseinstellungen aktualisieren"
+
+#: ui/remote_setup.py:150
+msgid "Create the remote"
+msgstr "Verbindung anlegen"
+
+#: ui/remote_setup.py:155 ui/remote_setup.py:275
 msgid "Complete remote setup"
 msgstr "Verbindungseinrichtung abschließen"
 
-#: ui/remote_setup.py:171
+#: ui/remote_setup.py:181
 msgid "Waiting for rclone. Changes may already be present in the configuration."
 msgstr "Warten auf rclone. In der Konfiguration können bereits Änderungen stehen."
 
-#: ui/remote_setup.py:237
+#: ui/remote_setup.py:248 ui/remote_setup.py:431
+msgid "Cancel remote setup"
+msgstr "Verbindungseinrichtung abbrechen"
+
+#: ui/remote_setup.py:272
+msgid "Write the selected configuration"
+msgstr "Ausgewählte Konfiguration schreiben"
+
+#: ui/remote_setup.py:274
+msgid "Remote setup"
+msgstr "Verbindungseinrichtung"
+
+#: ui/remote_setup.py:289
 msgid "Remote setup failed"
 msgstr "Verbindungseinrichtung fehlgeschlagen"
 
-#: ui/remote_setup.py:253
+#: ui/remote_setup.py:309
 msgid ""
 "Remote setup timed out. Review the current remote definition before "
 "trying again."
@@ -4402,7 +4659,7 @@ msgstr ""
 "Zeitüberschreitung bei der Remote-Einrichtung. Prüfen Sie vor einem neuen"
 " Versuch die aktuelle Definition."
 
-#: ui/remote_setup.py:275
+#: ui/remote_setup.py:331
 msgid ""
 "Open the provider's sign-in in your browser? Rclone saves authorization "
 "to the selected configuration as part of setup."
@@ -4410,7 +4667,7 @@ msgstr ""
 "Anmeldung beim Anbieter im Browser öffnen? Rclone speichert die "
 "Autorisierung während der Einrichtung in der ausgewählten Konfiguration."
 
-#: ui/remote_setup.py:279
+#: ui/remote_setup.py:335
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -4418,11 +4675,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:283
+#: ui/remote_setup.py:339
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:293
+#: ui/remote_setup.py:349
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -4430,7 +4687,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:304
+#: ui/remote_setup.py:360
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -4441,7 +4698,15 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:343
+#: ui/remote_setup.py:397
+msgid "Complete browser authorization"
+msgstr "Autorisierung im Browser abschließen"
+
+#: ui/remote_setup.py:399
+msgid "Send the provider's setup answer"
+msgstr "Antwort auf die Einrichtungsfrage senden"
+
+#: ui/remote_setup.py:404
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4452,7 +4717,7 @@ msgstr ""
 " zurück. Die Seiten des Anbieters können Einschränkungen bei der "
 "Barrierefreiheit haben."
 
-#: ui/remote_setup.py:362
+#: ui/remote_setup.py:423
 msgid ""
 "Cancellation requested. Waiting for rclone to stop and reloading the "
 "configuration."
@@ -4460,7 +4725,7 @@ msgstr ""
 "Abbruch angefordert. Die Konfiguration wird neu geladen, sobald rclone "
 "beendet ist."
 
-#: ui/remote_setup.py:383
+#: ui/remote_setup.py:448
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -4468,84 +4733,84 @@ msgstr ""
 "Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
 " Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
 
-#: ui/remote_text.py:22
+#: ui/remote_text.py:21
 msgid "Use browser authorization"
 msgstr "Autorisierung im Browser verwenden"
 
-#: ui/remote_text.py:23
+#: ui/remote_text.py:22
 msgid "Replace existing authorization"
 msgstr "Bestehende Autorisierung ersetzen"
 
-#: ui/remote_text.py:24
+#: ui/remote_text.py:23
 msgid "Authorization token (private input)"
 msgstr "Autorisierungstoken (geschützte Eingabe)"
 
-#: ui/remote_text.py:25
+#: ui/remote_text.py:24
 msgid "Authorization code (private input)"
 msgstr "Autorisierungscode (geschützte Eingabe)"
 
-#: ui/remote_text.py:31
+#: ui/remote_text.py:30
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr "Anbieterfeld (Englisch): %(key)s"
 
-#: ui/remote_text.py:38
+#: ui/remote_text.py:37
 msgid "Successful"
 msgstr "Erfolgreich"
 
-#: ui/remote_text.py:39
+#: ui/remote_text.py:38
 msgid "Failed: authentication"
 msgstr "Fehlgeschlagen: Anmeldung"
 
-#: ui/remote_text.py:40
+#: ui/remote_text.py:39
 msgid "Failed: access denied"
 msgstr "Fehlgeschlagen: Zugriff verweigert"
 
-#: ui/remote_text.py:41
+#: ui/remote_text.py:40
 msgid "Failed: SSH host key"
 msgstr "Fehlgeschlagen: SSH-Hostschlüssel"
 
-#: ui/remote_text.py:42
+#: ui/remote_text.py:41
 msgid "Failed: TLS"
 msgstr "Fehlgeschlagen: TLS"
 
-#: ui/remote_text.py:43
+#: ui/remote_text.py:42
 msgid "Unsupported"
 msgstr "Nicht unterstützt"
 
-#: ui/remote_text.py:44
+#: ui/remote_text.py:43
 msgid "Failed: name resolution"
 msgstr "Fehlgeschlagen: Namensauflösung"
 
-#: ui/remote_text.py:45
+#: ui/remote_text.py:44
 msgid "Failed: network"
 msgstr "Fehlgeschlagen: Netzwerk"
 
-#: ui/remote_text.py:46
+#: ui/remote_text.py:45
 msgid "Failed: server timeout"
 msgstr "Fehlgeschlagen: Zeitüberschreitung beim Server"
 
-#: ui/remote_text.py:47
+#: ui/remote_text.py:46
 msgid "Failed: directory"
 msgstr "Fehlgeschlagen: Verzeichnis"
 
-#: ui/remote_text.py:48
+#: ui/remote_text.py:47
 msgid "Failed: rate limit"
 msgstr "Fehlgeschlagen: zu viele Anfragen"
 
-#: ui/remote_text.py:49
+#: ui/remote_text.py:48
 msgid "Failed: service unavailable"
 msgstr "Fehlgeschlagen: Dienst nicht verfügbar"
 
-#: ui/remote_text.py:50
+#: ui/remote_text.py:49
 msgid "Failed: local rclone control"
 msgstr "Fehlgeschlagen: lokale rclone-Schnittstelle"
 
-#: ui/remote_text.py:51
+#: ui/remote_text.py:50
 msgid "Failed: local rclone timeout"
 msgstr "Fehlgeschlagen: Zeitüberschreitung bei der lokalen rclone-Schnittstelle"
 
-#: ui/remote_text.py:59
+#: ui/remote_text.py:58
 msgid ""
 "Remote verified by a read-only directory listing. Empty directories are "
 "valid; capacity was not required."
@@ -4553,7 +4818,7 @@ msgstr ""
 "Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
 "Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
 
-#: ui/remote_text.py:62
+#: ui/remote_text.py:61
 msgid ""
 "Authentication failed. Check the remote's credentials or authorize the "
 "remote again if it uses browser authorization."
@@ -4562,7 +4827,7 @@ msgstr ""
 "Verbindung eine Autorisierung im Browser verwendet, autorisieren Sie sie "
 "erneut."
 
-#: ui/remote_text.py:65
+#: ui/remote_text.py:64
 msgid ""
 "Access to the directory was denied. Check whether the account can open "
 "and list the directory."
@@ -4570,7 +4835,7 @@ msgstr ""
 "Der Zugriff auf das Verzeichnis wurde verweigert. Prüfen Sie, ob das "
 "Konto den Ordner öffnen und seinen Inhalt auflisten darf."
 
-#: ui/remote_text.py:68
+#: ui/remote_text.py:67
 msgid ""
 "SSH host key verification failed. Review the server's trusted host key "
 "before trying again."
@@ -4579,7 +4844,7 @@ msgstr ""
 " vertrauenswürdigen Hostschlüssel des Servers, bevor Sie es erneut "
 "versuchen."
 
-#: ui/remote_text.py:71
+#: ui/remote_text.py:70
 msgid ""
 "The TLS connection or certificate check failed. Check the server address "
 "and certificate, and verify the Windows date and time."
@@ -4588,7 +4853,7 @@ msgstr ""
 " Sie die Serveradresse, das Zertifikat sowie Datum und Uhrzeit in "
 "Windows."
 
-#: ui/remote_text.py:74
+#: ui/remote_text.py:73
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
@@ -4596,7 +4861,7 @@ msgstr ""
 "Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
 "Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
 
-#: ui/remote_text.py:77
+#: ui/remote_text.py:76
 msgid ""
 "The server name could not be resolved. Check the hostname and whether the"
 " required network or VPN is connected."
@@ -4604,7 +4869,7 @@ msgstr ""
 "Der Servername konnte nicht aufgelöst werden. Prüfen Sie den Hostnamen "
 "und ob die Verbindung zum benötigten Netzwerk oder VPN besteht."
 
-#: ui/remote_text.py:80
+#: ui/remote_text.py:79
 msgid ""
 "Rclone could not establish or maintain the connection. Check the server "
 "address, port and network, then retry."
@@ -4612,7 +4877,7 @@ msgstr ""
 "Rclone konnte die Verbindung nicht herstellen oder aufrechterhalten. "
 "Prüfen Sie Serveradresse, Port und Netzwerk und versuchen Sie es erneut."
 
-#: ui/remote_text.py:83
+#: ui/remote_text.py:82
 msgid ""
 "The request to the server timed out. Check whether the service is "
 "responding, then retry."
@@ -4620,7 +4885,7 @@ msgstr ""
 "Die Anfrage an den Server hat zu lange gedauert. Prüfen Sie, ob der "
 "Dienst antwortet, und versuchen Sie es erneut."
 
-#: ui/remote_text.py:86
+#: ui/remote_text.py:85
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
@@ -4628,7 +4893,7 @@ msgstr ""
 "Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
 "Prüfen Sie den Testpfad."
 
-#: ui/remote_text.py:89
+#: ui/remote_text.py:88
 msgid ""
 "The server rejected the request because its rate limit was reached. Wait "
 "before testing again."
@@ -4636,7 +4901,7 @@ msgstr ""
 "Der Server hat die Anfrage abgelehnt, weil zu viele Anfragen gestellt "
 "wurden. Warten Sie, bevor Sie erneut testen."
 
-#: ui/remote_text.py:92
+#: ui/remote_text.py:91
 msgid ""
 "The server or its gateway could not handle the request. Check the service"
 " status and try again later."
@@ -4644,7 +4909,7 @@ msgstr ""
 "Der Server oder sein Gateway konnte die Anfrage nicht verarbeiten. Prüfen"
 " Sie den Status des Dienstes und versuchen Sie es später erneut."
 
-#: ui/remote_text.py:95
+#: ui/remote_text.py:94
 msgid ""
 "The local rclone control interface did not return a usable response. "
 "Retry the test. If the problem persists, open Tools > Installations and "
@@ -4654,7 +4919,7 @@ msgstr ""
 "Wiederholen Sie den Test. Falls der Fehler erneut auftritt, prüfen Sie "
 "die ausgewählte rclone-Programmdatei unter Extras > Installationen."
 
-#: ui/remote_text.py:98
+#: ui/remote_text.py:97
 msgid ""
 "The local rclone control interface did not respond in time. Retry the "
 "test. If the problem persists, open Tools > Installations and recheck the"
@@ -4664,7 +4929,7 @@ msgstr ""
 "Wiederholen Sie den Test. Falls der Fehler erneut auftritt, prüfen Sie "
 "die ausgewählte rclone-Programmdatei unter Extras > Installationen."
 
-#: ui/remote_text.py:101
+#: ui/remote_text.py:100
 msgid ""
 "Rclone reported a failure while listing the directory. Check the test "
 "path and remote settings. Include the technical details if you report the"
@@ -4674,114 +4939,25 @@ msgstr ""
 "Prüfen Sie den Testpfad und die Verbindungseinstellungen. Fügen Sie die "
 "technischen Details bei, wenn Sie den Fehler melden."
 
-#: ui/remote_text.py:109
+#: ui/remote_text.py:108
 msgid "Read the selected configuration"
 msgstr "Ausgewählte Konfiguration lesen"
 
-#: ui/remote_text.py:110
+#: ui/remote_text.py:109
 msgid "Read the supported remote types"
 msgstr "Unterstützte Verbindungstypen lesen"
 
-#: ui/remote_text.py:111
+#: ui/remote_text.py:110
 msgid "Start the local rclone control interface"
 msgstr "Lokale rclone-Schnittstelle starten"
 
-#: ui/remote_text.py:112
+#: ui/remote_text.py:111
 msgid "List the directory"
 msgstr "Verzeichnis auflisten"
 
 #: ui/remote_text.py:115
-msgid "Operation: remote connection test"
-msgstr "Vorgang: Verbindungstest"
-
-#: ui/remote_text.py:116
-#, python-format
-msgid "Step: %(step)s"
-msgstr "Schritt: %(step)s"
-
-#: ui/remote_text.py:120
-#, python-format
-msgid "Backend: %(backend)s"
-msgstr "Verbindungstyp: %(backend)s"
-
-#: ui/remote_text.py:123
-#, python-format
-msgid "rclone version: %(version)s"
-msgstr "rclone-Version: %(version)s"
-
-#: ui/remote_text.py:127
-#, python-format
-msgid "Reported provider status: HTTP %(status)s"
-msgstr "Gemeldeter Anbieterstatus: HTTP %(status)s"
-
-#: ui/remote_text.py:132
-#, python-format
-msgid "Local rclone control status: HTTP %(status)s"
-msgstr "Status der lokalen rclone-Schnittstelle: HTTP %(status)s"
-
-#: ui/remote_text.py:142
-msgid "The provider denied authorization."
-msgstr "Der Anbieter hat die Autorisierung abgelehnt."
-
-#: ui/remote_text.py:144
-msgid "The provider's token exchange failed."
-msgstr "Der Token-Austausch mit dem Anbieter ist fehlgeschlagen."
-
-#: ui/remote_text.py:145
-msgid "The server rejected the credentials."
-msgstr "Der Server hat die Zugangsdaten abgelehnt."
-
-#: ui/remote_text.py:146
-msgid "Access was denied."
-msgstr "Der Zugriff wurde verweigert."
-
-#: ui/remote_text.py:147
-msgid "The TLS connection or certificate check failed."
-msgstr "Die TLS-Verbindung oder die Zertifikatsprüfung ist fehlgeschlagen."
-
-#: ui/remote_text.py:148
-msgid "The SSH host key check failed."
-msgstr "Die Prüfung des SSH-Hostschlüssels ist fehlgeschlagen."
-
-#: ui/remote_text.py:149
-msgid "The server name could not be resolved."
-msgstr "Der Servername konnte nicht aufgelöst werden."
-
-#: ui/remote_text.py:151
-msgid "Rclone could not establish or maintain the connection."
-msgstr "Rclone konnte die Verbindung nicht herstellen oder aufrechterhalten."
-
-#: ui/remote_text.py:153
-msgid "Rclone's request timed out."
-msgstr "Die Anfrage von rclone hat zu lange gedauert."
-
-#: ui/remote_text.py:155
-msgid "The local authorization port is already in use."
-msgstr "Der lokale Port für die Autorisierung ist bereits belegt."
-
-#: ui/remote_text.py:158
-msgid "A required file, directory or server resource was not found."
-msgstr ""
-"Eine benötigte Datei, ein Verzeichnis oder eine Serverressource wurde "
-"nicht gefunden."
-
-#: ui/remote_text.py:161
-msgid "Rclone rejected a backend or configuration option."
-msgstr "Rclone hat einen Backend-Typ oder eine Konfigurationsoption abgelehnt."
-
-#: ui/remote_text.py:164
-msgid "The server rejected the request because its rate limit was reached."
-msgstr ""
-"Der Server hat die Anfrage abgelehnt, weil zu viele Anfragen gestellt "
-"wurden."
-
-#: ui/remote_text.py:167
-msgid "The server is currently unavailable."
-msgstr "Der Server ist derzeit nicht verfügbar."
-
-#: ui/remote_text.py:170
-msgid "Rclone could not save the selected configuration file."
-msgstr "Rclone konnte die ausgewählte Konfigurationsdatei nicht speichern."
+msgid "Remote connection test"
+msgstr "Verbindungstest"
 
 #: ui/remote_trust.py:23
 msgid "Trust SSH host key"
@@ -5029,11 +5205,11 @@ msgstr ""
 "Verlaufseinträge lösen ihn nicht aus. Ausstehende Ereignisse werden beim "
 "Beenden von btClone verworfen."
 
-#: ui/schedule_dialog.py:56 ui/transfer_text.py:26
+#: ui/schedule_dialog.py:56 ui/transfer_text.py:28
 msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
-#: ui/schedule_dialog.py:57 ui/transfer_text.py:28
+#: ui/schedule_dialog.py:57 ui/transfer_text.py:30
 msgid "Running"
 msgstr "Wird ausgeführt"
 
@@ -5041,15 +5217,15 @@ msgstr "Wird ausgeführt"
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:59 ui/transfer_text.py:30
+#: ui/schedule_dialog.py:59 ui/transfer_text.py:32
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: ui/schedule_dialog.py:60 ui/transfer_text.py:31
+#: ui/schedule_dialog.py:60 ui/transfer_text.py:33
 msgid "Failed / partial results possible"
 msgstr "Fehlgeschlagen / Teilergebnisse möglich"
 
-#: ui/schedule_dialog.py:61 ui/transfer_text.py:33
+#: ui/schedule_dialog.py:61 ui/transfer_text.py:35
 msgid "Interrupted / review required"
 msgstr "Unterbrochen / Prüfung erforderlich"
 
@@ -5065,7 +5241,7 @@ msgstr ""
 "Übertragungslauf: %(run)s"
 
 #: ui/schedule_dialog.py:69 ui/transfer_controller.py:157
-#: ui/transfer_history.py:109 ui/transfers_panel.py:165
+#: ui/transfer_history.py:106 ui/transfers_panel.py:165
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
 
@@ -5345,7 +5521,7 @@ msgstr "Soll die Übertragung abgebrochen werden?"
 msgid "Exit application"
 msgstr "Anwendung beenden"
 
-#: ui/transfer_form.py:40 ui/transfer_form.py:370 ui/transfer_text.py:51
+#: ui/transfer_form.py:40 ui/transfer_form.py:370 ui/transfer_text.py:53
 msgid "Temporary transfer"
 msgstr "Temporäre Übertragung"
 
@@ -5357,7 +5533,7 @@ msgstr "Übertragungsprofil"
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:80 ui/transfer_text.py:84
+#: ui/transfer_form.py:80 ui/transfer_text.py:86
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -5557,24 +5733,24 @@ msgstr ""
 "Übertragungsprofil wird gespeichert. Bitte warten Sie; dieser Dialog "
 "schließt sich, sobald das Profil gespeichert ist."
 
-#: ui/transfer_history.py:63
+#: ui/transfer_history.py:68
 #, python-format
 msgid "Transfer completed: %(name)s"
 msgstr "Übertragung abgeschlossen: %(name)s"
 
-#: ui/transfer_history.py:68
+#: ui/transfer_history.py:73
 msgid "Transfer completed"
 msgstr "Übertragung abgeschlossen"
 
-#: ui/transfer_history.py:74 ui/transfer_text.py:41
+#: ui/transfer_history.py:77 ui/transfer_text.py:43
 msgid "Preview failed"
 msgstr "Vorschau fehlgeschlagen"
 
-#: ui/transfer_history.py:74
+#: ui/transfer_history.py:77
 msgid "Transfer failed"
 msgstr "Übertragung fehlgeschlagen"
 
-#: ui/transfer_history.py:106 ui/transfer_history.py:116
+#: ui/transfer_history.py:103 ui/transfer_history.py:113
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
 
@@ -5685,7 +5861,7 @@ msgstr ""
 "Bericht des rclone-Bisync-Testlaufs (vertrauliche Angaben entfernt; "
 "Originalsprache)"
 
-#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:366
+#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:407
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
@@ -5779,33 +5955,33 @@ msgstr "Auftrag &trotzdem ausführen"
 msgid "Cancel &transfer"
 msgstr "Auftrag &abbrechen"
 
-#: ui/transfer_text.py:27
+#: ui/transfer_text.py:29
 msgid "Ready to transfer"
 msgstr "Bereit zur Übertragung"
 
-#: ui/transfer_text.py:29
+#: ui/transfer_text.py:31
 msgid "Cancelling"
 msgstr "Wird abgebrochen"
 
-#: ui/transfer_text.py:32
+#: ui/transfer_text.py:34
 msgid "Cancelled / partial results possible"
 msgstr "Abgebrochen / Teilergebnisse möglich"
 
-#: ui/transfer_text.py:43
+#: ui/transfer_text.py:45
 msgid "Preview cancelled"
 msgstr "Vorschau abgebrochen"
 
-#: ui/transfer_text.py:45
+#: ui/transfer_text.py:47
 msgid "New preview required"
 msgstr "Neue Vorschau erforderlich"
 
-#: ui/transfer_text.py:60
+#: ui/transfer_text.py:62
 msgid "Open Run details in Transfer history to review the recorded messages."
 msgstr ""
 "Öffnen Sie die Laufdetails im Übertragungsverlauf, um die aufgezeichneten"
 " Meldungen zu lesen."
 
-#: ui/transfer_text.py:63
+#: ui/transfer_text.py:65
 msgid ""
 "Open Run details in the temporary transfer area to review the recorded "
 "messages."
@@ -5813,7 +5989,7 @@ msgstr ""
 "Öffnen Sie die Laufdetails im Bereich Temporäre Übertragung, um die "
 "aufgezeichneten Meldungen zu lesen."
 
-#: ui/transfer_text.py:67
+#: ui/transfer_text.py:69
 msgid ""
 "Open Transfer details from the profile's context menu to review the "
 "recorded error messages."
@@ -5821,55 +5997,50 @@ msgstr ""
 "Öffnen Sie die Übertragungsdetails im Kontextmenü des Profils, um die "
 "aufgezeichneten Fehlermeldungen zu lesen."
 
-#: ui/transfer_text.py:77
+#: ui/transfer_text.py:79
 msgid ""
-"The preview failed. No transfer was started. Review the recorded error "
-"messages, correct network access, permissions or limits, then explicitly "
-"create a new preview before retrying. Raw provider errors are withheld to"
-" protect credentials."
+"The preview failed. Review the diagnostic details and create a new "
+"preview after correcting the problem."
 msgstr ""
-"Die Vorschau ist fehlgeschlagen. Es wurde keine Übertragung gestartet. "
-"Prüfen Sie die aufgezeichneten Fehlermeldungen und korrigieren Sie den "
-"Netzwerkzugriff, Berechtigungen oder Grenzwerte. Erstellen Sie vor einem "
-"erneuten Versuch ausdrücklich eine neue Vorschau. Ungefilterte "
-"Anbieterfehler werden zum Schutz der Zugangsdaten nicht angezeigt."
+"Die Vorschau ist fehlgeschlagen. Prüfen Sie die Diagnose und erstellen "
+"Sie nach der Fehlerbehebung eine neue Vorschau."
 
-#: ui/transfer_text.py:85
+#: ui/transfer_text.py:87
 msgid "Move"
 msgstr "Verschieben"
 
-#: ui/transfer_text.py:86
+#: ui/transfer_text.py:88
 msgid "One-way sync"
 msgstr "Einseitig synchronisieren"
 
-#: ui/transfer_text.py:87
+#: ui/transfer_text.py:89
 msgid "Bisync"
 msgstr "Bisync"
 
-#: ui/transfer_text.py:93 ui/transfer_text.py:107 ui/transfer_text.py:110
-#: ui/transfer_text.py:136 ui/transfer_text.py:145 ui/transfer_text.py:217
+#: ui/transfer_text.py:95 ui/transfer_text.py:109 ui/transfer_text.py:112
+#: ui/transfer_text.py:138 ui/transfer_text.py:147 ui/transfer_text.py:219
 msgid "rclone default"
 msgstr "rclone-Standard"
 
-#: ui/transfer_text.py:95 ui/transfer_text.py:112
+#: ui/transfer_text.py:97 ui/transfer_text.py:114
 msgid "Unlimited"
 msgstr "Unbegrenzt"
 
-#: ui/transfer_text.py:97
+#: ui/transfer_text.py:99
 msgid "Blocked (0)"
 msgstr "Gesperrt (0)"
 
-#: ui/transfer_text.py:114
+#: ui/transfer_text.py:116
 #, python-format
 msgid "%(rate)s MB/s"
 msgstr "%(rate)s MB/s"
 
-#: ui/transfer_text.py:120
+#: ui/transfer_text.py:122
 #, python-format
 msgid "On the destination remote: %(path)s"
 msgstr "Auf der Verbindung am Ziel: %(path)s"
 
-#: ui/transfer_text.py:122
+#: ui/transfer_text.py:124
 #, python-format
 msgid ""
 "Included files: %(includes)s\n"
@@ -5886,15 +6057,15 @@ msgstr ""
 "Prüfsummen vergleichen: %(checksum)s\n"
 "Versionssicherungen: %(backup)s"
 
-#: ui/transfer_text.py:124
+#: ui/transfer_text.py:126
 msgid "All files"
 msgstr "Alle Dateien"
 
-#: ui/transfer_text.py:125
+#: ui/transfer_text.py:127
 msgid "No exclusions"
 msgstr "Keine"
 
-#: ui/transfer_text.py:134
+#: ui/transfer_text.py:136
 #, python-format
 msgid ""
 "Bisync overrides: %(options)s\n"
@@ -5903,17 +6074,17 @@ msgstr ""
 "Abweichende Bisync-Optionen: %(options)s\n"
 "Versionssicherungen für Pfad1: %(backup)s"
 
-#: ui/transfer_text.py:144
+#: ui/transfer_text.py:146
 #, python-format
 msgid "Bisync deletion limit on either side: %(limit)s"
 msgstr "Bisync-Löschgrenze je Seite: %(limit)s"
 
-#: ui/transfer_text.py:149
+#: ui/transfer_text.py:151
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:160
+#: ui/transfer_text.py:162
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -5926,7 +6097,7 @@ msgstr ""
 "Quellverzeichnis: %(source)s\n"
 "Zielverzeichnis: %(destination)s"
 
-#: ui/transfer_text.py:195
+#: ui/transfer_text.py:197
 #, python-format
 msgid ""
 "%(profile)s · %(operation)s\n"
@@ -5935,7 +6106,7 @@ msgstr ""
 "%(profile)s · %(operation)s\n"
 "Status: %(state)s"
 
-#: ui/transfer_text.py:197
+#: ui/transfer_text.py:199
 #, python-format
 msgid ""
 "Profile: %(profile)s · %(operation)s\n"
@@ -5944,7 +6115,7 @@ msgstr ""
 "Profil: %(profile)s · %(operation)s\n"
 "Status: %(state)s"
 
-#: ui/transfer_text.py:208
+#: ui/transfer_text.py:210
 msgid ""
 "Bisync can copy, overwrite, rename and delete on both sides. Source is "
 "Path1; destination is Path2. Review the rclone dry-run report. "
@@ -5957,7 +6128,7 @@ msgstr ""
 "Testläufe können scheinbare Löschungen anzeigen, weil übersprungene "
 "Kopiervorgänge nicht stattgefunden haben."
 
-#: ui/transfer_text.py:214
+#: ui/transfer_text.py:216
 #, python-format
 msgid ""
 "One-time resync: %(mode)s. This rebuilds the baseline, can restore "
@@ -5967,21 +6138,21 @@ msgstr ""
 "erstellt; gelöschte Dateien können wiederhergestellt werden. Zeitpläne "
 "wiederholen diesen Vorgang niemals."
 
-#: ui/transfer_text.py:223
+#: ui/transfer_text.py:225
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:224
+#: ui/transfer_text.py:226
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:228
+#: ui/transfer_text.py:230
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:232
+#: ui/transfer_text.py:234
 msgid ""
 "Scheduled copy skips observed existing files. Exclusive destination "
 "access is required; files created by concurrent writers can still be "
@@ -5991,7 +6162,7 @@ msgstr ""
 "Zielzugriff ist erforderlich; Dateien, die andere Anwendungen "
 "gleichzeitig erstellen, können dennoch überschrieben werden."
 
-#: ui/transfer_text.py:238
+#: ui/transfer_text.py:240
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -6008,7 +6179,7 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:259
+#: ui/transfer_text.py:261
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -6017,7 +6188,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:268
+#: ui/transfer_text.py:270
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -6028,7 +6199,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:282
+#: ui/transfer_text.py:284
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -6040,36 +6211,56 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:306
+#: ui/transfer_text.py:308
 #, python-format
 msgid "Reported HTTP status: %(status)s"
 msgstr "Gemeldeter HTTP-Status: %(status)s"
 
-#: ui/transfer_text.py:308
+#: ui/transfer_text.py:317
 msgid "rclone reported an error."
 msgstr "Rclone hat einen Fehler gemeldet."
 
-#: ui/transfer_text.py:309
+#: ui/transfer_text.py:318
 msgid "rclone reported that the command failed."
 msgstr "Rclone hat gemeldet, dass der Befehl fehlgeschlagen ist."
 
-#: ui/transfer_text.py:310
+#: ui/transfer_text.py:319
 msgid "rclone could not open a transfer endpoint."
 msgstr "Rclone konnte die Quelle oder das Ziel der Übertragung nicht öffnen."
 
-#: ui/transfer_text.py:311
-msgid "rclone reported a permission error."
-msgstr "Rclone hat einen Berechtigungsfehler gemeldet."
-
-#: ui/transfer_text.py:313
+#: ui/transfer_text.py:321
 msgid "rclone reported a Bisync access check failure."
 msgstr "Rclone hat einen Fehler bei der Bisync-Zugriffsprüfung gemeldet."
 
-#: ui/transfer_text.py:315
+#: ui/transfer_text.py:323
 msgid "rclone requires a Bisync resync."
 msgstr "Rclone benötigt einen Bisync-Resync."
 
-#: ui/transfer_text.py:341
+#: ui/transfer_text.py:330
+msgid "Prepare the transfer"
+msgstr "Übertragung vorbereiten"
+
+#: ui/transfer_text.py:332
+msgid "Start rclone"
+msgstr "Rclone starten"
+
+#: ui/transfer_text.py:334
+msgid "Validate the preview result"
+msgstr "Ergebnis der Vorschau prüfen"
+
+#: ui/transfer_text.py:336
+msgid "Run the preview"
+msgstr "Vorschau ausführen"
+
+#: ui/transfer_text.py:336
+msgid "Run the transfer"
+msgstr "Übertragung ausführen"
+
+#: ui/transfer_text.py:349 ui/transfer_text.py:410
+msgid "Some diagnostic details are unavailable."
+msgstr "Einige Diagnosedetails sind nicht verfügbar."
+
+#: ui/transfer_text.py:375
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -6080,16 +6271,11 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:348
-#, python-format
-msgid "Exit code: %(exit)s"
-msgstr "Rückgabecode: %(exit)s"
-
-#: ui/transfer_text.py:354
+#: ui/transfer_text.py:388
 msgid "rclone error details"
 msgstr "rclone-Fehlerdetails"
 
-#: ui/transfer_text.py:363
+#: ui/transfer_text.py:404
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
@@ -6097,11 +6283,7 @@ msgstr ""
 "rclone wurde erfolgreich beendet. btClone konnte das Ergebnis nicht "
 "prüfen. Beachten Sie die Meldung oben."
 
-#: ui/transfer_text.py:369
-msgid "Some diagnostic details are unavailable."
-msgstr "Einige Diagnosedetails sind nicht verfügbar."
-
-#: ui/transfer_text.py:384
+#: ui/transfer_text.py:425
 msgid ""
 "Start this Bisync operation? Changes and deletions propagate in both "
 "directions. Rclone's conflict and deletion rules apply unless overridden "
@@ -6115,7 +6297,7 @@ msgstr ""
 "rückgängig machen. Fehlende Vergleichslisten oder Fehler lösen niemals "
 "automatisch einen Resync aus."
 
-#: ui/transfer_text.py:391
+#: ui/transfer_text.py:432
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -6407,3 +6589,44 @@ msgstr ""
 #~ "Fehlerzuordnung fehlgeschlagen. Prüfen Sie die"
 #~ " Backend-Einstellungen; die Diagnose "
 #~ "enthält keine Zugangsdaten."
+
+#~ msgid ""
+#~ "The transfer failed; some changes may"
+#~ " already be complete. Review the "
+#~ "measured result and destination. Correct "
+#~ "network access, permissions or limits, "
+#~ "then explicitly preview again before "
+#~ "retrying. Raw provider errors are "
+#~ "withheld to protect credentials."
+#~ msgstr ""
+#~ "Die Übertragung ist fehlgeschlagen; einige "
+#~ "Änderungen können bereits abgeschlossen sein."
+#~ " Prüfen Sie das gemessene Ergebnis "
+#~ "und das Ziel. Korrigieren Sie den "
+#~ "Netzwerkzugriff, Berechtigungen oder Grenzwerte "
+#~ "und erstellen Sie vor einem erneuten "
+#~ "Versuch ausdrücklich eine neue Vorschau. "
+#~ "Ungefilterte Anbieterfehler werden zum Schutz"
+#~ " der Zugangsdaten nicht angezeigt."
+
+#~ msgid ""
+#~ "The preview failed. No transfer was "
+#~ "started. Review the recorded error "
+#~ "messages, correct network access, permissions"
+#~ " or limits, then explicitly create a"
+#~ " new preview before retrying. Raw "
+#~ "provider errors are withheld to protect"
+#~ " credentials."
+#~ msgstr ""
+#~ "Die Vorschau ist fehlgeschlagen. Es "
+#~ "wurde keine Übertragung gestartet. Prüfen "
+#~ "Sie die aufgezeichneten Fehlermeldungen und"
+#~ " korrigieren Sie den Netzwerkzugriff, "
+#~ "Berechtigungen oder Grenzwerte. Erstellen Sie"
+#~ " vor einem erneuten Versuch ausdrücklich"
+#~ " eine neue Vorschau. Ungefilterte "
+#~ "Anbieterfehler werden zum Schutz der "
+#~ "Zugangsdaten nicht angezeigt."
+
+#~ msgid "rclone reported a permission error."
+#~ msgstr "Rclone hat einen Berechtigungsfehler gemeldet."

@@ -18,7 +18,7 @@ from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Trigger
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import TransferFailureStage, TransferState
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
@@ -74,6 +74,7 @@ def test_preparation_failures_have_durable_safe_details(
     failed = TransferStore(workspace).history()[0]
     assert failed.state == TransferState.FAILED and failed.issue == issue
     assert failed.preview == preview and failed.finished_at
+    assert failed.failure_stage == TransferFailureStage.PREPARE
     assert not service.active() and service.review is None
     assert "private-canary" not in repr(service.history())
 
@@ -312,7 +313,9 @@ def test_launch_error_survives_cleanup_or_storage_failure(
 
     monkeypatch.setattr("btclone.application.transfers.TransferProcess", process)
     prepared = SimpleNamespace(
-        context=SimpleNamespace(binding=SimpleNamespace(path="C:/config")),
+        context=SimpleNamespace(
+            binding=SimpleNamespace(path="C:/config"), rclone_version="1.76.0"
+        ),
         source="source",
         destination="destination",
         backup="",
@@ -331,4 +334,6 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         assert service.completed is None
     failed = TransferStore(workspace).history()[0]
     assert failed.issue == Issue.CHECK_FAILED and failed.diagnostics[0].status == 503
+    assert failed.failure_stage == TransferFailureStage.START
+    assert failed.rclone_version == "1.76.0"
     catalog.close.assert_called_once_with()

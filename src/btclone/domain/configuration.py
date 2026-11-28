@@ -175,3 +175,4 @@ class LaunchContext:
     executable_hash: str
     binding: ConfigBinding
     state_directory: str = ""
+    rclone_version: str = ""

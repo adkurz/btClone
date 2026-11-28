@@ -120,7 +120,7 @@ def native_mount(configs, monkeypatch, language, mode, source):
     owner.error = state.errors.append
     monkeypatch.setattr(
         "btclone.ui.mount_controller.show_details",
-        lambda *args: state.details.append(args[-1]),
+        lambda *args, **kwargs: state.details.append(args[-1]),
     )
 
     def consent(parent, title, message):

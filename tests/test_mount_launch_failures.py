@@ -22,7 +22,7 @@ def arranged(configs, monkeypatch):
         source, ConfigSourceMode.EXPLICIT_PATH, root
     ).binding
     item = profile(config_id=binding.config_id, target=str(root / "mount"))
-    remote = SimpleNamespace(remote_id=item.remote_id, name="disk")
+    remote = SimpleNamespace(remote_id=item.remote_id, name="disk", backend="local")
     service = MountService(configurations)
     # This unit harness isolates launch outcomes. Executable revalidation has
     # dedicated negative tests and real integration coverage.
@@ -98,7 +98,9 @@ def test_partial_launch_owns_uncertainty_and_never_silently_retries(
     service, item, binding = arranged(unit_configs, monkeypatch)
     service.store.set_automatic_recovery(item.profile_id, automatic)
     child = MagicMock(force_requested=False)
-    child.process = None if failure in {"launch_error"} else SimpleNamespace(pid=123)
+    child.process = None if failure == "launch_error" else MagicMock(pid=123)
+    if child.process is not None:
+        child.process.poll.return_value = 1
     child.alive.return_value = failure in {"live_error", "timeout", "cancel"}
     child.target = item.target
     child.context = service.configurations.context(binding)

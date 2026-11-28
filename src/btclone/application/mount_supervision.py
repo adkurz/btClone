@@ -365,7 +365,9 @@ class MountSupervisor:
             result = self.service.start(identity, recover=True)
         except OperationError as exc:
             # Uncertain target/cache, credentials and input errors need action.
-            return self._blocked(result, policy, exc.issue)
+            return self._blocked(
+                self.service.observations.get(identity, result), policy, exc.issue
+            )
         except Exception:
             self._blocked(result, policy, Issue.UNEXPECTED)
             raise

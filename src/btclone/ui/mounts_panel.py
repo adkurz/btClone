@@ -15,7 +15,7 @@ from btclone.domain.mounts import (
     WriteStatus,
 )
 from btclone.infrastructure.localization import Translation
-from btclone.ui.mount_guidance import action_text, mount_issue_text
+from btclone.ui.mount_guidance import action_text, mount_failure_text, mount_issue_text
 from btclone.ui.name_order import name_order
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_metrics import byte_size
@@ -126,6 +126,8 @@ def detail_text(
 ) -> str:
     """Format nonsecret observations and the profile's isolated cache location."""
     summary = action_text(o, _)
+    if failure := mount_failure_text(o, _):
+        summary = failure + "\n\n" + summary
     if status_pending and o.issue != Issue.RC:
         pending = _(
             "The mount status check is still in progress. rclone may still be writing data or uploading files. Any status shown below comes from an earlier check."

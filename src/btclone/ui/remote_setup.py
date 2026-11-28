@@ -19,7 +19,7 @@ from btclone.domain.remotes import (
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
 from btclone.ui.option_input import OptionInput
-from btclone.ui.remote_text import setup_failure_text
+from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 
 if TYPE_CHECKING:
     from btclone.ui.remote_form import RemoteForm
@@ -142,7 +142,13 @@ class RemoteSetup:
             )
 
         self.started = True
-        self.run(prepare, cancellable=False)
+        self.run(
+            prepare,
+            cancellable=False,
+            step=self._("Update the remote settings")
+            if editor.remote is not None
+            else self._("Create the remote"),
+        )
 
     def display(self, message: str) -> None:
         self.form.step = 2
@@ -158,7 +164,11 @@ class RemoteSetup:
         self.page.FitInside()
 
     def run(
-        self, work: Callable[[], RemoteResult | None], *, cancellable: bool = True
+        self,
+        work: Callable[[], RemoteResult | None],
+        *,
+        cancellable: bool = True,
+        step: str = "",
     ) -> None:
         self.busy = True
         self.form.next.Disable()
@@ -180,13 +190,24 @@ class RemoteSetup:
                 issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
-                reason = exc.reason if isinstance(exc, RemoteSetupError) else None
+                error = exc if isinstance(exc, RemoteSetupError) else None
+                version = ""
                 try:
-                    view = self.service.service.reload()
+                    config = self.service.service
+                    selected = config.executable
+                    version = selected.version if selected is not None else ""
+                    view = config.reload()
                 except Exception:
                     # A readback failure must not replace the setup failure.
                     view = ConfigView(None, ConfigState.UNAVAILABLE)
-                return SetupOutcome(issue=issue, reason=reason, config_view=view)
+                return SetupOutcome(
+                    issue=issue,
+                    reason=error.reason if error else None,
+                    config_view=view,
+                    provider_status=error.provider_status if error else None,
+                    control_status=error.control_status if error else None,
+                    rclone_version=version,
+                )
 
         def delivered(outcome: SetupOutcome) -> None:
             view = outcome.config_view
@@ -197,7 +218,7 @@ class RemoteSetup:
                 if view is not None and self.owner.configuration is not None:
                     self.owner.configuration.render(view)
             finally:
-                self.completed(result, outcome.reason)
+                self.completed(result, outcome, step=step)
 
         self.owner.submit(guarded, delivered, "configuration", failed=self.failed)
 
@@ -209,8 +230,9 @@ class RemoteSetup:
     def completed(
         self,
         result: RemoteResult | Issue | None,
-        reason: SetupFailureReason | None = None,
+        outcome: SetupOutcome | None = None,
         *,
+        step: str = "",
         notify: bool = True,
     ) -> None:
         self.busy = self.authorizing = False
@@ -220,7 +242,11 @@ class RemoteSetup:
         self.cancel.Enable()
         if self.cancelled:
             if self.service.setup is not None:
-                self.run(self.service.abort, cancellable=False)
+                self.run(
+                    self.service.abort,
+                    cancellable=False,
+                    step=self._("Cancel remote setup"),
+                )
                 return
             if not isinstance(result, Issue) or result == Issue.CANCELLED:
                 self.form.EndModal(wx.ID_CANCEL)
@@ -229,12 +255,42 @@ class RemoteSetup:
         if isinstance(result, Issue):
             self.question = None
             message = self.failure_message(result)
+            reason = outcome.reason if outcome else None
             if reason is not None:
-                message = setup_failure_text(reason, self._) + "\n\n" + message
+                message = "\n\n".join(
+                    (
+                        cause_text(reason, self._),
+                        cause_guidance(reason, self._),
+                        message,
+                    )
+                )
             self.display(message)
             self.status.SetFocus()
-            if notify:
-                show_details(self.form, self._("Remote setup failed"), message)
+            if notify and outcome is not None:
+                _ = self._
+                if reason == SetupFailureReason.CONFIG_SAVE:
+                    step = _("Write the selected configuration")
+                details = diagnostic_fields(
+                    _("Remote setup"),
+                    step or _("Complete remote setup"),
+                    result.value,
+                    _,
+                    backend=self.form.editor.provider.name,
+                    version=outcome.rclone_version,
+                    provider_status=outcome.provider_status,
+                    control_status=outcome.control_status,
+                )
+                if reason is not None:
+                    details.append(
+                        _("Reported cause: %(cause)s") % {"cause": reason.value}
+                    )
+                show_details(
+                    self.form,
+                    _("Remote setup failed"),
+                    message,
+                    technical_details="\n".join(details),
+                    _=_,
+                )
         elif result is not None and result.question is not None:
             self.show_question(result.question)
             if (
@@ -336,7 +392,12 @@ class RemoteSetup:
         self.authorizing = question.option.name == "config_is_local" and value == "true"
         if self.input:
             self.input.clear()
-        self.run(lambda: self.service.answer(question, value))
+        self.run(
+            lambda: self.service.answer(question, value),
+            step=self._("Complete browser authorization")
+            if self.authorizing
+            else self._("Send the provider's setup answer"),
+        )
         if self.authorizing:
             self.display(
                 self._(
@@ -364,7 +425,11 @@ class RemoteSetup:
             )
         elif self.service.setup is not None:
             self.cancelled = True
-            self.run(self.service.abort, cancellable=False)
+            self.run(
+                self.service.abort,
+                cancellable=False,
+                step=self._("Cancel remote setup"),
+            )
         else:
             self.form.EndModal(wx.ID_CANCEL)
 

@@ -405,6 +405,7 @@ def test_real_webdav_crypt_and_network_failure(configs, monkeypatch, mode, sourc
         assert TransferDiagnostic(DiagnosticKind.HTTP, 503) in failed.diagnostics
         assert TransferStore(config.repository.directory).history()[0] == failed
         assert fields["url"] not in repr(failed.diagnostics)
+        assert failed.rclone_version == config.executable.version
         assert "Disposable" not in repr(service.history())
         # A fresh preview may fail too; it retains its own error after retry.
         service.preview(p.profile_id)

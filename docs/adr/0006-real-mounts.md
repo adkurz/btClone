@@ -133,7 +133,12 @@ client ignores proxy environment/cookies, rejects redirects, bounds responses an
 uses an operation route allowlist. No unauthenticated fallback exists. One bounded
 drain thread per process discards raw stderr continuously, retaining only a byte
 counter and the private endpoint needed by the worker. Upstream filenames, tokens
-and diagnostics never become UI or logs. Root refresh is real and nonrecursive.
+and raw diagnostics stay in the worker. Root refresh is real and nonrecursive.
+Mount details can copy the observed step, safe cause, backend, executable
+version and available status or exit code. A bounded startup parser recognizes
+rclone errors until Windows confirms the filesystem. Current pending-write
+failures can include the last transfer error reported by rclone; this evidence
+does not change upload, recovery or process ownership decisions.
 If the optional polling query fails, verify authenticated control independently
 with `core/version`. A reachable controller keeps VFS diagnostics and root
 refresh available for ready mounts on backends without polling support.

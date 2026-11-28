@@ -233,7 +233,7 @@ def test_caller_failure_still_closes_the_owned_client(lifetime):
         ("config/dump", 302, Issue.RC),
         ("config/dump", 401, Issue.RC),
         ("config/providers", 500, Issue.REMOTE_METADATA),
-        ("config/create", 500, Issue.REMOTE_SETUP),
+        ("config/create", 500, Issue.RC),
         ("core/obscure", 404, Issue.REMOTE_UNSUPPORTED),
     ],
 )

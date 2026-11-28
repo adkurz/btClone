@@ -22,10 +22,12 @@ from btclone.domain.mounts import (
     CacheMode,
     MountObservation,
     MountProfile,
+    MountStage,
     MountState,
     VfsDefaults,
     WriteStatus,
 )
+from btclone.domain.rclone_diagnostics import RcloneFailure
 from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
@@ -45,6 +47,7 @@ from btclone.infrastructure.mount_targets import (
 )
 from btclone.infrastructure.mount_uploads import active_uploads, upload_retry
 from btclone.infrastructure.paths import prepare_private_directory
+from btclone.infrastructure.rclone_diagnostics import classify_rclone_failure
 
 # Status observations share a worker with interactive operations.
 _CACHE_OBSERVATION_BUDGET = 8192
@@ -170,7 +173,19 @@ class MountService:
 
     def failed_operation(self, identity: str, issue: Issue) -> MountObservation:
         """Keep an actionable, sanitized failure after a compound operation."""
-        return self._update(identity, MountState.NEEDS_ACTION, issue)
+        previous = self.observations.get(identity)
+        if previous is not None and previous.stage in {
+            MountStage.PREPARE,
+            MountStage.START,
+            MountStage.CACHE,
+            MountStage.READINESS,
+        }:
+            result = replace(previous, state=MountState.NEEDS_ACTION, issue=issue)
+            self.observations[identity] = result
+            return result
+        return self._update(
+            identity, MountState.NEEDS_ACTION, issue, stage=MountStage.PREPARE
+        )
 
     def profiles(self) -> tuple[MountProfile, ...]:
         return self.store.profiles()
@@ -230,8 +245,12 @@ class MountService:
         writes: WriteStatus | None = None,
         *,
         filesystem_ready: bool | None = None,
+        stage: MountStage | None = None,
+        failure: RcloneFailure | None = None,
     ) -> MountObservation:
         process = self.processes.get(identity)
+        if stage is None and issue == Issue.RC:
+            stage = MountStage.CONTROL
         result = MountObservation(
             identity,
             state,
@@ -246,6 +265,10 @@ class MountService:
             issue,
             datetime.now(UTC).isoformat(),
             process.suppressed if process else 0,
+            stage=stage,
+            rclone_failure=failure or RcloneFailure(),
+            backend=process.backend if process else "",
+            rclone_version=process.context.rclone_version if process else "",
         )
         self.observations[identity] = result
         return result
@@ -325,13 +348,14 @@ class MountService:
             )
             process.live_configuration = LiveConfiguration(binding)
             process.remote = prepared.remote.name + ":" + profile.subpath
+            process.backend = prepared.remote.backend
             self.processes[identity] = process
             self.reservations[identity] = reservation
             self._update(identity, MountState.STARTING)
             process.start(self.cancel)
             self.supervisor.launched(identity)
             return self._await_start(identity, process)
-        except Exception:
+        except Exception as exc:
             if self.reservations.get(identity) is reservation:
                 if not self.processes[identity].alive():
                     self._finish(
@@ -340,11 +364,29 @@ class MountService:
                         and previous is None,
                         state=MountState.FAILED,
                         issue=Issue.MOUNT_START,
+                        stage=MountStage.START,
                     )
                 else:
-                    self._update(identity, MountState.DEGRADED, Issue.MOUNT_START)
+                    self._update(
+                        identity,
+                        MountState.DEGRADED,
+                        Issue.MOUNT_START,
+                        stage=MountStage.START,
+                    )
             else:
                 reservation.close()
+                if identity not in self.processes:
+                    issue = (
+                        exc.issue
+                        if isinstance(exc, OperationError)
+                        else Issue.UNEXPECTED
+                    )
+                    self._update(
+                        identity,
+                        MountState.NEEDS_ACTION,
+                        issue,
+                        stage=MountStage.PREPARE,
+                    )
             raise
 
     def _await_start(self, identity: str, process: MountProcess) -> MountObservation:
@@ -352,6 +394,7 @@ class MountService:
         deadline = time.monotonic() + 30
         while process.alive() and time.monotonic() < deadline:
             if process.filesystem_ready():
+                process.mark_ready()
                 return self.inspect(identity)
             if self.cancel.wait(0.1):
                 # A live launch may already accept writes: keep it owned.
@@ -359,9 +402,15 @@ class MountService:
                 self.supervisor.pause(identity)
                 return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
         if process.alive():
-            return self._update(identity, MountState.DEGRADED, Issue.TIMEOUT)
+            return self._update(
+                identity, MountState.DEGRADED, Issue.TIMEOUT, stage=MountStage.READINESS
+            )
         return self._finish(
-            identity, clean=False, state=MountState.FAILED, issue=Issue.MOUNT_START
+            identity,
+            clean=False,
+            state=MountState.FAILED,
+            issue=Issue.MOUNT_START,
+            stage=MountStage.START,
         )
 
     def inspect(self, identity: str) -> MountObservation:
@@ -386,6 +435,8 @@ class MountService:
                 else WriteStatus(),
                 issue=Issue.MOUNT_CACHE_REMOVAL if removing else Issue.MOUNT_RECOVERY,
                 retained=True,
+                stage=None if removing else result.stage,
+                rclone_failure=RcloneFailure() if removing else result.rclone_failure,
             )
         if not process.alive():
             return self._finish(
@@ -393,6 +444,7 @@ class MountService:
                 clean=False,
                 state=MountState.FAILED,
                 issue=Issue.MOUNT_RECOVERY,
+                stage=MountStage.EXIT if process.startup_complete else MountStage.START,
             )
         if process.drain_issue != Issue.NONE:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
@@ -447,26 +499,60 @@ class MountService:
                 # Check the authenticated endpoint with a backend-independent call.
                 with suppress(OperationError):
                     process.call("core/version")
-            state = (
-                MountState.MOUNTED
-                if process.filesystem_ready()
-                else MountState.DEGRADED
-            )
-            # RC health alone does not establish an available filesystem. Keep
-            # this fault actionable and eligible for bounded live health retries.
-            return self._update(
-                identity,
-                state,
-                Issue.NONE if state == MountState.MOUNTED else Issue.MOUNT_START,
-                writes,
-                filesystem_ready=state == MountState.MOUNTED,
+            return self._observed_mount(
+                identity, process, writes, core.get("lastError")
             )
         except _VfsStatsError as exc:
             return self._inspect_partial_uploads(identity, process, exc.issue)
         except OperationError as exc:
             if exc.issue == Issue.CANCELLED:
                 raise
-            return self._update(identity, MountState.DEGRADED, exc.issue)
+            return self._mount_health_failure(identity, process, exc.issue)
+
+    def _mount_health_failure(
+        self, identity: str, process: MountProcess, issue: Issue
+    ) -> MountObservation:
+        cache_failure = process.cache_start_failure
+        if issue == Issue.MOUNT_IDENTITY and cache_failure is not None:
+            return self._update(
+                identity,
+                MountState.DEGRADED,
+                issue,
+                stage=MountStage.CACHE,
+                failure=cache_failure,
+            )
+        return self._update(identity, MountState.DEGRADED, issue)
+
+    def _observed_mount(
+        self,
+        identity: str,
+        process: MountProcess,
+        writes: WriteStatus,
+        last_error: object,
+    ) -> MountObservation:
+        # RC health alone does not establish an available filesystem.
+        if not process.filesystem_ready():
+            return self._update(
+                identity,
+                MountState.DEGRADED,
+                Issue.MOUNT_START,
+                writes,
+                filesystem_ready=False,
+                stage=MountStage.READINESS,
+            )
+        if not process.startup_complete:
+            process.mark_ready()
+        failure = None
+        if writes.has_current_failure and isinstance(last_error, str):
+            failure = classify_rclone_failure(last_error)
+        return self._update(
+            identity,
+            MountState.MOUNTED,
+            writes=writes,
+            filesystem_ready=True,
+            stage=MountStage.UPLOAD if writes.has_current_failure else None,
+            failure=failure,
+        )
 
     def _inspect_partial_uploads(
         self, identity: str, process: MountProcess, issue: Issue
@@ -666,12 +752,20 @@ class MountService:
         try:
             process.call("core/quit")
         except OperationError as exc:
-            return self._update(identity, MountState.BLOCKED, exc.issue, writes)
+            return self._update(
+                identity, MountState.BLOCKED, exc.issue, writes, stage=MountStage.STOP
+            )
         deadline = time.monotonic() + 10
         while process.alive() and time.monotonic() < deadline:
             time.sleep(0.05)
         if process.alive():
-            return self._update(identity, MountState.BLOCKED, Issue.TIMEOUT, writes)
+            return self._update(
+                identity,
+                MountState.BLOCKED,
+                Issue.TIMEOUT,
+                writes,
+                stage=MountStage.STOP,
+            )
         # Never equate process exit with upload completion. We retain every cache.
         if not process.force_requested and ready(process.target, process.volume):
             return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY, writes)
@@ -744,6 +838,7 @@ class MountService:
         issue: Issue = Issue.NONE,
         graceful: bool = False,
         session_ending: bool = False,
+        stage: MountStage | None = None,
     ) -> MountObservation:
         process = self.processes[identity]
         process.dispose()
@@ -762,6 +857,9 @@ class MountService:
         with self.reservations.pop(identity):
             if clean:
                 self.store.stopped(identity)
+        startup_failure = stage == MountStage.START and not process.force_requested
+        if startup_failure and process.startup_diagnostics.cache_error is True:
+            stage = MountStage.CACHE
         result = replace(
             previous,
             state=state,
@@ -774,6 +872,12 @@ class MountService:
             else WriteStatus(),
             checked_at=datetime.now(UTC).isoformat(),
             retained=not clean,
+            stage=stage if not process.force_requested else None,
+            rclone_failure=process.startup_diagnostics.failure
+            if startup_failure
+            else RcloneFailure(),
+            exit_code=process.process.poll() if process.process is not None else None,
+            suppressed_bytes=process.suppressed,
         )
         self.observations[identity] = result
         if (clean or graceful) and not self.processes:
