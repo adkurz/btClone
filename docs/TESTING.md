@@ -426,6 +426,12 @@ and included in builds. The rclone domain discovers and checks its own PO
 files and permits untranslated upstream messages. Tests load every compiled
 catalog, including added locales.
 
+When a Babel update changes a locale's gettext plural rule, update the PO
+header and remap each plural translation to its new form index before
+compiling. Babel 2.19 swaps the last two Arabic forms and adds a form for
+positive integer multiples of a million in Canadian French. The shipped German
+application catalog uses the same plural rule in Babel 2.18 and 2.19.
+
 For rclone catalog extensions, extract public metadata from the selected external
 executable with the command in [scripts/README.md](../scripts/README.md). Review
 exact source/context matches, including provider variants, and the fallback for
