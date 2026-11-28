@@ -11,6 +11,8 @@ import subprocess
 import threading
 import time
 from contextlib import suppress
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
@@ -48,6 +50,14 @@ from btclone.infrastructure.process_tree import ProcessTree
 _CANCELLED_HTTP_UPLOAD = re.compile(
     r'(?:unchunked simple update failed: )?(?:Put|Post|Patch) "https?://[^"\r\n]+": context canceled'
 )
+
+
+@dataclass(frozen=True)
+class CoreStatsSample:
+    """Worker-local response and the time window in which rclone measured it."""
+
+    values: dict[str, Any] = field(default_factory=dict, repr=False)
+    window: tuple[datetime, datetime] | None = None
 
 
 def write_status(
@@ -302,33 +312,40 @@ class MountProcess:
     def filesystem_ready(self) -> bool:
         return self.alive() and ready(self.target, self.volume)
 
+    def read_core_stats(self) -> CoreStatsSample:
+        """Bound the successful-transfer sample in time for upload accounting."""
+        started = datetime.now(UTC)
+        values = self.call("core/stats")
+        return CoreStatsSample(values, (started, datetime.now(UTC)))
+
     def write_status(
-        self, stats: dict[str, Any], *, core: dict[str, Any] | None = None
-    ) -> WriteStatus:
-        """Keep cumulative errors visible and identify failures that need attention."""
+        self, stats: dict[str, Any], *, core: CoreStatsSample | None = None
+    ) -> tuple[WriteStatus, CoreStatsSample]:
+        """Return the counters with the exact response used to calculate them."""
         if core is None:
-            core = self.call("core/stats")
+            core = self.read_core_stats()
         vfs = self.profile.vfs
         cached = vfs.cache_mode not in {None, CacheMode.OFF}
-        writes = write_status(stats, core, cached)
+        writes = write_status(stats, core.values, cached)
         buffered = (
             vfs.cache_mode in {CacheMode.WRITES, CacheMode.FULL}
             and vfs.write_back_s != 0
         )
-        errors = count(core.get("errors"))
+        errors = count(core.values.get("errors"))
         if errors == 0:
             self._cancelled_error_total = 0
         if buffered and errors and writes.has_current_failure:
             core, cancelled = self._account_for_cancellations(core, errors)
-            return write_status(stats, core, cached, cancelled=cancelled)
-        return writes
+            writes = write_status(stats, core.values, cached, cancelled=cancelled)
+        return writes, core
 
     def _account_for_cancellations(
-        self, core: dict[str, Any], errors: int
-    ) -> tuple[dict[str, Any], bool]:
+        self, core: CoreStatsSample, errors: int
+    ) -> tuple[CoreStatsSample, bool]:
+        last_error = core.values.get("lastError")
         if (
-            not _is_upload_cancellation(core.get("lastError"))
-            or core.get("fatalError") is not False
+            not _is_upload_cancellation(last_error)
+            or core.values.get("fatalError") is not False
         ):
             return core, False
         if errors == self._cancelled_error_total:
@@ -337,13 +354,13 @@ class MountProcess:
             history = self.call("core/transferred")
             # A new error between the two snapshots could make a later
             # cancellation look like evidence for an earlier real failure.
-            current = self.call("core/stats")
+            current = self.read_core_stats()
         except OperationError:
             return core, False
         if (
-            count(current.get("errors")) != errors
-            or current.get("lastError") != core.get("lastError")
-            or current.get("fatalError") is not False
+            count(current.values.get("errors")) != errors
+            or current.values.get("lastError") != last_error
+            or current.values.get("fatalError") is not False
         ):
             return current, False
         # A single lastError is insufficient when several errors occurred.

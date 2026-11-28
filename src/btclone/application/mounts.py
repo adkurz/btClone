@@ -34,6 +34,7 @@ from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
 from btclone.infrastructure.mount_defaults import read_defaults
 from btclone.infrastructure.mount_process import (
+    CoreStatsSample,
     MountProcess,
     vfs_cache_errors,
 )
@@ -450,7 +451,7 @@ class MountService:
             return self._update(identity, MountState.DEGRADED, process.drain_issue)
         try:
             cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
-            writes, metadata, stats, core, stats_window = self._write_counters(process)
+            writes, metadata, stats, core = self._write_counters(process)
             writes = replace(
                 writes,
                 cache_open=cache_open_files(
@@ -466,9 +467,7 @@ class MountService:
                 # Closing the last native handle can enqueue an upload after
                 # the first RC reads. Do not publish those stale zero counters.
                 # This is still an observation, not a freeze of external writers.
-                current_writes, _, stats, core, stats_window = self._write_counters(
-                    process
-                )
+                current_writes, _, stats, core = self._write_counters(process)
                 writes = replace(current_writes, cache_open=False)
                 if cached and writes.clear:
                     queue = process.call("vfs/queue")
@@ -481,13 +480,13 @@ class MountService:
                     queue = process.call("vfs/queue")
             writes = replace(
                 writes,
-                retry=upload_retry(writes, stats, core, queue),
+                retry=upload_retry(writes, stats, core.values, queue),
                 progress=process.uploads.observe(
                     writes,
-                    core,
+                    core.values,
                     queue,
                     lambda: process.call("core/transferred"),
-                    stats_window=stats_window,
+                    stats_window=core.window,
                 ),
             )
             try:
@@ -500,7 +499,7 @@ class MountService:
                 with suppress(OperationError):
                     process.call("core/version")
             return self._observed_mount(
-                identity, process, writes, core.get("lastError")
+                identity, process, writes, core.values.get("lastError")
             )
         except _VfsStatsError as exc:
             return self._inspect_partial_uploads(identity, process, exc.issue)
@@ -575,13 +574,7 @@ class MountService:
 
     def _write_counters(
         self, process: MountProcess
-    ) -> tuple[
-        WriteStatus,
-        Path | None,
-        dict[str, Any],
-        dict[str, Any],
-        tuple[datetime, datetime],
-    ]:
+    ) -> tuple[WriteStatus, Path | None, dict[str, Any], CoreStatsSample]:
         cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
         try:
             stats = process.call("vfs/stats")
@@ -594,16 +587,8 @@ class MountService:
             paths = cache_paths(stats, process.cache)
             self.store.verify_cache_paths(process.profile.profile_id, paths)
             metadata = Path(paths[1])
-        started = datetime.now(UTC)
-        core = process.call("core/stats")
-        stats_window = (started, datetime.now(UTC))
-        return (
-            process.write_status(stats, core=core),
-            metadata,
-            stats,
-            core,
-            stats_window,
-        )
+        writes, core = process.write_status(stats)
+        return writes, metadata, stats, core
 
     def inspect_all(self) -> tuple[MountObservation, ...]:
         return tuple(self.inspect(p.profile_id) for p in self.profiles())
@@ -786,7 +771,7 @@ class MountService:
         """Measure uploads independently of cache identity and cumulative errors."""
         cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
         stats: dict[str, Any] = {}
-        core: dict[str, Any] = {}
+        core = CoreStatsSample()
         paths: tuple[str, str] | None = None
         verified_cache = not cached
         if cached:
@@ -799,9 +784,9 @@ class MountService:
                 # Namespace or stats failure still allows stopping and keeps the run.
                 pass
         with suppress(OperationError):
-            core = process.call("core/stats")
-        writes = process.write_status(stats, core=core)
-        direct_uploads = active_uploads(core)
+            core = process.read_core_stats()
+        writes, _ = process.write_status(stats, core=core)
+        direct_uploads = active_uploads(core.values)
         if (
             cached
             and (writes.queued, writes.uploading) == (0, 0)
@@ -820,7 +805,7 @@ class MountService:
                 )
             except OperationError:
                 verified_cache = False
-            writes = process.write_status(stats, core=core)
+            writes, _ = process.write_status(stats, core=core)
         if writes.uploading or direct_uploads:
             return writes, True, verified_cache
         return (

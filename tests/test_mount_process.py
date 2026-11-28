@@ -176,11 +176,11 @@ def test_only_corroborated_buffered_cancellations_are_historical_with_pending_wr
             )
         )
     ) as item.client:
-        writes = item.write_status({"diskCache": disk})
+        writes, _ = item.write_status({"diskCache": disk})
         assert writes.failed == max(errors, cache_errors, expected)
         assert writes.has_current_failure == bool(expected)
         if cache_mode == CacheMode.FULL:
-            writes = item.write_status({"diskCache": disk})
+            writes, _ = item.write_status({"diskCache": disk})
             assert writes.failed == errors and not writes.has_current_failure
 
 

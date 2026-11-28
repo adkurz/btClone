@@ -26,7 +26,11 @@ from btclone.domain.mounts import (
     VfsSettings,
 )
 from btclone.domain.rclone_diagnostics import RcloneCause, RcloneFailure
-from btclone.infrastructure.mount_process import write_status
+from btclone.infrastructure.mount_process import (
+    CoreStatsSample,
+    MountProcess,
+    write_status,
+)
 from btclone.infrastructure.mount_store import MountStore, decode
 from btclone.infrastructure.mount_targets import (
     MountVolume,
@@ -407,11 +411,17 @@ def mount_service(configs):
         }.get(route, {})
 
     process.call.side_effect = call
-    process.write_status.side_effect = lambda stats, *, core=None: write_status(
-        stats,
-        process.call("core/stats") if core is None else core,
-        item.vfs.cache_mode != CacheMode.OFF,
+    process.read_core_stats.side_effect = lambda: CoreStatsSample(
+        process.call("core/stats")
     )
+
+    def sample_writes(stats, *, core=None):
+        core = process.read_core_stats() if core is None else core
+        return write_status(
+            stats, core.values, item.vfs.cache_mode != CacheMode.OFF
+        ), core
+
+    process.write_status.side_effect = sample_writes
     service.processes[item.profile_id] = process
     service.reservations[item.profile_id] = ExitStack()
     service.store.launch(item.profile_id, "Z:", str(process.cache))
@@ -436,6 +446,53 @@ def test_failed_rc_status_reports_owned_mount_without_probing_its_volume(unit_co
     assert result.state == MountState.DEGRADED and result.issue == Issue.RC
     assert result.pid == process.process.pid and not result.ready
     process.filesystem_ready.assert_not_called()
+
+
+@pytest.mark.parametrize("errors", [1, 2])
+def test_mount_diagnoses_error_reported_during_cancellation_check(
+    unit_configs, monkeypatch, errors
+):
+    service, item, child = mount_service(unit_configs)
+    process = MountProcess(
+        SimpleNamespace(rclone_version="1.76.0"),
+        replace(item, vfs=replace(item.vfs, write_back_s=5)),
+        child.target,
+        child.cache,
+        child.cache,
+    )
+    process.process = child.process
+    child.process.poll.return_value = None
+    process.startup_complete = True
+    service.processes[item.profile_id] = process
+    monkeypatch.setattr(process, "filesystem_ready", lambda: True)
+    snapshots = iter(
+        (
+            {"errors": 1, "lastError": "context canceled", "fatalError": False},
+            {
+                "errors": errors,
+                "lastError": "503 Service Unavailable: private canary",
+                "fatalError": False,
+            },
+        )
+    )
+
+    def call(route):
+        if route == "core/stats":
+            return next(snapshots)
+        if route == "core/transferred":
+            return {"transferred": [{"checked": False, "error": "context canceled"}]}
+        result = child.call(route)
+        if route == "vfs/stats":
+            result["diskCache"]["uploadsQueued"] = 1
+        return result
+
+    monkeypatch.setattr(process, "call", call)
+    result = service.inspect(item.profile_id)
+
+    assert result.state == MountState.MOUNTED and result.stage == MountStage.UPLOAD
+    assert result.writes.failed == errors and result.writes.has_current_failure
+    assert result.rclone_failure == RcloneFailure(RcloneCause.SERVICE_UNAVAILABLE, 503)
+    assert "private canary" not in repr(result)
 
 
 def test_reported_force_stop_retains_recovery_when_policy_cannot_be_read(

@@ -137,8 +137,10 @@ and raw diagnostics stay in the worker. Root refresh is real and nonrecursive.
 Mount details can copy the observed step, safe cause, backend, executable
 version and available status or exit code. A bounded startup parser recognizes
 rclone errors until Windows confirms the filesystem. Current pending-write
-failures can include the last transfer error reported by rclone; this evidence
-does not change upload, recovery or process ownership decisions.
+failures can include the last transfer error from the `core/stats` response
+used for the error count, including when cancellation verification reads a
+newer response. This evidence does not change upload, recovery or process
+ownership decisions.
 If the optional polling query fails, verify authenticated control independently
 with `core/version`. A reachable controller keeps VFS diagnostics and root
 refresh available for ready mounts on backends without polling support.
