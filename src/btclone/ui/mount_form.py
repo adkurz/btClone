@@ -187,8 +187,8 @@ class MountForm(wx.Dialog):
         self.preset = wx.Choice(
             body,
             choices=[
-                _("Conservative"),
                 _("General purpose"),
+                _("Conservative"),
                 _("Read-only"),
                 _("Custom"),
                 _("No cache (not recommended)")

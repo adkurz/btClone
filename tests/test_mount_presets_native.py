@@ -170,8 +170,8 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
         else:
             form.fields[field].SetValue("invalid")
         assert form.preset.GetSelection() == 3
-        choose(form, form.preset, 0, wx.wxEVT_CHOICE)
-        assert form.preset.GetSelection() == 0
+        choose(form, form.preset, 1, wx.wxEVT_CHOICE)
+        assert form.preset.GetSelection() == 1
         assert_settings(form, PRESETS["conservative"])
         # Custom is a marker: selecting it must not replace any values.
         choose(form, form.preset, 3, wx.wxEVT_CHOICE)

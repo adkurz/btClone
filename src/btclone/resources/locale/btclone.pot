@@ -2465,11 +2465,11 @@ msgid "VFS pre&set"
 msgstr ""
 
 #: ui/mount_form.py:190
-msgid "Conservative"
+msgid "General purpose"
 msgstr ""
 
 #: ui/mount_form.py:191
-msgid "General purpose"
+msgid "Conservative"
 msgstr ""
 
 #: ui/mount_form.py:192

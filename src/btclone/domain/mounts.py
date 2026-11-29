@@ -104,10 +104,10 @@ class VfsSettings:
 
 
 PRESETS = {
+    "general": VfsSettings(cache_mode=CacheMode.FULL, max_size_mib=10 * 1024),
     "conservative": VfsSettings(
         cache_mode=CacheMode.WRITES, buffer_mib=4, write_back_s=1
     ),
-    "general": VfsSettings(cache_mode=CacheMode.FULL, max_size_mib=10 * 1024),
     "readonly": VfsSettings(cache_mode=CacheMode.OFF, read_only=True, buffer_mib=4),
 }
 

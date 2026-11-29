@@ -3017,12 +3017,12 @@ msgid "VFS pre&set"
 msgstr "VFS-Vor&einstellung"
 
 #: ui/mount_form.py:190
-msgid "Conservative"
-msgstr "Konservativ"
-
-#: ui/mount_form.py:191
 msgid "General purpose"
 msgstr "Allgemeine Verwendung"
+
+#: ui/mount_form.py:191
+msgid "Conservative"
+msgstr "Konservativ"
 
 #: ui/mount_form.py:192
 msgid "Read-only"
