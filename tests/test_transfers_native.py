@@ -478,6 +478,7 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
     [
         "ready",
         "busy",
+        "background",
         "active",
         "preparing",
         "unobserved",
@@ -505,7 +506,8 @@ def test_native_transfer_context_actions_and_empty_space(
     owner = SimpleNamespace(
         frame=frame,
         _=translation.gettext,
-        busy=state == "busy",
+        busy=state in {"busy", "background"},
+        background=state == "background",
         closing=False,
         selected=None
         if state == "missing_rclone"
@@ -595,7 +597,7 @@ def test_native_transfer_context_actions_and_empty_space(
         )
         if state in {"other", "unavailable", "missing_rclone"}:
             enabled.add("delete")
-        if state == "other":
+        if state in {"other", "background"}:
             enabled.add("create")
         if state == "ready" and kind == TransferKind.BISYNC:
             enabled.add("resync")
@@ -621,7 +623,7 @@ def test_native_transfer_context_actions_and_empty_space(
         assert (
             menus[-1]
             == [
-                (ui.captions["create"], state in {"ready", "other"}),
+                (ui.captions["create"], state in {"ready", "other", "background"}),
             ]
             + ([(ui.captions["cancel"], True)] if can_cancel else [])
             + system_action

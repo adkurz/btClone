@@ -110,15 +110,19 @@ class RemoteController:
         self.enable()
 
     def enable(self) -> None:
-        for key, button in self.view.buttons.items():
-            button.Enable(self.allowed("remote_" + key))
         frame = self.owner.frame
+        for key, button in self.view.buttons.items():
+            action = "remote_" + key
+            # Keep focus on the Add button while its already accepted request runs.
+            button.Enable(self.allowed(action) or frame.dialog_preparing(action))
         frame.GetMenuBar().Enable(
             frame.actions["remote_create"], self.allowed("remote_create")
         )
 
     def allowed(self, action: str) -> bool:
-        if self.owner.busy or self.owner.closing:
+        if self.owner.closing or self.owner.frame.dialog_preparing(action):
+            return False
+        if self.owner.busy and (action != "remote_create" or not self.owner.background):
             return False
         if action == "remote_refresh":
             configuration = self.owner.configuration
@@ -282,7 +286,7 @@ class RemoteController:
         elif code == wx.WXK_WINDOWS_MENU or (code == wx.WXK_F10 and event.ShiftDown()):
             self.context(event)
             return
-        if handler and self.ready and not self.owner.busy:
+        if handler and self.ready and (code == ord("N") or not self.owner.busy):
             handler(event)
         else:
             event.Skip()

@@ -15,6 +15,7 @@ from btclone.infrastructure.documentation import (
 from btclone.infrastructure.localization import Translation
 from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.dialogs import show_details
+from btclone.ui.live_region import LiveRegion
 from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
@@ -53,7 +54,10 @@ class MainFrame(wx.Frame):
         self.transfer_progress = TransferProgressPanel(
             content, translation, return_focus=self.notebook
         )
+        self.dialog_preparation = LiveRegion(content)
+        self._pending_dialogs: set[str] = set()
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(self.dialog_preparation, 0, wx.EXPAND | wx.ALL, self.FromDIP(6))
         layout.Add(self.notebook, 1, wx.EXPAND)
         layout.Add(self.transfer_progress, 0, wx.EXPAND | wx.ALL, self.FromDIP(6))
         content.SetSizer(layout)
@@ -132,6 +136,21 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self._editing_key)
         self.SetStatusText(_("Ready"))
         self._initial_focus_pending = True
+
+    def dialog_preparing(self, action: str) -> bool:
+        """Report whether the action already has an accepted preparation."""
+        return action in self._pending_dialogs
+
+    def set_dialog_preparation(self, action: str, pending: bool) -> None:
+        """Share one visible and spoken status across pending dialog requests."""
+        if pending:
+            self._pending_dialogs.add(action)
+        else:
+            self._pending_dialogs.discard(action)
+        _ = self.translation.gettext
+        self.dialog_preparation.set_text(
+            _("Please wait...") if self._pending_dialogs else ""
+        )
 
     def open_user_manual(self, event: wx.CommandEvent) -> None:
         """Open the localized manual from the menu or a window accelerator."""

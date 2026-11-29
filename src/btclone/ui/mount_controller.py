@@ -163,6 +163,13 @@ class MountController:
             ),
         }
         result = {
+            "create": (
+                self.loaded
+                and (not self.owner.busy or self.owner.background)
+                and not self.owner.closing
+                and ready
+                and not self.owner.frame.dialog_preparing("mount_create")
+            ),
             "details": can_read,
             "resolve": can_read
             and (
@@ -177,7 +184,7 @@ class MountController:
         for key in self.handlers:
             if key in result:
                 continue
-            enabled = available and (ready if key == "create" else bool(profile))
+            enabled = available and bool(profile)
             if key == "edit" and self.owner.busy and self.owner.background:
                 # submit() queues the editor read behind status work. Saving still
                 # checks this profile's process and retained launch on the worker.
@@ -377,14 +384,23 @@ class MountController:
                 if previous_focus and not previous_focus.IsBeingDeleted():
                     previous_focus.SetFocus()
 
-        self.owner.submit(
-            load,
-            lambda result: wx.CallAfter(ready, *result),
-            "mount",
-        )
+        if profile is None:
+            self.owner.prepare_dialog(
+                "mount_create",
+                load,
+                lambda result: ready(*result),
+                "mount",
+            )
+        else:
+            self.owner.submit(
+                load,
+                lambda result: wx.CallAfter(ready, *result),
+                "mount",
+            )
 
     def create(self, event: wx.Event | None = None) -> None:
-        self.form()
+        if self.availability(None)["create"]:
+            self.form()
 
     def edit(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():

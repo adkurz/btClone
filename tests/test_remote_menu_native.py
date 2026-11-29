@@ -51,6 +51,7 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
         frame=frame,
         _=frame.translation.gettext,
         busy=state == "busy",
+        background=False,
         closing=state == "closing",
         configuration=SimpleNamespace(rclone_ready=lambda: state != "no_rclone"),
     )
@@ -166,6 +167,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         frame=frame,
         _=frame.translation.gettext,
         busy=state == "busy",
+        background=False,
         closing=state == "closing",
         submit=lambda *args, **kwargs: submitted.append(args),
     )

@@ -9,7 +9,7 @@ import wx
 
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, NotificationMode
+from btclone.domain.models import Issue, NotificationMode, OperationError
 from btclone.domain.remotes import Remote
 from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import (
@@ -192,14 +192,18 @@ class TransferController:
 
     def availability(self) -> dict[str, bool]:
         """Compute the current permissions for transfer profile actions."""
-        available = self.loaded and not self.owner.busy and not self.owner.closing
-        idle = (
-            available
+        available = (
+            self.loaded
+            and not self.owner.closing
             and not self.service.active()
             and not self.preparing
             and self.preview_dialog is None
         )
+        idle = available and not self.owner.busy
         ready = bool(self.owner.remotes and self.owner.remotes.ready)
+        can_create = (
+            available and ready and (not self.owner.busy or self.owner.background)
+        )
         selected = self.view.selected()
         correct = bool(
             selected
@@ -207,8 +211,13 @@ class TransferController:
             and selected.config_id == self.owner.remotes.config_id
         )
         return {
-            "create": idle and ready,
-            "temporary": idle and ready and not self.scheduling.launch_paused,
+            "create": can_create
+            and not self.owner.frame.dialog_preparing("transfer_create"),
+            "temporary": (
+                can_create
+                and not self.scheduling.launch_paused
+                and not self.owner.frame.dialog_preparing("transfer_temporary")
+            ),
             "edit": idle and ready and correct,
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.launch_paused,
@@ -348,8 +357,9 @@ class TransferController:
             ):
                 self.owner.error(issue)
 
-    def create(self, event=None) -> None:
-        self.form()
+    def create(self, event: wx.CommandEvent | None = None) -> None:
+        if self.availability()["create"]:
+            self.form()
 
     def create_temporary(self, event: wx.CommandEvent | None = None) -> None:
         if self.availability()["temporary"]:
@@ -369,15 +379,34 @@ class TransferController:
             return
         rows = self.owner.frame.remotes.rows
         focus = wx.Window.FindFocus()
-        self.owner.submit(
-            lambda: self.service.defaults(
+
+        def load() -> TransferDefaults:
+            # A scheduled transfer can start in the background before our turn.
+            if profile is None and self.service.active():
+                raise OperationError(Issue.TRANSFER_BUSY)
+            return self.service.defaults(
                 binding.config_id, include_bisync=not temporary
-            ),
-            lambda defaults: self.show_form(
+            )
+
+        def show(defaults: TransferDefaults) -> None:
+            self.show_form(
                 binding.config_id, rows, profile, defaults, focus, temporary=temporary
-            ),
+            )
+
+        if profile is not None:
+            self.owner.submit(load, show, "transfer", failed=self.failed)
+            return
+
+        def failed(issue: Issue) -> None:
+            if issue not in {Issue.TRANSFER_BUSY, Issue.WORK_QUEUE_FULL}:
+                self.failed(issue)
+
+        self.owner.prepare_dialog(
+            "transfer_temporary" if temporary else "transfer_create",
+            load,
+            show,
             "transfer",
-            failed=self.failed,
+            failed=failed,
         )
 
     def show_form(

@@ -201,6 +201,35 @@ class Controller:
         if page == self.frame.activity:
             self.desktop.reload_activity()
 
+    def prepare_dialog(
+        self,
+        action: str,
+        work: Callable[[], T],
+        complete: Callable[[T], None],
+        code: str,
+        *,
+        failed: Callable[[Issue], None] | None = None,
+    ) -> None:
+        """Acknowledge one request per action before submission can queue it."""
+        if (
+            self.closing
+            or (self.busy and not self.background)
+            or self.frame.dialog_preparing(action)
+        ):
+            return
+        self.frame.set_dialog_preparation(action, True)
+
+        def failed_preparation(issue: Issue) -> None:
+            self.frame.set_dialog_preparation(action, False)
+            if failed is not None:
+                failed(issue)
+
+        def ready(result: T) -> None:
+            self.frame.set_dialog_preparation(action, False)
+            complete(result)
+
+        self.submit(work, ready, code, failed=failed_preparation)
+
     def submit(
         self,
         work: Callable[[], T],

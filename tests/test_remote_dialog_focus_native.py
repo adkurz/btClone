@@ -73,7 +73,9 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         _=frame.translation.gettext,
         busy=False,
         closing=False,
-        submit=submit,
+        prepare_dialog=lambda action, work, complete, code: submit(
+            work, complete, code
+        ),
     )
     controller = RemoteController(owner, SimpleNamespace(catalog=lambda: catalog))
     controller.ready = controller.writable = True

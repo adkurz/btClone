@@ -70,6 +70,9 @@ def test_mount_creation_before_and_after_first_remote(
 
     def modal(dialog):
         if isinstance(dialog, MountForm):
+            assert dialog.preset.GetSelection() == 0
+            dialog.preset.SetSelection(dialog.preset.GetCount() - 1)
+            dialog.choose_preset(wx.CommandEvent(wx.EVT_CHOICE.typeId))
             assert dialog.fields["max_age_s"].GetValue() == "3600"
             assert dialog.fields["max_size_mib"].GetValue() == "-1"
             assert dialog.fields["min_free_mib"].GetValue() == "-1"

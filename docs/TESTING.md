@@ -178,6 +178,14 @@ asynchronous logging status explicitly; an idle application worker does not
 prove persistence. Keep native cases in English and retain both
 protection modes and technical EN/DE catalog checks.
 
+For new remote, mount, transfer profile and temporary transfer dialog preparation,
+hold the worker before and during loading. Verify immediate native status,
+preserved keyboard focus, one accepted request after repeated commands, and
+cleanup on both delivery and failure.
+Check the Windows notification for newly displayed text, the live-region event
+when notification fails, and no event for a repeated or cleared message.
+Confirm speech with a screen reader during a blocked load in manual checks.
+
 Mount Activity uses the same writer. Cover `test_mount_activity.py` and
 `test_mount_activity_native.py`: hold the real handler during a mount fault,
 await immediate observation delivery and another serialized service request

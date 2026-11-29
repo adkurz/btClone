@@ -1,6 +1,7 @@
 """Real worker/native delivery preserves queued saves and exposes saturation."""
 
 import threading
+from types import SimpleNamespace
 
 import pytest
 import wx
@@ -9,13 +10,18 @@ from test_native import pump
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.transfers import TransferDefaults
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
+from btclone.infrastructure.live_region import announce_text
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import MAX_PENDING_ACTIONS, Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.messages import issue_text
+from btclone.ui.mount_controller import MountController
+from btclone.ui.remote_controller import RemoteController
+from btclone.ui.transfer_controller import TransferController
 
 
 @pytest.fixture
@@ -35,6 +41,164 @@ def queued_owner(app, workspace, language):
     app.Yield()
     for handler in logger.handlers:
         handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+@pytest.mark.parametrize(
+    "action", ["remote_create", "mount_create", "transfer_create", "transfer_temporary"]
+)
+@pytest.mark.parametrize("queued", [False, True])
+@pytest.mark.parametrize("load_fails", [False, True])
+def test_new_dialog_preparation_acknowledges_once(
+    app, queued_owner, monkeypatch, action, queued, load_fails
+):
+    owner = queued_owner
+    frame = owner.frame
+    status = frame.dialog_preparation
+    entered, release = threading.Event(), threading.Event()
+    loading, finish = threading.Event(), threading.Event()
+    scheduled_start = threading.Event()
+    opened, errors, loads, announcements = [], [], [], []
+
+    def announce(hwnd, text):
+        announce_text(hwnd, text)
+        announcements.append((hwnd, text))
+
+    monkeypatch.setattr("btclone.infrastructure.live_region.announce_text", announce)
+
+    def background():
+        entered.set()
+        assert release.wait(5)
+
+    def load():
+        loads.append(action)
+        loading.set()
+        assert finish.wait(5)
+        if load_fails:
+            raise OperationError(Issue.CONFIG_LOCKED)
+        return ()
+
+    def opened_dialog(*args):
+        assert not status.IsShown()
+        opened.append(action)
+
+    def failed(issue):
+        assert not status.IsShown()
+        errors.append(issue)
+
+    owner.error = failed
+    owner.remotes = RemoteController(owner, SimpleNamespace(catalog=load))
+    owner.remotes.ready = owner.remotes.writable = True
+    if action == "mount_create":
+        owner.mounts = MountController(
+            owner,
+            SimpleNamespace(
+                processes={},
+                remotes=SimpleNamespace(list=load),
+                take_configuration_view=lambda: None,
+                launch_pending=lambda: False,
+                active=lambda: False,
+            ),
+        )
+        owner.mounts.loaded = True
+        owner.mounts.next_poll = float("inf")
+        monkeypatch.setattr("btclone.ui.mount_controller.show_details", opened_dialog)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        focus = frame.summary_details
+    elif action == "remote_create":
+        monkeypatch.setattr(owner.remotes.workflows, "choose_name", opened_dialog)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
+        focus = frame.remotes.buttons["create"]
+    else:
+        config_id = "test-config"
+        temporary = action == "transfer_temporary"
+
+        def defaults(requested_id, *, include_bisync):
+            assert requested_id == config_id
+            assert include_bisync is not temporary
+            load()
+            return TransferDefaults(0, 4, 8, -1, False)
+
+        def show_form(*args, temporary):
+            assert temporary == (action == "transfer_temporary")
+            opened_dialog()
+
+        owner.configuration = SimpleNamespace(
+            current=SimpleNamespace(binding=SimpleNamespace(config_id=config_id)),
+            enable=lambda: None,
+        )
+        owner.transfers = TransferController(
+            owner,
+            SimpleNamespace(
+                active=scheduled_start.is_set,
+                defaults=defaults,
+                take_configuration_view=lambda: None,
+            ),
+        )
+        owner.transfers.loaded = True
+        owner.transfers.next_poll = float("inf")
+        monkeypatch.setattr(owner.transfers, "show_form", show_form)
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        focus = frame.summary_details
+    owner._enable(True)
+    focus.SetFocus()
+    app.Yield()
+    assert wx.Window.FindFocus() == focus
+
+    def request():
+        assert frame.ProcessEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[action])
+        )
+
+    try:
+        if queued:
+            owner.submit(background, lambda _: None, "discovery", background=True)
+            pump(app, entered.is_set)
+        assert frame.GetMenuBar().IsEnabled(frame.actions[action])
+        request()
+        request()
+        assert status.IsShownOnScreen()
+        assert announcements == [(status.GetHandle(), status.GetLabelText())]
+        assert frame.dialog_preparing(action)
+        assert wx.Window.FindFocus() == focus
+        if queued:
+            assert len(owner.after_background) == 1 and not loading.is_set()
+            release.set()
+        pump(app, loading.is_set)
+        assert status.IsShownOnScreen()
+        request()
+        assert wx.Window.FindFocus() == focus
+        finish.set()
+        pump(app, lambda: bool(opened or errors) and not owner.busy)
+        assert loads == [action] and not owner.after_background
+        assert opened == ([] if load_fails else [action])
+        assert errors == ([Issue.CONFIG_LOCKED] if load_fails else [])
+        assert frame.GetMenuBar().IsEnabled(frame.actions[action])
+        assert not status.IsShown() and not frame.dialog_preparing(action)
+        assert wx.Window.FindFocus() == focus
+        assert len(announcements) == 1
+        if queued and not load_fails and owner.transfers:
+            entered.clear()
+            release.clear()
+
+            def start_on_worker():
+                background()
+                scheduled_start.set()
+
+            owner.submit(start_on_worker, lambda _: None, "transfer", background=True)
+            pump(app, entered.is_set)
+            request()
+            assert frame.dialog_preparing(action)
+            release.set()
+            pump(app, lambda: bool(errors) and not owner.busy)
+            assert errors == [Issue.TRANSFER_BUSY]
+            assert loads == [action] and opened == [action]
+            assert not status.IsShown() and not frame.dialog_preparing(action)
+    finally:
+        release.set()
+        finish.set()
+        scheduled_start.clear()
 
 
 @pytest.mark.native

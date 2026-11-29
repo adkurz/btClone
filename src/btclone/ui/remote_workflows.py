@@ -45,7 +45,8 @@ class RemoteWorkflows:
     def create(self, event: wx.Event | None = None) -> None:
         if not self.controller.allowed("remote_create"):
             return
-        self.owner.submit(
+        self.owner.prepare_dialog(
+            "remote_create",
             self.service.catalog,
             self.choose_name,
             "configuration",
