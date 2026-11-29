@@ -197,11 +197,22 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
         with keyboard_modifiers():
             post_key(table, win32con.VK_DOWN)
             pump(app, lambda: table.GetFirstSelected() == 1)
-        transferred = table.GetItemText(1)
-        percent = table.GetItemText(2)
+        assert table.GetColumnCount() == 2
+        assert not table.HasFlag(wx.LC_NO_HEADER)
+        assert [table.GetColumn(index).GetText() for index in range(2)] == [
+            "Field",
+            "Value",
+        ]
+        assert table.GetItemRect(4).GetBottom() < table.GetClientSize().height
+        labels = [table.GetItemText(index) for index in range(table.GetItemCount())]
+        transferred = table.GetItemText(1, 1)
+        percent = table.GetItemText(2, 1)
         refresh(replace(active, metrics=replace(active.metrics, bytes=35_000_000)))
-        assert table.GetItemText(1) != transferred
-        assert table.GetItemText(2) != percent
+        assert table.GetItemText(1, 1) != transferred
+        assert table.GetItemText(2, 1) != percent
+        assert [
+            table.GetItemText(index) for index in range(table.GetItemCount())
+        ] == labels
         assert table.GetFocusedItem() == table.GetFirstSelected() == 1
         assert wx.Window.FindFocus() == table
     finally:

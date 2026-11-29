@@ -207,7 +207,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
                 (
                     progress.run,
                     tuple(
-                        progress.metrics.GetItemText(index)
+                        progress.metrics.GetItemText(index, 1)
                         for index in range(1, progress.metrics.GetItemCount())
                     ),
                     progress.details.IsEnabled(),
@@ -233,8 +233,8 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert len(preparation) == 1
     reviewed, rows, details_enabled, cancel_enabled = preparation[0]
     assert reviewed == reviews[-1] and not details_enabled and cancel_enabled
-    assert len(rows) == 4 and all(owner._("Unknown") in row for row in rows)
-    assert "%" in progress.metrics.GetItemText(2)
+    assert rows == (owner._("Unknown"),) * 4
+    assert "%" in progress.metrics.GetItemText(2, 1)
     assert (
         gauge.GetValue()
         == progress.run.metrics.bytes * 100 // progress.run.metrics.total
@@ -247,14 +247,14 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert wx.Window.FindFocus() == progress.metrics
     progress.metrics.Select(1)
     progress.metrics.Focus(1)
-    before_text = progress.metrics.GetItemText(1)
+    before_text = progress.metrics.GetItemText(1, 1)
     before = progress.run.metrics.bytes
     pump(
         app,
         lambda: (
             measured()
             and progress.run.metrics.bytes > before
-            and progress.metrics.GetItemText(1) != before_text
+            and progress.metrics.GetItemText(1, 1) != before_text
         ),
     )
     assert wx.Window.FindFocus() == progress.metrics

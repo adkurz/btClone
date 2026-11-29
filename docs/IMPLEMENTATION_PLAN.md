@@ -300,8 +300,9 @@ Run catalog and locale checks for English and German. Check focus and accessible
   ready or expired previews are hidden from history. Runs appear without creating
   a profile. After explicit Start, a native area below the main-window tabs
   shows a native progress bar during preparation and execution. Its
-  keyboard-focusable list shows measurements and the result, and its rows
-  stay selected during updates. It offers direct run details and cancellation
+  keyboard-focusable list shows measurements and the result in separate
+  Field and Value columns. Rows stay selected as their values update. It offers
+  direct run details and cancellation
   without changing the selected tab. Once the run ends, Hide area dismisses
   the group while the result stays in transfer history. Bisync is available
   through transfer profiles.

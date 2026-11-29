@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 17:12+0100\n"
+"POT-Creation-Date: 2026-11-29 19:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -174,7 +174,7 @@ msgstr ""
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_progress.py:173
+#: ui/transfer_preview.py:74 ui/transfer_progress.py:180
 #: ui/transfer_text.py:187 ui/transfer_text.py:364 ui/transfers_panel.py:153
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
@@ -741,7 +741,7 @@ msgstr ""
 msgid "Choose how to open or create a configuration file."
 msgstr ""
 
-#: ui/config_operations.py:125 ui/dialogs.py:47
+#: ui/config_operations.py:125 ui/dialogs.py:54
 msgid "Technical details"
 msgstr ""
 
@@ -1196,17 +1196,17 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/dialogs.py:56
+#: ui/dialogs.py:62
 msgid "&Copy details"
 msgstr ""
 
-#: ui/dialogs.py:62
+#: ui/dialogs.py:68
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
 msgstr ""
 
-#: ui/dialogs.py:74
+#: ui/dialogs.py:80
 msgid "Original rclone error output"
 msgstr ""
 
@@ -2929,7 +2929,7 @@ msgstr ""
 msgid "%(size)s uploaded"
 msgstr ""
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:188 ui/transfer_text.py:290
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:195 ui/transfer_text.py:290
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
@@ -2968,7 +2968,7 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: ui/mounts_panel.py:150 ui/transfer_progress.py:194
+#: ui/mounts_panel.py:150 ui/transfer_progress.py:201
 msgid "Unavailable"
 msgstr ""
 
@@ -3042,7 +3042,7 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: ui/mounts_panel.py:226
+#: ui/mounts_panel.py:226 ui/transfer_progress.py:60
 msgid "Status"
 msgstr ""
 
@@ -4538,7 +4538,7 @@ msgstr ""
 msgid "R&un now"
 msgstr ""
 
-#: ui/transfer_controller.py:88 ui/transfer_progress.py:70
+#: ui/transfer_controller.py:88 ui/transfer_progress.py:77
 msgid "&Cancel transfer"
 msgstr ""
 
@@ -4571,13 +4571,13 @@ msgid ""
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:627 ui/transfer_progress.py:125
+#: ui/transfer_controller.py:627 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:689 ui/transfer_progress.py:69
+#: ui/transfer_controller.py:689 ui/transfer_progress.py:76
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr ""
@@ -4873,42 +4873,46 @@ msgstr ""
 msgid "Transfer progress"
 msgstr ""
 
-#: ui/transfer_progress.py:71
+#: ui/transfer_progress.py:57
+msgid "Field"
+msgstr ""
+
+#: ui/transfer_progress.py:58
+msgid "Value"
+msgstr ""
+
+#: ui/transfer_progress.py:61 ui/transfers_panel.py:39
+msgid "Transferred"
+msgstr ""
+
+#: ui/transfer_progress.py:62
+msgid "Progress"
+msgstr ""
+
+#: ui/transfer_progress.py:63 ui/transfers_panel.py:41
+msgid "Speed"
+msgstr ""
+
+#: ui/transfer_progress.py:64
+msgid "Remaining time"
+msgstr ""
+
+#: ui/transfer_progress.py:78
 msgid "Hide area"
 msgstr ""
 
-#: ui/transfer_progress.py:128
+#: ui/transfer_progress.py:135
 msgid "Preparing transfer"
 msgstr ""
 
-#: ui/transfer_progress.py:131
+#: ui/transfer_progress.py:138
 #, python-format
-msgid "Status: %(operation)s · %(state)s"
+msgid "%(operation)s · %(state)s"
 msgstr ""
 
-#: ui/transfer_progress.py:174 ui/transfer_progress.py:180
+#: ui/transfer_progress.py:189
 #, python-format
-msgid "Transferred: %(size)s"
-msgstr ""
-
-#: ui/transfer_progress.py:182
-#, python-format
-msgid "Transferred: %(bytes)s of %(total)s"
-msgstr ""
-
-#: ui/transfer_progress.py:197
-#, python-format
-msgid "Progress: %(percent)s"
-msgstr ""
-
-#: ui/transfer_progress.py:199
-#, python-format
-msgid "Speed: %(speed)s"
-msgstr ""
-
-#: ui/transfer_progress.py:200
-#, python-format
-msgid "Remaining time: %(time)s"
+msgid "%(bytes)s of %(total)s"
 msgstr ""
 
 #: ui/transfer_review.py:72
@@ -5294,16 +5298,8 @@ msgstr ""
 msgid "Operation"
 msgstr ""
 
-#: ui/transfers_panel.py:39
-msgid "Transferred"
-msgstr ""
-
 #: ui/transfers_panel.py:40
 msgid "Total"
-msgstr ""
-
-#: ui/transfers_panel.py:41
-msgid "Speed"
 msgstr ""
 
 #: ui/transfers_panel.py:42

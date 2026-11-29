@@ -338,7 +338,8 @@ Sie **Datei > Neu > Temporäre Übertragung...** (`Strg+Umschalt+T`). Stellen Si
 Übertragung ein und wählen Sie **OK**, um die Vorschau zu öffnen. Prüfen Sie die
 Änderungen und wählen Sie **Diese Übertragung starten**. Unter den Tabs zeigt
 der Bereich **Temporäre Übertragung** während des Laufs einen Fortschrittsbalken.
-Die Messwertliste zeigt den aktuellen Fortschritt und das Ergebnis.
+Die Messwertliste zeigt den aktuellen Fortschritt und das Ergebnis in den
+Spalten **Angabe** und **Wert**.
 Mit `Alt+M` springen Sie in die Liste der Messwerte. Lesen Sie die Zeilen mit
 den Pfeiltasten. Auch die fokussierte Zeile wird live aktualisiert. Mit `Tab`
 gelangen Sie zu den verfügbaren Aktionen.

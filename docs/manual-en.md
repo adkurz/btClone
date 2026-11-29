@@ -318,7 +318,8 @@ For a one-time copy, move or one-way sync, choose **File > New > Temporary
 transfer...** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
 preview. Review the changes and choose **Start this transfer**. The
 **Temporary transfer** area below the tabs shows a progress bar during the run.
-The measurements list shows live progress and the result.
+The measurements list shows live progress and the result in the **Field** and
+**Value** columns.
 Press `Alt+M` to focus the measurements list. Use the arrow keys to read each
 row. The focused row updates live. Press `Tab` to reach the available actions.
 Use **Cancel transfer** to request cancellation or **Run details...** to open

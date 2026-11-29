@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 17:12+0100\n"
+"POT-Creation-Date: 2026-11-29 19:43+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -188,7 +188,7 @@ msgstr ""
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_progress.py:173
+#: ui/transfer_preview.py:74 ui/transfer_progress.py:180
 #: ui/transfer_text.py:187 ui/transfer_text.py:364 ui/transfers_panel.py:153
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
@@ -881,7 +881,7 @@ msgstr ""
 "Wählen Sie, wie Sie eine Konfigurationsdatei öffnen oder erstellen "
 "möchten."
 
-#: ui/config_operations.py:125 ui/dialogs.py:47
+#: ui/config_operations.py:125 ui/dialogs.py:54
 msgid "Technical details"
 msgstr "Technische Details"
 
@@ -1401,11 +1401,11 @@ msgstr ""
 "Einstellungen gespeichert. Verwenden Sie „Anwendung beenden“ und öffnen "
 "Sie das Programm erneut, um die Sprache und die Darstellung anzuwenden."
 
-#: ui/dialogs.py:56
+#: ui/dialogs.py:62
 msgid "&Copy details"
 msgstr "Details &kopieren"
 
-#: ui/dialogs.py:62
+#: ui/dialogs.py:68
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
@@ -1413,7 +1413,7 @@ msgstr ""
 "Die Details konnten nicht kopiert werden. Sie können den Text im Feld "
 "„Technische Details“ markieren und kopieren."
 
-#: ui/dialogs.py:74
+#: ui/dialogs.py:80
 msgid "Original rclone error output"
 msgstr "rclone-Fehlermeldung im Original"
 
@@ -3587,7 +3587,7 @@ msgstr "Keine"
 msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:188 ui/transfer_text.py:290
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:195 ui/transfer_text.py:290
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
@@ -3641,7 +3641,7 @@ msgstr ""
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:150 ui/transfer_progress.py:194
+#: ui/mounts_panel.py:150 ui/transfer_progress.py:201
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
@@ -3721,7 +3721,7 @@ msgstr "Einbindungspunkt"
 msgid "Mode"
 msgstr "Modus"
 
-#: ui/mounts_panel.py:226
+#: ui/mounts_panel.py:226 ui/transfer_progress.py:60
 msgid "Status"
 msgstr "Status"
 
@@ -5431,7 +5431,7 @@ msgstr "Übertragung &hinzufügen..."
 msgid "R&un now"
 msgstr "&Jetzt ausführen"
 
-#: ui/transfer_controller.py:88 ui/transfer_progress.py:70
+#: ui/transfer_controller.py:88 ui/transfer_progress.py:77
 msgid "&Cancel transfer"
 msgstr "Übertragung &abbrechen"
 
@@ -5471,7 +5471,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:627 ui/transfer_progress.py:125
+#: ui/transfer_controller.py:627 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5479,7 +5479,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:689 ui/transfer_progress.py:69
+#: ui/transfer_controller.py:689 ui/transfer_progress.py:76
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
@@ -5818,43 +5818,47 @@ msgstr "Te&mporäre Übertragung"
 msgid "Transfer progress"
 msgstr "Übertragungsfortschritt"
 
-#: ui/transfer_progress.py:71
+#: ui/transfer_progress.py:57
+msgid "Field"
+msgstr "Angabe"
+
+#: ui/transfer_progress.py:58
+msgid "Value"
+msgstr "Wert"
+
+#: ui/transfer_progress.py:61 ui/transfers_panel.py:39
+msgid "Transferred"
+msgstr "Übertragen"
+
+#: ui/transfer_progress.py:62
+msgid "Progress"
+msgstr "Fortschritt"
+
+#: ui/transfer_progress.py:63 ui/transfers_panel.py:41
+msgid "Speed"
+msgstr "Geschwindigkeit"
+
+#: ui/transfer_progress.py:64
+msgid "Remaining time"
+msgstr "Restzeit"
+
+#: ui/transfer_progress.py:78
 msgid "Hide area"
 msgstr "Bereich ausblenden"
 
-#: ui/transfer_progress.py:128
+#: ui/transfer_progress.py:135
 msgid "Preparing transfer"
 msgstr "Übertragung wird vorbereitet"
 
-#: ui/transfer_progress.py:131
+#: ui/transfer_progress.py:138
 #, python-format
-msgid "Status: %(operation)s · %(state)s"
-msgstr "Status: %(operation)s · %(state)s"
+msgid "%(operation)s · %(state)s"
+msgstr "%(operation)s · %(state)s"
 
-#: ui/transfer_progress.py:174 ui/transfer_progress.py:180
+#: ui/transfer_progress.py:189
 #, python-format
-msgid "Transferred: %(size)s"
-msgstr "Übertragen: %(size)s"
-
-#: ui/transfer_progress.py:182
-#, python-format
-msgid "Transferred: %(bytes)s of %(total)s"
-msgstr "Übertragen: %(bytes)s von %(total)s"
-
-#: ui/transfer_progress.py:197
-#, python-format
-msgid "Progress: %(percent)s"
-msgstr "Fortschritt: %(percent)s"
-
-#: ui/transfer_progress.py:199
-#, python-format
-msgid "Speed: %(speed)s"
-msgstr "Geschwindigkeit: %(speed)s"
-
-#: ui/transfer_progress.py:200
-#, python-format
-msgid "Remaining time: %(time)s"
-msgstr "Restzeit: %(time)s"
+msgid "%(bytes)s of %(total)s"
+msgstr "%(bytes)s von %(total)s"
 
 #: ui/transfer_review.py:72
 msgid "Review and start transfer"
@@ -6328,17 +6332,9 @@ msgstr ""
 msgid "Operation"
 msgstr "Vorgang"
 
-#: ui/transfers_panel.py:39
-msgid "Transferred"
-msgstr "Übertragen"
-
 #: ui/transfers_panel.py:40
 msgid "Total"
 msgstr "Gesamtgröße"
-
-#: ui/transfers_panel.py:41
-msgid "Speed"
-msgstr "Geschwindigkeit"
 
 #: ui/transfers_panel.py:42
 msgid "ETA seconds"
@@ -6661,3 +6657,12 @@ msgstr ""
 
 #~ msgid "Preparing the new remote dialog..."
 #~ msgstr "Verbindungsdialog wird vorbereitet..."
+
+#~ msgid "Transferred: %(size)s"
+#~ msgstr "Übertragen: %(size)s"
+
+#~ msgid "Progress: %(percent)s"
+#~ msgstr "Fortschritt: %(percent)s"
+
+#~ msgid "Speed: %(speed)s"
+#~ msgstr "Geschwindigkeit: %(speed)s"
