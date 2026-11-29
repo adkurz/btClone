@@ -17,6 +17,16 @@ def copy_text(text: str) -> bool:
         wx.TheClipboard.Close()
 
 
+def _details_field(
+    dialog: wx.Dialog, label: str, value: str, visible_lines: int
+) -> wx.TextCtrl:
+    field = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    field.SetName(label)
+    # Reserve readable space without relying on wx's default multiline best height.
+    field.SetMinSize((-1, visible_lines * field.GetCharHeight() + dialog.FromDIP(8)))
+    return field
+
+
 def show_details(
     parent: wx.Window | None,
     title: str,
@@ -37,19 +47,15 @@ def show_details(
         layout = wx.BoxSizer(wx.VERTICAL)
         margin = dialog.FromDIP(12)
         layout.Add(wx.StaticText(dialog, label=title), 0, wx.ALL, margin)
-        text = wx.TextCtrl(
-            dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY
-        )
-        text.SetName(title)
+        text = _details_field(dialog, title, details, visible_lines=3)
         layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         technical = None
         if technical_details:
             label = _("Technical details")
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, margin)
-            technical = wx.TextCtrl(
-                dialog, value=technical_details, style=wx.TE_MULTILINE | wx.TE_READONLY
+            technical = _details_field(
+                dialog, label, technical_details, visible_lines=3
             )
-            technical.SetName(label)
             layout.Add(technical, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         copy_button = None
         if technical is not None:
@@ -79,10 +85,7 @@ def show_details(
                 .decode("utf-8")
                 .replace("\x00", "\\x00")
             )
-            original = wx.TextCtrl(
-                dialog, value=display, style=wx.TE_MULTILINE | wx.TE_READONLY
-            )
-            original.SetName(label)
+            original = _details_field(dialog, label, display, visible_lines=6)
             layout.Add(original, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
         action_button = None
         if action:
@@ -100,8 +103,20 @@ def show_details(
             buttons.Prepend(copy_button, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, margin)
         layout.Add(buttons, 0, wx.ALL | wx.ALIGN_RIGHT, margin)
         dialog.SetSizer(layout)
-        dialog.SetMinSize(dialog.FromDIP((500, 300)))
-        dialog.SetSize(dialog.FromDIP((680, 420)))
+        # Every text field needs positive height for Windows to lay out its text.
+        fitting = layout.ComputeFittingWindowSize(dialog)
+        minimum = wx.Size(
+            max(fitting.width, dialog.FromDIP(500)),
+            max(fitting.height, dialog.FromDIP(300)),
+        )
+        dialog.SetMinSize(minimum)
+        dialog.SetSize(
+            wx.Size(
+                max(minimum.width, dialog.FromDIP(680)),
+                max(minimum.height, dialog.FromDIP(420)),
+            )
+        )
+        dialog.Layout()
         if parent is None:
             dialog.CentreOnScreen()
         else:
