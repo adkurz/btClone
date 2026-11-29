@@ -618,7 +618,7 @@ lassen sich mit der Tastatur auswählen und kopieren.
 | --- | --- |
 | `Umschalt+F10` oder Menütaste | Öffnet das Kontextmenü. |
 | `Strg+N` | Fügt eine Verbindung hinzu. |
-| `Strg+E` | Bearbeitet die ausgewählte Verbindung. |
+| `Strg+E` | Bearbeitet die ausgewählte Verbindung, Einbindung oder das ausgewählte Übertragungsprofil, wenn **Bearbeiten** verfügbar ist. Bei Einbindungen und Übertragungsprofilen muss der Fokus in der jeweiligen Liste stehen. |
 | `F2` | Benennt die ausgewählte Verbindung um. |
 | `Strg+M` | Fügt eine Einbindung hinzu. |
 | `Strg+T` | Erstellt ein Übertragungsprofil. |

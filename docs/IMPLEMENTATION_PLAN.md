@@ -393,7 +393,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | Shortcut | Action |
 |---|---|
 | `Ctrl+N` | Create remote |
-| `Ctrl+E` | Edit the selected remote on the Remotes tab |
+| `Ctrl+E` | Edit the selected remote on the Remotes tab, or the selected profile in the focused Mounts or Transfer profiles list, when editing is available |
 | `F2` | Rename the selected remote on the Remotes tab |
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |

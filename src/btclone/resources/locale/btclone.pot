@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 13:27+0100\n"
+"POT-Creation-Date: 2026-11-29 16:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,7 +170,7 @@ msgid ""
 msgstr ""
 
 #: ui/bisync_options.py:168 ui/controller.py:609 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:516
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:521
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
@@ -2149,8 +2149,9 @@ msgstr ""
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/mount_controller.py:65 ui/transfer_controller.py:85
-msgid "&Edit..."
+#: ui/mount_controller.py:65 ui/remote_controller.py:53
+#: ui/transfer_controller.py:85
+msgid "&Edit...\tCtrl+E"
 msgstr ""
 
 #: ui/mount_controller.py:66 ui/remote_controller.py:60
@@ -2218,61 +2219,61 @@ msgstr ""
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:346
+#: ui/mount_controller.py:351
 msgid "Add mount"
 msgstr ""
 
-#: ui/mount_controller.py:348
+#: ui/mount_controller.py:353
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
 msgstr ""
 
-#: ui/mount_controller.py:391
+#: ui/mount_controller.py:396
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:393
+#: ui/mount_controller.py:398
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:425
+#: ui/mount_controller.py:430
 msgid "Enable automatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:427
+#: ui/mount_controller.py:432
 msgid ""
 "Enable automatic recovery for this profile? BtClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
 "existing cache each time."
 msgstr ""
 
-#: ui/mount_controller.py:459 ui/mounts_panel.py:164
+#: ui/mount_controller.py:464 ui/mounts_panel.py:164
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:461 ui/mounts_panel.py:166
+#: ui/mount_controller.py:466 ui/mounts_panel.py:166
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:471
+#: ui/mount_controller.py:476
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:514
+#: ui/mount_controller.py:519
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:557
+#: ui/mount_controller.py:562
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:559
+#: ui/mount_controller.py:564
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2281,50 +2282,50 @@ msgid ""
 "you mount again. Unmount now?"
 msgstr ""
 
-#: ui/mount_controller.py:601
+#: ui/mount_controller.py:606
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
 msgstr ""
 
-#: ui/mount_controller.py:619
+#: ui/mount_controller.py:624
 msgid "Unmount cancelled. Review the current mount states."
 msgstr ""
 
-#: ui/mount_controller.py:659
+#: ui/mount_controller.py:664
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:663
+#: ui/mount_controller.py:668
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:671
+#: ui/mount_controller.py:676
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:688
+#: ui/mount_controller.py:693
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 
-#: ui/mount_controller.py:750
+#: ui/mount_controller.py:755
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:770
+#: ui/mount_controller.py:775
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:776
+#: ui/mount_controller.py:781
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:778
+#: ui/mount_controller.py:783
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2332,7 +2333,7 @@ msgid ""
 " writes are kept for recovery. Stop all mounts and exit?"
 msgstr ""
 
-#: ui/mount_controller.py:799
+#: ui/mount_controller.py:804
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3652,10 +3653,6 @@ msgstr ""
 msgid "&Add...\tCtrl+N"
 msgstr ""
 
-#: ui/remote_controller.py:53
-msgid "&Edit...\tCtrl+E"
-msgstr ""
-
 #: ui/remote_controller.py:54
 msgid "&Test..."
 msgstr ""
@@ -4380,7 +4377,7 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:157
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:162
 #: ui/transfer_history.py:106 ui/transfers_panel.py:165
 msgid "No recorded run"
 msgstr ""
@@ -4549,34 +4546,34 @@ msgstr ""
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/transfer_controller.py:143
+#: ui/transfer_controller.py:148
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:159 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:164 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:437
+#: ui/transfer_controller.py:442
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:439
+#: ui/transfer_controller.py:444
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:593 ui/transfer_progress.py:125
+#: ui/transfer_controller.py:598 ui/transfer_progress.py:125
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:655 ui/transfer_progress.py:69
+#: ui/transfer_controller.py:660 ui/transfer_progress.py:69
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr ""

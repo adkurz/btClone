@@ -82,7 +82,7 @@ class TransferController:
             "start": self._("Review and &start..."),
             "resync": self._("&Initialize / resync Bisync..."),
             "create": self._("&Add transfer..."),
-            "edit": self._("&Edit..."),
+            "edit": self._("&Edit...\tCtrl+E"),
             "delete": self._("&Remove..."),
             "run": self._("R&un now"),
             "cancel": self._("&Cancel transfer"),
@@ -123,6 +123,11 @@ class TransferController:
         self.history_view.run_details.Bind(wx.EVT_BUTTON, self.history.details)
         self.progress.details.Bind(wx.EVT_BUTTON, self.progress_details)
         self.progress.cancel.Bind(wx.EVT_BUTTON, self.cancel_progress)
+        self._edit_id = wx.NewIdRef()
+        self.view.table.SetAcceleratorTable(
+            wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("E"), int(self._edit_id))])
+        )
+        self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
@@ -688,6 +693,10 @@ class TransferController:
         return (
             self.service.active() or self.preparing or self.preview_dialog is not None
         )
+
+    def _edit_shortcut(self, event: wx.CommandEvent) -> None:
+        if self.availability()["edit"]:
+            self.edit()
 
     def key(self, event) -> None:
         if event.GetKeyCode() == wx.WXK_DELETE and self.availability()["delete"]:

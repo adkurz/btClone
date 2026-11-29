@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 13:27+0100\n"
+"POT-Creation-Date: 2026-11-29 16:02+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -184,7 +184,7 @@ msgstr ""
 " den Vergleich für den rclone-Standard leer."
 
 #: ui/bisync_options.py:168 ui/controller.py:609 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:516
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:521
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
@@ -2650,9 +2650,10 @@ msgstr "Einbindungs-Cache wurde gelöscht."
 msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
-#: ui/mount_controller.py:65 ui/transfer_controller.py:85
-msgid "&Edit..."
-msgstr "&Bearbeiten..."
+#: ui/mount_controller.py:65 ui/remote_controller.py:53
+#: ui/transfer_controller.py:85
+msgid "&Edit...\tCtrl+E"
+msgstr "&Bearbeiten...\tCtrl+E"
 
 #: ui/mount_controller.py:66 ui/remote_controller.py:60
 #: ui/transfer_controller.py:86
@@ -2719,11 +2720,11 @@ msgstr "Automatische &Wiederherstellung aktivieren..."
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/mount_controller.py:346
+#: ui/mount_controller.py:351
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:348
+#: ui/mount_controller.py:353
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2731,21 +2732,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:391
+#: ui/mount_controller.py:396
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:393
+#: ui/mount_controller.py:398
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:425
+#: ui/mount_controller.py:430
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:427
+#: ui/mount_controller.py:432
 msgid ""
 "Enable automatic recovery for this profile? BtClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
@@ -2755,19 +2756,19 @@ msgstr ""
 " einen beendeten Mount bis zu fünfmal neu starten. Rclone verwendet jedes"
 " Mal die ausgewählte Konfiguration und den vorhandenen Cache."
 
-#: ui/mount_controller.py:459 ui/mounts_panel.py:164
+#: ui/mount_controller.py:464 ui/mounts_panel.py:164
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:461 ui/mounts_panel.py:166
+#: ui/mount_controller.py:466 ui/mounts_panel.py:166
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:471
+#: ui/mount_controller.py:476
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2775,7 +2776,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:514
+#: ui/mount_controller.py:519
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2784,11 +2785,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:557
+#: ui/mount_controller.py:562
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:559
+#: ui/mount_controller.py:564
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2803,7 +2804,7 @@ msgstr ""
 "fehlgeschlagenen oder unbekannten Schreibvorgängen behält btClone den "
 "Cache für das nächste Einhängen mit rclone. Jetzt aushängen?"
 
-#: ui/mount_controller.py:601
+#: ui/mount_controller.py:606
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
@@ -2811,11 +2812,11 @@ msgstr ""
 "Laufende Uploads werden geprüft. Wählen Sie vor der Stoppanforderung im "
 "Kontextmenü der Einbindungsliste Aushängen abbrechen."
 
-#: ui/mount_controller.py:619
+#: ui/mount_controller.py:624
 msgid "Unmount cancelled. Review the current mount states."
 msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
 
-#: ui/mount_controller.py:659
+#: ui/mount_controller.py:664
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2825,25 +2826,25 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:663
+#: ui/mount_controller.py:668
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:671
+#: ui/mount_controller.py:676
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:688
+#: ui/mount_controller.py:693
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 "Der von btClone gestartete Mount-Prozess konnte nicht beendet werden. "
 "Wählen Sie erneut „Stoppen erzwingen“."
 
-#: ui/mount_controller.py:750
+#: ui/mount_controller.py:755
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:770
+#: ui/mount_controller.py:775
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2851,11 +2852,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:776
+#: ui/mount_controller.py:781
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:778
+#: ui/mount_controller.py:783
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2870,7 +2871,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:799
+#: ui/mount_controller.py:804
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -4391,10 +4392,6 @@ msgstr "Keine abhängigen Verbindungen in dieser geprüften Konfigurationsversio
 msgid "&Add...\tCtrl+N"
 msgstr "Verbindung &Hinzufügen...\tCtrl+N"
 
-#: ui/remote_controller.py:53
-msgid "&Edit...\tCtrl+E"
-msgstr "&Bearbeiten...\tCtrl+E"
-
 #: ui/remote_controller.py:54
 msgid "&Test..."
 msgstr "&Testen..."
@@ -5250,7 +5247,7 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:157
+#: ui/schedule_dialog.py:69 ui/transfer_controller.py:162
 #: ui/transfer_history.py:106 ui/transfers_panel.py:165
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
@@ -5442,7 +5439,7 @@ msgstr "Übertragungs&details..."
 msgid "Sc&hedule..."
 msgstr "&Zeitplan…"
 
-#: ui/transfer_controller.py:143
+#: ui/transfer_controller.py:148
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
@@ -5452,17 +5449,17 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:159 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:164 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:437
+#: ui/transfer_controller.py:442
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:439
+#: ui/transfer_controller.py:444
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5470,7 +5467,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:593 ui/transfer_progress.py:125
+#: ui/transfer_controller.py:598 ui/transfer_progress.py:125
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5478,7 +5475,7 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:655 ui/transfer_progress.py:69
+#: ui/transfer_controller.py:660 ui/transfer_progress.py:69
 #: ui/transfers_panel.py:187
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."

@@ -577,7 +577,7 @@ details dialogs and in **Activity (Ctrl+L)**.
 | --- | --- |
 | `Shift+F10` or the Menu key | Opens the context menu. |
 | `Ctrl+N` | Adds a remote. |
-| `Ctrl+E` | Edits the selected remote. |
+| `Ctrl+E` | Edits the selected remote, mount, or transfer profile when **Edit** is available. For a mount or transfer profile, focus its list. |
 | `F2` | Renames the selected remote. |
 | `Ctrl+M` | Adds a mount. |
 | `Ctrl+T` | Creates a transfer profile. |

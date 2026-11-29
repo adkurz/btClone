@@ -2,21 +2,24 @@
 
 import threading
 import time
+from uuid import uuid4
 
 import pytest
 import win32con
 import wx
-from native_keyboard_helpers import keyboard_modifiers, post_key
+from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint
+from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.transfers import Endpoint, TransferProfile
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.controller import Controller
 from btclone.ui.messages import issue_text
+from btclone.ui.mount_form import MountForm
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
 
@@ -26,6 +29,81 @@ def click(dialog, identity):
     event = wx.CommandEvent(wx.wxEVT_BUTTON, identity)
     event.SetEventObject(button)
     button.GetEventHandler().ProcessEvent(event)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeypatch):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    remote = frame.remotes.rows[0]
+    mount = MountProfile(str(uuid4()), remote.config_id, remote.remote_id, "Mount")
+    transfer = TransferProfile(
+        str(uuid4()),
+        remote.config_id,
+        "Transfer",
+        Endpoint(str(state.backend)),
+        Endpoint(str(state.root / "destination")),
+    )
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = transfers = TransferController(owner, service)
+    transfers.next_poll = float("inf")
+    transfers.loaded = True
+    owner.mounts.render(((mount,), ()))
+    frame.transfers.render((transfer,), ())
+    for table in (frame.mounts.table, frame.transfers.table):
+        table.Select(0)
+        table.Focus(0)
+
+    opened = []
+
+    def cancel_editor(dialog):
+        opened.append((type(dialog), dialog.fields["name"].GetValue()))
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(MountForm, "ShowModal", cancel_editor)
+    monkeypatch.setattr(TransferForm, "ShowModal", cancel_editor)
+    ctrl = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
+
+    def press(page, window, expected=None, modifiers=ctrl):
+        frame.notebook.SetSelection(frame.notebook.FindPage(page))
+        window.SetFocus()
+        app.Yield()
+        assert wx.Window.FindFocus() == window
+        opened.clear()
+        processed = threading.Event()
+        with keyboard_modifiers(modifiers):
+            post_key(window, ord("E"))
+            pending = after_native_messages(processed.set)
+            try:
+                pump(app, processed.is_set)
+            finally:
+                pending.Stop()
+        if expected is not None:
+            pump(app, lambda: bool(opened or state.errors))
+        assert not state.errors and not owner.busy
+        assert opened == ([expected] if expected is not None else [])
+        assert wx.Window.FindFocus() == window
+
+    assert owner.mounts.availability(mount)["edit"] and frame.mounts.selected() == mount
+    assert transfers.availability()["edit"] and frame.transfers.selected() == transfer
+    press(frame.mounts, frame.mounts.table, (MountForm, mount.name))
+    press(frame.transfers, frame.transfers.table, (TransferForm, transfer.name))
+    press(frame.transfer_history, frame.transfer_history.table)
+    press(frame.activity, frame.activity_text)
+    press(frame.transfers, frame.transfers.table, modifiers=())
+    transfers.preparing = True
+    press(frame.transfers, frame.transfers.table)
+    owner.mounts.view.observations[mount.profile_id] = MountObservation(
+        mount.profile_id, MountState.MOUNTED, pid=123
+    )
+    press(frame.mounts, frame.mounts.table)
+    frame.mounts.table.Select(0, False)
+    frame.transfers.table.Select(0, False)
+    transfers.preparing = False
+    press(frame.mounts, frame.mounts.table)
+    press(frame.transfers, frame.transfers.table)
 
 
 @pytest.mark.native

@@ -62,7 +62,7 @@ class MountController:
         actions = MountActions(self)
         self.captions = {
             "create": self._("&Add mount...\tCtrl+M"),
-            "edit": self._("&Edit..."),
+            "edit": self._("&Edit...\tCtrl+E"),
             "delete": self._("&Remove..."),
             "start": self._("&Mount"),
             "stop": self._("&Unmount..."),
@@ -107,6 +107,11 @@ class MountController:
         self.view.table.Bind(wx.EVT_LIST_ITEM_DESELECTED, self.selection_changed)
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
         self.view.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
+        self._edit_id = wx.NewIdRef()
+        self.view.table.SetAcceleratorTable(
+            wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("E"), int(self._edit_id))])
+        )
+        self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
         self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.enable()
 
@@ -803,6 +808,10 @@ class MountController:
 
         self._submit_unmount(work, complete)
         return False
+
+    def _edit_shortcut(self, event: wx.CommandEvent) -> None:
+        if self.availability(self.view.selected())["edit"]:
+            self.edit()
 
     def key(self, event: wx.KeyEvent) -> None:
         if (
