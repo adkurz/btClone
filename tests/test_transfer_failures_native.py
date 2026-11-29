@@ -81,6 +81,11 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                     if isinstance(child, wx.Button)
                     and child.GetLabel() == ui._("&Copy details")
                 )
+                original_label = original_text.GetPrevSibling()
+                assert technical.GetNextSibling() == copy
+                assert copy.GetNextSibling() == original_label
+                assert technical.GetRect().GetBottom() < copy.GetRect().GetTop()
+                assert copy.GetRect().GetBottom() < original_label.GetRect().GetTop()
                 copy.GetEventHandler().ProcessEvent(
                     wx.CommandEvent(wx.EVT_BUTTON.typeId, copy.GetId())
                 )

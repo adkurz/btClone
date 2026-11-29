@@ -1196,18 +1196,18 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/dialogs.py:55
-msgid "Original rclone error output"
-msgstr ""
-
-#: ui/dialogs.py:70
+#: ui/dialogs.py:56
 msgid "&Copy details"
 msgstr ""
 
-#: ui/dialogs.py:76
+#: ui/dialogs.py:61
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
+msgstr ""
+
+#: ui/dialogs.py:74
+msgid "Original rclone error output"
 msgstr ""
 
 #: ui/frame.py:37
