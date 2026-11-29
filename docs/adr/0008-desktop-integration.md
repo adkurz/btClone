@@ -224,10 +224,11 @@ background.
 A verified mount stop completes the shutdown check. Reopening the configuration
 through rclone is deferred until Windows cancels session end. A blocked mount
 opens a selectable explanation after cancellation, with a safe retry after
-the user closes files and waits for uploads. Writable mounts in cache mode
-`off` or `minimal` need this confirmation because writes can bypass the
-cache. After a veto, the user starts Windows shutdown again. Forced session
-end and crashes can still interrupt writes and leave recovery records.
+the user closes files and waits for uploads. A detected active upload blocks
+automatic unmount. An unknown open-file status alone allows the stop to
+proceed. Writes can be lost on mounts in cache mode `off` or `minimal`.
+After a veto, the user starts Windows shutdown again. Forced session end and
+crashes can still interrupt writes and leave recovery records.
 Keyboard restoration uses Windows' native notification-area menu or launching
 the same application again, which uses the existing authenticated activation pipe.
 The icon's default activation invokes Show btClone through the same guarded

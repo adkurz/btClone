@@ -47,6 +47,8 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         form.target_type.SetSelection(1)
         form.target_changed()
         assert form.mode.IsEnabled()
+        assert form.cache_mode.GetSelection() == list(CacheMode).index(CacheMode.FULL)
+        assert not form.read_only.GetValue()
         form.preset.SetSelection(2)
         form.choose_preset(wx.CommandEvent())
         assert form.read_only.GetValue()
@@ -96,7 +98,7 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         assert form.result.remote_id == remote.remote_id
         assert form.result.name == "native fixture"
         assert form.result.target == str(workspace / "mounted")
-        assert form.result.vfs.cache_mode is PRESETS["general"].cache_mode
+        assert form.result.vfs == PRESETS["general"]
         assert form.result.automount and form.result.automatic_recovery
     finally:
         form.Destroy()

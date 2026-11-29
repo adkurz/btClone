@@ -214,13 +214,13 @@ and long names are shortened. If no usable name remains, the label is
 **btClone**. For network drives, File Explorer also shows the server name.
 
 Mount settings include caching for faster access and a delay before new
-uploads begin. New profiles use the rclone defaults. You can choose a
-**VFS preset** or select **Show advanced settings** to adjust individual
-cache values.
+uploads begin. You can choose a **VFS preset** or select **Show advanced
+settings** to adjust individual cache values.
 
-- **General purpose** caches reads and writes.
+- **General purpose** is the default for new profiles and caches reads and writes.
 - **Conservative** caches writes.
 - **Read-only** prevents writes.
+- **No cache (not recommended)** uses the rclone defaults when they turn off the VFS cache.
 
 Presets also change cache sizes and other values. Change the advanced
 settings only if you understand the possible problems and effects.
@@ -503,10 +503,14 @@ the upload or file status.
 
 When Windows shuts down, restarts, or signs you out, btClone pauses new
 transfers and tries to unmount active mounts automatically.
-For writable mounts with the VFS cache off or in **Minimal** mode, confirm
-that files and programs are closed. When Windows says btClone is unmounting
-its drives, wait up to 30 seconds. If btClone asks you to cancel shutdown,
-choose **Cancel**.
+btClone unmounts drives without asking even when it cannot tell whether files
+are still open for writing. **With the VFS cache off or in Minimal mode, you
+may lose unsaved changes.** Save your changes and close open files before
+shutting down. A detected active upload blocks unmounting. When unmounting
+manually, confirm that the files are closed.
+
+When Windows says btClone is unmounting its drives, wait up to 30 seconds.
+If btClone asks you to cancel shutdown, choose **Cancel**.
 
 If a transfer is running, the **Windows shutdown paused** dialog asks whether
 to cancel it when you return to the desktop. Choose **Yes** to cancel the

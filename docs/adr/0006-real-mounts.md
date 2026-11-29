@@ -162,9 +162,11 @@ remain when rclone exits. The stop path does not walk the cache or request the
 per-file queue. Cached recovery is kept if there are pending writes, current
 VFS cache errors, unknown counters, a cache identity mismatch or previously
 observed open cache handles. A Windows session stop without closed-writer
-confirmation also retains the run for writable cached mounts. Writable
-mounts with an unset, off or minimal cache mode require closed-writer
-confirmation on session shutdown because writes can stream outside the cache.
+confirmation also retains the run for writable cached mounts. Windows session
+end can unmount when open writable files cannot be ruled out. Writes can stream
+outside the cache with an unset, off or minimal cache mode, so unsaved changes
+can be lost. A detected active upload still blocks unmounting. For an uncached
+mount, a verified stop with available idle upload counters can clear its run.
 
 Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
 count is historical once no uploads remain and the VFS cache reports zero

@@ -27,6 +27,7 @@ from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, Language
+from btclone.domain.mounts import CacheMode, VfsSettings
 from btclone.domain.scheduling import OccurrenceState
 from btclone.domain.transfers import (
     Endpoint,
@@ -632,6 +633,37 @@ def test_running_sync_exit_confirmation(
             app.Yield()
             for handler in owner.logger.handlers:
                 handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize(
+    "source,protection,cache_mode",
+    [
+        (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT, None),
+        (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED, CacheMode.OFF),
+    ],
+)
+def test_windows_query_unmounts_idle_writable_drive_without_cache(
+    app, configs, monkeypatch, source, protection, cache_mode
+):
+    config, mounts, profile, _ = fixture(configs, monkeypatch, protection, source)
+    profile = replace(profile, vfs=VfsSettings(cache_mode=cache_mode))
+    mounts.save(profile)
+    owner = controller(config.repository.directory, mounts, configuration=config)
+    review = Mock(return_value=False)
+    monkeypatch.setattr("btclone.ui.session_shutdown.show_details", review)
+    try:
+        assert mounts.start(profile.profile_id).ready
+        assert query(owner.frame)
+        pump(app, lambda: not owner.busy and owner.desktop.shutdown.result is None)
+        assert not mounts.active()
+        assert mounts.store.retained(profile.profile_id) is None
+        assert not shutdown_reason(owner.frame)
+        review.assert_not_called()
+    finally:
+        if mounts.active():
+            mounts.stop(profile.profile_id, force=True)
+        dispose(app, owner)
 
 
 @pytest.mark.native

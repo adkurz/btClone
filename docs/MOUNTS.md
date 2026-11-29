@@ -79,9 +79,11 @@ remote requires removal of its referencing profiles. Both unencrypted and encryp
 configurations work in place. Only encrypted configurations use the unlock helper.
 
 VFS presets replace all visible VFS settings, including cache mode, read-only,
-limits, intervals, buffer and read ahead. New profiles use **rclone defaults**.
-The preset and the inherited cache-mode choice show the cache mode reported
-by the selected rclone. Advanced settings show the individual tuning values.
+limits, intervals, buffer and read ahead. New profiles use **General purpose**.
+When the selected rclone reports the default cache mode as **off**, the preset
+that inherits rclone defaults appears as **No cache (not recommended)**.
+The inherited cache-mode choice shows the reported default. Advanced settings
+show the individual tuning values.
 **General purpose** uses **full** to cache reads as well as writes, with a
 soft size limit of 10,240 MiB (10 GiB). Enter `-1` for an unlimited maximum
 cache size or for no minimum free-space reserve. Clear a numeric field to

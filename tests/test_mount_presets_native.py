@@ -150,7 +150,9 @@ def test_manual_vfs_edits_mark_custom_and_presets_replace_every_field(
         None, Translation(language), (remote,), selected=remote, vfs_defaults=DEFAULTS
     )
     try:
-        assert form.preset.GetSelection() == len(PRESETS) + 1
+        assert_settings(form, PRESETS["general"])
+        assert form.preset.GetSelection() == list(PRESETS).index("general")
+        choose(form, form.preset, len(PRESETS) + 1, wx.wxEVT_CHOICE)
         assert_settings(form, VfsSettings())
         assert "Off" in form.cache_mode.GetStringSelection()
         if field == "cache_mode":

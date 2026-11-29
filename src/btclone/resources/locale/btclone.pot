@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 12:55+0100\n"
+"POT-Creation-Date: 2026-11-29 13:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:232 ui/config_location.py:82 ui/controller.py:829
-#: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:422
+#: ui/mount_form.py:445 ui/mount_form.py:461 ui/transfer_form.py:422
 msgid "Details"
 msgstr ""
 
@@ -193,7 +193,7 @@ msgstr ""
 msgid "Initialize / resync Bisync"
 msgstr ""
 
-#: ui/bisync_options.py:176 ui/mount_form.py:242
+#: ui/bisync_options.py:176 ui/mount_form.py:244
 #, python-format
 msgid "rclone default (%(value)s)"
 msgstr ""
@@ -741,7 +741,7 @@ msgstr ""
 msgid "Choose how to open or create a configuration file."
 msgstr ""
 
-#: ui/config_operations.py:125 ui/dialogs.py:62
+#: ui/config_operations.py:125 ui/dialogs.py:47
 msgid "Technical details"
 msgstr ""
 
@@ -935,8 +935,8 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:817 ui/mount_form.py:441
-#: ui/mount_form.py:457 ui/rclone_diagnostics.py:108 ui/transfer_form.py:421
+#: ui/config_work.py:264 ui/controller.py:817 ui/mount_form.py:443
+#: ui/mount_form.py:459 ui/rclone_diagnostics.py:108 ui/transfer_form.py:421
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -1196,15 +1196,15 @@ msgid ""
 "language and appearance."
 msgstr ""
 
-#: ui/dialogs.py:41
+#: ui/dialogs.py:55
 msgid "Original rclone error output"
 msgstr ""
 
-#: ui/dialogs.py:69
+#: ui/dialogs.py:70
 msgid "&Copy details"
 msgstr ""
 
-#: ui/dialogs.py:75
+#: ui/dialogs.py:76
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
@@ -2481,134 +2481,138 @@ msgid "Custom"
 msgstr ""
 
 #: ui/mount_form.py:194
+msgid "No cache (not recommended)"
+msgstr ""
+
+#: ui/mount_form.py:196
 #, python-format
 msgid "rclone defaults (VFS cache mode: %(mode)s)"
 msgstr ""
 
-#: ui/mount_form.py:200
+#: ui/mount_form.py:202
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
-#: ui/mount_form.py:208
+#: ui/mount_form.py:210
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start."
 msgstr ""
 
-#: ui/mount_form.py:215
+#: ui/mount_form.py:217
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:224
+#: ui/mount_form.py:226
 msgid ""
 "Save automatic recovery for this profile. Each mount allows up to five "
 "recovery attempts with increasing delays. Rclone can resume pending "
 "uploads from the cache. Use the login setting for startup mounts."
 msgstr ""
 
-#: ui/mount_form.py:231 ui/transfer_form.py:161
+#: ui/mount_form.py:233 ui/transfer_form.py:161
 msgid "Show advanc&ed settings"
 msgstr ""
 
-#: ui/mount_form.py:237
+#: ui/mount_form.py:239
 msgid "VFS cac&he mode"
 msgstr ""
 
-#: ui/mount_form.py:246
+#: ui/mount_form.py:248
 msgid "Read-onl&y filesystem"
 msgstr ""
 
-#: ui/mount_form.py:250
+#: ui/mount_form.py:252
 msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:257
+#: ui/mount_form.py:259
 msgid "Clear a numeric field to restore its rclone default."
 msgstr ""
 
-#: ui/mount_form.py:267
+#: ui/mount_form.py:269
 msgid "Cache maximum size (MiB, -1 means unlimited)"
 msgstr ""
 
-#: ui/mount_form.py:268
+#: ui/mount_form.py:270
 msgid "Cache maximum age (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:269
+#: ui/mount_form.py:271
 msgid "Minimum free disk space (MiB, -1 means no reserve)"
 msgstr ""
 
-#: ui/mount_form.py:270
+#: ui/mount_form.py:272
 msgid "Cache cleanup interval (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:271
+#: ui/mount_form.py:273
 msgid "Write-back delay (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:272
+#: ui/mount_form.py:274
 msgid "Directory cache duration (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:273
+#: ui/mount_form.py:275
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr ""
 
-#: ui/mount_form.py:274
+#: ui/mount_form.py:276
 msgid "Buffer per open file (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:275
+#: ui/mount_form.py:277
 msgid "Read ahead (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:296
+#: ui/mount_form.py:298
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:351 ui/preferences_dialog.py:206
+#: ui/mount_form.py:353 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:369 ui/preferences_dialog.py:221
+#: ui/mount_form.py:371 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
-#: ui/mount_form.py:380
+#: ui/mount_form.py:382
 msgid "Enter a valid name for the new folder."
 msgstr ""
 
-#: ui/mount_form.py:439 ui/mount_form.py:455 ui/mount_form.py:473
-#: ui/mount_form.py:534
+#: ui/mount_form.py:441 ui/mount_form.py:457 ui/mount_form.py:475
+#: ui/mount_form.py:536
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:456
+#: ui/mount_form.py:458
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:471
+#: ui/mount_form.py:473
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:492
+#: ui/mount_form.py:494
 msgid "Enter a whole number for this setting."
 msgstr ""
 
-#: ui/mount_form.py:503
+#: ui/mount_form.py:505
 msgid "Review the numeric VFS settings and cache mode."
 msgstr ""
 
-#: ui/mount_form.py:510
+#: ui/mount_form.py:512
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 
-#: ui/mount_form.py:532
+#: ui/mount_form.py:534
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."

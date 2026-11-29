@@ -704,18 +704,8 @@ class MountService:
             return self._update(identity, MountState.BLOCKED, exc.issue)
         if process is None:
             return self.inspect(identity)
-        if not writers_closed:
-            if not session_ending:
-                raise OperationError(Issue.MOUNT_WRITES)
-            vfs = process.profile.vfs
-            if not vfs.read_only and vfs.cache_mode in {
-                None,
-                CacheMode.OFF,
-                CacheMode.MINIMAL,
-            }:
-                # Streaming writers can be outside the cache. They still need
-                # the same explicit assurance used for interactive unmounts.
-                return self._update(identity, MountState.BLOCKED, Issue.MOUNT_WRITES)
+        if not writers_closed and not session_ending:
+            raise OperationError(Issue.MOUNT_WRITES)
         return self._graceful_stop(
             identity,
             process,
@@ -742,17 +732,18 @@ class MountService:
             return self._update(
                 identity, MountState.BLOCKED, Issue.MOUNT_UPLOAD_ACTIVE, writes
             )
+        vfs = process.profile.vfs
+        cached = vfs.cache_mode not in {None, CacheMode.OFF}
+        # At session end an uncached mount has no write-back cache to resume.
+        # Keep the recovery record if measurements or the stop leave uncertainty.
         clean = (
             process.drain_issue == Issue.NONE
-            and (writers_closed or process.profile.vfs.read_only)
+            and (writers_closed or vfs.read_only or (session_ending and not cached))
             and verified_cache
             and (writes.queued, uploading) == (0, False)
             and writes.failed is not None
         )
-        if not process.profile.vfs.read_only and process.profile.vfs.cache_mode not in {
-            None,
-            CacheMode.OFF,
-        }:
+        if not vfs.read_only and cached:
             # A status probe may already have seen a cache handle still
             # waiting for WinFsp to close it. Preserve that recovery context.
             previous = self.observations.get(identity)

@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from btclone.application.mounts import MountService
-from btclone.domain.models import Issue
-from btclone.domain.mounts import CacheMode, MountObservation, MountState, VfsSettings
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import CacheMode, MountObservation, VfsSettings
 from btclone.ui.mount_controller import MountController
 
 
@@ -80,49 +80,40 @@ def test_start_holds_exit_guard_before_backend_preflight(monkeypatch, failure):
     assert not service.launch_pending()
 
 
-@pytest.mark.parametrize("mode", [None, *CacheMode])
-@pytest.mark.parametrize(
-    "read_only,writers_closed", [(False, False), (True, False), (False, True)]
-)
-def test_session_stop_requires_confirmation_for_writable_streams(
-    mode, read_only, writers_closed, monkeypatch
+@pytest.mark.parametrize("session_ending", [False, True], ids=["manual", "shutdown"])
+@pytest.mark.parametrize("mode", [None, CacheMode.OFF, CacheMode.MINIMAL])
+def test_uncached_writes_require_confirmation_only_for_manual_stop(
+    mode, session_ending, monkeypatch
 ):
     service = MountService.__new__(MountService)
-    process = SimpleNamespace(
-        profile=SimpleNamespace(vfs=VfsSettings(cache_mode=mode, read_only=read_only))
-    )
+    process = SimpleNamespace(profile=SimpleNamespace(vfs=VfsSettings(cache_mode=mode)))
     service.processes = {"fixture": process}
     service.supervisor = MagicMock()
-    stop = MagicMock(return_value=MountObservation("fixture"))
-    update = MagicMock(
-        return_value=MountObservation("fixture", issue=Issue.MOUNT_WRITES)
-    )
+    service.supervisor.pending.return_value = False
+
+    def graceful_stop(identity, *args, **kwargs):
+        del service.processes[identity]
+        return MountObservation(identity)
+
+    stop = MagicMock(side_effect=graceful_stop)
     monkeypatch.setattr(service, "_graceful_stop", stop)
-    monkeypatch.setattr(service, "_update", update)
     cancel = Event()
 
-    result = service.stop(
-        "fixture", session_ending=True, writers_closed=writers_closed, cancel=cancel
-    )
-    if (
-        not read_only
-        and not writers_closed
-        and mode in {None, CacheMode.OFF, CacheMode.MINIMAL}
-    ):
-        assert result.issue == Issue.MOUNT_WRITES
-        update.assert_called_once_with(
-            "fixture", MountState.BLOCKED, Issue.MOUNT_WRITES
-        )
-        stop.assert_not_called()
+    if session_ending:
+        assert service.stop_for_session(cancel, writers_closed=False) == Issue.NONE
     else:
-        assert result.issue == Issue.NONE
-        stop.assert_called_once_with(
-            "fixture",
-            process,
-            cancel,
-            writers_closed=writers_closed,
-            session_ending=True,
-        )
+        with pytest.raises(OperationError, match="mount_writes"):
+            service.stop("fixture", cancel=cancel)
+        stop.assert_not_called()
+        service.stop("fixture", writers_closed=True, cancel=cancel)
+
+    stop.assert_called_once_with(
+        "fixture",
+        process,
+        cancel,
+        writers_closed=not session_ending,
+        session_ending=session_ending,
+    )
 
 
 def test_session_stop_checks_all_owned_mounts_and_pending_recovery(monkeypatch):

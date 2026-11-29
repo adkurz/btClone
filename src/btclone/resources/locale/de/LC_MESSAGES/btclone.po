@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 12:55+0100\n"
+"POT-Creation-Date: 2026-11-29 13:27+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -32,7 +32,7 @@ msgstr ""
 "wurden nicht verändert."
 
 #: main.py:232 ui/config_location.py:82 ui/controller.py:829
-#: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:422
+#: ui/mount_form.py:445 ui/mount_form.py:461 ui/transfer_form.py:422
 msgid "Details"
 msgstr "Details"
 
@@ -212,7 +212,7 @@ msgstr ""
 msgid "Initialize / resync Bisync"
 msgstr "Bisync initialisieren / Resync"
 
-#: ui/bisync_options.py:176 ui/mount_form.py:242
+#: ui/bisync_options.py:176 ui/mount_form.py:244
 #, python-format
 msgid "rclone default (%(value)s)"
 msgstr "rclone-Standard (%(value)s)"
@@ -881,7 +881,7 @@ msgstr ""
 "Wählen Sie, wie Sie eine Konfigurationsdatei öffnen oder erstellen "
 "möchten."
 
-#: ui/config_operations.py:125 ui/dialogs.py:62
+#: ui/config_operations.py:125 ui/dialogs.py:47
 msgid "Technical details"
 msgstr "Technische Details"
 
@@ -1108,8 +1108,8 @@ msgstr "%(path)s bereinigt"
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:264 ui/controller.py:817 ui/mount_form.py:441
-#: ui/mount_form.py:457 ui/rclone_diagnostics.py:108 ui/transfer_form.py:421
+#: ui/config_work.py:264 ui/controller.py:817 ui/mount_form.py:443
+#: ui/mount_form.py:459 ui/rclone_diagnostics.py:108 ui/transfer_form.py:421
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
@@ -1401,15 +1401,15 @@ msgstr ""
 "Einstellungen gespeichert. Verwenden Sie „Anwendung beenden“ und öffnen "
 "Sie das Programm erneut, um die Sprache und die Darstellung anzuwenden."
 
-#: ui/dialogs.py:41
+#: ui/dialogs.py:55
 msgid "Original rclone error output"
 msgstr "rclone-Fehlermeldung im Original"
 
-#: ui/dialogs.py:69
+#: ui/dialogs.py:70
 msgid "&Copy details"
 msgstr "Details &kopieren"
 
-#: ui/dialogs.py:75
+#: ui/dialogs.py:76
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
@@ -3033,15 +3033,19 @@ msgid "Custom"
 msgstr "Benutzerdefiniert"
 
 #: ui/mount_form.py:194
+msgid "No cache (not recommended)"
+msgstr "Kein Cache (nicht empfohlen)"
+
+#: ui/mount_form.py:196
 #, python-format
 msgid "rclone defaults (VFS cache mode: %(mode)s)"
 msgstr "rclone-Standardwerte (VFS-Cachemodus: %(mode)s)"
 
-#: ui/mount_form.py:200
+#: ui/mount_form.py:202
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr "Automatisch einhängen, wenn &btClone mit Windows startet"
 
-#: ui/mount_form.py:208
+#: ui/mount_form.py:210
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start."
@@ -3049,11 +3053,11 @@ msgstr ""
 "Aktivieren Sie auch den automatischen Start im btClone-Setup. Es starten "
 "nur die ausgewählten Profile dieser Konfiguration."
 
-#: ui/mount_form.py:215
+#: ui/mount_form.py:217
 msgid "Automatic reco&very"
 msgstr "Automatische &Wiederherstellung"
 
-#: ui/mount_form.py:224
+#: ui/mount_form.py:226
 msgid ""
 "Save automatic recovery for this profile. Each mount allows up to five "
 "recovery attempts with increasing delays. Rclone can resume pending "
@@ -3064,63 +3068,63 @@ msgstr ""
 "kann ausstehende Uploads aus dem Cache fortsetzen. Verwenden Sie für den "
 "Start bei der Windows-Anmeldung die Anmeldeoption."
 
-#: ui/mount_form.py:231 ui/transfer_form.py:161
+#: ui/mount_form.py:233 ui/transfer_form.py:161
 msgid "Show advanc&ed settings"
 msgstr "Erweiterte Einstell&ungen anzeigen"
 
-#: ui/mount_form.py:237
+#: ui/mount_form.py:239
 msgid "VFS cac&he mode"
 msgstr "VFS-&Cachemodus"
 
-#: ui/mount_form.py:246
+#: ui/mount_form.py:248
 msgid "Read-onl&y filesystem"
 msgstr "&Schreibgeschütztes Dateisystem"
 
-#: ui/mount_form.py:250
+#: ui/mount_form.py:252
 msgid "Private cache d&irectory (empty for application default)"
 msgstr "Privates Cac&heverzeichnis (leer für Anwendungsvorgabe)"
 
-#: ui/mount_form.py:257
+#: ui/mount_form.py:259
 msgid "Clear a numeric field to restore its rclone default."
 msgstr "Leeren Sie ein Zahlenfeld, um den rclone-Standardwert wiederherzustellen."
 
-#: ui/mount_form.py:267
+#: ui/mount_form.py:269
 msgid "Cache maximum size (MiB, -1 means unlimited)"
 msgstr "Maximale Cachegröße (MiB, -1 bedeutet unbegrenzt)"
 
-#: ui/mount_form.py:268
+#: ui/mount_form.py:270
 msgid "Cache maximum age (seconds)"
 msgstr "Maximales Cachealter (Sekunden)"
 
-#: ui/mount_form.py:269
+#: ui/mount_form.py:271
 msgid "Minimum free disk space (MiB, -1 means no reserve)"
 msgstr "Minimaler freier Speicherplatz (MiB, -1 bedeutet keine Reserve)"
 
-#: ui/mount_form.py:270
+#: ui/mount_form.py:272
 msgid "Cache cleanup interval (seconds)"
 msgstr "Cachebereinigungsintervall (Sekunden)"
 
-#: ui/mount_form.py:271
+#: ui/mount_form.py:273
 msgid "Write-back delay (seconds)"
 msgstr "Verzögerung vor dem Hochladen (Sekunden)"
 
-#: ui/mount_form.py:272
+#: ui/mount_form.py:274
 msgid "Directory cache duration (seconds)"
 msgstr "Verzeichniscachedauer (Sekunden)"
 
-#: ui/mount_form.py:273
+#: ui/mount_form.py:275
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr "Pollingintervall der Verbindung (Sekunden; 0 deaktiviert)"
 
-#: ui/mount_form.py:274
+#: ui/mount_form.py:276
 msgid "Buffer per open file (MiB)"
 msgstr "Puffer je geöffneter Datei (MiB)"
 
-#: ui/mount_form.py:275
+#: ui/mount_form.py:277
 msgid "Read ahead (MiB)"
 msgstr "Vorauslesen (MiB)"
 
-#: ui/mount_form.py:296
+#: ui/mount_form.py:298
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
@@ -3131,30 +3135,30 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:351 ui/preferences_dialog.py:206
+#: ui/mount_form.py:353 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr "Vorhandenen übergeordneten Ordner auswählen"
 
-#: ui/mount_form.py:369 ui/preferences_dialog.py:221
+#: ui/mount_form.py:371 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr "Geben Sie den absoluten Pfad zum übergeordneten Ordner ein."
 
-#: ui/mount_form.py:380
+#: ui/mount_form.py:382
 msgid "Enter a valid name for the new folder."
 msgstr "Geben Sie einen gültigen Namen für den neuen Ordner ein."
 
-#: ui/mount_form.py:439 ui/mount_form.py:455 ui/mount_form.py:473
-#: ui/mount_form.py:534
+#: ui/mount_form.py:441 ui/mount_form.py:457 ui/mount_form.py:475
+#: ui/mount_form.py:536
 msgid "Invalid mount profile"
 msgstr "Ungültiges Einbindungsprofil"
 
-#: ui/mount_form.py:456
+#: ui/mount_form.py:458
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 "Die gespeicherte Verbindung ist nicht verfügbar. Wählen Sie eine "
 "verfügbare Verbindung."
 
-#: ui/mount_form.py:471
+#: ui/mount_form.py:473
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
@@ -3162,21 +3166,21 @@ msgstr ""
 "Wählen Sie einen freien Laufwerksbuchstaben aus. Warten Sie, bis die "
 "Prüfung abgeschlossen ist, oder aktualisieren Sie die Liste."
 
-#: ui/mount_form.py:492
+#: ui/mount_form.py:494
 msgid "Enter a whole number for this setting."
 msgstr "Geben Sie für diese Einstellung eine ganze Zahl ein."
 
-#: ui/mount_form.py:503
+#: ui/mount_form.py:505
 msgid "Review the numeric VFS settings and cache mode."
 msgstr "Prüfen Sie die numerischen VFS-Einstellungen und den Cache-Modus."
 
-#: ui/mount_form.py:510
+#: ui/mount_form.py:512
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 "Geben Sie ein absolutes Cache-Verzeichnis ein oder lassen Sie das Feld "
 "leer."
 
-#: ui/mount_form.py:532
+#: ui/mount_form.py:534
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."

@@ -147,10 +147,12 @@ artifact-specific evidence.
 - Windows can force session end and interrupt a transfer or mount. After a
   transfer veto, start shutdown again once the transfer has ended. If safe
   unmount takes longer than the Windows query permits, cancel shutdown and start it again
-  after btClone finishes. Writable mounts in cache mode `off` or `minimal`
-  need confirmation that files and applications are closed. An automatic unmount
-  without that confirmation keeps the recovery record for writable cached mounts,
-  even when the last measurement shows no upload.
+  after btClone finishes. During Windows session end, btClone unmounts even
+  when open writable files cannot be ruled out. With the cache off or in
+  `minimal` mode, unsaved changes can be lost. Detected active uploads still
+  block unmounting. An automatic unmount without confirmation keeps the
+  recovery record for writable cached mounts, even when the last measurement
+  shows no upload.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
   and require a retry. Any mount target still occupied in Windows must be
   released separately. See [Mounts](MOUNTS.md).

@@ -439,6 +439,40 @@ def test_unmount_requires_closed_writers_and_a_working_quit(unit_configs):
     assert service.store.uncertain() == (item.profile_id,)
 
 
+@pytest.mark.parametrize("uploading", [True, None], ids=["active", "unknown"])
+def test_shutdown_checks_direct_uploads_before_stopping_without_cache(
+    unit_configs, monkeypatch, uploading
+):
+    service, item, process = mount_service(unit_configs)
+    process.profile = replace(item, vfs=VfsSettings(cache_mode=CacheMode.OFF))
+    process.write_status.side_effect = lambda stats, *, core: (
+        write_status(stats, core.values, cached=False),
+        core,
+    )
+
+    def call(route, values=None):
+        if route == "core/stats":
+            if uploading:
+                return {"errors": 0, "transferring": [{"dstFs": "test:"}]}
+            raise OperationError(Issue.RC)
+        assert route == "core/quit"
+        process.alive.return_value = False
+        return {}
+
+    process.call.side_effect = call
+    monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)
+
+    result = service.stop_for_session(threading.Event(), writers_closed=False)
+
+    assert service.store.uncertain() == (item.profile_id,)
+    if uploading:
+        assert result == Issue.MOUNT_UPLOAD_ACTIVE and service.active()
+        process.call.assert_called_once_with("core/stats")
+    else:
+        assert result == Issue.NONE and not service.active()
+        process.call.assert_called_with("core/quit")
+
+
 def test_failed_rc_status_reports_owned_mount_without_probing_its_volume(unit_configs):
     service, item, process = mount_service(unit_configs)
     process.call.side_effect = OperationError(Issue.RC)

@@ -191,7 +191,9 @@ class MountForm(wx.Dialog):
                 _("General purpose"),
                 _("Read-only"),
                 _("Custom"),
-                _("rclone defaults (VFS cache mode: %(mode)s)")
+                _("No cache (not recommended)")
+                if vfs_defaults and vfs_defaults.cache_mode == CacheMode.OFF
+                else _("rclone defaults (VFS cache mode: %(mode)s)")
                 % {"mode": default_cache_label},
             ],
         )
@@ -284,7 +286,7 @@ class MountForm(wx.Dialog):
                 wx.EVT_KILL_FOCUS,
                 lambda event, key=key: self.restore_default(event, key),
             )
-        self.apply_vfs(profile.vfs if profile else VfsSettings())
+        self.apply_vfs(profile.vfs if profile else PRESETS["general"])
         self.preset.Bind(wx.EVT_CHOICE, self.choose_preset)
         self.cache_mode.Bind(wx.EVT_CHOICE, self.vfs_edited)
         self.read_only.Bind(wx.EVT_CHECKBOX, self.vfs_edited)

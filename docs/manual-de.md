@@ -233,12 +233,13 @@ durch Leerzeichen ersetzt, lange Namen werden gekürzt. Bleibt kein nutzbarer
 Name übrig, lautet die Bezeichnung **btClone**. Bei Netzlaufwerken zeigt der
 Explorer zusätzlich den Servernamen an.
 
-btClone bietet differente Einbindungs-Einstellungen an, diese betreffen beispielsweise das Caching für bessere Zugriffsgeschwindigkeiten oder eine Verzögerungszeit für neu hochzuladende Dateien. Neue Profile verwenden die **rclone-Standardwerte**. In den erweiterten
-Einstellungen können Sie eine Voreinstellung oder einzelne Cache-Werte wählen.
+In den erweiterten Einstellungen können Sie eine VFS-Voreinstellung oder
+einzelne Cache-Werte wählen.
 
-- **Allgemeine Verwendung** puffert Lese- und Schreibzugriffe.
+- **Allgemeine Verwendung** ist die Vorgabe für neue Profile und puffert Lese- und Schreibzugriffe.
 - **Konservativ** puffert Schreibzugriffe.
 - **Schreibgeschützt** verhindert Schreibzugriffe.
+- **Kein Cache (nicht empfohlen)** verwendet die rclone-Standardwerte, wenn der VFS-Cache dabei ausgeschaltet ist.
 
 Des Weiteren verändern die Voreinstellungen auch Cachegrößen und andere Werte. Verändern Sie die erweiterten Einstellungen nur, wenn Sie sich der möglichen Probleme und Auswirkungen bewusst sind.
 
@@ -536,11 +537,16 @@ damit Sie den Upload- oder Dateistatus prüfen können.
 
 Beim Herunterfahren, Neustart oder Abmelden setzt btClone den Start neuer
 Übertragungen aus und versucht, aktive Einbindungen automatisch auszuhängen.
-Bei beschreibbaren Einbindungen mit ausgeschaltetem VFS-Cache oder im
-Cachemodus **Minimal** müssen Sie bestätigen, dass Dateien und Programme
-geschlossen sind. Wenn Windows meldet, dass btClone seine Laufwerke aushängt,
-warten Sie bis zu 30 Sekunden. Wenn btClone Sie zum Abbrechen des Herunterfahrens
-auffordert, wählen Sie **Abbrechen**.
+btClone hängt Einbindungen auch dann ohne Rückfrage aus, wenn es nicht
+feststellen kann, ob noch Dateien zum Schreiben geöffnet sind. **Ohne VFS-Cache
+oder im Cachemodus Minimal können dabei ungesicherte Änderungen verloren gehen.**
+Speichern Sie Ihre Änderungen und schließen Sie geöffnete Dateien vor dem
+Herunterfahren. Ein erkannter laufender Upload blockiert das Aushängen.
+Beim manuellen Aushängen müssen Sie das Schließen der Dateien bestätigen.
+
+Wenn Windows meldet, dass btClone seine Laufwerke aushängt, warten Sie bis zu
+30 Sekunden. Wenn btClone Sie zum Abbrechen des Herunterfahrens auffordert,
+wählen Sie **Abbrechen**.
 Wenn Sie zum Desktop zurückkehren und noch eine Übertragung läuft, fragt der
 Dialog **Herunterfahren angehalten** nach. Wählen Sie **Ja**, um die Übertragung
 abzubrechen, oder **Nein**, um sie weiterlaufen zu lassen. Starten Sie das

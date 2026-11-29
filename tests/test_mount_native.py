@@ -19,7 +19,7 @@ from test_native import pump
 
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, Language, NotificationMode
-from btclone.domain.mounts import MountProfile, MountState
+from btclone.domain.mounts import PRESETS, MountProfile, MountState
 from btclone.infrastructure.config_runtime import command
 from btclone.ui.mount_actions import MountActions
 from btclone.ui.mount_form import MountForm
@@ -154,6 +154,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     pump(app, lambda: not owner.busy and len(frame.mounts.rows) == 1)
     item = frame.mounts.rows[0]
     assert item.automatic_recovery
+    assert item.vfs == PRESETS["general"]
     assert read_on_worker(mounts.profiles) == (item,)
     assert frame.notebook.GetCurrentPage() == frame.mounts
     frame.mounts.table.Select(0)
