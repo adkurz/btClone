@@ -752,6 +752,7 @@ class MountController:
                 technical_details=mount_diagnostic_fields(o, self._)
                 if o.attention_issue != Issue.NONE or o.stage is not None
                 else "",
+                rclone_message=o.rclone_message,
                 _=self._,
             )
 

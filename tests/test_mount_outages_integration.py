@@ -181,7 +181,9 @@ def test_live_backend_outage_never_restarts_or_discards_writes(
             assert result.writes.queued == 1 and result.writes.failed
             assert result.stage == MountStage.UPLOAD
             assert result.rclone_failure.provider_status == failure_status
+            assert result.rclone_message
             details = mount_diagnostic_fields(result, str)
+            assert result.rclone_message not in details
             assert f"HTTP {failure_status}" in details and "pending.bin" not in details
             assert service.processes[identity] is process and process.alive()
             assert not service.supervisor.pending()

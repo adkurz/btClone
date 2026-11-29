@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 01:42+0100\n"
+"POT-Creation-Date: 2026-11-29 12:55+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:227 ui/controller.py:806 ui/transfer_form.py:419
+#: main.py:227 ui/controller.py:816 ui/transfer_form.py:419
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:232 ui/config_location.py:82 ui/controller.py:809
+#: main.py:232 ui/config_location.py:82 ui/controller.py:829
 #: ui/mount_form.py:443 ui/mount_form.py:459 ui/transfer_form.py:422
 msgid "Details"
 msgstr "Details"
@@ -183,7 +183,7 @@ msgstr ""
 "Geben Sie size,modtime,checksum durch Kommas getrennt ein oder lassen Sie"
 " den Vergleich für den rclone-Standard leer."
 
-#: ui/bisync_options.py:168 ui/controller.py:599 ui/dependency_text.py:30
+#: ui/bisync_options.py:168 ui/controller.py:609 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:516
 #: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
@@ -881,7 +881,7 @@ msgstr ""
 "Wählen Sie, wie Sie eine Konfigurationsdatei öffnen oder erstellen "
 "möchten."
 
-#: ui/config_operations.py:125 ui/dialogs.py:46
+#: ui/config_operations.py:125 ui/dialogs.py:62
 msgid "Technical details"
 msgstr "Technische Details"
 
@@ -1108,7 +1108,7 @@ msgstr "%(path)s bereinigt"
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:264 ui/controller.py:808 ui/mount_form.py:441
+#: ui/config_work.py:264 ui/controller.py:817 ui/mount_form.py:441
 #: ui/mount_form.py:457 ui/rclone_diagnostics.py:108 ui/transfer_form.py:421
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1168,24 +1168,24 @@ msgstr "Unbekannter oder unsicherer Eintrag; bleibt erhalten"
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/controller.py:232 ui/desktop.py:215
+#: ui/controller.py:233 ui/desktop.py:215
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:453 ui/controller.py:483 ui/frame.py:133
+#: ui/controller.py:463 ui/controller.py:493 ui/frame.py:133
 #: ui/transfer_form.py:248 ui/transfer_form.py:448
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:510
+#: ui/controller.py:520
 msgid "Searching for rclone installations..."
 msgstr "Suche nach rclone-Installationen..."
 
-#: ui/controller.py:536
+#: ui/controller.py:546
 msgid "Could not check for rclone installations."
 msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
 
-#: ui/controller.py:556
+#: ui/controller.py:566
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
@@ -1194,21 +1194,21 @@ msgstr ""
 " aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
 "erneut."
 
-#: ui/controller.py:566
+#: ui/controller.py:576
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:601
+#: ui/controller.py:611
 #, python-format
 msgid "%(version)s (saved)"
 msgstr "%(version)s (gespeichert)"
 
-#: ui/controller.py:616
+#: ui/controller.py:626
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr "Gespeicherte Auswahl: %(summary)s"
 
-#: ui/controller.py:628
+#: ui/controller.py:638
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1216,31 +1216,31 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:637
+#: ui/controller.py:647
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:677
+#: ui/controller.py:687
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:700
+#: ui/controller.py:710
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:701
+#: ui/controller.py:711
 msgid "Use selection"
 msgstr "Auswahl verwenden"
 
-#: ui/controller.py:715
+#: ui/controller.py:725
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:716
+#: ui/controller.py:726
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:839
+#: ui/controller.py:858
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1401,11 +1401,15 @@ msgstr ""
 "Einstellungen gespeichert. Verwenden Sie „Anwendung beenden“ und öffnen "
 "Sie das Programm erneut, um die Sprache und die Darstellung anzuwenden."
 
-#: ui/dialogs.py:53
+#: ui/dialogs.py:41
+msgid "Original rclone error output"
+msgstr "rclone-Fehlermeldung im Original"
+
+#: ui/dialogs.py:69
 msgid "&Copy details"
 msgstr "Details &kopieren"
 
-#: ui/dialogs.py:59
+#: ui/dialogs.py:75
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
@@ -2839,7 +2843,7 @@ msgstr ""
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:769
+#: ui/mount_controller.py:770
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2847,11 +2851,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:775
+#: ui/mount_controller.py:776
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:777
+#: ui/mount_controller.py:778
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2866,7 +2870,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:798
+#: ui/mount_controller.py:799
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -4507,7 +4511,7 @@ msgid "&Back"
 msgstr "&Zurück"
 
 #: ui/remote_form.py:112 ui/remote_form.py:228 ui/remote_name_dialog.py:37
-#: ui/remote_setup.py:320
+#: ui/remote_setup.py:322
 msgid "&Next"
 msgstr "&Weiter"
 
@@ -4631,7 +4635,7 @@ msgstr "Verbindungseinstellungen aktualisieren"
 msgid "Create the remote"
 msgstr "Verbindung anlegen"
 
-#: ui/remote_setup.py:155 ui/remote_setup.py:275
+#: ui/remote_setup.py:155 ui/remote_setup.py:276
 msgid "Complete remote setup"
 msgstr "Verbindungseinrichtung abschließen"
 
@@ -4639,23 +4643,23 @@ msgstr "Verbindungseinrichtung abschließen"
 msgid "Waiting for rclone. Changes may already be present in the configuration."
 msgstr "Warten auf rclone. In der Konfiguration können bereits Änderungen stehen."
 
-#: ui/remote_setup.py:248 ui/remote_setup.py:428
+#: ui/remote_setup.py:249 ui/remote_setup.py:430
 msgid "Cancel remote setup"
 msgstr "Verbindungseinrichtung abbrechen"
 
-#: ui/remote_setup.py:272
+#: ui/remote_setup.py:273
 msgid "Write the selected configuration"
 msgstr "Ausgewählte Konfiguration schreiben"
 
-#: ui/remote_setup.py:274
+#: ui/remote_setup.py:275
 msgid "Remote setup"
 msgstr "Verbindungseinrichtung"
 
-#: ui/remote_setup.py:286
+#: ui/remote_setup.py:287
 msgid "Remote setup failed"
 msgstr "Verbindungseinrichtung fehlgeschlagen"
 
-#: ui/remote_setup.py:306
+#: ui/remote_setup.py:308
 msgid ""
 "Remote setup timed out. Review the current remote definition before "
 "trying again."
@@ -4663,7 +4667,7 @@ msgstr ""
 "Zeitüberschreitung bei der Remote-Einrichtung. Prüfen Sie vor einem neuen"
 " Versuch die aktuelle Definition."
 
-#: ui/remote_setup.py:328
+#: ui/remote_setup.py:330
 msgid ""
 "Open the provider's sign-in in your browser? Rclone saves authorization "
 "to the selected configuration as part of setup."
@@ -4671,7 +4675,7 @@ msgstr ""
 "Anmeldung beim Anbieter im Browser öffnen? Rclone speichert die "
 "Autorisierung während der Einrichtung in der ausgewählten Konfiguration."
 
-#: ui/remote_setup.py:332
+#: ui/remote_setup.py:334
 msgid ""
 "Your storage provider needs one more detail. Open field help if you need "
 "an explanation."
@@ -4679,11 +4683,11 @@ msgstr ""
 "Ihr Speicheranbieter benötigt noch eine Angabe. Eine Erklärung finden Sie"
 " in der Feldhilfe."
 
-#: ui/remote_setup.py:336
+#: ui/remote_setup.py:338
 msgid "&Sign in with browser"
 msgstr "Im &Browser anmelden"
 
-#: ui/remote_setup.py:346
+#: ui/remote_setup.py:348
 msgid ""
 "The backend rejected the previous answer. Review its field type and "
 "allowed values."
@@ -4691,7 +4695,7 @@ msgstr ""
 "Das Backend hat die vorherige Antwort abgelehnt. Prüfen Sie den Feldtyp "
 "und die erlaubten Werte."
 
-#: ui/remote_setup.py:357
+#: ui/remote_setup.py:359
 msgid ""
 "Paste the token or code from a trusted rclone authorization flow. This is"
 " private input; never include it in diagnostics. Use browser "
@@ -4702,15 +4706,15 @@ msgstr ""
 "sie niemals in Diagnosedaten auf. Verwenden Sie nach Möglichkeit die "
 "Browser-Autorisierung auf diesem Computer."
 
-#: ui/remote_setup.py:394
+#: ui/remote_setup.py:396
 msgid "Complete browser authorization"
 msgstr "Autorisierung im Browser abschließen"
 
-#: ui/remote_setup.py:396
+#: ui/remote_setup.py:398
 msgid "Send the provider's setup answer"
 msgstr "Antwort auf die Einrichtungsfrage senden"
 
-#: ui/remote_setup.py:401
+#: ui/remote_setup.py:403
 msgid ""
 "Waiting for rclone to start browser authorization. Complete the "
 "provider's sign-in in your browser, then return here. Provider pages may "
@@ -4721,7 +4725,7 @@ msgstr ""
 " zurück. Die Seiten des Anbieters können Einschränkungen bei der "
 "Barrierefreiheit haben."
 
-#: ui/remote_setup.py:420
+#: ui/remote_setup.py:422
 msgid ""
 "Cancellation requested. Waiting for rclone to stop and reloading the "
 "configuration."
@@ -4729,7 +4733,7 @@ msgstr ""
 "Abbruch angefordert. Die Konfiguration wird neu geladen, sobald rclone "
 "beendet ist."
 
-#: ui/remote_setup.py:445
+#: ui/remote_setup.py:447
 msgid ""
 "Authorization is running. Complete sign-in in your browser. This setup "
 "expires ten minutes after it began."
@@ -4827,9 +4831,9 @@ msgid ""
 "The server refused the sign-in. Check the remote's credentials or "
 "authorize the remote again if it uses browser authorization."
 msgstr ""
-"Der Server hat die Anmeldung abgelehnt. Prüfen Sie die Zugangsdaten. Falls "
-"die Verbindung eine Autorisierung im Browser verwendet, autorisieren Sie "
-"sie erneut."
+"Der Server hat die Anmeldung abgelehnt. Prüfen Sie die Zugangsdaten. "
+"Falls die Verbindung eine Autorisierung im Browser verwendet, "
+"autorisieren Sie sie erneut."
 
 #: ui/remote_text.py:73
 msgid ""
@@ -5111,7 +5115,7 @@ msgstr "Ausgeblendet"
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:291 ui/remote_workflows.py:297
+#: ui/remote_workflows.py:291 ui/remote_workflows.py:298
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
@@ -5752,9 +5756,13 @@ msgstr "Vorschau fehlgeschlagen"
 msgid "Transfer failed"
 msgstr "Übertragung fehlgeschlagen"
 
-#: ui/transfer_history.py:103 ui/transfer_history.py:113
+#: ui/transfer_history.py:103 ui/transfer_history.py:116
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
+
+#: ui/transfer_history.py:113 ui/transfer_text.py:353 ui/transfer_text.py:414
+msgid "Some diagnostic details are unavailable."
+msgstr "Einige Diagnosedetails sind nicht verfügbar."
 
 #: ui/transfer_preview.py:18
 msgid "Preparing transfer preview"
@@ -6257,10 +6265,6 @@ msgstr "Vorschau ausführen"
 #: ui/transfer_text.py:340
 msgid "Run the transfer"
 msgstr "Übertragung ausführen"
-
-#: ui/transfer_text.py:353 ui/transfer_text.py:414
-msgid "Some diagnostic details are unavailable."
-msgstr "Einige Diagnosedetails sind nicht verfügbar."
 
 #: ui/transfer_text.py:379
 #, python-format

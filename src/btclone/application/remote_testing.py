@@ -6,6 +6,7 @@ from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import RcloneResponseError
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import (
     ConnectionResult,
@@ -26,6 +27,7 @@ def test_connection(
     stage = ConnectionStage.READ_CONFIGURATION
     provider_status = control_status = None
     cause = None
+    rclone_message = ""
     try:
         binding, definitions, remotes = service.snapshot()
         service.selected(remote, binding)
@@ -71,9 +73,12 @@ def test_connection(
         provider_status = exc.provider_status
         control_status = exc.control_status
         cause = exc.cause
+        rclone_message = exc.rclone_message
     except OperationError as exc:
         if exc.issue not in {Issue.RC, Issue.TIMEOUT}:
             raise
+        if isinstance(exc, RcloneResponseError):
+            rclone_message = exc.rclone_message
         state = (
             ConnectionState.LOCAL_CONTROL_TIMEOUT
             if exc.issue == Issue.TIMEOUT
@@ -88,4 +93,5 @@ def test_connection(
         provider_status,
         control_status,
         cause,
+        rclone_message,
     )

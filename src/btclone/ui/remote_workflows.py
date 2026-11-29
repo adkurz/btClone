@@ -291,6 +291,7 @@ class RemoteWorkflows:
                     self._("Remote details"),
                     text,
                     technical_details=connection_details(tested, self._),
+                    rclone_message=tested.rclone_message,
                     _=self._,
                 )
             else:

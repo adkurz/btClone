@@ -207,6 +207,7 @@ class RemoteSetup:
                     provider_status=error.provider_status if error else None,
                     control_status=error.control_status if error else None,
                     rclone_version=version,
+                    rclone_message=error.rclone_message if error else "",
                 )
 
         def delivered(outcome: SetupOutcome) -> None:
@@ -286,6 +287,7 @@ class RemoteSetup:
                     _("Remote setup failed"),
                     message,
                     technical_details="\n".join(details),
+                    rclone_message=outcome.rclone_message,
                     _=_,
                 )
         elif result is not None and result.question is not None:

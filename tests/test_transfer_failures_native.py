@@ -30,7 +30,11 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
     frame.notebook.SetSelection(frame.notebook.FindPage(view))
     view.table.SetFocus()
     app.Yield()
+    message = (
+        "Failed to copy: 503 Service Unavailable\nhttps://user:private-canary@host/path"
+    )
     ui = SimpleNamespace(
+        service=SimpleNamespace(error_output=lambda _: ((message,), False)),
         view=view,
         history_view=history_view,
         owner=SimpleNamespace(
@@ -61,13 +65,16 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                     "Preview failed" if preview else "Transfer failed"
                 )
                 fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
-                assert len(fields) == 2
+                assert len(fields) == 3
+                summary, technical, original_text = fields
+                assert wx.Window.FindFocus() == summary
+                assert original_text.GetValue() == message
                 for field in fields:
                     assert isinstance(field.GetPrevSibling(), wx.StaticText)
                     assert not field.IsEditable()
                     field.SelectAll()
                     assert field.GetStringSelection() == field.GetValue()
-                assert run_state_text(failed, ui._) in fields[0].GetValue()
+                assert run_state_text(failed, ui._) in summary.GetValue()
                 copy = next(
                     child
                     for child in dialog.GetChildren()
@@ -77,7 +84,7 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                 copy.GetEventHandler().ProcessEvent(
                     wx.CommandEvent(wx.EVT_BUTTON.typeId, copy.GetId())
                 )
-                assert copied == [fields[1].GetValue()]
+                assert copied == [technical.GetValue()]
                 assert "503" in copied[0] and "private-canary" not in copied[0]
                 assert failed.profile.name not in copied[0]
                 history.notify(failed)  # A nested poll cannot open another modal.

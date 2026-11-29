@@ -136,6 +136,7 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
     owner.desktop.tray.installed = True
     service.poll.return_value = finished
+    service.error_output.return_value = ((), False)
     service.profiles.return_value = (finished.profile, next_preview.profile)
     service.history.return_value = (next_preview, finished)
     service.latest.return_value = (next_preview, finished)

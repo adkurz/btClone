@@ -56,11 +56,13 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
     )
     panel = frame.remotes
     remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture-ä", "webdav")
+    message = "Unexpected reply from provider\noriginal-canary: Konto gesperrt"
     result = ConnectionResult(
         remote,
         state,
         "2026-10-13T12:00:00+00:00",
         rclone_version="1.76.0",
+        rclone_message=message if state == ConnectionState.FAILED else "",
         provider_status={
             ConnectionState.AUTHENTICATION: 401,
             ConnectionState.PERMISSION: 403,
@@ -88,7 +90,14 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
         # The list is updated before the automatically opened result dialog.
         assert panel.table.GetItemText(0, 2) == expected
         children = list(dialog.GetChildren())
-        text = next(child for child in children if isinstance(child, wx.TextCtrl))
+        fields = [child for child in children if isinstance(child, wx.TextCtrl)]
+        if result.rclone_message:
+            *fields, original = fields
+            assert original.GetValue() == message and not original.IsEditable()
+            assert original.GetName() == original.GetPrevSibling().GetLabel()
+            original.SelectAll()
+            assert original.GetStringSelection() == message
+        text = fields[0]
         assert text.GetWindowStyle() & wx.TE_READONLY
         assert text.GetWindowStyle() & wx.TE_MULTILINE
         assert children[children.index(text) - 1].GetLabel() == dialog.GetTitle()
@@ -96,7 +105,6 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
         assert remote.name in text.GetValue()
         assert expected in text.GetValue()
         assert connection_text(state, owner._) in text.GetValue()
-        fields = [child for child in children if isinstance(child, wx.TextCtrl)]
         if state == ConnectionState.SUCCESS:
             assert fields == [text]
         else:
@@ -113,6 +121,7 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, copy.GetId())
             copy.GetEventHandler().ProcessEvent(event)
             assert copied == [technical.GetValue()]
+            assert "original-canary" not in copied[0]
             assert remote.name not in copied[0] and remote.revision not in copied[0]
             assert "HTTP 500" not in text.GetValue() + copied[0]
             assert children.index(copy) > children.index(technical)

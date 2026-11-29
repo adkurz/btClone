@@ -34,7 +34,11 @@ from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_arguments import arguments as arguments
-from btclone.infrastructure.transfer_diagnostics import retain_log, retain_unstructured
+from btclone.infrastructure.transfer_diagnostics import (
+    TransferErrorOutput,
+    retain_log,
+    retain_unstructured,
+)
 from btclone.infrastructure.transfer_local import protect_mount_caches
 
 
@@ -85,6 +89,7 @@ class TransferProcess:
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
+        self.error_output = TransferErrorOutput()
         self.readers: list[threading.Thread] = []
         self.issue = Issue.NONE
         self.cancelled = False
@@ -194,6 +199,8 @@ class TransferProcess:
                     discarding = not line.endswith(b"\n")
                     with self.lock:
                         self.run = replace(self.run, diagnostics_truncated=True)
+                        if not report:
+                            self.error_output.incomplete = True
                     # Continue draining while the worker stops the owned child.
                     continue
                 with self.lock:
@@ -260,12 +267,14 @@ class TransferProcess:
                     except ValueError, OperationError:
                         self.catalog.failed = True
                         self.issue = Issue.OUTPUT_LIMIT
-                self.run = retain_log(self.run, entry)
+                self.run = retain_log(self.run, entry, self.error_output)
         except ValueError, TypeError, OverflowError, RecursionError:
             if self.run.profile.kind == TransferKind.BISYNC:
                 self.issue = Issue.TRANSFER_FAILED
             # Early startup failures can precede JSON logging.
-            self.run = retain_unstructured(self.run, line.decode("utf-8", "replace"))
+            self.run = retain_unstructured(
+                self.run, line.decode("utf-8", "replace"), self.error_output
+            )
 
     def stop_after_failed_start(self, issue: Issue) -> None:
         """Preserve the launch failure while releasing the owned process tree."""

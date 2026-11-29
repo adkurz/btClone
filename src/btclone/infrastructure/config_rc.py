@@ -23,6 +23,7 @@ import win32pipe
 from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import RcloneResponseError
 from btclone.domain.remotes import RemoteSetupError, SetupFailureReason, safe_backend
 from btclone.infrastructure.config_environment import (
     config_arguments,
@@ -34,6 +35,7 @@ from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.rclone_diagnostics import rc_error_message
 from btclone.infrastructure.remote_setup_errors import setup_response_error
 
 _CONFIG_WRITE_ROUTES = frozenset(
@@ -282,7 +284,9 @@ class ConfigController:
 
                 raise connection_error(buffer, status)
             if route == "config/providers":
-                raise OperationError(Issue.REMOTE_METADATA)
+                raise RcloneResponseError(
+                    Issue.REMOTE_METADATA, rc_error_message(buffer)
+                )
             if (
                 route in {"job/status", "config/oauthstatus", "core/obscure"}
                 and status == 404
@@ -290,8 +294,9 @@ class ConfigController:
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)
             if route in _CONFIG_WRITE_ROUTES or route == "core/obscure":
                 raise setup_response_error(buffer, status)
-            raise OperationError(
-                Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC
+            raise RcloneResponseError(
+                Issue.CONFIG_LOCKED if self.context.binding.credential else Issue.RC,
+                rc_error_message(buffer),
             )
 
     def definitions(self) -> dict[str, dict[str, str]]:
@@ -320,8 +325,16 @@ class ConfigController:
 
 def check_config_save_log(data: bytes) -> None:
     """Rclone's save helper reports exhausted retries on stderr, including over RC."""
-    if b"ERROR : Failed to save config after " in data:
-        raise RemoteSetupError(SetupFailureReason.CONFIG_SAVE, Issue.CONFIG_ACCESS)
+    for line in data.splitlines():
+        _, marker, text = line.partition(b"ERROR : Failed to save config after ")
+        if marker:
+            raise RemoteSetupError(
+                SetupFailureReason.CONFIG_SAVE,
+                Issue.CONFIG_ACCESS,
+                rclone_message=(marker.removeprefix(b"ERROR : ") + text).decode(
+                    "utf-8", errors="replace"
+                ),
+            )
 
 
 def drain_diagnostics(rc: ConfigController, total: int) -> int:

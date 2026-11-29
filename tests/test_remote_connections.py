@@ -109,6 +109,7 @@ def test_webdav_reports_provider_status_without_exposing_response(configs, mode)
         assert result.state == ConnectionState.PERMISSION
         assert result.provider_status == 403 and result.control_status == 500
         assert result.rclone_version == service.executable.version
+        assert "secret-canary" in result.rclone_message
         assert "secret-canary" not in repr(result)
 
         updated = remotes.begin(

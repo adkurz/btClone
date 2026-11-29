@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.rclone_diagnostics import RcloneCause
+from btclone.domain.rclone_diagnostics import RcloneCause, RcloneResponseError
 
 if TYPE_CHECKING:
     from btclone.domain.configuration import ConfigView
@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 SetupFailureReason = RcloneCause
 
 
-class RemoteSetupError(OperationError):
-    """Carry a known cause only. Provider response text stays on the worker."""
+class RemoteSetupError(RcloneResponseError):
+    """Carry RC evidence and the upstream wording for the setup dialog."""
 
     def __init__(
         self,
@@ -28,8 +28,9 @@ class RemoteSetupError(OperationError):
         *,
         provider_status: int | None = None,
         control_status: int | None = None,
+        rclone_message: str = "",
     ) -> None:
-        super().__init__(issue)
+        super().__init__(issue, rclone_message)
         self.reason = reason
         self.provider_status = provider_status
         self.control_status = control_status
@@ -252,7 +253,7 @@ class ConnectionStage(StrEnum):
 
 @dataclass(frozen=True)
 class ConnectionResult:
-    """Only typed evidence and public metadata leave the connection-test worker."""
+    """Revision-bound test result and display-only upstream wording."""
 
     remote: Remote
     state: ConnectionState
@@ -262,6 +263,7 @@ class ConnectionResult:
     provider_status: int | None = None
     control_status: int | None = None
     cause: RcloneCause | None = None
+    rclone_message: str = field(default="", repr=False)
 
 
 @dataclass(frozen=True)
@@ -282,3 +284,4 @@ class SetupOutcome:
     provider_status: int | None = None
     control_status: int | None = None
     rclone_version: str = ""
+    rclone_message: str = field(default="", repr=False)

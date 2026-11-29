@@ -25,6 +25,7 @@ from btclone.domain.models import (
     OperationError,
     State,
 )
+from btclone.domain.rclone_diagnostics import RcloneResponseError
 from btclone.infrastructure.activity import CODES, Activity
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.config_controller import ConfigurationController
@@ -251,8 +252,14 @@ class Controller:
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
 
+                rclone_message = (
+                    exc.rclone_message if isinstance(exc, RcloneResponseError) else ""
+                )
+
                 def deliver(issue: Issue = issue) -> None:
-                    self._operation_failed(issue, code, background, failed)
+                    self._operation_failed(
+                        issue, code, background, failed, rclone_message
+                    )
 
                 code_to_record = "error"
             else:
@@ -373,16 +380,17 @@ class Controller:
         code: str,
         background: bool,
         failed: Callable[[Issue], None] | None,
+        rclone_message: str = "",
     ) -> None:
-        """GUI-only: clean up the operation before showing its safe failure."""
+        """GUI-only: finish the operation before opening its error dialog."""
         try:
             if failed is not None:
                 failed(issue)
         finally:
-            self._show_operation_failure(issue, code, background)
+            self._show_operation_failure(issue, code, background, rclone_message)
 
     def _show_operation_failure(
-        self, issue: Issue, code: str, background: bool
+        self, issue: Issue, code: str, background: bool, rclone_message: str = ""
     ) -> None:
         """Report the safe original error even if a modal cleanup hook raises."""
         if background and code == "transfer":
@@ -392,6 +400,8 @@ class Controller:
         elif background and self.mounts:
             self.mounts.loaded = True
             self.frame.mounts.status.set_text(issue_text(issue, self._))
+        elif rclone_message:
+            self.error(issue, rclone_message=rclone_message)
         else:
             self.error(issue)
 
@@ -771,7 +781,7 @@ class Controller:
         if self.frame.activity_text.GetValue() != text:
             self.frame.activity_text.ChangeValue(text)
 
-    def error(self, issue: Issue) -> None:
+    def error(self, issue: Issue, *, rclone_message: str = "") -> None:
         self.desktop.login_pending = False
         if self.mounts:
             self.mounts.starting = False
@@ -796,20 +806,29 @@ class Controller:
         if not self.frame.IsShown() or self.frame.IsIconized():
             self.frame.SetStatusText(message)
             return
-        focus = wx.Window.FindFocus()
-        show_error(
+        parent = (
             self.frame.preferences_window
             if self.frame.preferences_window.IsModal()
             else self.view
             if self.view.IsShown()
-            else self.frame,
-            self._("Error"),
-            message,
-            self._("Safe diagnostic code: %(code)s") % {"code": issue.value},
-            self._("Details"),
+            else self.frame
         )
-        if focus and not focus.IsBeingDeleted():
-            focus.SetFocus()
+        title = self._("Error")
+        code = self._("Safe diagnostic code: %(code)s") % {"code": issue.value}
+        if rclone_message:
+            show_details(
+                parent,
+                title,
+                message,
+                technical_details=code,
+                rclone_message=rclone_message,
+                _=self._,
+            )
+        else:
+            focus = wx.Window.FindFocus()
+            show_error(parent, title, message, code, self._("Details"))
+            if focus and not focus.IsBeingDeleted():
+                focus.SetFocus()
 
     def _close(self, event: wx.CloseEvent) -> None:
         explicit = self.desktop.exit_requested

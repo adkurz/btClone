@@ -1,7 +1,8 @@
-"""Classify the directory probe without exposing rclone's response text."""
+"""Keep the directory probe wording alongside its safe classification."""
 
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue
 from btclone.domain.rclone_diagnostics import RcloneCause as Cause
+from btclone.domain.rclone_diagnostics import RcloneResponseError
 from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.rclone_diagnostics import (
     classify_rclone_failure,
@@ -24,8 +25,8 @@ _CONNECTION_STATES = {
 }
 
 
-class ConnectionFailure(OperationError):
-    """Carry the failure classification and statuses only."""
+class ConnectionFailure(RcloneResponseError):
+    """Carry the failure classification and its original wording."""
 
     def __init__(
         self,
@@ -33,8 +34,10 @@ class ConnectionFailure(OperationError):
         provider_status: int | None,
         control_status: int,
         cause: Cause | None = None,
+        *,
+        rclone_message: str = "",
     ) -> None:
-        super().__init__(Issue.REMOTE_CONNECTION)
+        super().__init__(Issue.REMOTE_CONNECTION, rclone_message)
         self.state = state
         self.provider_status = provider_status
         self.control_status = control_status
@@ -45,11 +48,17 @@ def connection_error(body: bytes | bytearray, control_status: int) -> Connection
     """Keep the loopback HTTP response separate from reported provider evidence."""
     message = rc_error_message(body)
     if local_control_failure(message, control_status):
-        return ConnectionFailure(ConnectionState.LOCAL_CONTROL, None, control_status)
+        return ConnectionFailure(
+            ConnectionState.LOCAL_CONTROL, None, control_status, rclone_message=message
+        )
     failure = classify_rclone_failure(message)
     state = ConnectionState.FAILED
     if failure.cause is not None:
         state = _CONNECTION_STATES.get(failure.cause, state)
     return ConnectionFailure(
-        state, failure.provider_status, control_status, failure.cause
+        state,
+        failure.provider_status,
+        control_status,
+        failure.cause,
+        rclone_message=message,
     )

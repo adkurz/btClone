@@ -1,6 +1,7 @@
 """Bounded RC/pipe failures, owned-process cleanup and cache sharing probes."""
 
 import io
+import json
 import threading
 from contextlib import contextmanager
 from dataclasses import replace
@@ -416,6 +417,15 @@ def test_startup_diagnostics_read_complete_records_and_skip_oversized_ones():
     )
     assert records.cache_error
     assert records.failure == RcloneFailure(RcloneCause.SPACE)
+
+
+def test_mount_json_error_keeps_unclassified_multiline_wording():
+    records = MountStartupDiagnostics()
+    message = "Account holder must confirm the storage agreement\noriginal-canary"
+    records.feed(json.dumps({"level": "error", "msg": message}).encode() + b"\n")
+    assert records.message == message
+    assert records.failure == RcloneFailure()
+    assert "original-canary" not in repr(records)
 
 
 def test_auth_cleanup_only_retries_native_sharing(workspace, monkeypatch):

@@ -1,6 +1,7 @@
 """Failure evidence survives preparation, readback, retention and restart."""
 
 import io
+import json
 import threading
 import time
 from dataclasses import replace
@@ -90,10 +91,21 @@ def test_readback_failure_cannot_consume_completed_error(
         run(preview=preview, state=TransferState.FAILED, issue=Issue.TRANSFER_FAILED),
         "Failed to copy: 503 Service Unavailable",
     )
-    service.process = SimpleNamespace(inspect=lambda: failed, catalog=None)
+    process = TransferProcess(SimpleNamespace(), failed)
+    message = "Failed to copy: 503 Service Unavailable\nsession-canary"
+    another = "The provider returned a second message: 503 Service Unavailable"
+    for original in (message, another):
+        process._read_log(json.dumps({"level": "error", "msg": original}).encode())
+    process.inspect = lambda: failed
+    service.process = process
     service.configurations.reload.side_effect = OperationError(Issue.CONFIG_ACCESS)
     with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
         service.poll()
+    assert service.error_output(failed.run_id) == ((message, another), False)
+    assert b"session-canary" not in service.store.path.read_bytes()
+    reopened = service_for(workspace, monkeypatch)
+    assert reopened.history() == (failed,)
+    assert reopened.error_output(failed.run_id) == ((), False)
     assert not service.active() and service.review is None
     assert TransferStore(workspace).history() == (failed,)
     assert service.poll() == failed
@@ -208,7 +220,9 @@ def test_success_event_survives_a_partial_schedule_write(
             NOW,
         )
     finished = run(profile=predecessor, state=TransferState.SUCCEEDED, preview=False)
-    service.process = SimpleNamespace(inspect=lambda: finished, catalog=None)
+    process = TransferProcess(SimpleNamespace(), finished)
+    process.inspect = lambda: finished
+    service.process = process
     ui = SimpleNamespace(
         service=service,
         owner=MagicMock(),

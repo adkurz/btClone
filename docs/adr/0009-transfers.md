@@ -303,8 +303,12 @@ Two bounded drainers retain validated numeric statistics, combined-report counts
 and up to 12 distinct transfer diagnostics. Classify rclone error messages as
 application-owned categories or recognized HTTP error status codes. Raw error
 text, object names, arbitrary JSON fields and response bodies never enter the
-run model. Unstructured stderr contributes categories only for recognized
-startup-error prefixes. Unknown lines and overflow are indicated. Oversized
+run model. A separate in-memory buffer keeps complete error messages under the
+existing diagnostic budget. The transfer service retains them by run ID until
+history prunes that row or the session ends. The native details show the output
+and mark unavailable records when the budget was exceeded. The Copy details
+action still uses the typed run. Unstructured stderr contributes evidence
+only for recognized startup-error prefixes. Unknown lines and overflow are indicated. Oversized
 lines are discarded in full, including their unread tail. Unknown
 counters remain unknown. A nonzero exit, comparison error or measured transfer
 error prevents success. Automatic high-level job retries are disabled: rclone's

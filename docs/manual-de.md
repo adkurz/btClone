@@ -146,13 +146,16 @@ SFTP-Server oder einem verschlüsselten Ordner führen.
    können Sie ihn bearbeiten oder entfernen.
 6. Wählen Sie im Kontextmenü der Verbindung **Testen**, um ein Verzeichnis
    aufzulisten. Ein leeres Verzeichnis kann den Test bestehen. Schlägt der Test
-   fehl, zeigt btClone die erkennbare Ursache, etwa eine abgelehnte Anmeldung
-   oder fehlende Berechtigungen, und schlägt vor, was Sie prüfen können. Mit
-   **Details kopieren** übernehmen Sie den Prüfschritt, den Verbindungstyp, die
-   rclone-Version und gegebenenfalls einen aussagekräftigen Statuscode in die
-   Zwischenablage. Diese Angaben sind auch verfügbar, wenn sich die Ursache
-   nicht bestimmen lässt. Das letzte Ergebnis finden Sie unter **Details** der
-   Verbindung.
+   fehl, sehen Sie die rclone-Fehlermeldung im Original und, soweit verfügbar,
+   einen Hinweis auf Deutsch. Das letzte Ergebnis finden Sie unter **Details**
+   der Verbindung. **Details kopieren** übernimmt den Prüfschritt, den
+   Verbindungstyp, die rclone-Version und gegebenenfalls einen aussagekräftigen
+   Statuscode.
+
+Die Originalmeldung können Sie im Dialog markieren und gezielt kopieren.
+btClone hält sie für die laufende Sitzung im Arbeitsspeicher. Im Protokoll
+und im Übertragungsverlauf bleiben die bisherigen technischen Angaben
+gespeichert.
 
 Sie können Verbindungen bearbeiten, umbenennen, duplizieren oder bei Bedarf
 **Erneut autorisieren**. Wenn eine SFTP-Verbindung wegen eines unbekannten oder

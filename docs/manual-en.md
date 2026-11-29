@@ -137,12 +137,14 @@ encrypted folder.
    cancellation, check **Remotes** for an incomplete entry. You can edit or
    remove it there.
 6. Choose **Test...** from the remote's context menu to list a directory.
-   An empty directory can pass the test. If the test fails, the result shows the
-   recognized cause, such as a rejected sign-in or missing permissions, and
-   suggests what to check. **Copy details** includes the test step, the backend,
-   the rclone version and any useful status code for a support report. If the
-   cause could not be determined, these fields are still available. You can
-   review the last result in the remote's **Details** dialog.
+   An empty directory can pass the test. If it fails, the dialog shows the
+   original rclone message and any available guidance. You can review the last
+   result in the remote's **Details** dialog. **Copy details** includes the test
+   step, the backend, the rclone version and any useful status code.
+
+You can select the original message and copy it from the dialog. btClone keeps
+this text in memory for the current session. Logs and stored transfer history
+use the existing technical fields.
 
 You can edit, rename, or duplicate remotes, or choose **Authorize again...**
 when needed. If an SFTP connection fails because its host key is unknown or

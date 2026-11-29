@@ -1,4 +1,6 @@
-"""Collect typed startup errors from bounded foreground mount output."""
+"""Collect bounded mount error records from the owned rclone process."""
+
+import json
 
 from btclone.domain.rclone_diagnostics import RcloneFailure
 from btclone.infrastructure.rclone_diagnostics import (
@@ -12,6 +14,8 @@ class MountStartupDiagnostics:
     """Assemble complete records across reads and discard oversized records."""
 
     def __init__(self) -> None:
+        self.message = ""
+        self.failure_message = ""
         self._fragment = bytearray()
         self._overflow = False
         self.failure = RcloneFailure()
@@ -30,8 +34,9 @@ class MountStartupDiagnostics:
 
     def _complete(self) -> None:
         if not self._overflow:
-            message = plain_log_error(self._fragment.decode("utf-8", errors="replace"))
+            message = _error_message(self._fragment)
             if message is not None:
+                self.message = message
                 failure = classify_rclone_failure(message)
                 # These startup records describe local cache initialization.
                 cache = message.lower().startswith("failed to create vfs cache")
@@ -39,6 +44,7 @@ class MountStartupDiagnostics:
                     cache and self.failure == RcloneFailure()
                 ):
                     self.failure = failure
+                    self.failure_message = message
                     self.cache_error = cache and failure.provider_status is None
         self._fragment.clear()
         self._overflow = False
@@ -52,3 +58,26 @@ class MountStartupDiagnostics:
         self._overflow = False
         self.failure = RcloneFailure()
         self.cache_error = False
+        self.message = ""
+        self.failure_message = ""
+
+
+def _error_message(record: bytearray) -> str | None:
+    line = record.decode("utf-8", errors="replace")
+    if not line.startswith("{"):
+        return plain_log_error(line)
+    try:
+        entry = json.loads(line)
+    except ValueError, RecursionError:
+        return None
+    if isinstance(entry, dict) and entry.get("level") in (
+        "error",
+        "fatal",
+        "critical",
+        "alert",
+        "emergency",
+    ):
+        message = entry.get("msg")
+        if isinstance(message, str):
+            return message
+    return None

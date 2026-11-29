@@ -10,6 +10,7 @@ from test_transfers import run
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.transfers import TransferState
+from btclone.infrastructure.transfer_process import TransferProcess
 
 
 @pytest.mark.parametrize("preview", [False, True])
@@ -30,9 +31,9 @@ def test_active_job_does_not_reload_or_release_ownership(
         preview=preview,
         state=TransferState.PREVIEWING if preview else TransferState.RUNNING,
     )
-    process = SimpleNamespace(
-        run=active, inspect=lambda: active, request_cancel=MagicMock()
-    )
+    process = TransferProcess(SimpleNamespace(), active)
+    process.inspect = lambda: active
+    process.request_cancel = MagicMock()
     service.process = process
     if request_target is not None:
         service.cancel_run_id = (

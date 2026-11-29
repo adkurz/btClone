@@ -251,6 +251,7 @@ class RemoteController:
             technical_details=connection_details(result, self._)
             if result.state != ConnectionState.SUCCESS
             else "",
+            rclone_message=result.rclone_message,
             _=self._,
         )
         self.view.table.SetFocus()

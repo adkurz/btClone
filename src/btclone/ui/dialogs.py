@@ -24,6 +24,7 @@ def show_details(
     *,
     action: str | None = None,
     technical_details: str = "",
+    rclone_message: str = "",
     _: Callable[[str], str] = str,
 ) -> bool:
     """Keep technical evidence selectable on demand and restore the caller's focus."""
@@ -41,7 +42,7 @@ def show_details(
         )
         text.SetName(title)
         layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        copy_button = None
+        technical = None
         if technical_details:
             label = _("Technical details")
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, margin)
@@ -50,6 +51,22 @@ def show_details(
             )
             technical.SetName(label)
             layout.Add(technical, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+        if rclone_message:
+            label = _("Original rclone error output")
+            layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, margin)
+            # The native control cannot represent embedded NULs or lone surrogates.
+            display = (
+                rclone_message.encode("utf-8", errors="backslashreplace")
+                .decode("utf-8")
+                .replace("\x00", "\\x00")
+            )
+            original = wx.TextCtrl(
+                dialog, value=display, style=wx.TE_MULTILINE | wx.TE_READONLY
+            )
+            original.SetName(label)
+            layout.Add(original, 2, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+        copy_button = None
+        if technical is not None:
             copy_button = wx.Button(dialog, label=_("&Copy details"))
 
             def copy_details(event: wx.Event) -> None:

@@ -230,6 +230,7 @@ class MountObservation:
     backend: str = ""
     rclone_version: str = ""
     exit_code: int | None = None
+    rclone_message: str = field(default="", repr=False)
 
     @property
     def attention_issue(self) -> Issue:

@@ -71,6 +71,7 @@ class TransferService:
         self.process: TransferProcess | None = None
         self.prepared: PreparedTransfer | None = None
         self.completed: TransferRun | None = None
+        self._error_output: dict[str, tuple[tuple[str, ...], bool]] = {}
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
         self.cancel = threading.Event()
@@ -127,6 +128,17 @@ class TransferService:
             raise OperationError(Issue.REMOTE_STALE)
         context = self.configurations.context(binding)
         return read_resync_default(context, self.configurations.cancel)
+
+    def _record(self, run: TransferRun) -> None:
+        """Prune session output when the corresponding history rows expire."""
+        deleted = self.store.record(run)
+        if self._error_output and deleted:
+            for run_id in deleted:
+                self._error_output.pop(run_id, None)
+
+    def error_output(self, run_id: str) -> tuple[tuple[str, ...], bool]:
+        """Read an immutable in-session snapshot without touching SQLite."""
+        return self._error_output.get(run_id, ((), False))
 
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         return self.store.history(before)
@@ -305,7 +317,7 @@ class TransferService:
                         previous.context.binding, ConfigState.CHANGED
                     )
                     self.completed = _validation_result(run, exc)
-                    self.store.record(self.completed)
+                    self._record(self.completed)
                     raise OperationError(Issue.TRANSFER_REVIEW) from exc
                 self._record_failure(run.profile, False, exc, temporary=run.temporary)
                 raise
@@ -344,7 +356,7 @@ class TransferService:
             bisync_resync=bisync_resync,
             temporary=temporary,
         )
-        self.store.record(run)  # Durable intent always precedes a mutating child.
+        self._record(run)  # Durable intent always precedes a mutating child.
         process = TransferProcess(
             prepared.context,
             run,
@@ -422,7 +434,7 @@ class TransferService:
             failure_stage=stage,
         )
         try:
-            self.store.record(failed)
+            self._record(failed)
         except Exception:
             # Retain the primary error through storage recovery.
             self.completed = failed
@@ -447,7 +459,7 @@ class TransferService:
         # Readback may fail after durable completion and ownership release. The
         # next GUI poll must still receive the original result and diagnostics.
         if self.completed is not None:
-            self.store.record(self.completed)
+            self._record(self.completed)
             run, self.completed = self.completed, None
             return run
         process = self.process
@@ -459,6 +471,13 @@ class TransferService:
         ):
             process.request_cancel()
         run = process.inspect()
+        with process.lock:
+            output = process.error_output
+            if output.messages or output.incomplete:
+                self._error_output[run.run_id] = (
+                    tuple(output.messages),
+                    output.incomplete,
+                )
         if run.state.active and run.failure_stage == TransferFailureStage.START:
             # Keep the durable failure visible while its child is being stopped.
             return None
@@ -469,12 +488,12 @@ class TransferService:
                 if self.prepared is None:
                     raise OperationError(Issue.TRANSFER_REVIEW)
                 self.review = run, self.prepared, time.monotonic()
-            self.store.record(run)
+            self._record(run)
             self.process = None
             self.prepared = None
             self.completed = run
             self.configuration_view = self.configurations.reload()
             self.completed = None
         else:
-            self.store.record(run)
+            self._record(run)
         return run

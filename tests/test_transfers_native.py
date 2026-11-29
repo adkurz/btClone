@@ -68,6 +68,7 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
     history = TransferHistory(
         SimpleNamespace(
             owner=SimpleNamespace(frame=parent),
+            service=SimpleNamespace(error_output=lambda _: ((), False)),
             history_view=SimpleNamespace(
                 older=wx.Button(parent), newest=wx.Button(parent)
             ),

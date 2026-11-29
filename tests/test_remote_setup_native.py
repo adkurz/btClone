@@ -462,7 +462,11 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         setup.input.set_value("private-code-never-display")
 
         def fail(question, value):
-            raise RemoteSetupError(SetupFailureReason.PERMISSION, provider_status=403)
+            raise RemoteSetupError(
+                SetupFailureReason.PERMISSION,
+                provider_status=403,
+                rclone_message="The provider rejected the request: original-canary",
+            )
 
         service.answer = fail
         click(form.next)
@@ -474,6 +478,8 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         summary, fields = reports[0][0][2], reports[0][1]["technical_details"]
         assert setup.failure_message(Issue.REMOTE_SETUP) in summary
         assert "HTTP 403" in fields and "private-code" not in fields
+        assert "original-canary" in reports[0][1]["rclone_message"]
+        assert "original-canary" not in fields + summary
         assert wx.Window.FindFocus() == setup.status
     finally:
         setup.dispose()

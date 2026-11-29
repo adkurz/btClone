@@ -205,7 +205,7 @@ class TransferStore:
         with self.connect() as db:
             db.execute("DELETE FROM profiles WHERE id=?", (identity,))
 
-    def record(self, run: TransferRun) -> None:
+    def record(self, run: TransferRun) -> tuple[str, ...]:
         value = encode(run, 262144)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -213,7 +213,8 @@ class TransferStore:
                 "INSERT INTO history VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
                 (run.run_id, value),
             )
-            db.execute(_PRUNE_HISTORY)
+            deleted = db.execute(_PRUNE_HISTORY + " RETURNING id").fetchall()
+        return tuple(row[0] for row in deleted)
 
     def latest(self) -> tuple[TransferRun, ...]:
         """Read at most one validated run per saved profile (at most 128).

@@ -181,7 +181,7 @@ Use the standard gettext PO/MO catalog model with Babel tooling, rather than par
 - Translate the complete sentence, then interpolate **named** placeholders. Do not wrap f-strings or concatenate translated sentence fragments. Use `ngettext` for counts, translator comments for context, and tests for matching placeholders/plural forms. No sensitive value belongs in a translation message or catalog.
 - Use Babel for display formatting of numbers/dates where appropriate. Keep database values, timestamps, JSON, rclone option names/values, file paths, and protocol serialization canonical and locale-independent. Never pass localized decimal commas or translated backend keys to rclone.
 - Treat dynamically supplied rclone provider labels/help and upstream error details separately: static Babel extraction cannot translate arbitrary runtime metadata. Maintain separate sparse gettext catalogs generated from public metadata for tested backend fields, including WebDAV, SFTP, FTP, and crypt. Match help to the exact English source and scope option text by backend, option and variant. The selected rclone still determines the available fields and canonical values. Preserve original technical keys and offer the original help text. Unknown provider text falls back explicitly to English; do not claim all third-party metadata is translated and do not call an online translator at runtime.
-- Put a translated application explanation above sanitized original technical diagnostics. Machine-oriented log codes may remain English; the Activity presentation and user recovery instructions must be translated.
+- In the relevant dialog, place the selectable, session-only rclone error output after the summary and technical details. Copy details, logs and persistent diagnostics contain the existing application-owned fields. Machine-oriented log codes may remain English; the Activity presentation and user recovery instructions must be translated.
 - Resolve packaged catalogs using resource-aware paths, never the current working directory. Align wx locale behavior/catalogs for built-in controls where supported and verify actual native dialogs in both languages. Keep any required wx locale object alive. A missing/corrupt app catalog falls back safely to English with a diagnostic, but is a localization test failure.
 
 **Required developer workflow** (from the repository root; pin Babel in the project lockfile):
@@ -798,9 +798,10 @@ initial source selection and encrypted unlock consent. Keep SSH host-key
 approval bound to the endpoint whose key the user actually reviewed.
 
 Show a native confirmation after verified remote creation and a native,
-selectable error dialog on terminal setup failure. Show the recognizable
-cause reported by rclone without including raw provider responses or
-credentials. Keep the assistant open on failure and reload the live file.
+selectable error dialog on terminal setup failure. Show rclone's error message
+for this session. Keep the RC request echo and credentials from other fields
+outside the dialog and keep the existing safe copy fields. Keep the assistant
+open on failure and reload the live file.
 
 Verify these paths with the selected rclone binary, all source modes and both
 protection modes. Include a successful provider continuation, a cancellation

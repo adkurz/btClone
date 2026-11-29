@@ -1,4 +1,4 @@
-"""Classify untrusted rclone errors without retaining any upstream text."""
+"""Keep durable error categories and session-only output separate."""
 
 import re
 from collections.abc import Mapping
@@ -24,6 +24,24 @@ _FAILURE_SUMMARY = re.compile(
 )
 _FATAL_LEVELS = ("fatal", "critical", "alert", "emergency")
 _CAUSE_KINDS = {kind.value: kind for kind in Kind}
+
+
+class TransferErrorOutput:
+    """Keep complete messages within the existing per-run diagnostic budget."""
+
+    def __init__(self) -> None:
+        self.messages: list[str] = []
+        self.incomplete = False
+
+    def add(self, message: str, *, priority: bool = False) -> None:
+        if not message or message in self.messages:
+            return
+        if len(self.messages) < MAX_DIAGNOSTICS:
+            self.messages.append(message)
+        else:
+            self.incomplete = True
+            if priority:
+                self.messages[-1] = message
 
 
 def _classify(message: str, kind: TransferKind, summary: bool) -> TransferDiagnostic:
@@ -69,7 +87,11 @@ def _retain(
     return replace(run, diagnostics=run.diagnostics + (diagnostic,))
 
 
-def retain_log(run: TransferRun, entry: Mapping[str, object]) -> TransferRun:
+def retain_log(
+    run: TransferRun,
+    entry: Mapping[str, object],
+    output: TransferErrorOutput | None = None,
+) -> TransferRun:
     """Recognize the active command's final NOTICE alongside error levels."""
     message = entry.get("msg")
     if not isinstance(message, str) or "stats" in entry:
@@ -82,12 +104,20 @@ def retain_log(run: TransferRun, entry: Mapping[str, object]) -> TransferRun:
     )
     fatal = level in _FATAL_LEVELS
     if level == "error" or fatal or (level == "notice" and summary):
+        if output is not None:
+            output.add(message, priority=summary or fatal)
         return _retain(run, message, summary=summary, priority=summary or fatal)
     return run
 
 
-def retain_unstructured(run: TransferRun, line: str) -> TransferRun:
+def retain_unstructured(
+    run: TransferRun, line: str, output: TransferErrorOutput | None = None
+) -> TransferRun:
     """Accept known startup error prefixes and discard the remaining pipe debris."""
     if (message := plain_log_error(line)) is not None:
+        if output is not None:
+            output.add(message)
         return _retain(run, message)
+    if output is not None:
+        output.incomplete = True
     return replace(run, diagnostics_truncated=True)

@@ -4,6 +4,18 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
+from btclone.domain.models import Issue, OperationError
+
+
+class RcloneResponseError(OperationError):
+    """Keep upstream wording separate from the exception's public issue code."""
+
+    __slots__ = ("rclone_message",)
+
+    def __init__(self, issue: Issue, rclone_message: str = "") -> None:
+        super().__init__(issue)
+        self.rclone_message = rclone_message
+
 
 class RcloneCause(StrEnum):
     AUTHORIZATION_DENIED = "authorization_denied"

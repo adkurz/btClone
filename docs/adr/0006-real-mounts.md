@@ -131,13 +131,14 @@ Per-mount RC binds only to `127.0.0.1:0`, with a fresh random token represented 
 a private htpasswd file. Tokens never enter CLI arguments or metadata. The HTTP
 client ignores proxy environment/cookies, rejects redirects, bounds responses and
 uses an operation route allowlist. No unauthenticated fallback exists. One bounded
-drain thread per process discards raw stderr continuously, retaining only a byte
-counter and the private endpoint needed by the worker. Upstream filenames, tokens
-and raw diagnostics stay in the worker. Root refresh is real and nonrecursive.
-Mount details can copy the observed step, safe cause, backend, executable
-version and available status or exit code. A bounded startup parser recognizes
-rclone errors until Windows confirms the filesystem. Current pending-write
-failures can include the last transfer error from the `core/stats` response
+drain thread per process consumes JSON log records and accepts plain startup
+errors reported before JSON logging begins. The latest error record is available
+for local display on startup failure or unexpected exit. The private RC endpoint
+stays in the worker. Root refresh is real and nonrecursive.
+Mount details shows the observed rclone error while the app is running. Its copy
+action uses the step, safe cause, backend, executable version and available
+status or exit code. Current pending-write failures can include the last
+transfer error from the `core/stats` response
 used for the error count, including when cancellation verification reads a
 newer response. This evidence does not change upload, recovery or process
 ownership decisions.

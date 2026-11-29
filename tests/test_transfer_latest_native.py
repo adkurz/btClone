@@ -99,7 +99,9 @@ def test_old_profile_status_and_details_survive_paging(
         _=view._,
         reload=MagicMock(),
         enable=MagicMock(),
-        service=SimpleNamespace(active=lambda: False),
+        service=SimpleNamespace(
+            active=lambda: False, error_output=lambda _: ((), False)
+        ),
         preparing=False,
     )
     history = TransferHistory(ui)
@@ -110,12 +112,14 @@ def test_old_profile_status_and_details_survive_paging(
         def inspect():
             try:
                 fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
-                assert len(fields) == 1
-                field = fields[0]
-                assert isinstance(field.GetPrevSibling(), wx.StaticText)
-                assert not field.IsEditable() and "423" in field.GetValue()
-                field.SelectAll()
-                assert field.GetStringSelection() == field.GetValue()
+                assert len(fields) == 2  # Saved result and copyable technical details.
+                for field in fields:
+                    label = field.GetPrevSibling()
+                    assert isinstance(label, wx.StaticText)
+                    assert field.GetName() == label.GetLabel()
+                    assert not field.IsEditable() and "423" in field.GetValue()
+                    field.SelectAll()
+                    assert field.GetStringSelection() == field.GetValue()
             except BaseException as exc:
                 errors.append(exc)
             finally:

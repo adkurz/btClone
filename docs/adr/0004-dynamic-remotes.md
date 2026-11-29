@@ -226,8 +226,11 @@ or indicates that the cause could not be determined. The native result dialog
 and the remote's details have selectable, copyable fields for the cause, backend,
 selected rclone version, useful status codes and the step. The local control
 interface's generic HTTP 500 is omitted. A provider's HTTP 500 is shown as an
-internal server error. Provider bodies, request inputs, remote names and paths
-are excluded from the copy action.
+internal server error in the application explanation. Show the text from the
+RC error field separately, including unclassified errors and line breaks.
+Keep it available with the current revision-bound result in the running app.
+Copy details includes only the existing fixed fields. The RC request echo is
+excluded from the dialog.
 
 The setup assistant uses the same cause recognition. Failed creation, updates,
 provider answers and browser authorization offer localized guidance and safe

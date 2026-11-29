@@ -108,10 +108,14 @@ class TransferHistory:
 
     def show(self, run: TransferRun, *, title: str = "") -> None:
         ui = self.controller
+        messages, incomplete = ui.service.error_output(run.run_id)
+        if incomplete:
+            messages += (ui._("Some diagnostic details are unavailable."),)
         show_details(
             ui.owner.frame,
             title or ui._("Transfer details"),
             detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
             technical_details=transfer_diagnostic_fields(run, ui._),
+            rclone_message="\n\n".join(messages),
             _=ui._,
         )

@@ -1,4 +1,4 @@
-"""Recognize setup failures without passing arbitrary provider text to the UI."""
+"""Extract setup failures and preserve their wording for local display."""
 
 from btclone.domain.models import Issue
 from btclone.domain.remotes import RemoteSetupError
@@ -12,12 +12,14 @@ from btclone.infrastructure.rclone_diagnostics import (
 def setup_error(
     message: object, *, control_status: int | None = None
 ) -> RemoteSetupError:
-    """Only the cause and known status travel with the error."""
-    failure = classify_rclone_failure(message if isinstance(message, str) else "")
+    """Classify the message independently of its display wording."""
+    text = message if isinstance(message, str) else ""
+    failure = classify_rclone_failure(text)
     return RemoteSetupError(
         failure.cause,
         provider_status=failure.provider_status,
         control_status=control_status,
+        rclone_message=text,
     )
 
 
@@ -32,5 +34,7 @@ def setup_response_error(
         not message.strip()
         or (control_status != 400 and local_control_failure(message, control_status))
     ):
-        return RemoteSetupError(None, Issue.RC, control_status=control_status)
+        return RemoteSetupError(
+            None, Issue.RC, control_status=control_status, rclone_message=message
+        )
     return setup_error(message, control_status=control_status)

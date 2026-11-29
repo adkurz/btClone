@@ -27,7 +27,7 @@ from btclone.domain.mounts import (
     VfsDefaults,
     WriteStatus,
 )
-from btclone.domain.rclone_diagnostics import RcloneFailure
+from btclone.domain.rclone_diagnostics import RcloneFailure, RcloneResponseError
 from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.mount_cache import cache_open_files
@@ -54,7 +54,7 @@ from btclone.infrastructure.rclone_diagnostics import classify_rclone_failure
 _CACHE_OBSERVATION_BUDGET = 8192
 
 
-class _VfsStatsError(OperationError):
+class _VfsStatsError(RcloneResponseError):
     """A failed VFS stats request still permits an independent transfer sample."""
 
 
@@ -248,6 +248,7 @@ class MountService:
         filesystem_ready: bool | None = None,
         stage: MountStage | None = None,
         failure: RcloneFailure | None = None,
+        rclone_message: str = "",
     ) -> MountObservation:
         process = self.processes.get(identity)
         if stage is None and issue == Issue.RC:
@@ -268,6 +269,7 @@ class MountService:
             process.suppressed if process else 0,
             stage=stage,
             rclone_failure=failure or RcloneFailure(),
+            rclone_message=rclone_message,
             backend=process.backend if process else "",
             rclone_version=process.context.rclone_version if process else "",
         )
@@ -404,7 +406,11 @@ class MountService:
                 return self._update(identity, MountState.BLOCKED, Issue.CANCELLED)
         if process.alive():
             return self._update(
-                identity, MountState.DEGRADED, Issue.TIMEOUT, stage=MountStage.READINESS
+                identity,
+                MountState.DEGRADED,
+                Issue.TIMEOUT,
+                stage=MountStage.READINESS,
+                rclone_message=process.startup_diagnostics.message,
             )
         return self._finish(
             identity,
@@ -438,6 +444,7 @@ class MountService:
                 retained=True,
                 stage=None if removing else result.stage,
                 rclone_failure=RcloneFailure() if removing else result.rclone_failure,
+                rclone_message="" if removing else result.rclone_message,
             )
         if not process.alive():
             return self._finish(
@@ -502,15 +509,18 @@ class MountService:
                 identity, process, writes, core.values.get("lastError")
             )
         except _VfsStatsError as exc:
-            return self._inspect_partial_uploads(identity, process, exc.issue)
+            return self._inspect_partial_uploads(
+                identity, process, exc.issue, rclone_message=exc.rclone_message
+            )
         except OperationError as exc:
             if exc.issue == Issue.CANCELLED:
                 raise
-            return self._mount_health_failure(identity, process, exc.issue)
+            return self._mount_health_failure(identity, process, exc)
 
     def _mount_health_failure(
-        self, identity: str, process: MountProcess, issue: Issue
+        self, identity: str, process: MountProcess, error: OperationError
     ) -> MountObservation:
+        issue = error.issue
         cache_failure = process.cache_start_failure
         if issue == Issue.MOUNT_IDENTITY and cache_failure is not None:
             return self._update(
@@ -519,8 +529,16 @@ class MountService:
                 issue,
                 stage=MountStage.CACHE,
                 failure=cache_failure,
+                rclone_message=process.cache_start_message,
             )
-        return self._update(identity, MountState.DEGRADED, issue)
+        return self._update(
+            identity,
+            MountState.DEGRADED,
+            issue,
+            rclone_message=error.rclone_message
+            if isinstance(error, RcloneResponseError)
+            else "",
+        )
 
     def _observed_mount(
         self,
@@ -541,9 +559,12 @@ class MountService:
             )
         if not process.startup_complete:
             process.mark_ready()
-        failure = None
-        if writes.has_current_failure and isinstance(last_error, str):
-            failure = classify_rclone_failure(last_error)
+        message = (
+            last_error
+            if writes.has_current_failure and isinstance(last_error, str)
+            else ""
+        )
+        failure = classify_rclone_failure(message) if message else None
         return self._update(
             identity,
             MountState.MOUNTED,
@@ -551,10 +572,11 @@ class MountService:
             filesystem_ready=True,
             stage=MountStage.UPLOAD if writes.has_current_failure else None,
             failure=failure,
+            rclone_message=message,
         )
 
     def _inspect_partial_uploads(
-        self, identity: str, process: MountProcess, issue: Issue
+        self, identity: str, process: MountProcess, issue: Issue, *, rclone_message: str
     ) -> MountObservation:
         try:
             core = process.call("core/stats")
@@ -562,7 +584,13 @@ class MountService:
             if exc.issue == Issue.CANCELLED:
                 raise
             return self._update(
-                identity, MountState.DEGRADED, exc.issue, filesystem_ready=False
+                identity,
+                MountState.DEGRADED,
+                exc.issue,
+                filesystem_ready=False,
+                rclone_message=exc.rclone_message
+                if isinstance(exc, RcloneResponseError)
+                else rclone_message,
             )
         return self._update(
             identity,
@@ -570,6 +598,7 @@ class MountService:
             issue,
             WriteStatus(progress=process.uploads.observe_active(core)),
             filesystem_ready=False,
+            rclone_message=rclone_message,
         )
 
     def _write_counters(
@@ -581,7 +610,10 @@ class MountService:
         except OperationError as exc:
             if exc.issue == Issue.CANCELLED:
                 raise
-            raise _VfsStatsError(exc.issue) from exc
+            raise _VfsStatsError(
+                exc.issue,
+                exc.rclone_message if isinstance(exc, RcloneResponseError) else "",
+            ) from exc
         metadata = None
         if cached:
             paths = cache_paths(stats, process.cache)
@@ -861,6 +893,10 @@ class MountService:
             rclone_failure=process.startup_diagnostics.failure
             if startup_failure
             else RcloneFailure(),
+            rclone_message=process.startup_diagnostics.message
+            if stage in {MountStage.START, MountStage.CACHE, MountStage.EXIT}
+            and not process.force_requested
+            else "",
             exit_code=process.process.poll() if process.process is not None else None,
             suppressed_bytes=process.suppressed,
         )

@@ -1,4 +1,4 @@
-"""One hidden foreground mount, authenticated RC and bounded discarded diagnostics."""
+"""One hidden foreground mount with authenticated RC and bounded diagnostics."""
 
 import base64
 import hashlib
@@ -25,7 +25,7 @@ from btclone.domain.configuration import LaunchContext
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountProfile, WriteStatus
-from btclone.domain.rclone_diagnostics import RcloneFailure
+from btclone.domain.rclone_diagnostics import RcloneFailure, RcloneResponseError
 from btclone.domain.vfs_diagnostics import count
 from btclone.infrastructure.config_environment import (
     config_arguments,
@@ -43,6 +43,7 @@ from btclone.infrastructure.mount_uploads import (
 )
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.process_tree import ProcessTree
+from btclone.infrastructure.rclone_diagnostics import rc_error_message
 
 # Go's HTTP client wraps cancellation with the request method and URL. WebDAV
 # adds an outer message. Match the complete forms so provider text containing
@@ -160,6 +161,7 @@ class MountProcess:
         self.startup_diagnostics = MountStartupDiagnostics()
         self.startup_complete = False
         self.cache_start_failure: RcloneFailure | None = None
+        self.cache_start_message = ""
         self.drain_stop = threading.Event()
         self.drain_lock = threading.Lock()
         self.drain_issue = Issue.NONE
@@ -196,6 +198,7 @@ class MountProcess:
                 str(self.auth),
                 "--log-level",
                 "NOTICE",
+                "--use-json-log",
             ]
             self._launch(arguments)
         self.client = httpx.Client(
@@ -277,8 +280,7 @@ class MountProcess:
                     break
                 chunk = os.read(process.stderr.fileno(), min(4096, available))
                 self.suppressed = min(self.suppressed + len(chunk), 2**63 - 1)
-                if not self.startup_complete:
-                    self.startup_diagnostics.feed(chunk)
+                self.startup_diagnostics.feed(chunk)
                 if not self.url:
                     self.buffer.extend(chunk)
                     match = re.search(
@@ -304,6 +306,7 @@ class MountProcess:
             self.startup_complete = True
             if self.startup_diagnostics.cache_error:
                 self.cache_start_failure = self.startup_diagnostics.failure
+                self.cache_start_message = self.startup_diagnostics.failure_message
             self.startup_diagnostics.clear()
 
     def alive(self) -> bool:
@@ -410,7 +413,7 @@ class MountProcess:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     data.extend(chunk)
                 if response.status_code != 200:
-                    raise OperationError(Issue.RC)
+                    raise RcloneResponseError(Issue.RC, rc_error_message(data))
                 result = json.loads(data)
                 if not isinstance(result, dict):
                     raise OperationError(Issue.RC)
@@ -435,13 +438,10 @@ class MountProcess:
             if self.drainer:
                 self.drainer.join(timeout=1)
             with self.drain_lock:
-                if not self.startup_complete:
-                    # The child can exit between the last background read and
-                    # the stop signal. Retain its final bounded error record.
-                    # An unavailable pipe does not change cleanup or recovery.
-                    with suppress(OSError, OperationError):
-                        self.drain()
-                    self.startup_diagnostics.finish()
+                # Include the final error even if the child reached readiness.
+                with suppress(OSError, OperationError):
+                    self.drain()
+                self.startup_diagnostics.finish()
             if self.process.stderr:
                 self.process.stderr.close()
         if self.client:
