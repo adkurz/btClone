@@ -315,7 +315,7 @@ without including the mountpoint or cache path.
 ## Transfer files
 
 For a one-time copy, move or one-way sync, choose **File > New > Temporary
-transfer** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
+transfer...** (`Ctrl+Shift+T`). Enter the settings and choose **OK** to open the
 preview. Review the changes and choose **Start this transfer**. The
 **Temporary transfer** area below the tabs shows a progress bar during the run.
 The measurements list shows live progress and the result.

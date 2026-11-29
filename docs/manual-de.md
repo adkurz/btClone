@@ -334,7 +334,7 @@ Cachepfad in die Zwischenablage.
 ## Dateien übertragen
 
 Zum einmaligen Kopieren, Verschieben oder einseitigen Synchronisieren wählen
-Sie **Datei > Neu > Temporäre Übertragung** (`Strg+Umschalt+T`). Stellen Sie die
+Sie **Datei > Neu > Temporäre Übertragung...** (`Strg+Umschalt+T`). Stellen Sie die
 Übertragung ein und wählen Sie **OK**, um die Vorschau zu öffnen. Prüfen Sie die
 Änderungen und wählen Sie **Diese Übertragung starten**. Unter den Tabs zeigt
 der Bereich **Temporäre Übertragung** während des Laufs einen Fortschrittsbalken.

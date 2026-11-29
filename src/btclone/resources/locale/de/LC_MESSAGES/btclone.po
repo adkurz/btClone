@@ -1458,8 +1458,8 @@ msgid "&Transfer profile...\tCtrl+T"
 msgstr "Übertragungs&profil...\tCtrl+T"
 
 #: ui/frame.py:71
-msgid "Tem&porary transfer\tCtrl+Shift+T"
-msgstr "Te&mporäre Übertragung\tCtrl+Shift+T"
+msgid "Tem&porary transfer...\tCtrl+Shift+T"
+msgstr "Te&mporäre Übertragung...\tCtrl+Shift+T"
 
 #: ui/frame.py:75
 msgid "View user &manual\tF1"

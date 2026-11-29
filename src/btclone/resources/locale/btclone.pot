@@ -1251,7 +1251,7 @@ msgid "&Transfer profile...\tCtrl+T"
 msgstr ""
 
 #: ui/frame.py:71
-msgid "Tem&porary transfer\tCtrl+Shift+T"
+msgid "Tem&porary transfer...\tCtrl+Shift+T"
 msgstr ""
 
 #: ui/frame.py:75

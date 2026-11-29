@@ -68,7 +68,7 @@ class MainFrame(wx.Frame):
             ("remote_create", _("&Remote...\tCtrl+N")),
             ("mount_create", _("&Mount...\tCtrl+M")),
             ("transfer_create", _("&Transfer profile...\tCtrl+T")),
-            ("transfer_temporary", _("Tem&porary transfer\tCtrl+Shift+T")),
+            ("transfer_temporary", _("Tem&porary transfer...\tCtrl+Shift+T")),
         ):
             self.actions[key] = self.new_menu.Append(wx.ID_ANY, caption).GetId()
         help_menu = wx.Menu()
