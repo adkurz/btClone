@@ -9,6 +9,7 @@ import wx
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Language
+from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.domain.remotes import ConnectionResult, ConnectionState, Remote
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -60,10 +61,19 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
         state,
         "2026-10-13T12:00:00+00:00",
         rclone_version="1.76.0",
-        provider_status=403 if state == ConnectionState.PERMISSION else None,
+        provider_status={
+            ConnectionState.AUTHENTICATION: 401,
+            ConnectionState.PERMISSION: 403,
+        }.get(state),
         control_status={
+            ConnectionState.AUTHENTICATION: 500,
             ConnectionState.PERMISSION: 500,
+            ConnectionState.FAILED: 500,
             ConnectionState.LOCAL_CONTROL: 401,
+        }.get(state),
+        cause={
+            ConnectionState.AUTHENTICATION: RcloneCause.AUTHENTICATION,
+            ConnectionState.PERMISSION: RcloneCause.PERMISSION,
         }.get(state),
     )
     expected = connection_status(state, owner._)
@@ -104,9 +114,13 @@ def test_result_dialog_and_column(app, configs, monkeypatch, language, state):
             copy.GetEventHandler().ProcessEvent(event)
             assert copied == [technical.GetValue()]
             assert remote.name not in copied[0] and remote.revision not in copied[0]
+            assert "HTTP 500" not in text.GetValue() + copied[0]
             assert children.index(copy) > children.index(technical)
+            if state == ConnectionState.AUTHENTICATION:
+                assert "HTTP 401" in copied[0]
+                assert copied[0].index("Reported cause:") < copied[0].index("Step:")
             if state == ConnectionState.PERMISSION:
-                assert "HTTP 403" in copied[0] and "HTTP 500" not in copied[0]
+                assert "HTTP 403" in copied[0]
             if state == ConnectionState.LOCAL_CONTROL:
                 assert "HTTP 401" in copied[0]
                 assert (

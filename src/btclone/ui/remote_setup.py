@@ -275,15 +275,12 @@ class RemoteSetup:
                     step or _("Complete remote setup"),
                     result.value,
                     _,
+                    reason=cause_text(reason, _) if reason is not None else "",
                     backend=self.form.editor.provider.name,
                     version=outcome.rclone_version,
                     provider_status=outcome.provider_status,
                     control_status=outcome.control_status,
                 )
-                if reason is not None:
-                    details.append(
-                        _("Reported cause: %(cause)s") % {"cause": reason.value}
-                    )
                 show_details(
                     self.form,
                     _("Remote setup failed"),

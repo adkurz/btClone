@@ -102,7 +102,7 @@ class RemotesPanel(wx.Panel):
             self.table.SetItem(
                 i,
                 2,
-                connection_status(tested.state, _)
+                connection_status(tested.state, _, cause=tested.cause)
                 if tested and tested.remote == remote
                 else _("Not tested for this configuration revision"),
             )

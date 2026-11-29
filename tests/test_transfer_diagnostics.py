@@ -11,6 +11,7 @@ from catalog_helpers import LANGUAGES, CatalogTranslation
 from test_transfers import log_error, run
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.domain.transfers import (
     MAX_DIAGNOSTICS,
     TransferDiagnostic,
@@ -132,6 +133,14 @@ def test_reported_statuses_are_deduplicated_independently_of_paths():
     assert log_error(run(), "HTTP 123456").diagnostics == (
         TransferDiagnostic(Kind.ERROR),
     )
+
+
+def test_server_error_history_explains_the_cause_without_displaying_http_500():
+    failed = log_error(run(state=TransferState.FAILED), "500 Internal Server Error")
+    restored = decode(encode(failed, 262144), run=True)
+    assert restored.diagnostics[0].cause == RcloneCause.SERVER_ERROR
+    assert "500" not in diagnostic_text(restored.diagnostics[0], str)
+    assert "500" not in transfer_diagnostic_fields(restored, str)
 
 
 def test_stream_preserves_errors_without_untrusted_json_fields_or_tail():

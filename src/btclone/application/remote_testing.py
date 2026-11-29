@@ -25,6 +25,7 @@ def test_connection(
     version = selected.version if selected is not None else ""
     stage = ConnectionStage.READ_CONFIGURATION
     provider_status = control_status = None
+    cause = None
     try:
         binding, definitions, remotes = service.snapshot()
         service.selected(remote, binding)
@@ -69,6 +70,7 @@ def test_connection(
         state = exc.state
         provider_status = exc.provider_status
         control_status = exc.control_status
+        cause = exc.cause
     except OperationError as exc:
         if exc.issue not in {Issue.RC, Issue.TIMEOUT}:
             raise
@@ -85,4 +87,5 @@ def test_connection(
         version,
         provider_status,
         control_status,
+        cause,
     )

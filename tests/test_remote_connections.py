@@ -9,6 +9,7 @@ from btclone.application.config_transactions import ConfigTransactions
 from btclone.application.remote_testing import test_connection as connection
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.domain.remotes import ConnectionState
 from btclone.infrastructure.config_files import write_private
 
@@ -99,7 +100,10 @@ def test_webdav_reports_provider_status_without_exposing_response(configs, mode)
         "Remote-status-unlock-ä!" if mode == ConfigProtectionMode.ENCRYPTED else None,
     )
     remotes = RemoteService(service)
-    with webdav(forbidden_body=b"secret-canary: 401 Unauthorized") as fields:
+    with webdav(
+        failure=(403, b"secret-canary: 401 Unauthorized"),
+        unauthorized_reason="Sign-in refused",
+    ) as fields:
         remote = remotes.begin("webdavfixture", "webdav", fields).remotes[0]
         result = connection(remotes, remote)
         assert result.state == ConnectionState.PERMISSION
@@ -112,6 +116,7 @@ def test_webdav_reports_provider_status_without_exposing_response(configs, mode)
         ).remotes[0]
         result = connection(remotes, updated)
         assert result.state == ConnectionState.AUTHENTICATION
+        assert result.cause == RcloneCause.AUTHENTICATION
         assert result.provider_status == 401 and result.control_status == 500
 
 

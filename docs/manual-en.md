@@ -138,9 +138,11 @@ encrypted folder.
    remove it there.
 6. Choose **Test...** from the remote's context menu to list a directory.
    An empty directory can pass the test. If the test fails, the result shows the
-   cause when rclone provides enough information and suggests what to check.
-   Choose **Copy details** to copy the diagnostic fields for a support report.
-   You can review the last result in the remote's **Details** dialog.
+   recognized cause, such as a rejected sign-in or missing permissions, and
+   suggests what to check. **Copy details** includes the test step, the backend,
+   the rclone version and any useful status code for a support report. If the
+   cause could not be determined, these fields are still available. You can
+   review the last result in the remote's **Details** dialog.
 
 You can edit, rename, or duplicate remotes, or choose **Authorize again...**
 when needed. If an SFTP connection fails because its host key is unknown or

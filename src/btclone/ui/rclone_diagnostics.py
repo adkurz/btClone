@@ -1,6 +1,7 @@
 """Localized explanations and copyable fields shared by rclone workflows."""
 
 from collections.abc import Callable
+from http import HTTPStatus
 
 from btclone.domain.rclone_diagnostics import RcloneCause, valid_rclone_version
 from btclone.domain.remotes import safe_backend
@@ -30,6 +31,7 @@ def cause_text(reason: RcloneCause, _: Callable[[str], str]) -> str:
         RcloneCause.RATE_LIMIT: _(
             "The server rejected the request because its rate limit was reached."
         ),
+        RcloneCause.SERVER_ERROR: _("The server reported an internal error."),
         RcloneCause.SERVICE_UNAVAILABLE: _("The server is currently unavailable."),
         RcloneCause.CONFIG_SAVE: _(
             "Rclone could not save the selected configuration file."
@@ -63,7 +65,11 @@ def cause_guidance(reason: RcloneCause, _: Callable[[str], str]) -> str:
             )
         case RcloneCause.DNS | RcloneCause.CONNECTION:
             return _("Check the hostname, port and network or VPN connection.")
-        case RcloneCause.TIMEOUT | RcloneCause.SERVICE_UNAVAILABLE:
+        case (
+            RcloneCause.TIMEOUT
+            | RcloneCause.SERVER_ERROR
+            | RcloneCause.SERVICE_UNAVAILABLE
+        ):
             return _("Check whether the service is responding, then retry.")
         case RcloneCause.RATE_LIMIT:
             return _("Wait for the provider's rate limit to reset before retrying.")
@@ -88,28 +94,35 @@ def diagnostic_fields(
     code: str,
     _: Callable[[str], str],
     *,
+    reason: str = "",
     backend: str = "",
     version: str = "",
     provider_status: int | None = None,
     control_status: int | None = None,
 ) -> list[str]:
     """Format only application-owned fields for display and clipboard use."""
-    lines = [
-        _("Operation: %(operation)s") % {"operation": operation},
-        _("Step: %(step)s") % {"step": step},
-        _("Safe diagnostic code: %(code)s") % {"code": code},
-    ]
+    lines = [_("Reported cause: %(cause)s") % {"cause": reason}] if reason else []
+    lines.extend(
+        (
+            _("Operation: %(operation)s") % {"operation": operation},
+            _("Safe diagnostic code: %(code)s") % {"code": code},
+        )
+    )
     if backend := safe_backend(backend):
         lines.append(_("Backend: %(backend)s") % {"backend": backend})
     if valid_rclone_version(version):
         lines.append(_("rclone version: %(version)s") % {"version": version})
-    if provider_status is not None:
+    if provider_status not in {None, HTTPStatus.INTERNAL_SERVER_ERROR}:
         lines.append(
             _("Reported provider status: HTTP %(status)s") % {"status": provider_status}
         )
-    elif control_status is not None:
+    elif provider_status is None and control_status not in {
+        None,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+    }:
         lines.append(
             _("Local rclone control status: HTTP %(status)s")
             % {"status": control_status}
         )
+    lines.append(_("Step: %(step)s") % {"step": step})
     return lines

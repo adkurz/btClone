@@ -21,7 +21,11 @@ from btclone.ui.remote_advanced import RemoteAdvanced
 from btclone.ui.remote_form import RemoteForm
 from btclone.ui.remote_name_dialog import RemoteNameDialog
 from btclone.ui.remote_setup import RemoteSetup
-from btclone.ui.remote_text import connection_details, connection_text
+from btclone.ui.remote_text import (
+    connection_details,
+    connection_status,
+    connection_text,
+)
 
 if TYPE_CHECKING:
     from btclone.ui.remote_controller import RemoteController
@@ -267,7 +271,9 @@ class RemoteWorkflows:
             if tested := self.view.tests.get(remote.remote_id):
                 text += (
                     "\n\n"
-                    + connection_text(tested.state, self._)
+                    + connection_status(tested.state, self._, cause=tested.cause)
+                    + "\n"
+                    + connection_text(tested.state, self._, cause=tested.cause)
                     + "\n"
                     + self._(
                         "Checked: %(time)s; applies only to revision %(revision)s."

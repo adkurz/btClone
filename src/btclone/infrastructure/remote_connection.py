@@ -11,7 +11,6 @@ from btclone.infrastructure.rclone_diagnostics import (
 
 _CONNECTION_STATES = {
     Cause.AUTHENTICATION: ConnectionState.AUTHENTICATION,
-    Cause.TOKEN_EXCHANGE: ConnectionState.AUTHENTICATION,
     Cause.PERMISSION: ConnectionState.PERMISSION,
     Cause.SSH_HOST_KEY: ConnectionState.TRUST,
     Cause.TLS: ConnectionState.TLS,
@@ -29,12 +28,17 @@ class ConnectionFailure(OperationError):
     """Carry the failure classification and statuses only."""
 
     def __init__(
-        self, state: ConnectionState, provider_status: int | None, control_status: int
+        self,
+        state: ConnectionState,
+        provider_status: int | None,
+        control_status: int,
+        cause: Cause | None = None,
     ) -> None:
         super().__init__(Issue.REMOTE_CONNECTION)
         self.state = state
         self.provider_status = provider_status
         self.control_status = control_status
+        self.cause = cause
 
 
 def connection_error(body: bytes | bytearray, control_status: int) -> ConnectionFailure:
@@ -46,4 +50,6 @@ def connection_error(body: bytes | bytearray, control_status: int) -> Connection
     state = ConnectionState.FAILED
     if failure.cause is not None:
         state = _CONNECTION_STATES.get(failure.cause, state)
-    return ConnectionFailure(state, failure.provider_status, control_status)
+    return ConnectionFailure(
+        state, failure.provider_status, control_status, failure.cause
+    )

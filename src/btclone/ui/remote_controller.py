@@ -243,10 +243,10 @@ class RemoteController:
             self._("Remote: %(name)s\nResult: %(result)s")
             % {
                 "name": result.remote.name,
-                "result": connection_status(result.state, self._),
+                "result": connection_status(result.state, self._, cause=result.cause),
             }
             + "\n\n"
-            + connection_text(result.state, self._),
+            + connection_text(result.state, self._, cause=result.cause),
             action=self._("Review SSH host key...") if trust else None,
             technical_details=connection_details(result, self._)
             if result.state != ConnectionState.SUCCESS

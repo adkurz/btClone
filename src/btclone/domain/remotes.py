@@ -261,6 +261,7 @@ class ConnectionResult:
     rclone_version: str = ""
     provider_status: int | None = None
     control_status: int | None = None
+    cause: RcloneCause | None = None
 
 
 @dataclass(frozen=True)

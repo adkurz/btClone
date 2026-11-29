@@ -98,7 +98,9 @@ artifact-specific evidence.
 - Routine configuration writes use rclone's own file handling. Independent
   writers share that file. The setup and connection-test paths can write settings
   and tokens during an operation. A connection test reports directory-listing
-  access.
+  access. Error explanations cover recognized rclone and provider responses.
+  If the cause is unknown, btClone provides fixed diagnostic fields. Provider
+  response text can contain credentials and stays outside the display and clipboard.
 - Configuration > Work files offers confirmed batch removal of unused runtime
   files, editor drafts, test copies and transaction candidates. Recognized private
   entries with missing or stale receipts require explicit confirmation. Selection

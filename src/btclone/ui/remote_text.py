@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.domain.remotes import (
     ConnectionResult,
     ConnectionStage,
@@ -9,7 +10,7 @@ from btclone.domain.remotes import (
     Option,
 )
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
-from btclone.ui.rclone_diagnostics import diagnostic_fields
+from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 
 
 def option_label(
@@ -31,8 +32,12 @@ def option_label(
     return label
 
 
-def connection_status(state: ConnectionState, _: Callable[[str], str]) -> str:
+def connection_status(
+    state: ConnectionState, _: Callable[[str], str], *, cause: RcloneCause | None = None
+) -> str:
     """Summarize the actual listing outcome without implying unsupported tests passed."""
+    if state == ConnectionState.FAILED and cause is not None:
+        return cause_text(cause, _)
     return {
         ConnectionState.SUCCESS: _("Successful"),
         ConnectionState.AUTHENTICATION: _("Failed: authentication"),
@@ -52,13 +57,17 @@ def connection_status(state: ConnectionState, _: Callable[[str], str]) -> str:
     }[state]
 
 
-def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
+def connection_text(
+    state: ConnectionState, _: Callable[[str], str], *, cause: RcloneCause | None = None
+) -> str:
+    if state == ConnectionState.FAILED and cause is not None:
+        return cause_guidance(cause, _)
     return {
         ConnectionState.SUCCESS: _(
             "Remote verified by a read-only directory listing. Empty directories are valid; capacity was not required."
         ),
         ConnectionState.AUTHENTICATION: _(
-            "Authentication failed. Check the remote's credentials or authorize the remote again if it uses browser authorization."
+            "The server refused the sign-in. Check the remote's credentials or authorize the remote again if it uses browser authorization."
         ),
         ConnectionState.PERMISSION: _(
             "Access to the directory was denied. Check whether the account can open and list the directory."
@@ -97,7 +106,7 @@ def connection_text(state: ConnectionState, _: Callable[[str], str]) -> str:
             "The local rclone control interface did not respond in time. Retry the test. If the problem persists, open Tools > Installations and recheck the selected rclone executable."
         ),
         ConnectionState.FAILED: _(
-            "Rclone reported a failure while listing the directory. Check the test path and remote settings. Include the technical details if you report the problem."
+            "BtClone could not identify the cause from rclone's response. Include the technical details if you report the problem."
         ),
     }[state]
 
@@ -114,8 +123,9 @@ def connection_details(result: ConnectionResult, _: Callable[[str], str]) -> str
         diagnostic_fields(
             _("Remote connection test"),
             stage,
-            result.state.value,
+            result.cause.value if result.cause is not None else result.state.value,
             _,
+            reason=cause_text(result.cause, _) if result.cause is not None else "",
             backend=result.remote.backend,
             version=result.rclone_version,
             provider_status=result.provider_status,

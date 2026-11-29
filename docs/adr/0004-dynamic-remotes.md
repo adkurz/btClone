@@ -220,13 +220,14 @@ default-configuration discovery use their separate environments.
 
 Tests retain the failed step and a typed cause, distinguishing local rclone
 control failures from provider responses. Recognize supported protocol status
-forms only in the rclone error field. The loopback HTTP status and any reported
-provider status are separate. Show a localized explanation and selectable
-technical details in the native result dialog and the remote's details. The copy
-action uses only fixed diagnostic fields (step, cause, backend, selected rclone
-version and available status). Provider bodies, request inputs, remote names and
-paths are excluded from the copy action. Unclassified provider errors retain
-the observed listing step and a generic diagnostic code.
+forms only in the rclone error field, including the trailing WebDAV listing
+status with a custom reason phrase. The result leads with the localized cause
+or indicates that the cause could not be determined. The native result dialog
+and the remote's details have selectable, copyable fields for the cause, backend,
+selected rclone version, useful status codes and the step. The local control
+interface's generic HTTP 500 is omitted. A provider's HTTP 500 is shown as an
+internal server error. Provider bodies, request inputs, remote names and paths
+are excluded from the copy action.
 
 The setup assistant uses the same cause recognition. Failed creation, updates,
 provider answers and browser authorization offer localized guidance and safe

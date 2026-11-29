@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import datetime
+from http import HTTPStatus
 
 from babel.dates import format_datetime
 
@@ -304,7 +305,10 @@ def detail_text(
 
 def diagnostic_text(diagnostic: TransferDiagnostic, _: Callable[[str], str]) -> str:
     """Render only application-owned text and the reported status code."""
-    if diagnostic.kind == DiagnosticKind.HTTP:
+    if (
+        diagnostic.kind == DiagnosticKind.HTTP
+        and diagnostic.status != HTTPStatus.INTERNAL_SERVER_ERROR
+    ):
         status = _("Reported HTTP status: %(status)s") % {"status": diagnostic.status}
         return (
             f"{cause_text(diagnostic.cause, _)} {status}"

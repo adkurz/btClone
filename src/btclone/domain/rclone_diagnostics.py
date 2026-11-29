@@ -19,6 +19,7 @@ class RcloneCause(StrEnum):
     PATH = "path"
     INVALID_OPTION = "invalid_option"
     RATE_LIMIT = "rate_limit"
+    SERVER_ERROR = "server_error"
     SERVICE_UNAVAILABLE = "service_unavailable"
     CONFIG_SAVE = "config_save"
     UNSUPPORTED = "unsupported"
@@ -32,6 +33,7 @@ _HTTP_CAUSES = {
     404: RcloneCause.PATH,
     408: RcloneCause.TIMEOUT,
     429: RcloneCause.RATE_LIMIT,
+    500: RcloneCause.SERVER_ERROR,
     502: RcloneCause.SERVICE_UNAVAILABLE,
     503: RcloneCause.SERVICE_UNAVAILABLE,
     504: RcloneCause.SERVICE_UNAVAILABLE,

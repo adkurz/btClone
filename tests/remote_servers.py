@@ -41,23 +41,29 @@ def oauth_token(**changes):
 
 
 @contextlib.contextmanager
-def webdav(tls_directory: Path | None = None, *, forbidden_body: bytes | None = None):
+def webdav(
+    tls_directory: Path | None = None,
+    *,
+    failure: tuple[int, bytes] | None = None,
+    unauthorized_reason: str | None = None,
+):
     class Handler(BaseHTTPRequestHandler):
         def do_PROPFIND(self):
             expected = (
                 "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
             )
             if self.headers.get("Authorization") != expected:
-                self.send_response(401)
+                self.send_response(401, unauthorized_reason)
                 self.send_header("WWW-Authenticate", 'Basic realm="fixture"')
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
-            if forbidden_body is not None:
-                self.send_response(403)
-                self.send_header("Content-Length", str(len(forbidden_body)))
+            if failure is not None:
+                status, body = failure
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(forbidden_body)
+                self.wfile.write(body)
                 return
             body = b"""<?xml version="1.0" encoding="utf-8"?>
 <d:multistatus xmlns:d="DAV:"><d:response><d:href>/</d:href><d:propstat><d:prop>

@@ -1,9 +1,11 @@
 """Actionable mount recovery instructions; never infer provider failures from RC."""
 
 from collections.abc import Callable
+from http import HTTPStatus
 
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountStage
+from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.ui.messages import issue_text
 from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 
@@ -26,6 +28,8 @@ def mount_failure_text(o: MountObservation, _: Callable[[str], str]) -> str:
         )
         return f"{cause_text(failure.cause, _)} {hint}" if failure.cause else hint
     if failure.cause is None:
+        if failure.provider_status == HTTPStatus.INTERNAL_SERVER_ERROR:
+            return cause_text(RcloneCause.SERVER_ERROR, _)
         if failure.provider_status is not None:
             return _("Reported provider status: HTTP %(status)s") % {
                 "status": failure.provider_status
@@ -59,14 +63,11 @@ def mount_diagnostic_fields(o: MountObservation, _: Callable[[str], str]) -> str
         if o.stage == MountStage.UPLOAD
         else o.attention_issue.value,
         _,
+        reason=cause_text(o.rclone_failure.cause, _) if o.rclone_failure.cause else "",
         backend=o.backend,
         version=o.rclone_version,
         provider_status=o.rclone_failure.provider_status,
     )
-    if o.rclone_failure.cause is not None:
-        lines.append(
-            _("Reported cause: %(cause)s") % {"cause": o.rclone_failure.cause.value}
-        )
     if o.exit_code is not None:
         lines.append(_("Exit code: %(exit)s") % {"exit": o.exit_code})
     return "\n".join(lines)

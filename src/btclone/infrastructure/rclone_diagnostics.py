@@ -22,6 +22,10 @@ _HTTP_ERROR = re.compile(
     re.IGNORECASE,
 )
 
+# WebDAV appends the HTTP status line to its error text, including custom reason
+# phrases supplied by the server. Match that position before scanning the body.
+_HTTP_STATUS_LINE = re.compile(r"([45][0-9]{2})(?: [^\r\n]*)?")
+
 
 _LOG_ERROR = re.compile(
     r"^(?:\d{4}[-/]\d{2}[-/]\d{2}[T ][0-9:.Z+-]+\s+)?"
@@ -76,10 +80,18 @@ _CAUSES = (
         (
             "invalid_client",
             "authentication failed",
+            "authentication refused",
+            "authentication required",
             "unable to authenticate",
+            "too many authentication failures",
+            "no supported authentication methods available",
             "login incorrect",
+            "login failed",
+            "login refused",
             "invalid credentials",
             "permission denied (publickey",
+            "permission denied (password",
+            "permission denied (keyboard-interactive",
         ),
     ),
     (Cause.PERMISSION, ("permission denied", "access is denied", "forbidden")),
@@ -157,6 +169,11 @@ def rc_error_message(body: bytes | bytearray) -> str:
 
 def reported_http_status(message: str) -> int | None:
     """Recognize protocol status forms rather than bare numbers in free text."""
+    prefix, _, tail = message.rpartition(": ")
+    if (match := _HTTP_STATUS_LINE.fullmatch(tail)) and (
+        prefix.endswith("couldn't list files") or "couldn't list files: " in prefix
+    ):
+        return int(match[1])
     status = None
     for match in _HTTP_ERROR.finditer(message):
         # WebDAV appends the actual status after the server's response text.
