@@ -330,10 +330,8 @@ Bereinigung ist die Wiederaufnahme gesperrt.
 ### Quelle, Ziel und Übertragungsart festlegen
 
 Für wiederkehrende Aufgaben steht der Menübefehl **Datei > Neu >
-Übertragungsprofil** (`Strg+T`) zur Verfügung. Einmalige Aufgaben lassen
-sich über den Menüeintrag **Datei > Neu > Temporäre Übertragung...**
-(`Strg+Umschalt+T`) anlegen. Bisync verwendet immer ein gespeichertes
-Profil.
+Übertragungsprofil** (`Strg+T`) zur Verfügung. Für einmalige Aufgaben gibt
+es [temporäre Übertragungen](#temporäre-übertragungen).
 
 Quelle und Ziel können jeweils ein lokaler Ordner oder ein Verzeichnis
 einer Verbindung sein. Verzeichnisse einer Verbindung werden relativ zum
@@ -379,8 +377,7 @@ Feld übernimmt die Vorgabe der ausgewählten rclone-Version.
 Ein gespeichertes Profil lässt sich auf der Registerkarte
 **Übertragungsprofile** auswählen. Im Kontextmenü startet der Eintrag
 **Jetzt ausführen** den Lauf direkt. Der Befehl **Prüfen und starten**
-öffnet eine Vorschau der erwarteten Änderungen. Im Dialog **Temporäre
-Übertragung** führt die Schaltfläche **OK** zur Vorschau. Die Einstellungen
+öffnet eine Vorschau der erwarteten Änderungen. Die Einstellungen
 eines gespeicherten Profils lassen sich mit dem Kontextmenübefehl
 **Bearbeiten** (`Strg+E` in der Profilliste) ändern.
 
@@ -406,10 +403,7 @@ wenn Uploads aus einer Einbindung noch ausstehen. Einbindungs-Caches und
 lokale Übertragungsverzeichnisse nicht verwenden.
 
 Die Registerkarte **Übertragungsprofile** zeigt den Fortschritt
-gespeicherter Profile. Bei einer einmaligen Übertragung stehen
-Fortschritt, Messwerte und die Schaltfläche **Laufdetails** im Bereich
-**Temporäre Übertragung** unterhalb der Registerkarten. `Alt+M` setzt den
-Fokus auf die Messwertliste. Bei unbekannter Gesamtgröße bleibt der
+gespeicherter Profile. Bei unbekannter Gesamtgröße bleibt der
 Fortschrittsbalken ohne Prozentangabe. Über die Schaltfläche
 **Übertragung abbrechen** lässt sich der Abbruch anfordern. Bereits
 ausgeführte Dateiänderungen bleiben bestehen. Vor einem erneuten Start
@@ -420,9 +414,53 @@ Auf der Registerkarte **Übertragungsverlauf** öffnet die Schaltfläche
 fehlgeschlagene Läufe. btClone behält die neuesten 200 Einträge und
 zusätzlich den letzten Eintrag jedes gespeicherten Profils. Mit den
 Schaltflächen **Ältere Läufe** und **Neueste Läufe** lassen sich frühere
-Einträge anzeigen oder die erste Seite erneut aufrufen. Nach einer
-temporären Übertragung lässt sich der Bereich im Hauptfenster
-ausblenden. Der Lauf bleibt im Verlauf, ohne ein Profil anzulegen.
+Einträge anzeigen oder die erste Seite erneut aufrufen.
+
+### Temporäre Übertragungen
+
+Der Menübefehl **Datei > Neu > Temporäre Übertragung...**
+(`Strg+Umschalt+T`) öffnet die Einstellungen für einen einmaligen Lauf.
+Dort lassen sich Quelle und Ziel sowie **Kopieren**, **Verschieben** oder
+**Einseitig synchronisieren** auswählen. Auch die erweiterten Einstellungen
+wie Filter und Bandbreitenbegrenzung stehen zur Verfügung. Für Bisync ist
+ein gespeichertes Übertragungsprofil erforderlich.
+
+**OK** startet zunächst einen Probelauf. In der Vorschau lassen sich
+**Zusammenfassung** und **Geplante Änderungen** prüfen. **Vorschau
+aktualisieren** wiederholt den Probelauf mit denselben Einstellungen.
+Erst **Diese Übertragung starten** führt den Lauf aus.
+
+Nach dem Start erscheint in einem eigenen Bereich (getrennt von  den Registerkarten und deren Bedienelementen) der Bereich
+**Temporäre Übertragung**. Er zeigt bereits die Vorbereitung an und
+bleibt beim Wechsel der Registerkarte sichtbar. Während des Laufs zeigt
+der Fortschrittsbalken den Anteil der übertragenen Daten an, sobald
+rclone eine nutzbare Gesamtgröße meldet. Bis dahin bewegt sich der Balken,
+ohne einen bestimmten Fortschritt anzuzeigen.
+
+Mit `Alt+M` gelangt der Fokus in die Messwertliste. Die Spalte **Angabe**
+enthält die Bezeichnung, die Spalte **Wert** den jeweils aktuellen Wert.
+Mit den Pfeiltasten lässt sich zwischen den Zeilen wechseln. Die Werte
+werden auch in der ausgewählten Zeile aktualisiert. Auswahl und
+Tastaturfokus bleiben dabei erhalten.
+
+| Angabe | Bedeutung |
+| --- | --- |
+| **Status** | Übertragungsart und aktueller Zustand, von der Vorbereitung bis zum Ergebnis. Auch bei 100 Prozent kann der Lauf noch aktiv sein. |
+| **Übertragen** | Bereits übertragene Datenmenge, bei bekannter Gesamtgröße zusammen mit dem Gesamtwert. |
+| **Fortschritt** | Prozentualer Anteil der übertragenen Datenmenge. Fehlen die nötigen Messwerte, steht hier **Unbekannt**. |
+| **Geschwindigkeit** | Von rclone gemeldete Datenmenge pro Sekunde, sofern verfügbar. |
+| **Restzeit** | Von rclone geschätzte Zeit bis zum Ende, sofern verfügbar. |
+
+Über **Laufdetails** lassen sich die Angaben zum angezeigten Lauf direkt
+öffnen, sobald er begonnen hat. **Übertragung abbrechen** fordert den
+Abbruch an. Der Status zeigt den angeforderten Abbruch an, bis der Prozess
+beendet ist. Bereits ausgeführte Dateiänderungen bleiben bestehen. Vor
+einem erneuten Start empfiehlt sich ein Blick auf Quelle und Ziel.
+
+Sobald der Lauf beendet ist, zeigt der Bereich das Ergebnis an. Mit
+**Bereich ausblenden** lässt er sich dann schließen. Die Angaben zum Lauf
+sind weiterhin im **Übertragungsverlauf** verfügbar. Für den Lauf wird
+kein Übertragungsprofil gespeichert.
 
 ### Bisync initialisieren und bei Bedarf neu abgleichen
 
