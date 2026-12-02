@@ -473,6 +473,17 @@ def test_startup_diagnostics_read_complete_records_and_skip_oversized_ones():
     assert records.failure == RcloneFailure(RcloneCause.SPACE)
 
 
+def test_unsupported_polling_does_not_invalidate_stop_diagnostics():
+    records = MountStartupDiagnostics()
+    for message in (
+        'rc: "vfs/poll-interval": error: poll-interval is not supported by this remote',
+        'rc: "vfs/poll-interval": error: unexpected response',
+    ):
+        records.feed(json.dumps({"level": "error", "msg": message}).encode() + b"\n")
+    assert records.error_generation == 1
+    assert records.message == 'rc: "vfs/poll-interval": error: unexpected response'
+
+
 def test_mount_json_error_keeps_unclassified_multiline_wording():
     records = MountStartupDiagnostics()
     message = "Account holder must confirm the storage agreement\noriginal-canary"

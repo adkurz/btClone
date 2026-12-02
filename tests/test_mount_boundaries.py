@@ -371,7 +371,7 @@ def test_uncached_write_status_counts_only_confirmed_uploads(core, uploading, ac
     )
 
 
-def mount_service(configs):
+def mount_service(configs, *, cache_dirs=False):
     service = MountService(configs[0])
     item = profile(vfs=VfsSettings(cache_mode=CacheMode.WRITES))
     service.store.save(item)
@@ -386,10 +386,14 @@ def mount_service(configs):
     process.cache = root / item.config_id / item.profile_id
     for directory in (root, process.cache.parent, process.cache):
         prepare_private_directory(directory)
+    if cache_dirs:
+        for directory in ("data", "metadata"):
+            (process.cache / directory).mkdir()
     process.process.pid = 123
     process.process.poll.return_value = 0
     process.rc_verified = True
     process.drain_issue = Issue.NONE
+    process.startup_diagnostics.error_generation = 0
     process.alive.return_value = True
     process.filesystem_ready.return_value = True
 
@@ -473,16 +477,15 @@ def test_shutdown_checks_direct_uploads_before_stopping_without_cache(
         process.call.assert_called_with("core/quit")
 
 
-@pytest.mark.parametrize("failure", [None, "exit", "log", "namespace"])
-def test_shutdown_clears_run_only_after_verified_exit(
-    unit_configs, monkeypatch, failure
+@pytest.mark.parametrize("session_ending", [False, True], ids=["manual", "shutdown"])
+@pytest.mark.parametrize(
+    "failure", [None, "exit", "log", "namespace", "dirty", "unpaired"]
+)
+def test_unmount_clears_run_only_after_verified_exit(
+    unit_configs, monkeypatch, session_ending, failure
 ):
-    service, item, process = mount_service(unit_configs)
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
     identity = item.profile_id
-    for name in ("data", "metadata"):
-        (process.cache / name).mkdir()
-    process.startup_diagnostics.error_generation = 0
-    process.startup_diagnostics.message = ""
     if failure == "namespace":
         service.store.verify_cache_paths(
             identity, (str(process.cache / "old-data"), str(process.cache / "old-meta"))
@@ -491,6 +494,12 @@ def test_shutdown_clears_run_only_after_verified_exit(
 
     def stop(route, values=None):
         if route == "core/quit":
+            if failure in {"dirty", "unpaired"}:
+                (process.cache / "data" / "pending.bin").write_bytes(b"pending write")
+            if failure == "dirty":
+                (process.cache / "metadata" / "pending.bin").write_text(
+                    '{"Dirty": true}', encoding="utf-8"
+                )
             process.alive.return_value = False
             if failure == "exit":
                 process.process.poll.return_value = 1
@@ -503,14 +512,24 @@ def test_shutdown_clears_run_only_after_verified_exit(
     process.call.side_effect = stop
     process.dispose.side_effect = dispose
     monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)
-    assert (
-        service.stop_for_session(threading.Event(), writers_closed=False) == Issue.NONE
-    )
+    if session_ending:
+        assert (
+            service.stop_for_session(threading.Event(), writers_closed=False)
+            == Issue.NONE
+        )
+    else:
+        stopped = service.stop(identity, writers_closed=True)
+        assert stopped.issue == (
+            Issue.NONE if failure is None else Issue.MOUNT_RECOVERY
+        )
 
     observation = service.inspect(identity)
     assert not service.active()
     assert observation.retained is (failure is not None)
-    assert (service.store.retained(identity) is not None) is (failure is not None)
+    expected = None if failure is None else ("Z:", str(process.cache))
+    assert service.store.previous(identity) == expected
+    if failure in {"dirty", "unpaired"}:
+        assert (process.cache / "data" / "pending.bin").read_bytes() == b"pending write"
 
 
 def test_failed_rc_status_reports_owned_mount_without_probing_its_volume(unit_configs):

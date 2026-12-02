@@ -163,14 +163,17 @@ retains a run for pending writes, current VFS cache errors, unknown counters,
 a cache identity mismatch or previously observed open cache handles.
 
 Windows session end can unmount when open writable files cannot be ruled out.
-For a writable cached mount with verified idle counters, wait for the owned
-process to exit successfully and the filesystem to disappear. Use the remaining
-stop deadline to verify the cache and metadata paths observed before exit.
+For a graceful stop of a writable cached mount with verified idle counters,
+wait for the owned process to exit successfully and the filesystem to disappear.
+Use the remaining stop deadline to verify the cache and metadata paths observed
+before exit.
 Rclone persists a Dirty flag for files that need write-back, including writes
 queued after the last live sample. Inspect the paired data and metadata entries
 read-only and clear the run only when they are verifiably clean and rclone
-reported no new error during the stop. Pending writes, missing or unreadable
-entries, unfamiliar metadata and incomplete scans keep the record. The
+reported no new error during the stop. The optional polling probe can report
+that the backend lacks polling support without invalidating the stop evidence.
+Pending writes, missing or unreadable entries, unfamiliar metadata and incomplete
+scans keep the record. The
 verification reads metadata only and preserves all cache files. Older retained
 records have no recorded clean-exit evidence and follow the existing resume
 path. See [rclone's VFS cache item implementation](https://github.com/rclone/rclone/blob/v1.76.0/vfs/vfscache/item.go).

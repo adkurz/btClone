@@ -37,9 +37,10 @@ against the same name added by an independent rclone writer after catalog read.
 checks that switching sources blocks submission from the old catalog.
 Use isolated source/protection fixtures.
 `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`
-checks that a manual mount after a late WinFsp close and an enabled login mount
-with an already queued write each upload the exact retained bytes in both
-protection modes.
+checks that writes queued after either the first or the final live sample
+remain recoverable. A manual mount after a late WinFsp close and an enabled
+login mount with an already queued write each upload the exact retained bytes
+in both protection modes.
 
 Dependency discovery reads the current Windows user/system PATH on each search,
 including changes made after startup. Test fixtures inject refreshed search paths
@@ -292,7 +293,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Mount upload progress, byte weighting, live rate and idle reset | `test_mount_uploads.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_upload_progress_counts_finished_files_and_resets` and `::test_delete_during_upload_keeps_mount_healthy` |
 | Upload count with VFS caching off | `test_mount_boundaries.py::test_uncached_write_status_counts_only_confirmed_uploads`, `test_mount_outages_integration.py::test_streaming_upload_blocks_unmount` |
 | Upload progress during a VFS stats timeout | `test_mount_status.py`, `test_mount_recovery_integration.py::test_live_upload_progress_survives_vfs_stats_timeout`; check repeated accounting samples, an unknown queue and total, and blocked unmount while bytes are still being sent |
-| VFS upload retry status, unmount after failures and replay on the next mount | `test_mount_uploads.py`, `test_mount_outages_integration.py`, `test_mount_actions_native.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`; include a WinFsp close after the first idle sample, retained recovery and replay of the exact payload in both protection modes |
+| VFS upload retry status, unmount after failures and replay on the next mount | `test_mount_uploads.py`, `test_mount_outages_integration.py`, `test_mount_actions_native.py`, `test_mount_status.py`, `test_mount_recovery_integration.py::test_unmount_retains_upload_for_next_mount`; include a WinFsp close after the first or final idle sample, retained recovery and replay of the exact payload in both protection modes |
 | Transfers, preview and configuration authority | `test_transfers.py`, `test_transfers_integration.py`, `test_transfer_safety.py`, `test_transfer_configuration_integration.py`, `test_transfers_native.py`, `test_temporary_transfers_integration.py`, `test_temporary_transfer_native.py` |
 | Transfer paths and cache protection | `test_transfer_safety.py`, `test_transfer_namespace.py`, `test_transfer_namespace_integration.py`, `test_transfer_mount_caches.py`. Cover wrapped local endpoints and saved profiles retargeted to mount caches. |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |

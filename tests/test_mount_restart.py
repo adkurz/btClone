@@ -322,7 +322,7 @@ def test_clean_stop_survives_final_configuration_read_failure(
 ):
     from test_mount_boundaries import mount_service
 
-    service, item, process = mount_service(unit_configs)
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
     original_call = process.call.side_effect
 
     def call(route, values=None):

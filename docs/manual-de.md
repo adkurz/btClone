@@ -287,9 +287,11 @@ Zwischengespeicherte Dateiinhalte bleiben erhalten.
    erneut versucht werden kann. Den Zustand zeigt der Dialog
    **Einbindungsdetails**. Der Menüeintrag **Aushängen abbrechen** steht
    zur Verfügung, solange btClone noch keine Stoppanforderung gesendet hat.
-3. Bei ausstehenden Schreibvorgängen oder unklarem Status kann btClone
-   aushängen und die Daten zur Wiederherstellung im Cache behalten. Die
-   Statusanzeige **Ausgehängt (Fortsetzen)** kennzeichnet diese Einbindung.
+3. Nach dem sicheren Aushängen einer beschreibbaren Einbindung mit
+   VFS-Cache prüft btClone, ob noch während des Aushängens Schreibvorgänge
+   im Cache angekommen sind. Bei ausstehenden Schreibvorgängen oder
+   unklarem Prüfergebnis bleibt der Cache zur Wiederherstellung verfügbar.
+   Der Status lautet **Ausgehängt (Fortsetzen)**.
 
 Die Befehle **Einhängen** und **Erneut einbinden** verwenden den
 vorhandenen Cache und die aktuelle Konfiguration. Das gilt auch für das

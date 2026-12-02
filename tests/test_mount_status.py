@@ -102,7 +102,7 @@ def test_inactive_profile_explains_when_upload_status_will_be_checked(
     ],
 )
 def test_unmount_only_blocks_confirmed_uploads(unit_configs, monkeypatch, sample):
-    service, item, process = mount_service(unit_configs)
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
     identity = item.profile_id
     original = process.call.side_effect
     retained = service.store.previous(identity)

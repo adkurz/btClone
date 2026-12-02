@@ -9,6 +9,11 @@ from btclone.infrastructure.rclone_diagnostics import (
     plain_log_error,
 )
 
+# An optional native polling capability probe can finish while unmounting.
+_POLL_INTERVAL_UNSUPPORTED = (
+    'rc: "vfs/poll-interval": error: poll-interval is not supported by this remote'
+)
+
 
 class MountStartupDiagnostics:
     """Assemble complete records across reads and discard oversized records."""
@@ -39,7 +44,7 @@ class MountStartupDiagnostics:
             self.error_generation += 1
         else:
             message = _error_message(self._fragment)
-            if message is not None:
+            if message is not None and message != _POLL_INTERVAL_UNSUPPORTED:
                 self.error_generation += 1
                 self.message = message
                 failure = classify_rclone_failure(message)

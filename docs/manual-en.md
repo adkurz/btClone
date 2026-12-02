@@ -247,9 +247,10 @@ mount and wait for writes to finish. Cached file contents are kept.
 2. If an upload is still in progress, wait for it to finish before
    trying to unmount again. **Mount details** shows the status.
    **Cancel unmount** is available until btClone sends the stop request.
-3. If writes are pending or their status is unclear, btClone can
-   unmount the profile and keep the data in the cache for recovery.
-   This mount is marked **Unmounted (resume)**.
+3. After safely unmounting a writable mount with a VFS cache, btClone
+   checks the cache for writes that may have arrived during unmount.
+   If writes are pending or the check is inconclusive, btClone keeps
+   the cache available for recovery and shows **Unmounted (resume)**.
 
 **Mount** and **Mount again...** use the existing cache and the current
 configuration. This also applies to mounts at sign-in. rclone can

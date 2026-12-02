@@ -312,14 +312,15 @@ def test_delete_cache_allows_fresh_mount_after_queued_writes(
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize(
-    "via_login,close_during_unmount",
+    "via_login,close_route",
     [
-        pytest.param(False, True, id="manual-late-close"),
-        pytest.param(True, False, id="login-already-queued"),
+        pytest.param(False, "vfs/stats", id="manual-close-after-first-sample"),
+        pytest.param(False, "core/quit", id="manual-close-after-final-sample"),
+        pytest.param(True, None, id="login-already-queued"),
     ],
 )
 def test_unmount_retains_upload_for_next_mount(
-    configs, monkeypatch, mode, close_during_unmount, via_login
+    configs, monkeypatch, mode, via_login, close_route
 ):
     config, service, profile, backend = fixture(
         configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=8
@@ -346,23 +347,27 @@ def test_unmount_retains_upload_for_next_mount(
         with mounted.open("wb", buffering=0) as writer, monkeypatch.context() as patch:
             writer.write(payload)
 
-            def close_after_sample(route, values=None):
+            def close_during_stop(route, values=None):
+                if close_route == route == "core/quit":
+                    # The last live sample is already complete at this point.
+                    writer.close()
+                    wait_until_queued()
                 result = call(route, values)
-                if route == "vfs/stats" and not writer.closed:
+                if close_route == route == "vfs/stats" and not writer.closed:
                     assert result["diskCache"]["uploadsQueued"] == 0
-                    # Let WinFsp deliver the close after rclone sampled the queue.
                     writer.close()
                     wait_until_queued()
                 return result
 
-            if close_during_unmount:
-                patch.setattr(process, "call", close_after_sample)
+            if close_route is not None:
+                patch.setattr(process, "call", close_during_stop)
             else:
                 writer.close()
                 wait_until_queued()
             stopped = service.stop(identity, writers_closed=True)
         assert stopped.state == MountState.STOPPED and stopped.retained
-        assert stopped.writes.queued == 1 and not destination.exists()
+        assert stopped.writes.queued == (0 if close_route == "core/quit" else 1)
+        assert not destination.exists()
         assert not service.active()
 
         rebuilt = MountService(config)

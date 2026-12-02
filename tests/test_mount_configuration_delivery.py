@@ -28,7 +28,7 @@ from btclone.ui.controller import Controller
 def test_final_stop_delivers_configuration_before_continuation_or_error(
     unit_configs, monkeypatch, state, failure
 ):
-    service, item, process = mount_service(unit_configs)
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
     assert service.take_configuration_view() is None
     original_call = process.call.side_effect
 
