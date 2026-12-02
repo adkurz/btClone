@@ -235,6 +235,9 @@ Windows write/delete sharing denied. Compare its current bytes before writing
 through that same handle, then flush and validate. This preserves the live
 identity, ACL and leaf link, and refuses an already open competing writer. New
 destinations are exclusively created and never overwrite an existing file.
+For a regular restore, compare the live bytes with the verified backup made
+for that restore. Use the saved binding separately to check the destination
+and commit the metadata.
 
 The held-target write is **not atomic to readers or across crashes**. Independent
 editors/token writers must stop until completion; manager locks do not control

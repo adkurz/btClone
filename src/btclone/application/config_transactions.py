@@ -226,7 +226,7 @@ class ConfigTransactions:
         password: str | None = None,
     ) -> ConfigView:
         binding = self.service.verified_active()
-        self.backup(binding, preserve=Path(source.path))
+        current_backup = self.backup_revision(binding, preserve=Path(source.path))
         # Restore keeps the active logical identity; backup credentials already
         # belong to it for manager backups. External restores re-register first.
         if source.credential and source.credential.config_id != binding.config_id:
@@ -249,6 +249,7 @@ class ConfigTransactions:
         ) as (prepared, definitions):
             prepared = replace(
                 prepared,
+                expected_hash=current_backup.sha256,
                 after=replace(
                     prepared.after,
                     source=binding.source,

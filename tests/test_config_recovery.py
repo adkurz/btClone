@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import win32con
 import win32file
+from test_crypt_remotes_integration import external_remote_change, ready
 
 from btclone.application.config_transactions import ConfigTransactions
 from btclone.domain.configuration import (
@@ -21,6 +22,52 @@ def active_plain(service, root):
     write_private(path, b"[local]\ntype = local\nunknown = original\n")
     service.accept(service.inspect(path, ConfigSourceMode.EXPLICIT_PATH).binding)
     return path, ConfigTransactions(service)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("changed_again", [False, True], ids=["stable", "raced"])
+def test_restore_checks_the_backed_up_revision(
+    configs, monkeypatch, source, mode, changed_again
+):
+    service, remotes, _ = ready(configs, mode, source, monkeypatch)
+    remotes.begin("disk", "local", {})
+    transactions = ConfigTransactions(service)
+    stored = service.repository.active()
+    path = Path(stored.path)
+    original = path.read_bytes()
+    restore_source = transactions.backup_source(transactions.backup())
+    newer = external_remote_change(remotes, "update", "disk", {"nounc": "true"})
+    assert newer != original and service.repository.active() == stored
+
+    if changed_again:
+        backup_revision = transactions.backup_revision
+
+        def back_up_then_revert(binding, *, preserve=None):
+            backup = backup_revision(binding, preserve=preserve)
+            # Returning to the old database revision is still a concurrent write.
+            path.write_bytes(original)
+            return backup
+
+        monkeypatch.setattr(transactions, "backup_revision", back_up_then_revert)
+        with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+            transactions.restore(restore_source)
+        assert service.repository.active() == stored
+    else:
+        restored = transactions.restore(restore_source)
+        assert restored.state == ConfigState.READY
+        assert restored.binding.config_id == stored.config_id
+        assert restored.binding.source == source
+        assert restored.binding.observation.protection == mode
+        assert restored.binding.credential == stored.credential
+        assert restored.binding == service.repository.active()
+
+    assert path.read_bytes() == original
+    assert any(
+        Path(backup.path).read_bytes() == newer
+        for backup in service.repository.backups()
+    )
 
 
 @pytest.mark.integration
