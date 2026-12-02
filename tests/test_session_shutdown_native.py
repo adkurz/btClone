@@ -3,6 +3,7 @@
 import ctypes
 import threading
 import time
+from contextlib import nullcontext
 from ctypes import wintypes
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -25,8 +26,12 @@ from test_transfers_integration import wait
 from btclone.application.mounts import MountService
 from btclone.application.services import PreferencesService
 from btclone.application.transfers import TransferService
-from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue, Language
+from btclone.domain.configuration import (
+    ConfigProtectionMode,
+    ConfigSourceMode,
+    ConfigState,
+)
+from btclone.domain.models import Issue, Language, OperationError
 from btclone.domain.mounts import CacheMode, VfsSettings
 from btclone.domain.scheduling import OccurrenceState
 from btclone.domain.transfers import (
@@ -48,7 +53,13 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 
 def controller(
-    workspace, mounts, *, configuration=None, transfers=None, scheduler=None
+    workspace,
+    mounts,
+    *,
+    configuration=None,
+    transfers=None,
+    scheduler=None,
+    login=False,
 ):
     cancel = threading.Event()
     preferences = PreferencesService(
@@ -65,6 +76,7 @@ def controller(
         configurations=configuration,
         transfers=transfers,
         scheduler=scheduler,
+        login=login,
     )
     return owner
 
@@ -257,6 +269,54 @@ def test_hidden_windows_query_and_safe_retry(app, workspace, monkeypatch, scenar
         assert not shutdown_reason(owner.frame) and not owner.closing
     finally:
         release.set()
+        dispose(app, owner)
+
+
+@pytest.mark.native
+def test_login_profile_read_failure_releases_shutdown_before_reporting(
+    app, workspace, monkeypatch
+):
+    service = Mock()
+    view = service.configurations.reload.return_value
+    view.state = ConfigState.READY
+    service.launch_scope.side_effect = nullcontext
+    service.active.return_value = False
+    service.launch_pending.return_value = False
+    service.supervisor.pending.return_value = False
+    service.supervisor.inspect_all.return_value = ()
+    service.take_configuration_view.return_value = None
+    service.stop_for_session.return_value = Issue.NONE
+    service.profiles.side_effect = [OperationError(Issue.STATE_STORAGE), ()]
+    owner = controller(workspace, service, login=True)
+    owner.mounts.loaded = True
+    owner.mounts.next_poll = float("inf")
+    error = owner.error
+    reports = []
+
+    def report(issue):
+        # A Windows query can arrive while a foreground error is being delivered.
+        reports.append(
+            (
+                issue,
+                owner.mounts.starting,
+                query(owner.frame),
+                shutdown_reason(owner.frame),
+            )
+        )
+        error(issue)
+
+    monkeypatch.setattr(owner, "error", report)
+    try:
+        owner.desktop.configuration_loaded(view)
+        owner.desktop.poll()
+        assert owner.mounts.starting
+        pump(app, lambda: bool(reports) and not owner.busy)
+        assert reports == [(Issue.STATE_STORAGE, False, True, "")]
+        pump(app, lambda: owner.mounts.loaded and service.profiles.call_count == 2)
+        assert query(owner.frame)
+        service.stop_for_session.assert_not_called()
+        service.start.assert_not_called()
+    finally:
         dispose(app, owner)
 
 

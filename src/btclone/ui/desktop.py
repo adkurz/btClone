@@ -136,6 +136,7 @@ class DesktopIntegration:
                 ),
                 self.login_completed,
                 "login",
+                failed=mounts.start_failed,
             )
         self.tray.update()
         return False

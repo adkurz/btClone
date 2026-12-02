@@ -200,6 +200,8 @@ Session shutdown is covered by `test_mount_exit_safety.py` and
 `test_session_shutdown_native.py`. The native tests send query and cancellation
 messages to owned windows, leaving the Windows session running. Verify the
 blocker on a hidden frame and the selectable mount retry after cancellation.
+An injected login profile read failure releases the startup guard before error
+reporting. An idle Windows query is accepted and normal mount polling resumes.
 A slow stop can complete during the 30-second normal
 query and has a native reason registered before the wait. Verify that idle and
 queued-cache mounts unmount before configuration readback. A single idle mount
