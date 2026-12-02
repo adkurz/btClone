@@ -579,10 +579,14 @@ Vor dem Abmelden oder Herunterfahren sollten alle Änderungen gespeichert
 und die Dateien auf Einbindungen geschlossen sein. btClone versucht,
 aktive Einbindungen automatisch auszuhängen, auch wenn unklar ist, ob
 noch Dateien zum Schreiben geöffnet sind. Ohne VFS-Cache oder im Modus
-**Minimal** können dabei ungesicherte Änderungen verloren gehen. Bei
-beschreibbaren Einbindungen mit VFS-Cache kann btClone nach dem
-automatischen Aushängen einen Wiederherstellungseintrag behalten.
-Erkannte laufende Uploads blockieren das sichere Aushängen.
+**Minimal** können dabei ungesicherte Änderungen verloren gehen. Nach
+erfolgreichem automatischem Aushängen prüft btClone bei beschreibbaren
+Einbindungen den VFS-Cache. Bei ausstehenden Schreibvorgängen oder wenn
+der Cache nicht eindeutig geprüft werden konnte, erscheint beim nächsten
+Start **Ausgehängt (Fortsetzen)**. Nach erfolgreich geprüftem Cache
+erscheint **Gestoppt**, sofern die Einbindung bei der Anmeldung nicht
+automatisch eingehängt wird. Erkannte laufende Uploads blockieren das
+sichere Aushängen.
 
 Wenn btClone Windows wegen einer Übertragung oder Einbindung am
 Herunterfahren hindert, führt die Schaltfläche **Abbrechen** in Windows

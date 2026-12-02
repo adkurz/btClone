@@ -473,6 +473,46 @@ def test_shutdown_checks_direct_uploads_before_stopping_without_cache(
         process.call.assert_called_with("core/quit")
 
 
+@pytest.mark.parametrize("failure", [None, "exit", "log", "namespace"])
+def test_shutdown_clears_run_only_after_verified_exit(
+    unit_configs, monkeypatch, failure
+):
+    service, item, process = mount_service(unit_configs)
+    identity = item.profile_id
+    for name in ("data", "metadata"):
+        (process.cache / name).mkdir()
+    process.startup_diagnostics.error_generation = 0
+    process.startup_diagnostics.message = ""
+    if failure == "namespace":
+        service.store.verify_cache_paths(
+            identity, (str(process.cache / "old-data"), str(process.cache / "old-meta"))
+        )
+    call = process.call.side_effect
+
+    def stop(route, values=None):
+        if route == "core/quit":
+            process.alive.return_value = False
+            if failure == "exit":
+                process.process.poll.return_value = 1
+        return call(route, values)
+
+    def dispose():
+        if failure == "log":
+            process.startup_diagnostics.error_generation += 1
+
+    process.call.side_effect = stop
+    process.dispose.side_effect = dispose
+    monkeypatch.setattr("btclone.application.mounts.ready", lambda *args: False)
+    assert (
+        service.stop_for_session(threading.Event(), writers_closed=False) == Issue.NONE
+    )
+
+    observation = service.inspect(identity)
+    assert not service.active()
+    assert observation.retained is (failure is not None)
+    assert (service.store.retained(identity) is not None) is (failure is not None)
+
+
 def test_failed_rc_status_reports_owned_mount_without_probing_its_volume(unit_configs):
     service, item, process = mount_service(unit_configs)
     process.call.side_effect = OperationError(Issue.RC)

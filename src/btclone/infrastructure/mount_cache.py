@@ -1,6 +1,9 @@
 """Non-mutating cache-handle checks on the mount worker."""
 
+import json
 import os
+import stat
+import time
 from pathlib import Path
 from threading import Event
 
@@ -10,6 +13,60 @@ import win32con
 import win32file
 
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.owned_files import held_directory, held_file, owned_entry
+
+
+def stopped_cache_is_clean(paths: tuple[str, str], *, deadline: float) -> bool:
+    """Verify paired rclone cache files after the owned process has exited.
+
+    Rclone persists Dirty in vfsMeta and uses it to resume writes. A missing,
+    dirty, unreadable or unfamiliar entry cannot establish a clean stop.
+    The existing stop deadline bounds the scan. No cache content is modified.
+    """
+    data, metadata = map(Path, paths)
+    try:
+        with held_directory(data), held_directory(metadata):
+            return _paired_cache_files(data, metadata, deadline, metadata=False) and (
+                _paired_cache_files(metadata, data, deadline, metadata=True)
+            )
+    except OSError, OperationError, ValueError, RecursionError:
+        return False
+
+
+def _paired_cache_files(
+    root: Path, counterpart: Path, deadline: float, *, metadata: bool
+) -> bool:
+    def raise_error(error: OSError) -> None:
+        raise error
+
+    for directory, subdirs, files in root.walk(on_error=raise_error):
+        if time.monotonic() >= deadline:
+            return False
+        for name in subdirs:
+            child = owned_entry(directory / name)
+            if child is None or not stat.S_ISDIR(child.st_mode):
+                return False
+        for name in files:
+            if time.monotonic() >= deadline:
+                return False
+            path = directory / name
+            entry = owned_entry(path)
+            peer = owned_entry(counterpart / path.relative_to(root))
+            if (
+                entry is None
+                or peer is None
+                or not stat.S_ISREG(entry.st_mode)
+                or not stat.S_ISREG(peer.st_mode)
+                or entry.st_nlink != 1
+                or peer.st_nlink != 1
+            ):
+                return False
+            if metadata:
+                with held_file(path), path.open("rb") as stream:
+                    value: object = json.load(stream)
+                if not isinstance(value, dict) or value.get("Dirty") is not False:
+                    return False
+    return time.monotonic() < deadline
 
 
 def cache_open_files(

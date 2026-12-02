@@ -226,7 +226,9 @@ through rclone is deferred until Windows cancels session end. A blocked mount
 opens a selectable explanation after cancellation, with a safe retry after
 the user closes files and waits for uploads. A detected active upload blocks
 automatic unmount. An unknown open-file status alone allows the stop to
-proceed. Writes can be lost on mounts in cache mode `off` or `minimal`.
+proceed. For a writable cached mount, verified idle counters and a successful
+exit allow the [post-stop cache check](0006-real-mounts.md) to clear the
+recovery record. Writes can be lost on mounts in cache mode `off` or `minimal`.
 After a veto, the user starts Windows shutdown again. Forced session end and
 crashes can still interrupt writes and leave recovery records.
 Keyboard restoration uses Windows' native notification-area menu or launching

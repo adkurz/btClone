@@ -158,15 +158,27 @@ appears idle, a second `vfs/stats` after `core/stats` checks for writes queued
 by a delayed WinFsp close. A failed recheck or a change in the reported cache
 paths preserves the recovery record. Missing direction or
 unavailable counters leave uncertainty. Queued writes and unknown status can
-remain when rclone exits. The stop path does not walk the cache or request the
-per-file queue. Cached recovery is kept if there are pending writes, current
-VFS cache errors, unknown counters, a cache identity mismatch or previously
-observed open cache handles. A Windows session stop without closed-writer
-confirmation also retains the run for writable cached mounts. Windows session
-end can unmount when open writable files cannot be ruled out. Writes can stream
-outside the cache with an unset, off or minimal cache mode, so unsaved changes
-can be lost. A detected active upload still blocks unmounting. For an uncached
-mount, a verified stop with available idle upload counters can clear its run.
+remain when rclone exits. Interactive unmount uses the aggregate checks and
+retains a run for pending writes, current VFS cache errors, unknown counters,
+a cache identity mismatch or previously observed open cache handles.
+
+Windows session end can unmount when open writable files cannot be ruled out.
+For a writable cached mount with verified idle counters, wait for the owned
+process to exit successfully and the filesystem to disappear. Use the remaining
+stop deadline to verify the cache and metadata paths observed before exit.
+Rclone persists a Dirty flag for files that need write-back, including writes
+queued after the last live sample. Inspect the paired data and metadata entries
+read-only and clear the run only when they are verifiably clean and rclone
+reported no new error during the stop. Pending writes, missing or unreadable
+entries, unfamiliar metadata and incomplete scans keep the record. The
+verification reads metadata only and preserves all cache files. Older retained
+records have no recorded clean-exit evidence and follow the existing resume
+path. See [rclone's VFS cache item implementation](https://github.com/rclone/rclone/blob/v1.76.0/vfs/vfscache/item.go).
+
+Writes can stream outside the cache with an unset, off or minimal cache mode,
+so unsaved changes can be lost. A detected active upload still blocks
+unmounting. For an uncached mount, a verified stop with available idle upload
+counters can clear its run.
 
 Cumulative rclone transfer errors remain visible in the failed count. A nonfatal
 count is historical once no uploads remain and the VFS cache reports zero

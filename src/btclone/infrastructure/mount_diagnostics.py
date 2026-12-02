@@ -20,6 +20,7 @@ class MountStartupDiagnostics:
         self._overflow = False
         self.failure = RcloneFailure()
         self.cache_error = False
+        self.error_generation = 0
 
     def feed(self, chunk: bytes) -> None:
         while chunk:
@@ -33,9 +34,13 @@ class MountStartupDiagnostics:
                 self._complete()
 
     def _complete(self) -> None:
-        if not self._overflow:
+        if self._overflow:
+            # A stop cannot use the output as clear evidence if a record was lost.
+            self.error_generation += 1
+        else:
             message = _error_message(self._fragment)
             if message is not None:
+                self.error_generation += 1
                 self.message = message
                 failure = classify_rclone_failure(message)
                 # These startup records describe local cache initialization.

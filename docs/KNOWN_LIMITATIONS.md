@@ -150,9 +150,9 @@ artifact-specific evidence.
   after btClone finishes. During Windows session end, btClone unmounts even
   when open writable files cannot be ruled out. With the cache off or in
   `minimal` mode, unsaved changes can be lost. Detected active uploads still
-  block unmounting. An automatic unmount without confirmation keeps the
-  recovery record for writable cached mounts, even when the last measurement
-  shows no upload.
+  block unmounting. After a successful stop of a writable cached mount,
+  pending writes or an inconclusive cache check keep the recovery record.
+  Records from earlier runs remain available for recovery.
 - Locked files, unsafe paths or storage failures can interrupt cache deletion
   and require a retry. Any mount target still occupied in Windows must be
   released separately. See [Mounts](MOUNTS.md).

@@ -3,6 +3,7 @@
 import io
 import json
 import threading
+import time
 from contextlib import contextmanager
 from dataclasses import replace
 from types import SimpleNamespace
@@ -19,7 +20,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode
 from btclone.domain.rclone_diagnostics import RcloneCause, RcloneFailure
 from btclone.infrastructure.config_files import write_private
-from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_cache import cache_open_files, stopped_cache_is_clean
 from btclone.infrastructure.mount_diagnostics import MountStartupDiagnostics
 from btclone.infrastructure.mount_process import MountProcess, write_status
 from btclone.infrastructure.paths import prepare_directory
@@ -105,6 +106,59 @@ def test_cache_probe_failure_classification(workspace, monkeypatch, error, expec
 
     monkeypatch.setattr("win32file.CreateFile", failed)
     assert cache_open_files(workspace) is expected
+
+
+@pytest.mark.parametrize(
+    "payload,metadata,expected",
+    [
+        (None, None, True),
+        (b"cached", b'{"Dirty":false}', True),
+        (b"cached", b'{"Dirty":true}', False),
+        (b"cached", b'{"Dirty":0}', False),
+        (b"cached", b'{"Dirty":false', False),
+        (b"cached", None, False),
+        (None, b'{"Dirty":false}', False),
+    ],
+)
+def test_stopped_cache_requires_clean_paired_entries(
+    workspace, payload, metadata, expected
+):
+    data = workspace / "vfs"
+    meta = workspace / "vfsMeta"
+    for root in (data, meta):
+        (root / "nested").mkdir(parents=True)
+    data_file = data / "nested" / "sample"
+    meta_file = meta / "nested" / "sample"
+    if payload is not None:
+        data_file.write_bytes(payload)
+    if metadata is not None:
+        meta_file.write_bytes(metadata)
+    paths = (str(data), str(meta))
+    assert stopped_cache_is_clean(paths, deadline=time.monotonic() + 10) is expected
+    assert not stopped_cache_is_clean(paths, deadline=time.monotonic() - 1)
+    if payload is not None:
+        assert data_file.read_bytes() == payload
+    if metadata is not None:
+        assert meta_file.read_bytes() == metadata
+
+
+def test_stopped_cache_cannot_use_locked_metadata(workspace):
+    data = workspace / "vfs"
+    meta = workspace / "vfsMeta"
+    data.mkdir(parents=True)
+    meta.mkdir()
+    (data / "sample").touch()
+    stamp = meta / "sample"
+    stamp.write_bytes(b'{"Dirty":false}')
+    handle = win32file.CreateFile(
+        str(stamp), win32con.GENERIC_WRITE, 0, None, 3, 0, None
+    )
+    try:
+        assert not stopped_cache_is_clean(
+            (str(data), str(meta)), deadline=time.monotonic() + 10
+        )
+    finally:
+        handle.Close()
 
 
 def process(workspace):

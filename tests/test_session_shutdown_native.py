@@ -667,7 +667,7 @@ def test_windows_query_unmounts_idle_writable_drive_without_cache(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("pending", [False, True], ids=["idle", "queued"])
+@pytest.mark.parametrize("scenario", ["idle", "cached-read", "queued", "late-write"])
 @pytest.mark.parametrize(
     "source,mode",
     [
@@ -675,9 +675,10 @@ def test_windows_query_unmounts_idle_writable_drive_without_cache(
         (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
     ],
 )
-def test_windows_query_unmounts_and_retains_cache_for_review(
-    app, configs, monkeypatch, source, mode, pending
+def test_windows_query_retains_only_pending_writes(
+    app, configs, monkeypatch, source, mode, scenario
 ):
+    pending = scenario in {"queued", "late-write"}
     config, mounts, profile, backend = fixture(
         configs, monkeypatch, mode, source, delay=600
     )
@@ -693,15 +694,36 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         assert mounts.start(identity).ready
         target = mounts.processes[identity].target
         payload = b"queued writes survive Windows session stop"
-        if pending:
-            (Path(target + "\\") / "pending.bin").write_bytes(payload)
-            # WinFsp can deliver the close between rclone's separate samples.
+        target_root = Path(target + "\\")
+
+        def queue_write():
+            (target_root / "pending.bin").write_bytes(payload)
             deadline = time.monotonic() + 5
-            while (writes := mounts.inspect(identity).writes).queued != 1:
-                assert time.monotonic() < deadline, writes
+            process = mounts.processes[identity]
+            while process.call("vfs/stats")["diskCache"]["uploadsQueued"] != 1:
+                assert time.monotonic() < deadline
                 time.sleep(0.05)
+
+        if scenario == "queued":
+            queue_write()
         else:
+            if scenario == "cached-read":
+                (backend / "cached.txt").write_bytes(payload)
+                assert (target_root / "cached.txt").read_bytes() == payload
+                stats = mounts.processes[identity].call("vfs/stats")
+                cached = Path(stats["diskCache"]["path"]) / "cached.txt"
+                assert cached.is_file()
             assert idle(mounts, identity).writes.clear
+        if scenario == "late-write":
+            status = mounts._unmount_status
+
+            def write_after_last_sample(process):
+                result = status(process)
+                assert result[0].queued == 0 and result[1] is False
+                queue_write()
+                return result
+
+            monkeypatch.setattr(mounts, "_unmount_status", write_after_last_sample)
         reload = config.reload
 
         def readback():
@@ -711,9 +733,15 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         monkeypatch.setattr(config, "reload", readback)
         # The ordinary query has time for rclone's cooperative exit. The
         # critical flag exercises the shorter deadline without signing out.
-        assert query(owner.frame, cancel=False, critical=pending) is not pending
+        critical = scenario == "queued"
+        assert query(owner.frame, cancel=False, critical=critical) is not critical
         pump(app, lambda: not mounts.active() and not owner.busy)
-        assert not readbacks and not reviews and mounts.store.retained(identity)
+        assert not readbacks and not reviews
+        assert (mounts.store.retained(identity) is not None) is pending
+        if scenario == "late-write":
+            monkeypatch.setattr(mounts, "_unmount_status", status)
+        if scenario == "cached-read":
+            assert cached.is_file()
         win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
         assert query(owner.frame) and not shutdown_reason(owner.frame)
         pump(app, lambda: bool(readbacks) and not owner.busy and owner.mounts.loaded)
@@ -722,23 +750,25 @@ def test_windows_query_unmounts_and_retains_cache_for_review(
         assert not (backend / "pending.bin").exists()
         table = owner.mounts.view.table
         status_column = 4
-        assert table.GetItemText(0, status_column) == "Unmounted (resume)"
+        assert table.GetItemText(0, status_column) == (
+            "Unmounted (resume)" if pending else "Stopped"
+        )
+        if not pending:
+            return
         assert mounts.start(identity, recover=True).ready
-        if pending:
-            process = mounts.processes[identity]
-            (entry,) = process.call("vfs/queue")["queue"]
-            assert entry["name"] == "pending.bin" and process.client is not None
-            # Release the test-owned upload only after verifying it survived remount.
-            process.client.post(
-                process.url + "/vfs/queue-set-expiry",
-                json={"id": entry["id"], "expiry": -1},
-            ).raise_for_status()
+        process = mounts.processes[identity]
+        (entry,) = process.call("vfs/queue")["queue"]
+        assert entry["name"] == "pending.bin" and process.client is not None
+        # Release the test-owned upload only after verifying it survived remount.
+        process.client.post(
+            process.url + "/vfs/queue-set-expiry",
+            json={"id": entry["id"], "expiry": -1},
+        ).raise_for_status()
         assert idle(mounts, identity).writes.clear
         owner.mounts.reload()
         pump(app, lambda: not owner.busy)
         assert table.GetItemText(0, status_column) == "Mounted"
-        if pending:
-            assert (backend / "pending.bin").read_bytes() == payload
+        assert (backend / "pending.bin").read_bytes() == payload
         assert not mounts.stop(identity, writers_closed=True).retained
     finally:
         if mounts.active():

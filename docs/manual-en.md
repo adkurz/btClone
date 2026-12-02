@@ -512,9 +512,12 @@ Before signing out or shutting down, save all changes and close
 files on mounted storage. btClone tries to unmount active mounts
 automatically, even if it is unclear whether files are still open
 for writing. Unsaved changes can be lost when the VFS cache is off
-or in **Minimal** mode. For writable mounts with a VFS cache,
-btClone can keep a recovery record after automatically unmounting
-them. Detected active uploads block safe unmounting.
+or in **Minimal** mode. After a successful automatic unmount, btClone
+checks the cache of a writable mount. If it finds pending writes or
+cannot verify the cache, the mount shows **Unmounted (resume)** at the
+next start. A mount whose cache was verified clean shows **Stopped**,
+unless it mounts automatically at sign-in. Detected active uploads
+block safe unmounting.
 
 If btClone prevents Windows from shutting down because of a transfer
 or mount, choose **Cancel** in Windows to return to the desktop.

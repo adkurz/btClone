@@ -30,7 +30,7 @@ from btclone.domain.mounts import (
 from btclone.domain.rclone_diagnostics import RcloneFailure, RcloneResponseError
 from btclone.domain.remotes import Remote, remote_name
 from btclone.infrastructure.dependencies import WindowsDependencies
-from btclone.infrastructure.mount_cache import cache_open_files
+from btclone.infrastructure.mount_cache import cache_open_files, stopped_cache_is_clean
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
 from btclone.infrastructure.mount_defaults import read_defaults
 from btclone.infrastructure.mount_process import (
@@ -66,6 +66,13 @@ class _MountStart:
     binding: ConfigBinding
     previous: tuple[str, str] | None
     remote: Remote
+
+
+@dataclass(frozen=True)
+class _SessionCacheCheck:
+    paths: tuple[str, str]
+    deadline: float
+    error_generation: int
 
 
 class MountService:
@@ -725,7 +732,8 @@ class MountService:
     ) -> MountObservation:
         if not process.alive():
             return self.inspect(identity)
-        writes, uploading, verified_cache = self._unmount_status(process)
+        error_generation = process.startup_diagnostics.error_generation
+        writes, uploading, verified_paths = self._unmount_status(process)
         if cancel is not None and cancel.is_set():
             raise OperationError(Issue.CANCELLED)
         if uploading:
@@ -734,16 +742,17 @@ class MountService:
             )
         vfs = process.profile.vfs
         cached = vfs.cache_mode not in {None, CacheMode.OFF}
-        # At session end an uncached mount has no write-back cache to resume.
-        # Keep the recovery record if measurements or the stop leave uncertainty.
+        check_after_exit = session_ending and cached and not vfs.read_only
         clean = (
             process.drain_issue == Issue.NONE
-            and (writers_closed or vfs.read_only or (session_ending and not cached))
-            and verified_cache
+            and (writers_closed or vfs.read_only or session_ending)
+            and (not cached or verified_paths is not None)
             and (writes.queued, uploading) == (0, False)
             and writes.failed is not None
         )
-        if not vfs.read_only and cached:
+        if check_after_exit:
+            clean = clean and not writes.has_current_failure
+        elif not vfs.read_only and cached:
             # A status probe may already have seen a cache handle still
             # waiting for WinFsp to close it. Preserve that recovery context.
             previous = self.observations.get(identity)
@@ -777,8 +786,12 @@ class MountService:
         # Never equate process exit with upload completion. We retain every cache.
         if not process.force_requested and ready(process.target, process.volume):
             return self._update(identity, MountState.BLOCKED, Issue.MOUNT_BUSY, writes)
-        if process.process is not None and process.process.poll() != 0:
-            clean = False
+        clean = clean and process.process is not None and process.process.poll() == 0
+        session_cache = (
+            _SessionCacheCheck(verified_paths, deadline, error_generation)
+            if clean and check_after_exit and verified_paths is not None
+            else None
+        )
         return self._finish(
             identity,
             clean=clean,
@@ -786,23 +799,24 @@ class MountService:
             issue=Issue.NONE if clean else Issue.MOUNT_RECOVERY,
             graceful=True,
             session_ending=session_ending,
+            session_cache=session_cache,
         )
 
     def _unmount_status(
         self, process: MountProcess
-    ) -> tuple[WriteStatus, bool | None, bool]:
-        """Measure uploads independently of cache identity and cumulative errors."""
+    ) -> tuple[WriteStatus, bool | None, tuple[str, str] | None]:
+        """Measure uploads and return the verified cache namespace, if available."""
         cached = process.profile.vfs.cache_mode not in {None, CacheMode.OFF}
         stats: dict[str, Any] = {}
         core = CoreStatsSample()
-        paths: tuple[str, str] | None = None
-        verified_cache = not cached
+        verified_paths: tuple[str, str] | None = None
         if cached:
             try:
                 stats = process.call("vfs/stats")
                 paths = cache_paths(stats, process.cache)
                 self.store.verify_cache_paths(process.profile.profile_id, paths)
-                verified_cache = vfs_cache_errors(stats) == 0
+                if vfs_cache_errors(stats) == 0:
+                    verified_paths = paths
             except OperationError:
                 # Namespace or stats failure still allows stopping and keeps the run.
                 pass
@@ -821,20 +835,19 @@ class MountService:
             with suppress(OperationError):
                 stats = process.call("vfs/stats")
             try:
-                verified_cache = (
-                    verified_cache
-                    and vfs_cache_errors(stats) == 0
-                    and cache_paths(stats, process.cache) == paths
-                )
+                if vfs_cache_errors(stats) != 0 or (
+                    cache_paths(stats, process.cache) != verified_paths
+                ):
+                    verified_paths = None
             except OperationError:
-                verified_cache = False
+                verified_paths = None
             writes, _ = process.write_status(stats, core=core)
         if writes.uploading or direct_uploads:
-            return writes, True, verified_cache
+            return writes, True, verified_paths
         return (
             writes,
             False if writes.uploading == 0 and direct_uploads is False else None,
-            verified_cache,
+            verified_paths,
         )
 
     def _finish(
@@ -847,9 +860,23 @@ class MountService:
         graceful: bool = False,
         session_ending: bool = False,
         stage: MountStage | None = None,
+        session_cache: _SessionCacheCheck | None = None,
     ) -> MountObservation:
         process = self.processes[identity]
         process.dispose()
+        if session_cache is not None and not process.force_requested:
+            # WinFsp can queue a write after the last live snapshot. Inspect the
+            # actual cache only once rclone and the filesystem have stopped.
+            clean = (
+                process.drain_issue == Issue.NONE
+                and process.startup_diagnostics.error_generation
+                == session_cache.error_generation
+                and stopped_cache_is_clean(
+                    session_cache.paths, deadline=session_cache.deadline
+                )
+            )
+            if not clean:
+                issue = Issue.MOUNT_RECOVERY
         if process.force_requested:
             # The emergency worker only terminates the owned Job. The serial
             # worker still owns reservations, durable recovery and observations.
