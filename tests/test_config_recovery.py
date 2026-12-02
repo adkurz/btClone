@@ -135,6 +135,46 @@ def test_live_password_change_can_register_password_after_metadata_failure(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("operation", ["enable", "rotate", "remove"])
+def test_protection_change_rejects_external_write_after_backup(
+    configs, monkeypatch, operation
+):
+    service, root = configs
+    path, transactions = active_plain(service, root)
+    if operation != "enable":
+        transactions.change_protection(
+            ConfigProtectionMode.ENCRYPTED, "Original-fixture-password!"
+        )
+    before = service.repository.active()
+    original = path.read_bytes()
+    changed = original + b"\n"
+    backup_revision = transactions.backup_revision
+
+    def back_up_then_edit(binding):
+        backup = backup_revision(binding)
+        assert Path(backup.path).read_bytes() == original
+        path.write_bytes(changed)
+        return backup
+
+    def unexpected_command(*args, **kwargs):
+        pytest.fail("Started an encryption command for a different file revision")
+
+    monkeypatch.setattr(transactions, "backup_revision", back_up_then_edit)
+    monkeypatch.setattr(
+        "btclone.application.config_protection.command", unexpected_command
+    )
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        if operation == "remove":
+            transactions.change_protection(ConfigProtectionMode.PLAINTEXT)
+        else:
+            transactions.change_protection(
+                ConfigProtectionMode.ENCRYPTED, "New-fixture-password!"
+            )
+    assert path.read_bytes() == changed
+    assert service.repository.active() == before
+
+
+@pytest.mark.integration
 def test_failed_live_encryption_removal_keeps_file_and_credential(configs):
     service, root = configs
     path, transactions = active_plain(service, root)

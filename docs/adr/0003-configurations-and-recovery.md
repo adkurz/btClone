@@ -15,8 +15,10 @@ permissions and grant broader access to an external configuration.
 [rclone configuration file handling](https://rclone.org/docs/#config-string)
 
 Changing the active file's encryption invokes `rclone config encryption set`
-or `remove` on that file after a verified backup and writer coordination. A
-successful readback of plaintext clears the active credential reference.
+or `remove` on that file after a verified backup and writer coordination.
+Before invoking rclone, btClone compares the live file's hash with the backed-up
+revision. Rclone owns the subsequent write. A successful readback of plaintext
+clears the active credential reference.
 For encryption or password changes, btClone stores the new password in
 Windows Credential Manager and verifies it against the resulting file before
 adopting its reference. If interrupted after rclone saves, the next load may

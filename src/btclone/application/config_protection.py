@@ -12,7 +12,7 @@ from btclone.domain.configuration import (
     CredentialReference,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.config_files import observe
+from btclone.infrastructure.config_files import digest, observe, read
 from btclone.infrastructure.config_rc import metadata
 from btclone.infrastructure.config_runtime import command
 
@@ -21,9 +21,7 @@ def remove_password(
     service: ConfigBindingService, binding: ConfigBinding
 ) -> ConfigView:
     """The plaintext file is sufficient to recover removal on the next load."""
-    command(
-        service.context(binding), ("config", "encryption", "remove"), service.cancel
-    )
+    _change_live_protection(service, binding)
     current = service.observe_binding(binding)
     if current.observation.protection != ConfigProtectionMode.PLAINTEXT:
         raise OperationError(Issue.CONFIG_INVALID)
@@ -37,12 +35,7 @@ def set_password(
     reference = CredentialReference.new(binding.config_id, service.namespace)
     service.repository.retain_reference(reference)
     service.secrets.store(reference, password)
-    command(
-        service.context(binding),
-        ("config", "encryption", "set"),
-        service.cancel,
-        new=reference,
-    )
+    _change_live_protection(service, binding, new=reference)
     encrypted = replace(
         binding,
         observation=replace(
@@ -54,6 +47,24 @@ def set_password(
     if current.observation.protection != ConfigProtectionMode.ENCRYPTED:
         raise OperationError(Issue.CONFIG_INVALID)
     return _save_protection(service, current, binding)
+
+
+def _change_live_protection(
+    service: ConfigBindingService,
+    binding: ConfigBinding,
+    *,
+    new: CredentialReference | None = None,
+) -> None:
+    """Recheck the backed-up bytes before handing the live file to rclone."""
+    context = service.context(binding)
+    if digest(read(Path(binding.path))) != binding.observation.sha256:
+        raise OperationError(Issue.CONFIG_CONFLICT)
+    command(
+        context,
+        ("config", "encryption", "set" if new is not None else "remove"),
+        service.cancel,
+        new=new,
+    )
 
 
 def _save_protection(

@@ -158,8 +158,9 @@ checks that renames preserve the retained cache and that a different rclone
 cache namespace cannot clear the original recovery record.
 
 `test_configurations.py` exercises direct encryption, password rotation and
-removal on the selected file. `test_config_recovery.py` checks write failures
-and explicit password re-registration after a failed metadata commit.
+removal on the selected file. `test_config_recovery.py` checks write failures,
+external edits after the protection-change backup, and explicit password
+re-registration after a failed metadata commit.
 The regression in `test_config_journal_upgrade.py` checks startup with retained
 journal data and verifies that mount, transfer and schedule IDs are preserved.
 
