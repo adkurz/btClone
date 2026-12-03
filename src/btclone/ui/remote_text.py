@@ -45,7 +45,7 @@ def saved_settings_rows(editor: RemoteEditor, metadata: RemoteMetadataText) -> s
     rows = []
     for key, value in sorted(editor.values.items()):
         label = metadata.label(options.get(key) or Option(key, ""))
-        rows.append(f"{label} = {value if value.isprintable() else repr(value)}")
+        rows.append(f"{label}: {value if value.isprintable() else repr(value)}")
     return "\n".join(rows)
 
 

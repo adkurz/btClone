@@ -382,7 +382,7 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         )
         assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         menu("remote_details")
-        assert "nounc = false" in diagnostics[-1]
+        assert "nounc: false" in diagnostics[-1]
 
         def cancel_name(dialog):
             enter_name(dialog)

@@ -160,10 +160,10 @@ def test_saved_settings_use_active_variant_and_catalog_label_fallbacks():
     )
 
     assert saved_settings_rows(editor, metadata).splitlines() == [
-        "Serveradresse = example.invalid",
-        "Zweiter Modus = fast",
-        "new_option = raw",
-        "provider = second",
+        "Serveradresse: example.invalid",
+        "Zweiter Modus: fast",
+        "new_option: raw",
+        "provider: second",
     ]
 
 
