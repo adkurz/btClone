@@ -133,11 +133,13 @@ def test_saved_settings_use_active_variant_and_catalog_label_fallbacks():
         "",
         (
             Option("mode", "", provider="first"),
-            Option("mode", "", provider="second"),
+            Option("mode", "", kind="bool", provider="second"),
             Option("mode", ""),
             Option("host", ""),
             Option("provider", "", default="first"),
             Option("new_option", ""),
+            Option("disabled", "", kind="bool"),
+            Option("invalid", "", kind="bool"),
         ),
     )
     catalog = Catalog(locale="de", fuzzy=False)
@@ -154,15 +156,20 @@ def test_saved_settings_use_active_variant_and_catalog_label_fallbacks():
         {
             "provider": "second",
             "host": "example.invalid",
-            "mode": "fast",
-            "new_option": "raw",
+            "mode": "True",
+            "new_option": "true",
+            "disabled": "0",
+            "invalid": "unexpected",
         },
     )
 
-    assert saved_settings_rows(editor, metadata).splitlines() == [
+    translate = Translation(Language.GERMAN).gettext
+    assert saved_settings_rows(editor, metadata, translate).splitlines() == [
+        "disabled: Nein",
         "Serveradresse: example.invalid",
-        "Zweiter Modus: fast",
-        "new_option: raw",
+        "invalid: unexpected",
+        "Zweiter Modus: Ja",
+        "new_option: true",
         "provider: second",
     ]
 

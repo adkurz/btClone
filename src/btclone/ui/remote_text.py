@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from btclone.domain.models import OperationError
 from btclone.domain.rclone_diagnostics import RcloneCause
 from btclone.domain.remotes import (
     ConnectionResult,
@@ -9,6 +10,7 @@ from btclone.domain.remotes import (
     ConnectionState,
     Option,
     RemoteEditor,
+    parse_rclone_boolean,
 )
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
@@ -33,8 +35,10 @@ def option_label(
     return label
 
 
-def saved_settings_rows(editor: RemoteEditor, metadata: RemoteMetadataText) -> str:
-    """Label the already filtered values with the applicable rclone option metadata."""
+def saved_settings_rows(
+    editor: RemoteEditor, metadata: RemoteMetadataText, _: Callable[[str], str]
+) -> str:
+    """Format the already filtered values using the active rclone option metadata."""
     provider = editor.provider
     variant = editor.values.get("provider", provider.option("provider").default)
     options = {
@@ -44,7 +48,15 @@ def saved_settings_rows(editor: RemoteEditor, metadata: RemoteMetadataText) -> s
     }
     rows = []
     for key, value in sorted(editor.values.items()):
-        label = metadata.label(options.get(key) or Option(key, ""))
+        option = options.get(key) or Option(key, "")
+        label = metadata.label(option)
+        if option.kind == "bool":
+            try:
+                state = parse_rclone_boolean(value)
+            except OperationError:
+                pass  # Keep the original value visible if rclone cannot parse it.
+            else:
+                value = _("Yes") if state else _("No")
         rows.append(f"{label}: {value if value.isprintable() else repr(value)}")
     return "\n".join(rows)
 

@@ -270,7 +270,7 @@ class RemoteWorkflows:
             }
             if editor.values:
                 metadata = self.view.translation.remote_metadata(editor.provider.name)
-                rows = saved_settings_rows(editor, metadata)
+                rows = saved_settings_rows(editor, metadata, self._)
                 text += "\n\n" + self._("Saved settings") + "\n" + rows
             if tested := self.view.tests.get(remote.remote_id):
                 text += (

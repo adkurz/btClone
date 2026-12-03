@@ -3527,7 +3527,7 @@ msgstr "Wird gestoppt"
 msgid "Stop blocked"
 msgstr "Stoppen gesperrt"
 
-#: ui/mounts_panel.py:44 ui/remote_text.py:56
+#: ui/mounts_panel.py:44 ui/remote_text.py:85
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -3681,13 +3681,15 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:185 ui/transfer_exit.py:71 ui/transfer_text.py:132
-#: ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
+#: ui/mounts_panel.py:185 ui/remote_text.py:59 ui/transfer_exit.py:71
+#: ui/transfer_text.py:132 ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49
+#: ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:187 ui/transfer_exit.py:71 ui/transfer_text.py:132
-#: ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
+#: ui/mounts_panel.py:187 ui/remote_text.py:59 ui/transfer_exit.py:71
+#: ui/transfer_text.py:132 ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49
+#: ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
@@ -4746,84 +4748,84 @@ msgstr ""
 "Die Autorisierung läuft. Schließen Sie die Anmeldung in Ihrem Browser ab."
 " Die Einrichtung läuft zehn Minuten nach ihrem Start ab."
 
-#: ui/remote_text.py:22
+#: ui/remote_text.py:25
 msgid "Use browser authorization"
 msgstr "Autorisierung im Browser verwenden"
 
-#: ui/remote_text.py:23
+#: ui/remote_text.py:26
 msgid "Replace existing authorization"
 msgstr "Bestehende Autorisierung ersetzen"
 
-#: ui/remote_text.py:24
+#: ui/remote_text.py:27
 msgid "Authorization token (private input)"
 msgstr "Autorisierungstoken (geschützte Eingabe)"
 
-#: ui/remote_text.py:25
+#: ui/remote_text.py:28
 msgid "Authorization code (private input)"
 msgstr "Autorisierungscode (geschützte Eingabe)"
 
-#: ui/remote_text.py:31
+#: ui/remote_text.py:34
 #, python-format
 msgid "Upstream field (English): %(key)s"
 msgstr "Anbieterfeld (Englisch): %(key)s"
 
-#: ui/remote_text.py:42
+#: ui/remote_text.py:71
 msgid "Successful"
 msgstr "Erfolgreich"
 
-#: ui/remote_text.py:43
+#: ui/remote_text.py:72
 msgid "Failed: authentication"
 msgstr "Fehlgeschlagen: Anmeldung"
 
-#: ui/remote_text.py:44
+#: ui/remote_text.py:73
 msgid "Failed: access denied"
 msgstr "Fehlgeschlagen: Zugriff verweigert"
 
-#: ui/remote_text.py:45
+#: ui/remote_text.py:74
 msgid "Failed: SSH host key"
 msgstr "Fehlgeschlagen: SSH-Hostschlüssel"
 
-#: ui/remote_text.py:46
+#: ui/remote_text.py:75
 msgid "Failed: TLS"
 msgstr "Fehlgeschlagen: TLS"
 
-#: ui/remote_text.py:47
+#: ui/remote_text.py:76
 msgid "Unsupported"
 msgstr "Nicht unterstützt"
 
-#: ui/remote_text.py:48
+#: ui/remote_text.py:77
 msgid "Failed: name resolution"
 msgstr "Fehlgeschlagen: Namensauflösung"
 
-#: ui/remote_text.py:49
+#: ui/remote_text.py:78
 msgid "Failed: network"
 msgstr "Fehlgeschlagen: Netzwerk"
 
-#: ui/remote_text.py:50
+#: ui/remote_text.py:79
 msgid "Failed: server timeout"
 msgstr "Fehlgeschlagen: Zeitüberschreitung beim Server"
 
-#: ui/remote_text.py:51
+#: ui/remote_text.py:80
 msgid "Failed: directory"
 msgstr "Fehlgeschlagen: Verzeichnis"
 
-#: ui/remote_text.py:52
+#: ui/remote_text.py:81
 msgid "Failed: rate limit"
 msgstr "Fehlgeschlagen: zu viele Anfragen"
 
-#: ui/remote_text.py:53
+#: ui/remote_text.py:82
 msgid "Failed: service unavailable"
 msgstr "Fehlgeschlagen: Dienst nicht verfügbar"
 
-#: ui/remote_text.py:54
+#: ui/remote_text.py:83
 msgid "Failed: local rclone control"
 msgstr "Fehlgeschlagen: lokale rclone-Schnittstelle"
 
-#: ui/remote_text.py:55
+#: ui/remote_text.py:84
 msgid "Failed: local rclone timeout"
 msgstr "Fehlgeschlagen: Zeitüberschreitung bei der lokalen rclone-Schnittstelle"
 
-#: ui/remote_text.py:67
+#: ui/remote_text.py:96
 msgid ""
 "Remote verified by a read-only directory listing. Empty directories are "
 "valid; capacity was not required."
@@ -4831,7 +4833,7 @@ msgstr ""
 "Verbindung durch eine nur lesende Verzeichnisauflistung bestätigt. Leere "
 "Verzeichnisse sind gültig; eine Kapazitätsabfrage war nicht erforderlich."
 
-#: ui/remote_text.py:70
+#: ui/remote_text.py:99
 msgid ""
 "The server refused the sign-in. Check the remote's credentials or "
 "authorize the remote again if it uses browser authorization."
@@ -4840,7 +4842,7 @@ msgstr ""
 "Falls die Verbindung eine Autorisierung im Browser verwendet, "
 "autorisieren Sie sie erneut."
 
-#: ui/remote_text.py:73
+#: ui/remote_text.py:102
 msgid ""
 "Access to the directory was denied. Check whether the account can open "
 "and list the directory."
@@ -4848,7 +4850,7 @@ msgstr ""
 "Der Zugriff auf das Verzeichnis wurde verweigert. Prüfen Sie, ob das "
 "Konto den Ordner öffnen und seinen Inhalt auflisten darf."
 
-#: ui/remote_text.py:76
+#: ui/remote_text.py:105
 msgid ""
 "SSH host key verification failed. Review the server's trusted host key "
 "before trying again."
@@ -4857,7 +4859,7 @@ msgstr ""
 " vertrauenswürdigen Hostschlüssel des Servers, bevor Sie es erneut "
 "versuchen."
 
-#: ui/remote_text.py:79
+#: ui/remote_text.py:108
 msgid ""
 "The TLS connection or certificate check failed. Check the server address "
 "and certificate, and verify the Windows date and time."
@@ -4866,7 +4868,7 @@ msgstr ""
 " Sie die Serveradresse, das Zertifikat sowie Datum und Uhrzeit in "
 "Windows."
 
-#: ui/remote_text.py:82
+#: ui/remote_text.py:111
 msgid ""
 "This backend does not support the requested directory listing. This is "
 "not evidence of failed authentication."
@@ -4874,7 +4876,7 @@ msgstr ""
 "Dieses Backend unterstützt die angeforderte Verzeichnisauflistung nicht. "
 "Das ist kein Nachweis einer fehlgeschlagenen Anmeldung."
 
-#: ui/remote_text.py:85
+#: ui/remote_text.py:114
 msgid ""
 "The server name could not be resolved. Check the hostname and whether the"
 " required network or VPN is connected."
@@ -4882,7 +4884,7 @@ msgstr ""
 "Der Servername konnte nicht aufgelöst werden. Prüfen Sie den Hostnamen "
 "und ob die Verbindung zum benötigten Netzwerk oder VPN besteht."
 
-#: ui/remote_text.py:88
+#: ui/remote_text.py:117
 msgid ""
 "Rclone could not establish or maintain the connection. Check the server "
 "address, port and network, then retry."
@@ -4890,7 +4892,7 @@ msgstr ""
 "Rclone konnte die Verbindung nicht herstellen oder aufrechterhalten. "
 "Prüfen Sie Serveradresse, Port und Netzwerk und versuchen Sie es erneut."
 
-#: ui/remote_text.py:91
+#: ui/remote_text.py:120
 msgid ""
 "The request to the server timed out. Check whether the service is "
 "responding, then retry."
@@ -4898,7 +4900,7 @@ msgstr ""
 "Die Anfrage an den Server hat zu lange gedauert. Prüfen Sie, ob der "
 "Dienst antwortet, und versuchen Sie es erneut."
 
-#: ui/remote_text.py:94
+#: ui/remote_text.py:123
 msgid ""
 "The requested directory does not exist or is unavailable. Review the test"
 " path."
@@ -4906,7 +4908,7 @@ msgstr ""
 "Das angeforderte Verzeichnis existiert nicht oder ist nicht verfügbar. "
 "Prüfen Sie den Testpfad."
 
-#: ui/remote_text.py:97
+#: ui/remote_text.py:126
 msgid ""
 "The server rejected the request because its rate limit was reached. Wait "
 "before testing again."
@@ -4914,7 +4916,7 @@ msgstr ""
 "Der Server hat die Anfrage abgelehnt, weil zu viele Anfragen gestellt "
 "wurden. Warten Sie, bevor Sie erneut testen."
 
-#: ui/remote_text.py:100
+#: ui/remote_text.py:129
 msgid ""
 "The server or its gateway could not handle the request. Check the service"
 " status and try again later."
@@ -4922,7 +4924,7 @@ msgstr ""
 "Der Server oder sein Gateway konnte die Anfrage nicht verarbeiten. Prüfen"
 " Sie den Status des Dienstes und versuchen Sie es später erneut."
 
-#: ui/remote_text.py:103
+#: ui/remote_text.py:132
 msgid ""
 "The local rclone control interface did not return a usable response. "
 "Retry the test. If the problem persists, open Tools > Installations and "
@@ -4932,7 +4934,7 @@ msgstr ""
 "Wiederholen Sie den Test. Falls der Fehler erneut auftritt, prüfen Sie "
 "die ausgewählte rclone-Programmdatei unter Extras > Installationen."
 
-#: ui/remote_text.py:106
+#: ui/remote_text.py:135
 msgid ""
 "The local rclone control interface did not respond in time. Retry the "
 "test. If the problem persists, open Tools > Installations and recheck the"
@@ -4942,7 +4944,7 @@ msgstr ""
 "Wiederholen Sie den Test. Falls der Fehler erneut auftritt, prüfen Sie "
 "die ausgewählte rclone-Programmdatei unter Extras > Installationen."
 
-#: ui/remote_text.py:109
+#: ui/remote_text.py:138
 msgid ""
 "BtClone could not identify the cause from rclone's response. Include the "
 "technical details if you report the problem."
@@ -4950,23 +4952,23 @@ msgstr ""
 "btClone konnte die Ursache anhand der rclone-Antwort nicht bestimmen. "
 "Fügen Sie die technischen Details hinzu, wenn Sie das Problem melden."
 
-#: ui/remote_text.py:117
+#: ui/remote_text.py:146
 msgid "Read the selected configuration"
 msgstr "Ausgewählte Konfiguration lesen"
 
-#: ui/remote_text.py:118
+#: ui/remote_text.py:147
 msgid "Read the supported remote types"
 msgstr "Unterstützte Verbindungstypen lesen"
 
-#: ui/remote_text.py:119
+#: ui/remote_text.py:148
 msgid "Start the local rclone control interface"
 msgstr "Lokale rclone-Schnittstelle starten"
 
-#: ui/remote_text.py:120
+#: ui/remote_text.py:149
 msgid "List the directory"
 msgstr "Verzeichnis auflisten"
 
-#: ui/remote_text.py:124
+#: ui/remote_text.py:153
 msgid "Remote connection test"
 msgstr "Verbindungstest"
 
