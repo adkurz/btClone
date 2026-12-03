@@ -4258,8 +4258,8 @@ msgid ""
 "Revision: %(revision)s"
 msgstr ""
 
-#: ui/remote_workflows.py:270
-msgid "Saved settings (read-only)"
+#: ui/remote_workflows.py:274
+msgid "Saved settings"
 msgstr ""
 
 #: ui/remote_workflows.py:280

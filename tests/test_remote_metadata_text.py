@@ -12,9 +12,10 @@ from babel.messages.mofile import write_mo
 from babel.messages.pofile import write_po
 
 from btclone.domain.models import Language
-from btclone.domain.remotes import Option, Provider
+from btclone.domain.remotes import Option, Provider, RemoteEditor
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.remote_metadata_text import DOMAIN, RemoteMetadataText
+from btclone.ui.remote_text import saved_settings_rows
 
 spec = importlib.util.spec_from_file_location(
     "rclone_translations",
@@ -124,6 +125,46 @@ def test_context_and_original_text_control_lookup():
     )
     assert metadata.example_help(option, "fast", "New help") == "New help"
     assert metadata.label(Option("new_option", "")) == "new_option"
+
+
+def test_saved_settings_use_active_variant_and_catalog_label_fallbacks():
+    provider = Provider(
+        "fixture",
+        "",
+        (
+            Option("mode", "", provider="first"),
+            Option("mode", "", provider="second"),
+            Option("mode", ""),
+            Option("host", ""),
+            Option("provider", "", default="first"),
+            Option("new_option", ""),
+        ),
+    )
+    catalog = Catalog(locale="de", fuzzy=False)
+    catalog.add("mode", "Allgemeiner Modus", context="fixture/mode/label")
+    catalog.add("mode", "Zweiter Modus", context="fixture/mode/label/'second'")
+    catalog.add("host", "Serveradresse", context="option/label")
+    data = BytesIO()
+    write_mo(data, catalog)
+    data.seek(0)
+    metadata = RemoteMetadataText("fixture", gettext.GNUTranslations(data))
+    editor = RemoteEditor(
+        None,
+        provider,
+        {
+            "provider": "second",
+            "host": "example.invalid",
+            "mode": "fast",
+            "new_option": "raw",
+        },
+    )
+
+    assert saved_settings_rows(editor, metadata).splitlines() == [
+        "Serveradresse = example.invalid",
+        "Zweiter Modus = fast",
+        "new_option = raw",
+        "provider = second",
+    ]
 
 
 def test_export_excludes_defaults_and_secret_examples():

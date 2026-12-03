@@ -5109,9 +5109,9 @@ msgstr ""
 "Verbindungs-ID: %(remote)s\n"
 "Dateistand: %(revision)s"
 
-#: ui/remote_workflows.py:270
-msgid "Saved settings (read-only)"
-msgstr "Gespeicherte Einstellungen (nur lesend)"
+#: ui/remote_workflows.py:274
+msgid "Saved settings"
+msgstr "Gespeicherte Einstellungen"
 
 #: ui/remote_workflows.py:280
 #, python-format

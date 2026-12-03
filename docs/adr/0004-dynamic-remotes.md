@@ -91,6 +91,7 @@ the exact original. This corrects the overly broad Sensitive/URI policy on
 2026-10-14.
 Unknown fields remain preserved. Selectable connection details show stored
 values from the editor's visible-value filter for options with editor fields.
+The rclone option catalog supplies field labels for the selected provider variant.
 Details omit protected and unknown options and never decode saved passwords.
 When creating a remote with additional provider questions, submit applicable
 visible form options including accepted defaults as rclone's native parameter

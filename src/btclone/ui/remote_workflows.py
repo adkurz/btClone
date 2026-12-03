@@ -25,6 +25,7 @@ from btclone.ui.remote_text import (
     connection_details,
     connection_status,
     connection_text,
+    saved_settings_rows,
 )
 
 if TYPE_CHECKING:
@@ -268,11 +269,9 @@ class RemoteWorkflows:
                 "revision": current.revision,
             }
             if editor.values:
-                rows = "\n".join(
-                    f"{key} = {value if value.isprintable() else repr(value)}"
-                    for key, value in sorted(editor.values.items())
-                )
-                text += "\n\n" + self._("Saved settings (read-only)") + "\n" + rows
+                metadata = self.view.translation.remote_metadata(editor.provider.name)
+                rows = saved_settings_rows(editor, metadata)
+                text += "\n\n" + self._("Saved settings") + "\n" + rows
             if tested := self.view.tests.get(remote.remote_id):
                 text += (
                     "\n\n"

@@ -8,6 +8,7 @@ from btclone.domain.remotes import (
     ConnectionStage,
     ConnectionState,
     Option,
+    RemoteEditor,
 )
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
@@ -30,6 +31,22 @@ def option_label(
     if label == option.name:
         return _("Upstream field (English): %(key)s") % {"key": option.name}
     return label
+
+
+def saved_settings_rows(editor: RemoteEditor, metadata: RemoteMetadataText) -> str:
+    """Label the already filtered values with the applicable rclone option metadata."""
+    provider = editor.provider
+    variant = editor.values.get("provider", provider.option("provider").default)
+    options = {
+        option.name: option
+        for option in sorted(provider.options, key=lambda option: bool(option.provider))
+        if not option.hidden and option.applies_to(variant)
+    }
+    rows = []
+    for key, value in sorted(editor.values.items()):
+        label = metadata.label(options.get(key) or Option(key, ""))
+        rows.append(f"{label} = {value if value.isprintable() else repr(value)}")
+    return "\n".join(rows)
 
 
 def connection_status(
