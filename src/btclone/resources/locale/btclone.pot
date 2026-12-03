@@ -4255,12 +4255,11 @@ msgid ""
 "Backend: %(backend)s\n"
 "Config ID: %(config)s\n"
 "Remote ID: %(remote)s\n"
-"Revision: %(revision)s\n"
-"Read-only diagnostics: every stored option value is redacted."
+"Revision: %(revision)s"
 msgstr ""
 
 #: ui/remote_workflows.py:270
-msgid "Redacted"
+msgid "Saved settings (read-only)"
 msgstr ""
 
 #: ui/remote_workflows.py:280

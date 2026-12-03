@@ -48,6 +48,44 @@ def webdav_headers():
     return editor(service, remote, False), metadata
 
 
+def test_diagnostics_use_editable_values_without_loading_passwords(monkeypatch):
+    metadata = [
+        {"Name": "user", "Sensitive": True},
+        {"Name": "ask_password", "Type": "bool"},
+        {"Name": "pass", "IsPassword": True},
+        {"Name": "token"},
+        {"Name": "headers"},
+        {"Name": "url"},
+        {"Name": "internal", "Hide": 2},
+    ]
+    (provider,) = providers({"providers": [{"Name": "webdav", "Options": metadata}]})
+    identity = str(uuid4())
+    remote = Remote(identity, identity, "a" * 64, "details-fixture", "webdav")
+    fields = {
+        "type": "webdav",
+        "user": "stored-user",
+        "ask_password": "false",
+        "pass": "password-canary",
+        "token": "token-canary",
+        "headers": _HEADERS,
+        "url": "https://example.invalid/dav?sig=private",
+        "internal": "hidden-canary",
+        "unknown": "unknown-canary",
+    }
+    service = SimpleNamespace(
+        snapshot=lambda: (object(), {remote.name: fields}, (remote,)),
+        selected=lambda *args, **kwargs: None,
+        provider=lambda *args: provider,
+    )
+    monkeypatch.setattr(
+        "btclone.application.remote_editing.password_value",
+        lambda _: pytest.fail("Details decoded a saved password"),
+    )
+    diagnostics = editor(service, remote, True)
+    assert diagnostics.values == {"user": "stored-user", "ask_password": "false"}
+    assert not diagnostics.passwords
+
+
 def test_webdav_headers_stay_out_of_editor_values_and_question_defaults(webdav_headers):
     model, metadata = webdav_headers
     assert "headers" in model.present
@@ -217,8 +255,9 @@ def test_real_native_editor_values_and_changed_only_save(
                 assert (
                     "headers" not in model.values and "headers" not in model.passwords
                 )
-            assert not remotes.editor(remote, diagnostics=True).values
-            assert not remotes.editor(remote, diagnostics=True).passwords
+            diagnostics = remotes.editor(remote, diagnostics=True)
+            assert diagnostics.values == model.values
+            assert not diagnostics.passwords
             for language in (Language.ENGLISH,):
                 form = RemoteForm(
                     parent,

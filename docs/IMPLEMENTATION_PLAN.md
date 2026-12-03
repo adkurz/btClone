@@ -219,7 +219,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 - Drive backend setup from `rclone config providers` and rclone's documented **noninteractive** config create/update continuation protocol, implemented primarily via **authenticated local RC JSON calls** so that plaintext backend credentials never appear in process arguments. Support OAuth browser-based authorization and reauthorization without displaying tokens.
 - Provide a backend connection test (a safe, read-only operation, such as `lsd`/`about` where supported); clearly distinguish authentication failure from an unsupported capability or an empty remote. For SFTP, let rclone use the external SSH client configured on the remote.
 - **Use existing configs in place:** default to `Use rclone configuration`, obtaining its path from the selected binary's `rclone config file`. Also offer a native file picker for another existing file. Display the actual path/protection and, after initial consent, load and manage that same file. No import, copying, relocation, encryption conversion, or password rotation is required. `Import a private copy` remains a separate optional operation that leaves its source unchanged. Follow Section 6 for changed paths, shared writers, and permissions.
-- Keep a normalized view of standard backend settings, with clearly marked advanced options and a raw-configuration *read-only, redacted* diagnostic view.
+- Keep a normalized view of standard backend settings, with clearly marked advanced options. The read-only remote details show stored values using the same protection rules as the editor.
 
 **Configuration protection and secrets**
 

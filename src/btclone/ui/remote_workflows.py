@@ -257,18 +257,22 @@ class RemoteWorkflows:
             return
 
         def completed(editor: RemoteEditor) -> None:
+            current = editor.remote or remote
             text = self._(
-                "Name: %(name)s\nBackend: %(backend)s\nConfig ID: %(config)s\nRemote ID: %(remote)s\nRevision: %(revision)s\nRead-only diagnostics: every stored option value is redacted."
+                "Name: %(name)s\nBackend: %(backend)s\nConfig ID: %(config)s\nRemote ID: %(remote)s\nRevision: %(revision)s"
             ) % {
-                "name": remote.name,
-                "backend": remote.backend,
-                "config": remote.config_id,
-                "remote": remote.remote_id,
-                "revision": remote.revision,
+                "name": current.name,
+                "backend": current.backend,
+                "config": current.config_id,
+                "remote": current.remote_id,
+                "revision": current.revision,
             }
-            text += "\n\n" + "\n".join(
-                f"{key} = " + self._("Redacted") for key in sorted(editor.present)
-            )
+            if editor.values:
+                rows = "\n".join(
+                    f"{key} = {value if value.isprintable() else repr(value)}"
+                    for key, value in sorted(editor.values.items())
+                )
+                text += "\n\n" + self._("Saved settings (read-only)") + "\n" + rows
             if tested := self.view.tests.get(remote.remote_id):
                 text += (
                     "\n\n"

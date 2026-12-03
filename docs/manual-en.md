@@ -142,8 +142,8 @@ The rclone documentation calls a connection to a storage location a
    setup, an entry may already appear on the **Remotes** tab after a
    failure or cancellation. You can edit or remove it there.
 4. Choose **Test...** from the context menu to check whether btClone can
-   list a directory. An empty directory can pass the test. Use **Details...**
-   to view the last result.
+   list a directory. An empty directory can pass the test. **Details...**
+   shows the last result and the stored values that are visible in the editor.
 
 **Edit...** (`Ctrl+E`) opens the remote's settings. Depending on the
 remote, you can renew authorization through **Authorize again...** in the

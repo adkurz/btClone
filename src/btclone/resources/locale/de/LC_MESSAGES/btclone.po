@@ -5101,19 +5101,17 @@ msgid ""
 "Backend: %(backend)s\n"
 "Config ID: %(config)s\n"
 "Remote ID: %(remote)s\n"
-"Revision: %(revision)s\n"
-"Read-only diagnostics: every stored option value is redacted."
+"Revision: %(revision)s"
 msgstr ""
 "Name: %(name)s\n"
 "Verbindungstyp: %(backend)s\n"
 "Konfigurations-ID: %(config)s\n"
 "Verbindungs-ID: %(remote)s\n"
-"Dateistand: %(revision)s\n"
-"Nur lesende Diagnose: Alle gespeicherten Optionswerte sind ausgeblendet."
+"Dateistand: %(revision)s"
 
 #: ui/remote_workflows.py:270
-msgid "Redacted"
-msgstr "Ausgeblendet"
+msgid "Saved settings (read-only)"
+msgstr "Gespeicherte Einstellungen (nur lesend)"
 
 #: ui/remote_workflows.py:280
 #, python-format

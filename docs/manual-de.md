@@ -163,8 +163,8 @@ In der rclone-Dokumentation heißt eine Verbindung *Remote*.
    oder entfernen.
 4. Über den Kontextmenüeintrag **Testen** lässt sich prüfen, ob btClone
    ein Verzeichnis auflisten kann. Auch ein leeres Verzeichnis kann den
-   Test bestehen. Über die Schaltfläche **Details** lässt sich das letzte
-   Ergebnis abrufen.
+   Test bestehen. Unter **Details** stehen das letzte Ergebnis und die
+   gespeicherten Werte, die der Bearbeitungsdialog offen anzeigt.
 
 Der Befehl **Bearbeiten** (`Strg+E`) öffnet die Einstellungen der
 Verbindung. Je nach Verbindung lässt sich die Anmeldung über den

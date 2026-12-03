@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
-from btclone.domain.models import OperationError
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import SINGLE_TARGET, target
 from btclone.domain.remotes import Provider, Remote, RemoteEditor
 from btclone.infrastructure.remote_password import password_value
@@ -43,11 +43,13 @@ def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteE
     service.selected(remote, binding, read_only=diagnostics)
     remote = next(row for row in remotes if row.remote_id == remote.remote_id)
     fields = definitions[remote.name]
-    if diagnostics:
-        return RemoteEditor(
-            remote, Provider(remote.backend, "", ()), {}, frozenset(fields)
-        )
-    provider = service.provider(binding, remote.backend)
+    try:
+        provider = service.provider(binding, remote.backend)
+    except OperationError as error:
+        if not diagnostics or error.issue != Issue.REMOTE_METADATA:
+            raise
+        # The details still identify a remote whose schema cannot be loaded.
+        provider = Provider(remote.backend, "", ())
     # Unknown options and secrets stay in the original file. Sensitive alone
     # is not a secret-input flag in rclone's metadata.
     values = {
@@ -63,6 +65,14 @@ def editor(service: RemoteService, remote: Remote, diagnostics: bool) -> RemoteE
         except OperationError:
             # Inline backend expressions can contain passwords/API keys.
             values.pop("remote")
+    if diagnostics:
+        visible_names = {o.name for o in provider.options if not o.hidden}
+        return RemoteEditor(
+            remote,
+            provider,
+            {name: value for name, value in values.items() if name in visible_names},
+            frozenset(fields),
+        )
     passwords = {
         o.name: password_value(fields[o.name])
         for o in provider.options

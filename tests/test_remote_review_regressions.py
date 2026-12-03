@@ -250,7 +250,7 @@ def test_sensitive_identifiers_populate_editor_but_key_bodies_stay_private(confi
     assert "private-user" not in repr(editor)
     assert "private-key-body" not in repr(editor)
     diagnostics = remotes.editor(remote, diagnostics=True)
-    assert not diagnostics.values
+    assert diagnostics.values == {"host": "127.0.0.1", "user": "private-user"}
     assert "private-user" not in repr(diagnostics)
 
 

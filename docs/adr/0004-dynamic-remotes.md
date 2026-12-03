@@ -89,7 +89,9 @@ fragments, malformed authorities and embedded/ambiguous expressions stay hidden;
 no partial/sanitized URL is substituted. Leaving these fields blank preserves
 the exact original. This corrects the overly broad Sensitive/URI policy on
 2026-10-14.
-Unknown fields remain preserved. Selectable diagnostics redact every option value.
+Unknown fields remain preserved. Selectable connection details show stored
+values from the editor's visible-value filter for options with editor fields.
+Details omit protected and unknown options and never decode saved passwords.
 When creating a remote with additional provider questions, submit applicable
 visible form options including accepted defaults as rclone's native parameter
 answer overrides. This also covers advanced controls and explicitly selected
