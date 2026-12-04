@@ -189,7 +189,7 @@ msgstr ""
 #: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_progress.py:180
-#: ui/transfer_text.py:187 ui/transfer_text.py:364 ui/transfers_panel.py:153
+#: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:153
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -3260,7 +3260,7 @@ msgstr "Status der Einhängung prüfen"
 msgid "Mount"
 msgstr "Einhängung"
 
-#: ui/mount_guidance.py:72 ui/transfer_text.py:349 ui/transfer_text.py:386
+#: ui/mount_guidance.py:72 ui/transfer_text.py:342 ui/transfer_text.py:379
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr "Rückgabecode: %(exit)s"
@@ -3587,7 +3587,7 @@ msgstr "Keine"
 msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:195 ui/transfer_text.py:290
+#: ui/mounts_panel.py:114 ui/transfer_progress.py:195 ui/transfer_text.py:283
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
@@ -4361,7 +4361,7 @@ msgstr "Prüfen Sie WinFsp erneut unter Extras > Installationen."
 msgid "Reported cause: %(cause)s"
 msgstr "Gemeldete Ursache: %(cause)s"
 
-#: ui/rclone_diagnostics.py:107
+#: ui/rclone_diagnostics.py:107 ui/transfer_text.py:198
 #, python-format
 msgid "Operation: %(operation)s"
 msgstr "Vorgang: %(operation)s"
@@ -5765,7 +5765,7 @@ msgstr "Übertragung fehlgeschlagen"
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
 
-#: ui/transfer_history.py:113 ui/transfer_text.py:353 ui/transfer_text.py:414
+#: ui/transfer_history.py:113 ui/transfer_text.py:346 ui/transfer_text.py:407
 msgid "Some diagnostic details are unavailable."
 msgstr "Einige Diagnosedetails sind nicht verfügbar."
 
@@ -5880,7 +5880,7 @@ msgstr ""
 "Bericht des rclone-Bisync-Testlaufs (vertrauliche Angaben entfernt; "
 "Originalsprache)"
 
-#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:411
+#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:404
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
@@ -6037,7 +6037,7 @@ msgid "Bisync"
 msgstr "Bisync"
 
 #: ui/transfer_text.py:96 ui/transfer_text.py:110 ui/transfer_text.py:113
-#: ui/transfer_text.py:139 ui/transfer_text.py:148 ui/transfer_text.py:220
+#: ui/transfer_text.py:139 ui/transfer_text.py:148 ui/transfer_text.py:213
 msgid "rclone default"
 msgstr "rclone-Standard"
 
@@ -6116,25 +6116,17 @@ msgstr ""
 "Quellverzeichnis: %(source)s\n"
 "Zielverzeichnis: %(destination)s"
 
-#: ui/transfer_text.py:198
+#: ui/transfer_text.py:197
 #, python-format
-msgid ""
-"%(profile)s · %(operation)s\n"
-"State: %(state)s"
-msgstr ""
-"%(profile)s · %(operation)s\n"
-"Status: %(state)s"
+msgid "Profile: %(name)s"
+msgstr "Profil: %(name)s"
 
-#: ui/transfer_text.py:200
+#: ui/transfer_text.py:199
 #, python-format
-msgid ""
-"Profile: %(profile)s · %(operation)s\n"
-"State: %(state)s"
-msgstr ""
-"Profil: %(profile)s · %(operation)s\n"
-"Status: %(state)s"
+msgid "State: %(state)s"
+msgstr "Status: %(state)s"
 
-#: ui/transfer_text.py:211
+#: ui/transfer_text.py:204
 msgid ""
 "Bisync can copy, overwrite, rename and delete on both sides. Source is "
 "Path1; destination is Path2. Review the rclone dry-run report. "
@@ -6147,7 +6139,7 @@ msgstr ""
 "Testläufe können scheinbare Löschungen anzeigen, weil übersprungene "
 "Kopiervorgänge nicht stattgefunden haben."
 
-#: ui/transfer_text.py:217
+#: ui/transfer_text.py:210
 #, python-format
 msgid ""
 "One-time resync: %(mode)s. This rebuilds the baseline, can restore "
@@ -6157,21 +6149,21 @@ msgstr ""
 "erstellt; gelöschte Dateien können wiederhergestellt werden. Zeitpläne "
 "wiederholen diesen Vorgang niemals."
 
-#: ui/transfer_text.py:226
+#: ui/transfer_text.py:219
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:227
+#: ui/transfer_text.py:220
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:231
+#: ui/transfer_text.py:224
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:235
+#: ui/transfer_text.py:228
 msgid ""
 "Scheduled copy skips observed existing files. Exclusive destination "
 "access is required; files created by concurrent writers can still be "
@@ -6181,7 +6173,7 @@ msgstr ""
 "Zielzugriff ist erforderlich; Dateien, die andere Anwendungen "
 "gleichzeitig erstellen, können dennoch überschrieben werden."
 
-#: ui/transfer_text.py:241
+#: ui/transfer_text.py:234
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -6198,7 +6190,7 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:262
+#: ui/transfer_text.py:255
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -6207,7 +6199,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:271
+#: ui/transfer_text.py:264
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -6218,7 +6210,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:285
+#: ui/transfer_text.py:278
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -6230,52 +6222,52 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:312
+#: ui/transfer_text.py:305
 #, python-format
 msgid "Reported HTTP status: %(status)s"
 msgstr "Gemeldeter HTTP-Status: %(status)s"
 
-#: ui/transfer_text.py:321
+#: ui/transfer_text.py:314
 msgid "rclone reported an error."
 msgstr "Rclone hat einen Fehler gemeldet."
 
-#: ui/transfer_text.py:322
+#: ui/transfer_text.py:315
 msgid "rclone reported that the command failed."
 msgstr "Rclone hat gemeldet, dass der Befehl fehlgeschlagen ist."
 
-#: ui/transfer_text.py:323
+#: ui/transfer_text.py:316
 msgid "rclone could not open a transfer endpoint."
 msgstr "Rclone konnte die Quelle oder das Ziel der Übertragung nicht öffnen."
 
-#: ui/transfer_text.py:325
+#: ui/transfer_text.py:318
 msgid "rclone reported a Bisync access check failure."
 msgstr "Rclone hat einen Fehler bei der Bisync-Zugriffsprüfung gemeldet."
 
-#: ui/transfer_text.py:327
+#: ui/transfer_text.py:320
 msgid "rclone requires a Bisync resync."
 msgstr "Rclone benötigt einen Bisync-Resync."
 
-#: ui/transfer_text.py:334
+#: ui/transfer_text.py:327
 msgid "Prepare the transfer"
 msgstr "Übertragung vorbereiten"
 
-#: ui/transfer_text.py:336
+#: ui/transfer_text.py:329
 msgid "Start rclone"
 msgstr "Rclone starten"
 
-#: ui/transfer_text.py:338
+#: ui/transfer_text.py:331
 msgid "Validate the preview result"
 msgstr "Ergebnis der Vorschau prüfen"
 
-#: ui/transfer_text.py:340
+#: ui/transfer_text.py:333
 msgid "Run the preview"
 msgstr "Vorschau ausführen"
 
-#: ui/transfer_text.py:340
+#: ui/transfer_text.py:333
 msgid "Run the transfer"
 msgstr "Übertragung ausführen"
 
-#: ui/transfer_text.py:379
+#: ui/transfer_text.py:372
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -6286,11 +6278,11 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:392
+#: ui/transfer_text.py:385
 msgid "rclone error details"
 msgstr "rclone-Fehlerdetails"
 
-#: ui/transfer_text.py:408
+#: ui/transfer_text.py:401
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
@@ -6298,7 +6290,7 @@ msgstr ""
 "rclone wurde erfolgreich beendet. btClone konnte das Ergebnis nicht "
 "prüfen. Beachten Sie die Meldung oben."
 
-#: ui/transfer_text.py:429
+#: ui/transfer_text.py:422
 msgid ""
 "Start this Bisync operation? Changes and deletions propagate in both "
 "directions. Rclone's conflict and deletion rules apply unless overridden "
@@ -6312,7 +6304,7 @@ msgstr ""
 "rückgängig machen. Fehlende Vergleichslisten oder Fehler lösen niemals "
 "automatisch einen Resync aus."
 
-#: ui/transfer_text.py:436
+#: ui/transfer_text.py:429
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -6666,3 +6658,17 @@ msgstr ""
 
 #~ msgid "Speed: %(speed)s"
 #~ msgstr "Geschwindigkeit: %(speed)s"
+
+#~ msgid ""
+#~ "%(profile)s · %(operation)s\n"
+#~ "State: %(state)s"
+#~ msgstr ""
+#~ "%(profile)s · %(operation)s\n"
+#~ "Status: %(state)s"
+
+#~ msgid ""
+#~ "Profile: %(profile)s · %(operation)s\n"
+#~ "State: %(state)s"
+#~ msgstr ""
+#~ "Profil: %(profile)s · %(operation)s\n"
+#~ "Status: %(state)s"

@@ -193,18 +193,11 @@ def detail_text(
     def amount(v: int | float | None) -> str:
         return byte_size(v, language, size_unit) if v is not None else unknown
 
-    sections = [
-        (
-            _("%(profile)s · %(operation)s\nState: %(state)s")
-            if run.temporary
-            else _("Profile: %(profile)s · %(operation)s\nState: %(state)s")
-        )
-        % {
-            "profile": run_name(run, _),
-            "operation": operation_text(p.kind, _),
-            "state": run_state_text(run, _),
-        }
-    ]
+    name = run_name(run, _)
+    heading = name if run.temporary else _("Profile: %(name)s") % {"name": name}
+    operation = _("Operation: %(operation)s") % {"operation": operation_text(p.kind, _)}
+    state = _("State: %(state)s") % {"state": run_state_text(run, _)}
+    sections = ["\n".join((heading, operation, state))]
     if run.preview and p.kind == TransferKind.BISYNC:
         sections.append(
             _(
