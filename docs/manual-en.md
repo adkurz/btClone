@@ -501,6 +501,11 @@ the notification area or the global shortcut to reopen the window.
 If the shortcut is already in use or the icon is hidden, you can
 also open btClone from the Start menu.
 
+The btClone icon's tooltip counts mounted drives and folders and
+adds a count when mounts need attention. While mounts are uploading
+data, the tooltip also shows their combined upload status, including
+progress and speed when available. The tooltip refreshes every second.
+
 **File > Exit application** (`Ctrl+Q`) exits btClone completely.
 If a transfer is running, btClone asks whether to cancel it. If you
 decline, btClone stays open. If mounts are active, btClone asks

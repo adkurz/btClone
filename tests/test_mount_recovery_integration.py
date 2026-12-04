@@ -149,14 +149,18 @@ def test_live_upload_progress_survives_vfs_stats_timeout(configs, monkeypatch, m
                 assert progress is not None and progress.percent is None
                 done, rate = progress.bytes_done, progress.bytes_per_second
                 if done and rate and (not samples or done > samples[-1]):
+                    assert result.writes.has_active_upload
                     samples.append(done)
                 assert time.monotonic() < deadline
                 time.sleep(0.05)
             blocked = service.stop(identity, writers_closed=True)
             assert blocked.state == MountState.BLOCKED
             assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE and process.alive()
+            assert blocked.writes.has_active_upload
 
-        assert idle(service, identity).state == MountState.MOUNTED
+        settled = idle(service, identity)
+        assert settled.state == MountState.MOUNTED
+        assert not settled.writes.has_active_upload
         assert (backend / name).read_bytes() == payload
         assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
     finally:

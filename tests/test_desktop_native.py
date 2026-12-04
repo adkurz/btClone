@@ -16,7 +16,12 @@ from test_native import pump
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Issue, Language
-from btclone.domain.mounts import MountObservation, MountProfile, MountState
+from btclone.domain.mounts import (
+    MountObservation,
+    MountProfile,
+    MountState,
+    WriteStatus,
+)
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
@@ -26,6 +31,36 @@ from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.mount_controller import MountController
 from btclone.ui.mount_form import MountForm
+from btclone.ui.tray import TrayIcon
+
+
+@pytest.mark.native
+def test_tray_timer_refreshes_while_main_window_is_hidden(app):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    tray = TrayIcon(SimpleNamespace(owner=SimpleNamespace(frame=frame)))
+    timer = tray.timer
+    try:
+        assert tray.installed, "A real Windows notification area is required"
+        assert timer.IsRunning() and timer.GetInterval() == 1000
+        initial = tray.tooltip
+        frame.mounts.observations["mounted"] = MountObservation(
+            "mounted",
+            MountState.MOUNTED,
+            pid=123,
+            ready=True,
+            writes=WriteStatus(uploading=1),
+        )
+        pump(app, lambda: tray.tooltip != initial)
+        assert tray.installed and not frame.IsShown()
+        assert len(tray.tooltip.splitlines()) == 2
+        frame.mounts.observations.clear()
+        pump(app, lambda: tray.tooltip == initial)
+        assert tray.installed and not frame.IsShown()
+    finally:
+        tray.dispose()
+        assert not timer.IsRunning()
+        frame.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native

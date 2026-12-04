@@ -138,7 +138,6 @@ class DesktopIntegration:
                 "login",
                 failed=mounts.start_failed,
             )
-        self.tray.update()
         return False
 
     def login_completed(self, result: LoginResult) -> None:

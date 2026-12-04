@@ -11,6 +11,7 @@ from btclone.domain.mounts import (
     MountObservation,
     MountProfile,
     MountState,
+    UploadProgress,
     UploadRetry,
     WriteStatus,
 )
@@ -101,6 +102,13 @@ def upload_text(o: MountObservation, _: Callable[[str], str], language: str) -> 
         ):
             return _("None")
         return _("Unknown")
+    return upload_progress_text(progress, _, language)
+
+
+def upload_progress_text(
+    progress: UploadProgress, _: Callable[[str], str], language: str
+) -> str:
+    """Format the available upload amount and rate."""
     percent = progress.percent
     if percent is not None:
         text = format_percent(percent / 100, format="0 %", locale=language)

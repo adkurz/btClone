@@ -568,6 +568,13 @@ Das btClone-Symbol im Infobereich und das globale Kürzel öffnen das
 Fenster wieder. Falls das Kürzel belegt oder das Symbol ausgeblendet
 ist, lässt sich btClone auch über das Startmenü aufrufen.
 
+Der Hinweistext am btClone-Symbol zeigt die Zahl der eingehängten
+Einbindungen. Bei Problemen erscheint zusätzlich die Zahl der
+betroffenen Einbindungen. Wenn Einbindungen gerade Daten hochladen,
+zeigt der Hinweistext auch den gemeinsamen Uploadstatus mit dem
+verfügbaren Fortschritt und der verfügbaren Geschwindigkeit. Der
+Hinweistext wird jede Sekunde aktualisiert.
+
 Der Menübefehl **Datei > Anwendung beenden** (`Strg+Q`) schließt btClone
 vollständig. Bei einer laufenden Übertragung fragt btClone, ob sie
 abgebrochen werden soll. Wird der Abbruch abgelehnt, bleibt btClone

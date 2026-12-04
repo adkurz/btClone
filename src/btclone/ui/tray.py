@@ -1,46 +1,112 @@
-"""Native notification-area menu backed by the same guarded main-window actions."""
+"""Native notification-area status and guarded main-window actions."""
 
+from math import isfinite
 from typing import TYPE_CHECKING
 
 import wx
 import wx.adv
 
-from btclone.domain.mounts import MountObservation
-from btclone.ui.mounts_panel import state_text
+from btclone.domain.models import Issue
+from btclone.domain.mounts import MountObservation, UploadProgress, WriteStatus
+from btclone.infrastructure.localization import Translation
+from btclone.ui.mounts_panel import state_text, upload_progress_text
 
 if TYPE_CHECKING:
     from btclone.ui.desktop import DesktopIntegration
+
+
+def _combined_upload_progress(uploads: tuple[WriteStatus, ...]) -> UploadProgress:
+    done: int | None = 0
+    total: int | None = 0
+    rate: float | None = 0.0
+    for writes in uploads:
+        progress = writes.progress
+        if progress is None:
+            return UploadProgress(None)
+        done = (
+            done + progress.bytes_done
+            if done is not None and progress.bytes_done is not None
+            else None
+        )
+        total = (
+            total + progress.total_bytes
+            if total is not None and progress.total_bytes is not None
+            else None
+        )
+        rate = (
+            rate + progress.bytes_per_second
+            if rate is not None and progress.bytes_per_second is not None
+            else None
+        )
+    return UploadProgress(
+        None,
+        done,
+        total,
+        bytes_per_second=rate if rate is not None and isfinite(rate) else None,
+    )
+
+
+def tooltip_text(
+    observations: tuple[MountObservation, ...], translation: Translation
+) -> str:
+    """Summarize measured status without exposing mount or file names."""
+    _ = translation.gettext
+    lines = [
+        _("btClone — Mounted: %(count)s")
+        % {"count": sum(o.ready for o in observations)}
+    ]
+    attention = sum(o.attention_issue != Issue.NONE for o in observations)
+    if attention:
+        lines.append(_("Mounts needing attention: %(count)s") % {"count": attention})
+    uploads = tuple(
+        o.writes
+        for o in observations
+        if o.pid is not None and o.writes.has_active_upload
+    )
+    if uploads:
+        progress = upload_progress_text(
+            _combined_upload_progress(uploads), _, translation.language
+        )
+        lines.append(_("Uploading: %(progress)s") % {"progress": progress})
+    return "\n".join(lines)
 
 
 class TrayIcon(wx.adv.TaskBarIcon):
     def __init__(self, desktop: DesktopIntegration) -> None:
         super().__init__()
         self.desktop = desktop
-        self.tooltip = ""
+        self.tooltip = self._tooltip_text()
         self.icon = wx.ArtProvider.GetIcon(wx.ART_HARDDISK, wx.ART_OTHER, (16, 16))
-        self.installed = bool(self.IsAvailable() and self.SetIcon(self.icon, "btClone"))
+        self.installed = bool(
+            self.IsAvailable() and self.SetIcon(self.icon, self.tooltip)
+        )
+        self.timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, self.update, self.timer)
+        if self.installed:
+            self.timer.Start(1000)
         # Default activation (including keyboard activation) must not require a
         # mouse double-click. Keep both paths on the same guarded restore action.
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda event: desktop.restore())
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda event: desktop.restore())
 
-    def update(self) -> None:
-        """Observed counts only; no notifications or focus changes on polling."""
-        owner = self.desktop.owner
-        observations = tuple(owner.frame.mounts.observations.values())
-        _ = owner._
-        message = _(
-            "btClone — verified mounts: %(ready)s; need attention: %(attention)s"
-        ) % {
-            "ready": sum(o.ready for o in observations),
-            "attention": sum(o.issue.value != "none" for o in observations),
-        }
-        if self.installed and self.tooltip != message:
+    def _tooltip_text(self) -> str:
+        frame = self.desktop.owner.frame
+        return tooltip_text(
+            tuple(frame.mounts.observations.values()), frame.translation
+        )
+
+    def update(self, event: wx.TimerEvent) -> None:
+        """Read the current UI snapshot independently of the worker poll."""
+        if not self.installed:
+            return
+        message = self._tooltip_text()
+        if self.tooltip != message:
             self.installed = bool(self.SetIcon(self.icon, message))
             self.tooltip = message
             if not self.installed:
                 # A lost icon must never leave the application unreachable.
-                owner.frame.Show()
+                self.timer.Stop()
+                self.desktop.owner.frame.Show()
 
     def CreatePopupMenu(self) -> wx.Menu:
         desktop, owner = self.desktop, self.desktop.owner
@@ -97,5 +163,6 @@ class TrayIcon(wx.adv.TaskBarIcon):
         return menu
 
     def dispose(self) -> None:
+        self.timer.Stop()
         self.RemoveIcon()
         self.Destroy()

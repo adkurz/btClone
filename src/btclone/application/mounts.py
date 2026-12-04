@@ -603,7 +603,10 @@ class MountService:
             identity,
             MountState.DEGRADED,
             issue,
-            WriteStatus(progress=process.uploads.observe_active(core)),
+            WriteStatus(
+                progress=process.uploads.observe_active(core),
+                core_upload_active=active_uploads(core) is True,
+            ),
             filesystem_ready=False,
             rclone_message=rclone_message,
         )

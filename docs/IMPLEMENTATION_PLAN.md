@@ -281,6 +281,7 @@ Run catalog and locale checks for English and German. Check focus and accessible
 
 - Accessible native main window, menu bar, keyboard accelerators, remote list, mount list, details, settings, context menus and modal dialogs.
 - System tray icon/menu with mount state and start/stop/restart actions. All tray actions must also be available in the main window using the keyboard.
+- The tray tooltip refreshes once per second from the latest mount observations, including while the main window is hidden. It shows the mounted count and adds a count when mounts need attention. During active mount uploads, it also shows their combined progress and rate when measured.
 - Closing the window minimizes/hides to tray by user preference; **Exit application** is a separate, explicit command. Define what happens to mounts and warn if operations may be interrupted.
 - Persistent app/mount settings (not plaintext Rclone secrets), user-friendly errors, sanitized rolling logs and reviewable diagnostics.
 - Single-instance UI behavior; opening a second instance activates the existing UI rather than independently writing the same configuration.

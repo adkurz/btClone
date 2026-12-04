@@ -25,6 +25,48 @@ from btclone.infrastructure.mount_cache import cache_open_files
 from btclone.infrastructure.mount_uploads import MountUploads
 from btclone.infrastructure.paths import prepare_directory
 from btclone.ui.mounts_panel import MountsPanel, detail_text, upload_text, write_text
+from btclone.ui.tray import tooltip_text
+
+
+@pytest.mark.parametrize("language,decimal", [("en", "."), ("de", ",")])
+def test_tray_combines_live_uploads_and_omits_inapplicable_status(language, decimal):
+    translation = Translation(language)
+    _ = translation.gettext
+    first = MountObservation("first", MountState.MOUNTED, pid=123, ready=True)
+    second = replace(first, profile_id="second", pid=456)
+    queued = WriteStatus(queued=1, uploading=0, progress=UploadProgress(1, 0, 10))
+    idle = tooltip_text(
+        (
+            replace(first, writes=queued),
+            replace(second, writes=WriteStatus(active_transfers=1)),
+            MountObservation("stopped", writes=WriteStatus(uploading=1)),
+        ),
+        translation,
+    )
+    assert len(idle.splitlines()) == 1
+    assert idle.endswith("2")
+
+    uploading = replace(
+        first,
+        writes=WriteStatus(
+            uploading=1, progress=UploadProgress(1, 50, 100, bytes_per_second=500)
+        ),
+    )
+    streaming = replace(
+        second,
+        writes=WriteStatus(
+            failed=1,
+            core_upload_active=True,
+            progress=UploadProgress(1, 60, 300, bytes_per_second=1_000),
+        ),
+    )
+    status = tooltip_text((uploading, streaming), translation).splitlines()
+    assert status[0] == idle
+    assert status[1] == _("Mounts needing attention: %(count)s") % {"count": 1}
+    assert status[2].endswith(f"27 % (1{decimal}50 KB/s)")
+    unmeasured = replace(streaming, writes=replace(streaming.writes, progress=None))
+    unknown = tooltip_text((uploading, unmeasured), translation).splitlines()
+    assert unknown[2] == _("Uploading: %(progress)s") % {"progress": _("Unknown")}
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -235,7 +277,8 @@ def test_vfs_stats_failure_preserves_only_fresh_upload_measurements(unit_configs
         assert observed.state == MountState.DEGRADED and observed.issue == Issue.RC
         assert observed.rc and not observed.ready
         assert observed.writes == WriteStatus(
-            progress=UploadProgress(None, expected, bytes_per_second=12)
+            progress=UploadProgress(None, expected, bytes_per_second=12),
+            core_upload_active=True,
         )
         assert not observed.writes.clear
     unavailable = service.inspect(item.profile_id)

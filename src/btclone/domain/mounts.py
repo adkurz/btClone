@@ -182,6 +182,12 @@ class WriteStatus:
     historical_errors_only: bool = False
     progress: UploadProgress | None = None
     retry: UploadRetry | None = None
+    core_upload_active: bool = False
+
+    @property
+    def has_active_upload(self) -> bool:
+        """Recognize uploads from the VFS queue or direction-aware transfer stats."""
+        return bool(self.uploading) or self.core_upload_active
 
     @property
     def has_current_failure(self) -> bool:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 19:43+0100\n"
+"POT-Creation-Date: 2026-12-04 16:41+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -185,8 +185,8 @@ msgstr ""
 
 #: ui/bisync_options.py:168 ui/controller.py:638 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:537
-#: ui/mount_form.py:184 ui/mounts_panel.py:67 ui/mounts_panel.py:103
-#: ui/mounts_panel.py:111 ui/mounts_panel.py:148 ui/mounts_panel.py:183
+#: ui/mount_form.py:184 ui/mounts_panel.py:68 ui/mounts_panel.py:104
+#: ui/mounts_panel.py:119 ui/mounts_panel.py:156 ui/mounts_panel.py:191
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_progress.py:180
 #: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:153
@@ -2760,13 +2760,13 @@ msgstr ""
 " einen beendeten Mount bis zu fünfmal neu starten. Rclone verwendet jedes"
 " Mal die ausgewählte Konfiguration und den vorhandenen Cache."
 
-#: ui/mount_controller.py:480 ui/mounts_panel.py:164
+#: ui/mount_controller.py:480 ui/mounts_panel.py:172
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:482 ui/mounts_panel.py:166
+#: ui/mount_controller.py:482 ui/mounts_panel.py:174
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
@@ -2993,15 +2993,15 @@ msgstr "Name des neuen &Ordners"
 msgid "Mount &mode"
 msgstr "Einbindungs&modus"
 
-#: ui/mount_form.py:174 ui/mounts_panel.py:282
+#: ui/mount_form.py:174 ui/mounts_panel.py:290
 msgid "Fixed disk"
 msgstr "Festplatte"
 
-#: ui/mount_form.py:174 ui/mounts_panel.py:284
+#: ui/mount_form.py:174 ui/mounts_panel.py:292
 msgid "Network drive"
 msgstr "Netzlaufwerk"
 
-#: ui/mount_form.py:178 ui/mounts_panel.py:288
+#: ui/mount_form.py:178 ui/mounts_panel.py:296
 msgid "Off"
 msgstr "Aus"
 
@@ -3491,63 +3491,63 @@ msgstr "Einbindung sicher ausgehängt"
 msgid "Mount problem"
 msgstr "Problem mit einer Einbindung"
 
-#: ui/mounts_panel.py:31
+#: ui/mounts_panel.py:32
 msgid "Unmounted (resume)"
 msgstr "Ausgehängt (Fortsetzen)"
 
-#: ui/mounts_panel.py:34
+#: ui/mounts_panel.py:35
 msgid "Waiting to retry upload"
 msgstr "Wartet auf erneuten Upload"
 
-#: ui/mounts_panel.py:36
+#: ui/mounts_panel.py:37
 msgid "Retrying upload"
 msgstr "Erneuter Upload läuft"
 
-#: ui/mounts_panel.py:38
+#: ui/mounts_panel.py:39
 msgid "Stopped"
 msgstr "Gestoppt"
 
-#: ui/mounts_panel.py:39
+#: ui/mounts_panel.py:40
 msgid "Starting"
 msgstr "Wird gestartet"
 
-#: ui/mounts_panel.py:40
+#: ui/mounts_panel.py:41
 msgid "Mounted"
 msgstr "Eingebunden"
 
-#: ui/mounts_panel.py:41
+#: ui/mounts_panel.py:42
 msgid "Degraded"
 msgstr "Beeinträchtigt"
 
-#: ui/mounts_panel.py:42
+#: ui/mounts_panel.py:43
 msgid "Stopping"
 msgstr "Wird gestoppt"
 
-#: ui/mounts_panel.py:43
+#: ui/mounts_panel.py:44
 msgid "Stop blocked"
 msgstr "Stoppen gesperrt"
 
-#: ui/mounts_panel.py:44 ui/remote_text.py:85
+#: ui/mounts_panel.py:45 ui/remote_text.py:85
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: ui/mounts_panel.py:45
+#: ui/mounts_panel.py:46
 msgid "Recovering"
 msgstr "Wiederherstellung"
 
-#: ui/mounts_panel.py:46
+#: ui/mounts_panel.py:47
 msgid "Needs user action"
 msgstr "Benutzeraktion erforderlich"
 
-#: ui/mounts_panel.py:59
+#: ui/mounts_panel.py:60
 msgid "Upload status will be checked when mounting."
 msgstr "Der Upload-Status wird beim Einhängen geprüft."
 
-#: ui/mounts_panel.py:62
+#: ui/mounts_panel.py:63
 msgid "Write-back status unknown"
 msgstr "Schreibstatus unbekannt"
 
-#: ui/mounts_panel.py:65
+#: ui/mounts_panel.py:66
 #, python-format
 msgid ""
 "Queued: %(queued)s; uploading: %(uploading)s; failed: %(failed)s; active "
@@ -3556,49 +3556,49 @@ msgstr ""
 "Ausstehend: %(queued)s; wird hochgeladen: %(uploading)s; fehlgeschlagen: "
 "%(failed)s; aktive Übertragungen: %(active)s"
 
-#: ui/mounts_panel.py:73
+#: ui/mounts_panel.py:74
 #, python-format
 msgid "Last measured before unmount: %(status)s"
 msgstr "Zuletzt vor dem Aushängen gemessen: %(status)s"
 
-#: ui/mounts_panel.py:75
+#: ui/mounts_panel.py:76
 msgid "Cache still in use; waiting for handles to close."
 msgstr "Cache noch in Benutzung; warte auf die Freigabe der Handles."
 
-#: ui/mounts_panel.py:77
+#: ui/mounts_panel.py:78
 msgid "Cache handles could not be checked."
 msgstr "Offene Cache-Dateien konnten nicht geprüft werden."
 
-#: ui/mounts_panel.py:84
+#: ui/mounts_panel.py:85
 msgid "Automatic recovery is active for this mount."
 msgstr "Die automatische Wiederherstellung ist für diese Einbindung aktiv."
 
-#: ui/mounts_panel.py:86
+#: ui/mounts_panel.py:87
 msgid "Automatic recovery is inactive for this mount."
 msgstr "Die automatische Wiederherstellung ist für diese Einbindung inaktiv."
 
-#: ui/mounts_panel.py:93 ui/mounts_panel.py:102 ui/mounts_panel.py:149
-#: ui/mounts_panel.py:193 ui/remote_form.py:343
+#: ui/mounts_panel.py:94 ui/mounts_panel.py:103 ui/mounts_panel.py:157
+#: ui/mounts_panel.py:201 ui/remote_form.py:343
 msgid "None"
 msgstr "Keine"
 
-#: ui/mounts_panel.py:109
+#: ui/mounts_panel.py:117
 #, python-format
 msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
-#: ui/mounts_panel.py:114 ui/transfer_progress.py:195 ui/transfer_text.py:283
+#: ui/mounts_panel.py:122 ui/transfer_progress.py:195 ui/transfer_text.py:283
 #: ui/transfers_panel.py:160
 #, python-format
 msgid "%(size)s/s"
 msgstr "%(size)s/s"
 
-#: ui/mounts_panel.py:115
+#: ui/mounts_panel.py:123
 #, python-format
 msgid "%(progress)s (%(rate)s)"
 msgstr "%(progress)s (%(rate)s)"
 
-#: ui/mounts_panel.py:133
+#: ui/mounts_panel.py:141
 msgid ""
 "The mount status check is still in progress. rclone may still be writing "
 "data or uploading files. Any status shown below comes from an earlier "
@@ -3608,7 +3608,7 @@ msgstr ""
 "möglicherweise weiterhin Daten oder lädt Dateien hoch. Soweit vorhanden, "
 "stammen die folgenden Statusangaben aus einer früheren Prüfung."
 
-#: ui/mounts_panel.py:140
+#: ui/mounts_panel.py:148
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -3637,41 +3637,41 @@ msgstr ""
 "Sicherer Diagnosecode: %(issue)s\n"
 "Unterdrückte Diagnosebytes: %(bytes)s"
 
-#: ui/mounts_panel.py:150
+#: ui/mounts_panel.py:158
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:150 ui/transfer_progress.py:201
+#: ui/mounts_panel.py:158 ui/transfer_progress.py:201
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
-#: ui/mounts_panel.py:151
+#: ui/mounts_panel.py:159
 msgid "Supported"
 msgstr "Unterstützt"
 
-#: ui/mounts_panel.py:153
+#: ui/mounts_panel.py:161
 msgid "Unsupported or unknown"
 msgstr "Nicht unterstützt oder unbekannt"
 
-#: ui/mounts_panel.py:159
+#: ui/mounts_panel.py:167
 #, python-format
 msgid "Upload progress: %(progress)s"
 msgstr "Uploadfortschritt: %(progress)s"
 
-#: ui/mounts_panel.py:162
+#: ui/mounts_panel.py:170
 #, python-format
 msgid "VFS cache directory: %(path)s"
 msgstr "VFS-Cacheverzeichnis: %(path)s"
 
-#: ui/mounts_panel.py:170
+#: ui/mounts_panel.py:178
 msgid "Mount automatically when btClone starts with Windows: enabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: aktiviert."
 
-#: ui/mounts_panel.py:172
+#: ui/mounts_panel.py:180
 msgid "Mount automatically when btClone starts with Windows: disabled."
 msgstr "Automatisches Einhängen, wenn btClone mit Windows startet: deaktiviert."
 
-#: ui/mounts_panel.py:180
+#: ui/mounts_panel.py:188
 #, python-format
 msgid ""
 "Desired mount: %(desired)s; automatic attempts used: %(attempts)s of 5; "
@@ -3681,19 +3681,19 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:185 ui/remote_text.py:59 ui/transfer_exit.py:71
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_exit.py:71
 #: ui/transfer_text.py:132 ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49
 #: ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:187 ui/remote_text.py:59 ui/transfer_exit.py:71
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_exit.py:71
 #: ui/transfer_text.py:132 ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49
 #: ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
 
-#: ui/mounts_panel.py:210
+#: ui/mounts_panel.py:218
 msgid ""
 "Select a configuration and create a mount profile. WinFsp is required "
 "only for mounting. Stop active mounts before changing configurations."
@@ -3702,44 +3702,44 @@ msgstr ""
 "WinFsp wird nur zum Einhängen benötigt. Stoppen Sie aktive Einbindungen "
 "vor Konfigurationswechseln."
 
-#: ui/mounts_panel.py:217
+#: ui/mounts_panel.py:225
 msgid "Mount &profiles"
 msgstr "Einbindungs&profile"
 
-#: ui/mounts_panel.py:222 ui/preview_browser.py:70 ui/preview_table.py:24
+#: ui/mounts_panel.py:230 ui/preview_browser.py:70 ui/preview_table.py:24
 #: ui/remotes_panel.py:35
 msgid "Name"
 msgstr "Name"
 
-#: ui/mounts_panel.py:223
+#: ui/mounts_panel.py:231
 msgid "Remote"
 msgstr "Verbindung"
 
-#: ui/mounts_panel.py:224
+#: ui/mounts_panel.py:232
 msgid "Mountpoint"
 msgstr "Einbindungspunkt"
 
-#: ui/mounts_panel.py:225
+#: ui/mounts_panel.py:233
 msgid "Mode"
 msgstr "Modus"
 
-#: ui/mounts_panel.py:226 ui/transfer_progress.py:60
+#: ui/mounts_panel.py:234 ui/transfer_progress.py:60
 msgid "Status"
 msgstr "Status"
 
-#: ui/mounts_panel.py:227
+#: ui/mounts_panel.py:235
 msgid "Write-back"
 msgstr "Schreibvorgänge"
 
-#: ui/mounts_panel.py:228
+#: ui/mounts_panel.py:236
 msgid "Upload progress"
 msgstr "Uploadfortschritt"
 
-#: ui/mounts_panel.py:229
+#: ui/mounts_panel.py:237
 msgid "Autostart"
 msgstr "Autostart"
 
-#: ui/mounts_panel.py:244
+#: ui/mounts_panel.py:252
 msgid ""
 "Choose Resolve problem in the mount profile's context menu for "
 "instructions and recovery actions."
@@ -3747,11 +3747,11 @@ msgstr ""
 "Wählen Sie im Kontextmenü des Einbindungsprofils Problem beheben, um "
 "Anleitungen und Wiederherstellungsaktionen aufzurufen."
 
-#: ui/mounts_panel.py:279
+#: ui/mounts_panel.py:287
 msgid "Unavailable in active configuration"
 msgstr "In aktiver Konfiguration nicht verfügbar"
 
-#: ui/mounts_panel.py:288
+#: ui/mounts_panel.py:296
 msgid "On"
 msgstr "Ein"
 
@@ -5056,38 +5056,38 @@ msgstr ""
 " angenommen. Führen Sie den Verbindungstest erneut aus, um die Anmeldung "
 "und den Verzeichniszugriff zu prüfen."
 
-#: ui/remote_workflows.py:162
+#: ui/remote_workflows.py:163
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:179
+#: ui/remote_workflows.py:180
 msgid "Remote added"
 msgstr "Verbindung hinzugefügt"
 
-#: ui/remote_workflows.py:181
+#: ui/remote_workflows.py:182
 #, python-format
 msgid "Rclone added the remote %(name)s to the selected configuration."
 msgstr ""
 "Rclone hat die Verbindung %(name)s zur ausgewählten Konfiguration "
 "hinzugefügt."
 
-#: ui/remote_workflows.py:220
+#: ui/remote_workflows.py:221
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:221
+#: ui/remote_workflows.py:222
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:223
+#: ui/remote_workflows.py:224
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:234
+#: ui/remote_workflows.py:235
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:236
+#: ui/remote_workflows.py:237
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Remotes that "
@@ -5096,7 +5096,7 @@ msgstr ""
 "Die Definition %(name)s aus dieser Konfiguration entfernen? Remotes, die "
 "diesen Namen verwenden, können danach ausfallen."
 
-#: ui/remote_workflows.py:261
+#: ui/remote_workflows.py:263
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -5115,12 +5115,12 @@ msgstr ""
 msgid "Saved settings"
 msgstr "Gespeicherte Einstellungen"
 
-#: ui/remote_workflows.py:280
+#: ui/remote_workflows.py:283
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:292 ui/remote_workflows.py:299
+#: ui/remote_workflows.py:295 ui/remote_workflows.py:302
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
@@ -6361,26 +6361,34 @@ msgstr "&Neueste Läufe"
 msgid "&Older runs"
 msgstr "Ä&ltere Läufe"
 
-#: ui/tray.py:33
+#: ui/tray.py:55
 #, python-format
-msgid "btClone — verified mounts: %(ready)s; need attention: %(attention)s"
-msgstr ""
-"btClone — geprüfte Einhängungen: %(ready)s; Prüfung erforderlich: "
-"%(attention)s"
+msgid "btClone — Mounted: %(count)s"
+msgstr "btClone — Eingehängte Einbindungen: %(count)s"
 
-#: ui/tray.py:50
+#: ui/tray.py:60
+#, python-format
+msgid "Mounts needing attention: %(count)s"
+msgstr "Problematische Einbindungen: %(count)s"
+
+#: ui/tray.py:70
+#, python-format
+msgid "Uploading: %(progress)s"
+msgstr "Upload läuft: %(progress)s"
+
+#: ui/tray.py:116
 msgid "&Show btClone"
 msgstr "btClone an&zeigen"
 
-#: ui/tray.py:51
+#: ui/tray.py:117
 msgid "&Activity"
 msgstr "&Aktivitäten"
 
-#: ui/tray.py:52
+#: ui/tray.py:118
 msgid "&Preferences..."
 msgstr "&Einstellungen..."
 
-#: ui/tray.py:93
+#: ui/tray.py:159
 msgid "E&xit application"
 msgstr "Anwendung &beenden"
 
@@ -6672,3 +6680,8 @@ msgstr ""
 #~ msgstr ""
 #~ "Profil: %(profile)s · %(operation)s\n"
 #~ "Status: %(state)s"
+
+#~ msgid "btClone — verified mounts: %(ready)s; need attention: %(attention)s"
+#~ msgstr ""
+#~ "btClone — geprüfte Einhängungen: %(ready)s;"
+#~ " Prüfung erforderlich: %(attention)s"

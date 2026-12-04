@@ -78,12 +78,13 @@ def write_status(
     cache_errors = count(disk.get("erroredFiles")) if cached else 0
     errors = count(core.get("errors"))
     transfers = core.get("transferring", [])
+    direct_uploads = active_uploads(core)
     known_errors = max(cache_errors or 0, errors or 0)
     historical_errors_only = (
         bool(errors)
         and cache_errors == 0
         and core.get("fatalError") is False
-        and (cancelled or (queued == uploading == 0 and active_uploads(core) is False))
+        and (cancelled or (queued == uploading == 0 and direct_uploads is False))
     )
     return WriteStatus(
         queued,
@@ -91,6 +92,7 @@ def write_status(
         known_errors if known_errors or (cache_errors == errors == 0) else None,
         len(transfers) if core and isinstance(transfers, list) else None,
         historical_errors_only=historical_errors_only,
+        core_upload_active=direct_uploads is True,
     )
 
 

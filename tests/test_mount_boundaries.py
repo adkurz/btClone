@@ -342,10 +342,10 @@ def test_malformed_write_counters_are_unknown(stats, core, cached):
 
 
 @pytest.mark.parametrize(
-    "core,uploading,active",
+    "core,uploading,active,has_upload",
     [
-        ({"errors": 0}, 0, 0),
-        ({"transferring": [{"srcFs": "remote:"}]}, 0, 1),
+        ({"errors": 0}, 0, 0, False),
+        ({"transferring": [{"srcFs": "remote:"}]}, 0, 1, False),
         (
             {
                 "transferring": [
@@ -356,19 +356,26 @@ def test_malformed_write_counters_are_unknown(stats, core, cached):
             },
             2,
             3,
+            True,
         ),
-        ({"transferring": [{"dstFs": "remote:"}, {}]}, None, 2),
-        ({"transferring": "invalid"}, None, None),
-        ({}, None, None),
+        ({"transferring": [{"dstFs": "remote:"}, {}]}, None, 2, True),
+        ({"transferring": "invalid"}, None, None, False),
+        ({}, None, None, False),
     ],
 )
-def test_uncached_write_status_counts_only_confirmed_uploads(core, uploading, active):
+def test_write_status_distinguishes_confirmed_uploads_from_other_transfers(
+    core, uploading, active, has_upload
+):
     writes = write_status({}, core, cached=False)
     assert (writes.queued, writes.uploading, writes.active_transfers) == (
         0,
         uploading,
         active,
     )
+    assert writes.has_active_upload is has_upload
+    cached = write_status({"diskCache": {"uploadsInProgress": 0}}, core, cached=True)
+    assert cached.uploading == 0
+    assert cached.has_active_upload is has_upload
 
 
 def mount_service(configs, *, cache_dirs=False):
