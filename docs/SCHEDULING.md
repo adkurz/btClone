@@ -1,4 +1,4 @@
-# Scheduling and portable upgrades
+# Scheduling
 
 Select a transfer profile and choose **Schedule** in its context menu.
 The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
@@ -112,25 +112,3 @@ and WinFsp outside btClone, then recheck. Existing binaries, configurations,
 credentials, caches and old installation/maintenance journals are preserved;
 legacy runs are never resumed. To use a previous existing rclone, select its
 executable through the ordinary validated selection flow after stopping workloads.
-
-## Upgrading an existing portable copy
-
-Portable ZIP builds are temporarily disabled. These steps apply when you
-already have a newer portable archive.
-
-1. Cancel/finish transfers and safely unmount. Retain interrupted-write caches,
-   backups and the existing portable folder. Exit btClone.
-2. Check the new ZIP's SHA-256 and extract into a **new** directory. Keep all of
-   `btClone`, including `_internal`. Never overlay a running copy.
-3. Start as the same unelevated Windows user. Existing state, source paths,
-   profiles and credential references remain in their established locations.
-   Settings migration first creates a private original-state database backup.
-4. Review configuration, profiles and recovery.
-5. Keep the old folder and backups for rollback. Application downgrade needs
-   schema review and a consistent complete backup after stopping writers. Never
-   replace newer independent config/cloud state with stale database metadata;
-   retain password generations and caches needed for recovery.
-
-Another Windows user/computer must register the existing encrypted password in
-their local vault. Plaintext needs no unlock credential. The ZIP contains no
-rclone/WinFsp, user databases/configs or saved credentials.

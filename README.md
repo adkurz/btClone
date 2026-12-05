@@ -103,9 +103,6 @@ removes settings, profiles, managed configurations, backups, saved unlock
 credentials and owned VFS caches, including any pending writes in those caches.
 External rclone configurations and cloud files are preserved.
 
-Portable ZIP builds are temporarily disabled. For an existing portable copy,
-keep `btClone.exe` and `_internal` together.
-
 ## Requirements
 
 - Windows 11 x64, running as a regular user without administrator elevation.
@@ -184,7 +181,7 @@ The package is unsigned and excludes rclone and WinFsp.
 | [Mounts](docs/MOUNTS.md) | Mount profiles, VFS settings, safe stopping and recovery |
 | [Transfers](docs/TRANSFERS.md) | Previews, filters, backups, deletion limits and history |
 | [Bisync](docs/BISYNC.md) | Initialization, two-way synchronization, conflicts and recovery |
-| [Scheduling](docs/SCHEDULING.md) | Triggers, automatic execution and portable upgrades |
+| [Scheduling](docs/SCHEDULING.md) | Triggers, automatic execution and history |
 | [Configuration and recovery](docs/adr/0003-configurations-and-recovery.md) | Configuration sources, protection, backups and recovery design |
 | [Known limitations](docs/KNOWN_LIMITATIONS.md) | Current restrictions and verification gaps |
 | Changelog ([English](docs/changelog-en.md), [German](docs/changelog-de.md)) | Release notes |

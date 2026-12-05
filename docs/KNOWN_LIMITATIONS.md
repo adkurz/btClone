@@ -210,6 +210,5 @@ artifact-specific evidence.
   Linked folders, locked files and unreadable inventories can stop the purge.
 - Windows can delay or disable startup. Setup removes matching legacy Run
   entries for its executable and the default state directory. Legacy entries
-  from source, portable or custom-state runs may need to be disabled in Windows
-  Startup Apps. Upgrade a portable deployment in a new directory. Portable
-  deployment does not transfer Windows credentials.
+  from source or custom-state runs may need to be disabled in Windows Startup
+  Apps.
