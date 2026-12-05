@@ -319,7 +319,15 @@ def test_legacy_daily_invalid_deadline_is_not_silently_repaired(schedule):
 
 @pytest.mark.parametrize(
     "fault",
-    ["version", "identity", "schema", "wrong-row", "wrong-history", "missing-schedule"],
+    [
+        "version",
+        "identity",
+        "unowned-tables",
+        "schema",
+        "wrong-row",
+        "wrong-history",
+        "missing-schedule",
+    ],
 )
 def test_corruption_never_replaced(workspace, schedule, fault):
     store = ScheduleStore(workspace)
@@ -331,6 +339,9 @@ def test_corruption_never_replaced(workspace, schedule, fault):
             db.execute("PRAGMA user_version=999")
         elif fault == "identity":
             db.execute("PRAGMA application_id=1")
+        elif fault == "unowned-tables":
+            db.execute("PRAGMA user_version=0")
+            db.execute("PRAGMA application_id=0")
         elif fault == "schema":
             db.execute("DROP TABLE occurrences")
         elif fault == "wrong-row":
@@ -341,7 +352,7 @@ def test_corruption_never_replaced(workspace, schedule, fault):
             db.execute("DELETE FROM schedules")
     original = store.path.read_bytes()
     with pytest.raises(OperationError):
-        if fault in {"version", "identity"}:
+        if fault in {"version", "identity", "unowned-tables"}:
             ScheduleStore(workspace)
         elif fault == "wrong-row":
             store.schedules()

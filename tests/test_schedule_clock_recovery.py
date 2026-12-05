@@ -1,9 +1,10 @@
 """Consumed time deadlines must advance after a clock correction, without replay."""
 
 import sqlite3
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import timedelta
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -23,6 +24,7 @@ from btclone.domain.scheduling import (
     utc,
 )
 from btclone.domain.transfers import TransferState
+from btclone.infrastructure import schedule_migration
 from btclone.infrastructure.schedule_store import ScheduleStore, encode
 
 
@@ -146,6 +148,81 @@ def test_failed_migration_keeps_v1_data_and_can_retry(workspace, schedule, monke
     assert store.schedules() == (before,) and store.history() == (terminal,)
     migrated = ScheduleStore(workspace)
     assert migrated.schedules() == (before,) and migrated.history() == (terminal,)
+
+
+def test_migration_backup_deadline_leaves_v1_unchanged(
+    workspace, schedule, monkeypatch
+):
+    store, before, _, _ = consumed_time(workspace, schedule)
+    restore_v1_schema(store)
+    original = store.path.read_bytes()
+    ticks = iter((0.0, 11.0))
+
+    with monkeypatch.context() as faults:
+        faults.setattr(
+            schedule_migration, "time", SimpleNamespace(monotonic=ticks.__next__)
+        )
+        with pytest.raises(OperationError, match="state_storage"):
+            ScheduleStore(workspace)
+
+    assert store.path.read_bytes() == original
+    assert ScheduleStore(workspace).schedules() == (before,)
+
+
+def test_migration_rejects_backup_from_changed_schema(workspace, schedule, monkeypatch):
+    store, before, _, _ = consumed_time(workspace, schedule)
+    restore_v1_schema(store)
+    create_file = schedule_migration.create_state_file
+
+    def create_backup(path):
+        create_file(path)
+        with store.connect() as db:
+            db.execute("PRAGMA user_version=99")
+
+    monkeypatch.setattr(schedule_migration, "create_state_file", create_backup)
+    with pytest.raises(OperationError, match="state_storage"):
+        ScheduleStore(workspace)
+
+    (backup,) = workspace.glob("schedules-v1-*.sqlite3.backup")
+    with closing(sqlite3.connect(backup)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (99,)
+    assert store.schedules() == (before,)
+
+
+@pytest.mark.parametrize("competing_version", [2, 99], ids=["migrated", "unsupported"])
+def test_migration_rechecks_schema_after_backup(workspace, schedule, competing_version):
+    store, before, _, pending = consumed_time(workspace, schedule)
+    restore_v1_schema(store)
+
+    def update_before_write(sql):
+        if sql == "BEGIN IMMEDIATE":
+            if competing_version == 2:
+                ScheduleStore(workspace)
+            else:
+                with store.connect() as other:
+                    other.execute("PRAGMA user_version=99")
+
+    result = (
+        nullcontext()
+        if competing_version == 2
+        else pytest.raises(OperationError, match="state_storage")
+    )
+    with result, store.connect() as db:
+        db.set_trace_callback(update_before_write)
+        schedule_migration.prepare_schema(db, store.path)
+
+    with store.connect() as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (competing_version,)
+        if competing_version == 2:
+            assert db.execute("SELECT schedule,key FROM time_claims").fetchall() == [
+                (before.schedule_id, pending.key)
+            ]
+        else:
+            assert not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='time_claims'"
+            ).fetchone()
+    assert store.schedules() == (before,)
+    assert store.history() == (replace(pending, state=OccurrenceState.SUCCEEDED),)
 
 
 @pytest.mark.parametrize("boundary", ["schedule-ignore", "commit"])

@@ -102,9 +102,11 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
     rows = read_on_worker(app, setup, remotes.list)
     if locked:
         assert isinstance(parent, RemoteForm)
-        assert cause_text(SetupFailureReason.CONFIG_SAVE, setup._) in message
+        cause = cause_text(SetupFailureReason.CONFIG_SAVE, setup._)
+        assert cause in message
         assert all(row.name != name for row in rows)
-        assert len(copied) == 1 and "config_save" in copied[0]
+        assert len(copied) == 1
+        assert Issue.CONFIG_ACCESS.value in copied[0] and cause in copied[0]
         assert str(path) not in copied[0] and name not in copied[0]
     else:
         assert not copied

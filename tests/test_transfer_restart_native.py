@@ -184,6 +184,7 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     frame.transfers.table.SetFocus()
     app.Yield()
+    pump(app, lambda: ui.availability()["create"] and not owner.busy)
     binding = state.read_on_worker(state.config.repository.active)
     path = Path(binding.path)
     temporary = state.root / "held-original.conf"

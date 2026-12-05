@@ -304,7 +304,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     owner.remotes.workflows.details()
     pump(app, lambda: not owner.busy and bool(remote_details))
     assert current.revision in remote_details[-1]
-    assert "refreshed fixture" not in remote_details[-1]
+    assert "refreshed fixture" in remote_details[-1]
     assert "freshest-unrelated-token" not in remote_details[-1]
     assert wx.Window.FindFocus() == frame.remotes.table, pformat(
         focus_state(frame.remotes.table)

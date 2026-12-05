@@ -19,6 +19,7 @@ from test_mount_boundaries import profile
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode
 from btclone.domain.rclone_diagnostics import RcloneCause, RcloneFailure
+from btclone.infrastructure import mount_cache
 from btclone.infrastructure.config_files import write_private
 from btclone.infrastructure.mount_cache import cache_open_files, stopped_cache_is_clean
 from btclone.infrastructure.mount_diagnostics import MountStartupDiagnostics
@@ -140,6 +141,23 @@ def test_stopped_cache_requires_clean_paired_entries(
         assert data_file.read_bytes() == payload
     if metadata is not None:
         assert meta_file.read_bytes() == metadata
+
+
+def test_stopped_cache_expires_during_file_scan(workspace, monkeypatch):
+    prepare_directory(workspace)
+    data = workspace / "vfs"
+    meta = workspace / "vfsMeta"
+    data.mkdir()
+    meta.mkdir()
+    payload, stamp = data / "sample", meta / "sample"
+    payload.write_bytes(b"cached")
+    stamp.write_bytes(b'{"Dirty":false}')
+    ticks = iter((0.0, 1.0))
+    monkeypatch.setattr(mount_cache, "time", SimpleNamespace(monotonic=ticks.__next__))
+
+    assert not stopped_cache_is_clean((str(data), str(meta)), deadline=1.0)
+    assert payload.read_bytes() == b"cached"
+    assert stamp.read_bytes() == b'{"Dirty":false}'
 
 
 def test_stopped_cache_cannot_use_locked_metadata(workspace):

@@ -135,9 +135,13 @@ def native_mount(configs, monkeypatch, language, mode, source):
         frame.Show()
         app.Yield()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
-        owner.mounts.next_poll = float("inf")
         owner.start()
-        pump(app, lambda: not owner.busy and owner.remotes.ready)
+        pump(
+            app,
+            lambda: not owner.busy and owner.remotes.ready and owner.mounts.loaded,
+        )
+        # Freeze periodic checks only after the initial mount list is ready.
+        owner.mounts.next_poll = float("inf")
         yield state
     finally:
         try:
