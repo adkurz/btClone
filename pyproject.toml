@@ -10,7 +10,7 @@ dependencies = [
     "pywin32>=311; sys_platform == 'win32'",
     "httpx>=0.29,<0.30",
     "cryptography==50.0.2",
-    "paramiko==5.1.0",
+    "asyncssh==2.24.2",
     "tzdata==2026.6",
 ]
 
@@ -45,6 +45,7 @@ dev = [
     "pre-commit",
     "types-pywin32>=312.0.0.20261024",
     "pyftpdlib==2.2.0",
+    "paramiko==5.1.0",
     "pytest-xdist==3.8.0",
 ]
 

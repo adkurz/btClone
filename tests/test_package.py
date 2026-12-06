@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from importlib.metadata import distribution
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -35,6 +36,7 @@ def packager(monkeypatch):
     spec = importlib.util.spec_from_file_location("package_gate", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "pkg_archive_contents", lambda _: ["asyncssh"])
     return module
 
 
@@ -88,6 +90,32 @@ def test_check_only_accepts_complete_package_without_release_manifest(
     (artifact / document).unlink()
     with pytest.raises(ValueError, match="Missing package documentation"):
         packager.main()
+
+
+def test_notices_include_asyncssh_wheel_license_and_source(packager, tmp_path):
+    ssh = distribution("asyncssh")
+    (license_file,) = (
+        file for file in ssh.files if file.parts[-2:] == ("licenses", "LICENSE")
+    )
+    license_text = ssh.locate_file(license_file).read_text(encoding="utf-8")
+    destination = tmp_path / "THIRD_PARTY_NOTICES.txt"
+    packager.write_third_party_notices(destination, (ssh, distribution("paramiko")))
+    notices = destination.read_text(encoding="utf-8")
+    assert license_text in notices
+    assert "EPL-2.0 OR GPL-2.0-or-later" in notices
+    assert f"https://pypi.org/project/asyncssh/{ssh.version}/#files" in notices
+    assert "paramiko" not in notices.casefold()
+
+
+def test_notices_reject_missing_asyncssh_license(packager, tmp_path, monkeypatch):
+    ssh = distribution("asyncssh")
+    empty_license = tmp_path / "LICENSE"
+    empty_license.touch()
+    monkeypatch.setattr(ssh, "locate_file", lambda _: empty_license)
+    destination = tmp_path / "THIRD_PARTY_NOTICES.txt"
+    with pytest.raises(ValueError, match="Missing AsyncSSH EPL-2.0"):
+        packager.write_third_party_notices(destination, (ssh,))
+    assert not destination.exists()
 
 
 @pytest.mark.parametrize("language", ["de", "en"])
@@ -169,6 +197,7 @@ def test_catalog_recovery_smoke_restores_resource_even_after_launch_failure(
         "rclone.conf",
         "settings.sqlite3",
         "Tests/fixture.py",
+        "_internal/paramiko-5.1.0.dist-info/licenses/LICENSE",
     ],
 )
 def test_rejects_payloads_even_in_internal_directory(packager, artifact, name):
@@ -181,7 +210,14 @@ def test_rejects_payloads_even_in_internal_directory(packager, artifact, name):
 
 @pytest.mark.parametrize(
     "member",
-    ["rclone.exe", "../stdlib.pyc", "/stdlib.pyc", "Tests/test.pyc", "a\\b.pyc"],
+    [
+        "rclone.exe",
+        "../stdlib.pyc",
+        "/stdlib.pyc",
+        "Tests/test.pyc",
+        "a\\b.pyc",
+        "paramiko/__init__.pyc",
+    ],
 )
 def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
     file = artifact / "_internal/base_library.zip"
@@ -192,6 +228,21 @@ def test_runtime_zip_cannot_hide_payloads(packager, artifact, member):
         # untrusted archive by replacing both same-length header names.
         file.write_bytes(file.read_bytes().replace(b"a/b.pyc", b"a\\b.pyc"))
     with pytest.raises(ValueError, match="Forbidden runtime ZIP"):
+        packager.check_artifact(artifact)
+
+
+@pytest.mark.parametrize("member", ["paramiko", "Paramiko.transport"])
+def test_rejects_paramiko_inside_executable(packager, artifact, monkeypatch, member):
+    monkeypatch.setattr(
+        packager, "pkg_archive_contents", lambda _: ["asyncssh", member]
+    )
+    with pytest.raises(ValueError, match="Forbidden frozen module or payload"):
+        packager.check_artifact(artifact)
+
+
+def test_rejects_executable_missing_asyncssh(packager, artifact, monkeypatch):
+    monkeypatch.setattr(packager, "pkg_archive_contents", lambda _: [])
+    with pytest.raises(ValueError, match="Missing AsyncSSH"):
         packager.check_artifact(artifact)
 
 
@@ -448,7 +499,7 @@ def test_build_publishes_only_the_installer_after_verification(
     monkeypatch.setattr(sys, "argv", ["package.py", "--inno-compiler", str(compiler)])
     # Installed distribution metadata deliberately disagrees with the source.
     monkeypatch.setattr(packager, "distribution_version", lambda name: "0.0.1")
-    monkeypatch.setattr(packager, "distributions", lambda: ())
+    monkeypatch.setattr(packager, "distributions", lambda: (distribution("asyncssh"),))
     observed = []
 
     def run(command, **kwargs):

@@ -80,6 +80,19 @@ wheels = [
 ]
 
 [[package]]
+name = "asyncssh"
+version = "2.24.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/53/e6/34d6b8007ed5a39d234ca39494ef54facaa63ac9f4a613fe2add9e6c83d0/asyncssh-2.24.2.tar.gz", hash = "sha256:d55e313d66717a697d940f55adf5eeef7d740b4b7d177fe004212ee98e337bef", size = 608185, upload-time = "2026-11-27T23:17:52.773Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1f/1c/473a5767de1dcab80e5fd92e4247efd783b8a87e8e8094175ec97f9b129a/asyncssh-2.24.2-py3-none-any.whl", hash = "sha256:2e580c8a03a39f1d0e02b29b9cfd0a26ef8f0fd1c262dc5305ecd0e9a80d7db8", size = 395915, upload-time = "2026-11-27T23:17:51.295Z" },
+]
+
+[[package]]
 name = "babel"
 version = "2.19.0"
 source = { registry = "https://pypi.org/simple" }
@@ -155,11 +168,11 @@ name = "btclone"
 version = "0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "asyncssh" },
     { name = "babel" },
     { name = "cryptography" },
     { name = "httpx" },
     { name = "keyring" },
-    { name = "paramiko" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
     { name = "tzdata" },
     { name = "wxpython" },
@@ -171,6 +184,7 @@ dev = [
     { name = "hypothesis" },
     { name = "markdown" },
     { name = "mypy" },
+    { name = "paramiko" },
     { name = "pip-audit" },
     { name = "pre-commit" },
     { name = "pyftpdlib" },
@@ -184,11 +198,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "asyncssh", specifier = "==2.24.2" },
     { name = "babel", specifier = ">=2.17,<3" },
     { name = "cryptography", specifier = "==50.0.2" },
     { name = "httpx", specifier = ">=0.29,<0.30" },
     { name = "keyring", specifier = ">=25.6,<26" },
-    { name = "paramiko", specifier = "==5.1.0" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=311" },
     { name = "tzdata", specifier = "==2026.6" },
     { name = "wxpython", specifier = "==4.3.2" },
@@ -200,6 +214,7 @@ dev = [
     { name = "hypothesis" },
     { name = "markdown", specifier = "==3.11.4" },
     { name = "mypy", specifier = "==2.4.1" },
+    { name = "paramiko", specifier = "==5.1.0" },
     { name = "pip-audit" },
     { name = "pre-commit" },
     { name = "pyftpdlib", specifier = "==2.2.0" },

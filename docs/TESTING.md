@@ -343,8 +343,9 @@ a verified alias. Assert no login during retrieval, unchanged bytes on review,
 known-host file preservation, exact key replacement, stable identities and
 unchanged credentials/options. Keep expired/stale approval, external edit,
 active workload and missing-credential failures. `test_ssh_host_key.py` covers
-probe bounds, source/frozen helper arguments, untrusted output and unsafe
-lineage/endpoint rejection. `test_remote_host_trust_native.py` covers the menu
+probe bounds, source/frozen helper arguments, untrusted output, plain RSA,
+Ed25519 and ECDSA keys, and unsafe lineage/endpoint rejection.
+`test_remote_host_trust_native.py` covers the menu
 and failure-result entry points, explicit consent, safe default, cancellation,
 selectable named native text and focus restoration in the English UI cases.
 
@@ -479,7 +480,10 @@ Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To rechec
 the installed application, pass the application directory to
 `scripts/package.py --check-only`. The structure check covers required runtime
 resources, including Babel locale data and the German wx catalog, English and
-German HTML manuals and changelogs, notices and forbidden payloads.
+German HTML manuals and changelogs, notices and forbidden payloads. The check
+looks inside the executable's PyInstaller archive for AsyncSSH and rejects
+Paramiko, which is used by the local test servers. The installer notices include
+the AsyncSSH wheel's EPL-2.0 text and a source link for the bundled version.
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.

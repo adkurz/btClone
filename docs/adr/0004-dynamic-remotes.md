@@ -247,11 +247,11 @@ already written by rclone remain visible.
 The Remotes menu and an SSH trust failure's result dialog expose native host-key
 review. The context menu shows this action only for the SFTP backend. Resolve
 only verified single-target wrapper lineages to their SFTP definition. A separate,
-bounded btClone helper uses the already pinned
-Paramiko 5.1.0 (now a runtime dependency) for an SSH handshake without login,
-agent access, private-key loading or backend credentials. Isolated source imports
-and the windowed package share this helper; its process tree, DNS, protocol work
-and public output have fixed limits. Raw protocol errors never enter the UI/log.
+bounded btClone helper uses AsyncSSH for SSH key exchange without login, local
+OpenSSH settings, agent access, private-key loading or backend credentials.
+Isolated source imports and the windowed package share this helper. Its process
+tree, DNS, protocol work and public output have fixed limits. Raw protocol
+errors never enter the UI/log.
 
 Show endpoint, full public key, SHA256 fingerprint and available previous pin
 fingerprints in selectable native text. Require an unchecked consent checkbox;
@@ -273,7 +273,7 @@ or config-password helper.
 The direct probe negotiates one plain RSA, Ed25519 or ECDSA host key. It does not
 implement SSH proxy commands, external SSH or host-certificate/CA enrollment.
 Rclone remains the authority for subsequent authenticated operations and any
-custom algorithm restrictions. See [Paramiko Transport](https://docs.paramiko.org/en/stable/api/transport.html)
+custom algorithm restrictions. See [AsyncSSH host-key retrieval](https://asyncssh.readthedocs.io/en/stable/api.html#asyncssh.get_server_host_key)
 and [rclone host-key validation](https://rclone.org/sftp/#host-key-validation).
 
 Known wrappers, unknown providers/virtual status and relationship fields block

@@ -185,6 +185,11 @@ def sftp(
     content.mkdir()
 
     class Authentication(paramiko.ServerInterface):
+        def check_auth_none(self, username):
+            if authenticated is not None:
+                authenticated.set()
+            return paramiko.AUTH_FAILED
+
         def get_allowed_auths(self, username):
             return "publickey" if key_auth else "password"
 

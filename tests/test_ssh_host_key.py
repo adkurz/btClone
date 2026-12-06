@@ -3,13 +3,15 @@
 import logging
 import sys
 import threading
-from contextlib import nullcontext
+from io import StringIO
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
+import asyncssh
 import paramiko
 import pytest
+import win32api
 import win32pipe
 from remote_servers import sftp
 
@@ -37,17 +39,40 @@ def helper():
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("algorithm", ["rsa", "ed25519", "ecdsa"])
 def test_helper_writes_only_public_key_without_authentication(
-    workspace, monkeypatch, helper
+    workspace, monkeypatch, helper, algorithm
 ):
     prepare_directory(workspace)
+    ssh_config = workspace / ".ssh" / "config"
+    ssh_config.parent.mkdir()
+    ssh_config.write_text("Host *\n    ProxyCommand btclone-unavailable-proxy\n")
+    monkeypatch.setenv("USERPROFILE", str(workspace))
+    monkeypatch.setattr(
+        asyncssh.connection,
+        "load_default_keypairs",
+        Mock(side_effect=AssertionError("The probe must not read private keys")),
+    )
+    if algorithm == "rsa":
+        key = paramiko.RSAKey.generate(2048)
+    elif algorithm == "ecdsa":
+        key = paramiko.ECDSAKey.generate()
+    else:
+        private_key = asyncssh.generate_private_key("ssh-ed25519").export_private_key()
+        key = paramiko.Ed25519Key(file_obj=StringIO(private_key.decode("ascii")))
     authenticated = threading.Event()
     reader, writer = win32pipe.CreatePipe(None, 4096)
     try:
         monkeypatch.setattr(helper.win32api, "GetStdHandle", lambda _: writer)
-        with sftp(workspace, authenticated=authenticated) as (fields, known):
+        with sftp(workspace, authenticated=authenticated, host_keys=[key]) as (
+            fields,
+            known,
+        ):
             expected = b" ".join(known.read_bytes().split()[1:])
             assert helper.main([f"[{fields['host']}]", fields["port"]]) == 0
+            assert retrieve(
+                fields["host"], int(fields["port"]), threading.Event()
+            ) == expected.decode("ascii")
             assert not authenticated.is_set()
         assert win32pipe.PeekNamedPipe(reader, 4096)[0] == expected
     finally:
@@ -55,27 +80,29 @@ def test_helper_writes_only_public_key_without_authentication(
         reader.Close()
 
 
-@pytest.mark.parametrize("fault", ["missing_arguments", "invalid_port", "oversize"])
-def test_helper_rejects_invalid_input_and_oversized_keys(helper, monkeypatch, fault):
+@pytest.mark.parametrize(
+    "fault", ["missing_arguments", "invalid_port", "no_key", "ssh_error", "oversize"]
+)
+def test_helper_fails_without_writing_output(helper, monkeypatch, fault):
     output = Mock()
+    get_host_key = AsyncMock()
     monkeypatch.setattr(helper.win32file, "WriteFile", output)
+    monkeypatch.setattr(helper, "_get_host_key", get_host_key)
     if fault == "missing_arguments":
         monkeypatch.setattr(sys, "argv", ["ssh_host_key_helper"])
         arguments = None
     elif fault == "invalid_port":
         arguments = ["localhost", "invalid"]
     else:
-        transport = Mock()
-        transport.get_remote_server_key.return_value = SimpleNamespace(
-            get_name=lambda: "ssh-rsa", get_base64=lambda: "A" * 16384
-        )
-        monkeypatch.setattr(
-            helper.socket, "create_connection", lambda *a, **kw: nullcontext()
-        )
-        monkeypatch.setattr(
-            helper.paramiko, "Transport", lambda _: nullcontext(transport)
-        )
         arguments = ["localhost", "2222"]
+        if fault == "no_key":
+            get_host_key.return_value = None
+        elif fault == "ssh_error":
+            get_host_key.side_effect = asyncssh.ProtocolError("untrusted error")
+        else:
+            get_host_key.return_value = SimpleNamespace(
+                export_public_key=lambda: b"ssh-rsa " + b"A" * 16384 + b"\n"
+            )
     assert helper.main(arguments) == 1
     output.assert_not_called()
 
@@ -85,6 +112,10 @@ def test_retrieval_launch_is_scoped_and_validates_public_output(
     monkeypatch, public_key, frozen
 ):
     monkeypatch.setattr(sys, "frozen", frozen, raising=False)
+    monkeypatch.setenv("LOGNAME", "local-user")
+    monkeypatch.setenv("PATH", "untrusted-library-directory")
+    monkeypatch.setenv("USERPROFILE", "local-profile")
+    monkeypatch.setenv("SSH_AUTH_SOCK", "local-agent")
     probe = Mock(return_value=public_key.encode("ascii"))
     monkeypatch.setattr("btclone.infrastructure.ssh_host_key.run_probe", probe)
     cancel = threading.Event()
@@ -96,6 +127,10 @@ def test_retrieval_launch_is_scoped_and_validates_public_output(
     ) + ("example.test", "2222")
     assert args[2] is cancel
     assert options["timeout"] == 12 and options["output_limit"] == 16384
+    assert options["environment"]["LOGNAME"] == "btclone"
+    assert options["environment"]["PATH"] == win32api.GetSystemDirectory()
+    assert options["environment"]["USERPROFILE"] == win32api.GetSystemDirectory()
+    assert "SSH_AUTH_SOCK" not in options["environment"]
 
 
 @pytest.mark.parametrize("output", [b"\xff", b"ssh-ed25519 invalid", b"secret=not-key"])

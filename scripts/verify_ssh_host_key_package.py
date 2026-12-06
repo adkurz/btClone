@@ -11,6 +11,7 @@ from uuid import uuid4
 import paramiko
 
 from btclone.domain.ssh_trust import fingerprint
+from btclone.infrastructure.ssh_host_key import host_key_probe_environment
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,6 +24,10 @@ def verify(package: Path) -> Path:
     transports: list[paramiko.Transport] = []
 
     class RejectAuthentication(paramiko.ServerInterface):
+        def check_auth_none(self, username):
+            errors.append(ValueError("Public-key helper attempted authentication"))
+            return paramiko.AUTH_FAILED
+
         def get_allowed_auths(self, username):
             errors.append(ValueError("Public-key helper attempted authentication"))
             return ""
@@ -58,6 +63,7 @@ def verify(package: Path) -> Path:
                     "127.0.0.1",
                     str(listener.getsockname()[1]),
                 ],
+                env=host_key_probe_environment(),
                 capture_output=True,
                 check=True,
                 timeout=15,

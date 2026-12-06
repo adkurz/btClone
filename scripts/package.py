@@ -16,7 +16,9 @@ from importlib.metadata import version as distribution_version
 from pathlib import Path, PurePosixPath
 
 from build_documentation import BUNDLED_DOCUMENTS, build_documentation
+from package_notices import write_third_party_notices
 from package_resources import trim_runtime_resources
+from PyInstaller.archive.readers import pkg_archive_contents
 from versioning import project_version, write_windows_version
 
 from installer import compile_setup, compiler_version, find_compiler
@@ -76,6 +78,10 @@ def build_command(output: Path, work: Path) -> list[str]:
         f"--workpath={work / 'work'}",
         f"--specpath={work}",
         f"--paths={ROOT / 'src'}",
+        "--exclude-module=paramiko",
+        # Paramiko installs bcrypt for tests. The host-key probe never decrypts
+        # private keys, so omit this optional AsyncSSH extra from the installer.
+        "--exclude-module=bcrypt",
         "--hidden-import=keyring.backends.Windows",
         "--hidden-import=win32cred",
         # pywintypes imports this dynamically when returning file timestamps;
@@ -131,6 +137,7 @@ def check_artifact(
                 and relative != Path("_internal/base_library.zip")
             )
             or "tests" in (part.casefold() for part in relative.parts)
+            or contains_paramiko(relative.parts)
         ):
             raise ValueError(f"Forbidden distribution payload: {file}")
     required = (
@@ -168,9 +175,25 @@ def check_artifact(
                 or "\\" in member.orig_filename
                 or path.suffix != ".pyc"
                 or "tests" in (part.casefold() for part in path.parts)
+                or contains_paramiko(path.parts)
             ):
                 raise ValueError(f"Forbidden runtime ZIP member: {member.filename}")
+    # Pure Python modules live inside the executable, outside the onedir tree.
+    archive = pkg_archive_contents(str(directory / "btClone.exe"))
+    for member in archive:
+        if contains_paramiko(PurePosixPath(member.replace("\\", "/")).parts):
+            raise ValueError(f"Forbidden frozen module or payload: {member}")
+    if "asyncssh" not in archive:
+        raise ValueError("Missing AsyncSSH in the frozen runtime")
     return {"files": sum(file.is_file() for file in files)}
+
+
+def contains_paramiko(parts: tuple[str, ...]) -> bool:
+    """Recognize the test package, module names and distribution metadata."""
+    return any(
+        part.casefold().partition(".")[0].partition("-")[0] == "paramiko"
+        for part in parts
+    )
 
 
 def smoke_catalog_recovery(directory: Path, work: Path) -> int:
@@ -297,25 +320,7 @@ def main() -> int:
     (work / "build-manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
-    notices = [
-        "Build-environment notices include development tools as well as runtime dependencies."
-    ]
-    for distribution in sorted(
-        distributions(),
-        key=lambda item: item.metadata["Name"].casefold(),
-    ):
-        name = distribution.metadata["Name"]
-        notices.append(
-            f"{name} {distribution.version}: {distribution.metadata.get('License-Expression') or distribution.metadata.get('License') or 'See upstream distribution'}"
-        )
-        for file in distribution.files or ():
-            if "license" in file.name.casefold() or "copying" in file.name.casefold():
-                source = Path(distribution.locate_file(file))
-                if source.is_file() and source.stat().st_size < 1024 * 1024:
-                    notices.append(source.read_text(encoding="utf-8", errors="replace"))
-    (directory / "THIRD_PARTY_NOTICES.txt").write_text(
-        "\n\n".join(notices), encoding="utf-8"
-    )
+    write_third_party_notices(directory / "THIRD_PARTY_NOTICES.txt", distributions())
     shutil.copyfile(
         Path(sys.base_prefix) / "LICENSE.txt", directory / "PYTHON_LICENSE.txt"
     )

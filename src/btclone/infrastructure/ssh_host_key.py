@@ -4,9 +4,26 @@ import sys
 import threading
 from pathlib import Path
 
+import win32api
+
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.ssh_trust import fingerprint
-from btclone.infrastructure.process import run_probe
+from btclone.infrastructure.process import probe_environment, run_probe
+
+
+def host_key_probe_environment() -> dict[str, str]:
+    """Supply the Windows defaults AsyncSSH needs in the isolated process."""
+    system_directory = win32api.GetSystemDirectory()
+    return {
+        **probe_environment(),
+        # AsyncSSH resolves a username and home directory during option setup
+        # even with user configuration and key loading disabled.
+        "LOGNAME": "btclone",
+        "USERPROFILE": system_directory,
+        # ctypes.find_library requires PATH on Windows. Search only System32
+        # for optional libraries, avoiding the user PATH and working directory.
+        "PATH": system_directory,
+    }
 
 
 def retrieve(host: str, port: int, cancel: threading.Event) -> str:
@@ -22,6 +39,7 @@ def retrieve(host: str, port: int, cancel: threading.Event) -> str:
         cancel,
         timeout=12,
         output_limit=16384,
+        environment=host_key_probe_environment(),
         failure=Issue.REMOTE_CONNECTION,
     )
     try:

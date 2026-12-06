@@ -38,7 +38,7 @@ artifact-specific evidence.
   rewrite or rollback is triggered by this warning.
 
 - SSH host-key review retrieves one negotiated plain public key over a direct
-  connection using Paramiko 5.1.0. RSA, Ed25519 and ECDSA keys are supported;
+  connection using AsyncSSH. RSA, Ed25519 and ECDSA keys are supported;
   external SSH, configured SOCKS/HTTP proxies and host-certificate/CA enrollment
   are not. Configured proxies are rejected before contacting any host.
   Independent fingerprint verification remains necessary. Saving explicitly
