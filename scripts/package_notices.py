@@ -10,7 +10,7 @@ ASYNCSSH_LICENSE = "EPL-2.0 OR GPL-2.0-or-later"
 def write_third_party_notices(
     destination: Path, distributions: Iterable[Distribution]
 ) -> None:
-    """Preserve build-tool notices and include the bundled AsyncSSH license."""
+    """Include build-tool notices and source links for bundled libraries."""
     notices = [
         "Build-environment notices include development tools as well as runtime dependencies."
     ]
@@ -18,7 +18,7 @@ def write_third_party_notices(
     if "asyncssh" not in installed:
         raise ValueError("Missing AsyncSSH distribution for third-party notices")
     installed.pop("paramiko", None)
-    for _, distribution in sorted(installed.items()):
+    for key, distribution in sorted(installed.items()):
         name = distribution.metadata["Name"]
         license_name = distribution.metadata.get(
             "License-Expression"
@@ -26,8 +26,11 @@ def write_third_party_notices(
         notices.append(
             f"{name} {distribution.version}: {license_name or 'See upstream distribution'}"
         )
-        if name.casefold() == "asyncssh":
+        if key == "asyncssh":
             notices.extend(_asyncssh_notices(distribution, license_name))
+            continue
+        if key == "certifi":
+            notices.extend(_certifi_notices(distribution, license_name))
             continue
         for file in distribution.files or ():
             if "license" in file.name.casefold() or "copying" in file.name.casefold():
@@ -57,3 +60,24 @@ def _asyncssh_notices(
                     license_text,
                 )
     raise ValueError("Missing AsyncSSH EPL-2.0 license text in the installed wheel")
+
+
+def _certifi_notices(
+    distribution: Distribution, license_name: str | None
+) -> tuple[str, str]:
+    if license_name != "MPL-2.0":
+        raise ValueError("Unexpected certifi licensing metadata")
+    for file in distribution.files or ():
+        if file.parts[-2:] == ("licenses", "LICENSE"):
+            source = Path(distribution.locate_file(file))
+            if source.is_file():
+                license_text = source.read_text(encoding="utf-8")
+                if "Mozilla Public License" in license_text:
+                    return (
+                        "Certifi is distributed with btClone under the Mozilla Public License 2.0.\n"
+                        "The corresponding certifi source code is available under this license "
+                        "as a source distribution at\n"
+                        f"https://pypi.org/project/certifi/{distribution.version}/#files",
+                        license_text,
+                    )
+    raise ValueError("Missing certifi MPL-2.0 notice in the installed wheel")

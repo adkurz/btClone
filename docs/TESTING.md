@@ -483,7 +483,8 @@ resources, including Babel locale data and the German wx catalog, English and
 German HTML manuals and changelogs, notices and forbidden payloads. The check
 looks inside the executable's PyInstaller archive for AsyncSSH and rejects
 Paramiko, which is used by the local test servers. The installer notices include
-the AsyncSSH wheel's EPL-2.0 text and a source link for the bundled version.
+the original license notices and version-specific source links for AsyncSSH
+(EPL-2.0) and certifi (MPL-2.0).
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
 desktop/mount, transfer and all-six-pair scheduling probes on disposable state.

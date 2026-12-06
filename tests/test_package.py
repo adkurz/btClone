@@ -118,6 +118,18 @@ def test_notices_reject_missing_asyncssh_license(packager, tmp_path, monkeypatch
     assert not destination.exists()
 
 
+def test_notices_reject_missing_certifi_license(packager, tmp_path, monkeypatch):
+    certificates = distribution("certifi")
+    missing_license = tmp_path / "LICENSE"
+    monkeypatch.setattr(certificates, "locate_file", lambda _: missing_license)
+    destination = tmp_path / "THIRD_PARTY_NOTICES.txt"
+    with pytest.raises(ValueError, match="Missing certifi MPL-2.0 notice"):
+        packager.write_third_party_notices(
+            destination, (distribution("asyncssh"), certificates)
+        )
+    assert not destination.exists()
+
+
 @pytest.mark.parametrize("language", ["de", "en"])
 def test_manual_has_localized_html_and_navigable_contents(packager, tmp_path, language):
     packager.build_documentation(packager.ROOT / "docs", tmp_path)
@@ -499,7 +511,10 @@ def test_build_publishes_only_the_installer_after_verification(
     monkeypatch.setattr(sys, "argv", ["package.py", "--inno-compiler", str(compiler)])
     # Installed distribution metadata deliberately disagrees with the source.
     monkeypatch.setattr(packager, "distribution_version", lambda name: "0.0.1")
-    monkeypatch.setattr(packager, "distributions", lambda: (distribution("asyncssh"),))
+    certificates = distribution("certifi")
+    monkeypatch.setattr(
+        packager, "distributions", lambda: (distribution("asyncssh"), certificates)
+    )
     observed = []
 
     def run(command, **kwargs):
@@ -540,6 +555,21 @@ def test_build_publishes_only_the_installer_after_verification(
             assert (payload / "btClone.exe").is_file()
             assert not (payload / "_internal/babel/locale-data/ja.dat").exists()
             assert (payload / "SCHEDULING.md").read_bytes() == b"Preserve documentation"
+            notices = (payload / "THIRD_PARTY_NOTICES.txt").read_text(encoding="utf-8")
+            assert f"certifi {certificates.version}: MPL-2.0" in notices
+            assert (
+                f"https://pypi.org/project/certifi/{certificates.version}/#files"
+                in notices
+            )
+            (certifi_license,) = (
+                file
+                for file in certificates.files
+                if file.parts[-2:] == ("licenses", "LICENSE")
+            )
+            assert (
+                certificates.locate_file(certifi_license).read_text(encoding="utf-8")
+                in notices
+            )
             assert (payload / "_internal/docs/manual-de.html").is_file()
             assert (payload / "_internal/docs/manual-en.html").is_file()
             for language in ("de", "en"):
