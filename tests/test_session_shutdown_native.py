@@ -727,7 +727,9 @@ def test_windows_query_unmounts_idle_writable_drive_without_cache(
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("scenario", ["idle", "cached-read", "queued", "late-write"])
+@pytest.mark.parametrize(
+    "scenario", ["idle", "cached-read", "metadata-only", "queued", "late-write"]
+)
 @pytest.mark.parametrize(
     "source,mode",
     [
@@ -774,6 +776,11 @@ def test_windows_query_retains_only_pending_writes(
                 cached = Path(stats["diskCache"]["path"]) / "cached.txt"
                 assert cached.is_file()
             assert idle(mounts, identity).writes.clear
+            if scenario == "metadata-only":
+                stats = mounts.processes[identity].call("vfs/stats")["diskCache"]
+                cached = Path(stats["path"]) / "metadata-only.txt"
+                metadata = Path(stats["pathMeta"]) / cached.name
+                metadata.write_bytes(b'{"Dirty":false,"Rs":null,"Size":42}')
         if scenario == "late-write":
             status = mounts._unmount_status
 
@@ -802,6 +809,9 @@ def test_windows_query_retains_only_pending_writes(
             monkeypatch.setattr(mounts, "_unmount_status", status)
         if scenario == "cached-read":
             assert cached.is_file()
+        if scenario == "metadata-only":
+            assert not cached.exists()
+            assert metadata.read_bytes() == b'{"Dirty":false,"Rs":null,"Size":42}'
         win32gui.SendMessage(owner.frame.GetHandle(), win32con.WM_ENDSESSION, 0, 0)
         assert query(owner.frame) and not shutdown_reason(owner.frame)
         pump(app, lambda: bool(readbacks) and not owner.busy and owner.mounts.loaded)

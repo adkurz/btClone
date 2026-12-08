@@ -118,19 +118,23 @@ def test_cache_probe_failure_classification(workspace, monkeypatch, error, expec
         (b"cached", b'{"Dirty":0}', False),
         (b"cached", b'{"Dirty":false', False),
         (b"cached", None, False),
-        (None, b'{"Dirty":false}', False),
+        (None, b'{"Dirty":false}', True),
+        (None, b'{"Dirty":true}', False),
+        (None, b"{}", False),
+        (None, b'{"Dirty":false', False),
     ],
 )
-def test_stopped_cache_requires_clean_paired_entries(
+def test_stopped_cache_requires_clean_metadata_for_all_entries(
     workspace, payload, metadata, expected
 ):
     data = workspace / "vfs"
     meta = workspace / "vfsMeta"
-    for root in (data, meta):
-        (root / "nested").mkdir(parents=True)
+    data.mkdir(parents=True)
+    (meta / "nested").mkdir(parents=True)
     data_file = data / "nested" / "sample"
     meta_file = meta / "nested" / "sample"
     if payload is not None:
+        data_file.parent.mkdir()
         data_file.write_bytes(payload)
     if metadata is not None:
         meta_file.write_bytes(metadata)
@@ -160,12 +164,14 @@ def test_stopped_cache_expires_during_file_scan(workspace, monkeypatch):
     assert stamp.read_bytes() == b'{"Dirty":false}'
 
 
-def test_stopped_cache_cannot_use_locked_metadata(workspace):
+@pytest.mark.parametrize("with_payload", [False, True])
+def test_stopped_cache_cannot_use_locked_metadata(workspace, with_payload):
     data = workspace / "vfs"
     meta = workspace / "vfsMeta"
     data.mkdir(parents=True)
     meta.mkdir()
-    (data / "sample").touch()
+    if with_payload:
+        (data / "sample").touch()
     stamp = meta / "sample"
     stamp.write_bytes(b'{"Dirty":false}')
     handle = win32file.CreateFile(

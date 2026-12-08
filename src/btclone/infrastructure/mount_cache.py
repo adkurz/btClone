@@ -17,23 +17,23 @@ from btclone.infrastructure.owned_files import held_directory, held_file, owned_
 
 
 def stopped_cache_is_clean(paths: tuple[str, str], *, deadline: float) -> bool:
-    """Verify paired rclone cache files after the owned process has exited.
+    """Verify rclone cache entries after the owned process has exited.
 
-    Rclone persists Dirty in vfsMeta and uses it to resume writes. A missing,
-    dirty, unreadable or unfamiliar entry cannot establish a clean stop.
-    The existing stop deadline bounds the scan. No cache content is modified.
+    Every payload needs metadata, and every metadata entry must explicitly mark
+    the item clean. Rclone uses Dirty in vfsMeta to resume writes and discards
+    orphaned metadata on reload. The scan is read-only and uses the stop deadline.
     """
     data, metadata = map(Path, paths)
     try:
         with held_directory(data), held_directory(metadata):
-            return _paired_cache_files(data, metadata, deadline, metadata=False) and (
-                _paired_cache_files(metadata, data, deadline, metadata=True)
+            return _scan_cache_tree(data, metadata, deadline, metadata=False) and (
+                _scan_cache_tree(metadata, data, deadline, metadata=True)
             )
     except OSError, OperationError, ValueError, RecursionError:
         return False
 
 
-def _paired_cache_files(
+def _scan_cache_tree(
     root: Path, counterpart: Path, deadline: float, *, metadata: bool
 ) -> bool:
     def raise_error(error: OSError) -> None:
@@ -52,14 +52,12 @@ def _paired_cache_files(
             path = directory / name
             entry = owned_entry(path)
             peer = owned_entry(counterpart / path.relative_to(root))
-            if (
-                entry is None
-                or peer is None
-                or not stat.S_ISREG(entry.st_mode)
-                or not stat.S_ISREG(peer.st_mode)
-                or entry.st_nlink != 1
-                or peer.st_nlink != 1
-            ):
+            if entry is None or not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1:
+                return False
+            if peer is None:
+                if not metadata:
+                    return False
+            elif not stat.S_ISREG(peer.st_mode) or peer.st_nlink != 1:
                 return False
             if metadata:
                 with held_file(path), path.open("rb") as stream:
