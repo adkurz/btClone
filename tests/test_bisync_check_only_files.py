@@ -23,7 +23,7 @@ def state(workspace):
     prepare_directory(retained)
     for name in ("pair.path1.lst", "pair.path2.lst-old", "pair.lck"):
         (retained / name).write_bytes(b"listing evidence" * 10000)
-    report = BisyncPreview(str(uuid4()))
+    report = BisyncPreview(workspace, str(uuid4()))
     report.directory = retained
     report.baseline = baseline(retained)
     return retained, report
@@ -150,6 +150,6 @@ def test_unknown_preview_names_and_nested_directories_are_preserved(workspace):
 
 def test_missing_original_directory_cannot_be_isolated(workspace):
     prepare_directory(workspace)
-    report = BisyncPreview(str(uuid4()))
+    report = BisyncPreview(workspace, str(uuid4()))
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         report.isolate_check_only(workspace, threading.Event())

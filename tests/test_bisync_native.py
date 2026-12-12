@@ -86,7 +86,7 @@ def test_native_bisync_choices_show_dynamic_defaults_and_preserve_overrides(
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("truncated", [False, True])
 def test_native_bisync_form_defaults_options_and_report(
-    language, truncated, rclone_defaults, monkeypatch
+    workspace, language, truncated, rclone_defaults, monkeypatch
 ):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
@@ -155,7 +155,8 @@ def test_native_bisync_form_defaults_options_and_report(
     assert all(
         panel.table.GetItemText(0, column) == _("Unknown") for column in (3, 5, 6)
     )
-    report = BisyncPreview(r.run_id)
+    workspace.mkdir()
+    report = BisyncPreview(workspace, r.run_id)
     path = "nested/Müller's ausführlicher Dateiname_2026-11-01.txt"
     report.add({"msg": "Skipped copy", "object": path, "skipped": "copy"})
     report.add(

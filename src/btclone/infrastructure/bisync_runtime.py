@@ -3,7 +3,6 @@
 import hashlib
 import json
 import threading
-from bisect import bisect_left
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import preview_path
 from btclone.domain.transfers import TransferRun
 from btclone.infrastructure.bisync_preview_files import (
+    BisyncCopyIndex,
     check_only_copies,
     dispose_preview,
 )
@@ -153,11 +153,11 @@ def _scope_key(scope: list[object]) -> str:
 class BisyncPreview:
     """Rclone does not provide directional combined reports for Bisync.
 
-    Keep sanitized messages and validated matching paths only in this process.
-    The display budget applies to report text independently of matching.
+    Keep sanitized report text in memory and matching evidence in a private
+    disposable index. The display budget applies independently of matching.
     """
 
-    def __init__(self, run_id: str) -> None:
+    def __init__(self, state_directory: Path, run_id: str) -> None:
         self.run_id = run_id
         self.complete = self.closed = self.finalized = self.failed = False
         self.truncated = False
@@ -165,7 +165,7 @@ class BisyncPreview:
         self.size = 0
         self.text = ""
         self.deletions_with_copies = ""
-        self._copies: set[str] = set()
+        self._copies = BisyncCopyIndex(state_directory, run_id)
         self._deletions: dict[int, tuple[str, bool]] = {}
         self.directory: Path | None = None
         self.disposable: Path | None = None
@@ -211,8 +211,12 @@ class BisyncPreview:
             message = obj + ": " + message
         # A skipped copy can explain a visible deletion even if the copy's
         # message does not fit the report. Only visible deletions need a label.
-        if path and operation == "copy":
-            self._copies.add(path)
+        if path and operation == "copy" and not self.failed:
+            try:
+                self._copies.add(path)
+            except OperationError:
+                self.failed = True
+                raise
         size = len(message.encode("utf-8")) + 1
         if self.size + size > MAX_REPORT:
             self.truncated = True
@@ -222,44 +226,35 @@ class BisyncPreview:
         self.lines.append(message)
         self.size += size
 
-    def _deletions_to_review(self) -> set[int]:
-        """Match reported relative paths without inferring sides or live effects."""
-        has_directory_deletions = any(
-            directory for _, directory in self._deletions.values()
-        )
-        copies = sorted(self._copies) if has_directory_deletions else []
-        result = set()
-        for index, (path, directory) in self._deletions.items():
-            if directory:
-                prefix = path + "/"
-                first = bisect_left(copies, prefix)
-                if first < len(copies) and copies[first].startswith(prefix):
-                    result.add(index)
-            elif path in self._copies:
-                result.add(index)
-        return result
-
     def finish(self, complete: bool, run: TransferRun | None = None) -> None:
-        self.dispose_files()
+        if self.finalized:
+            return
+        try:
+            self.dispose_files()
+            # Dict insertion order preserves the order of the retained messages.
+            flagged = {
+                index: None
+                for index, (path, directory) in self._deletions.items()
+                if not self.failed and self._copies.matches(path, directory=directory)
+            }
+            self.deletions_with_copies = "\n".join(self.lines[i] for i in flagged)
+            self.text = "\n".join(
+                line for i, line in enumerate(self.lines) if i not in flagged
+            )
+        finally:
+            self.finalized = True
+            self.lines.clear()
+            self._deletions.clear()
+            self._copies.close()
         self.complete = complete and not self.failed
-        self.finalized = True
-        # Keep each retained message once, within the shared report budget.
-        flagged = self._deletions_to_review()
-        self.deletions_with_copies = "\n".join(
-            self.lines[index] for index in sorted(flagged)
-        )
-        self.text = "\n".join(
-            line for index, line in enumerate(self.lines) if index not in flagged
-        )
-        self.lines.clear()
-        self._copies.clear()
-        self._deletions.clear()
 
     def close(self) -> None:
-        self.dispose_files()
+        try:
+            self.dispose_files()
+        finally:
+            self._copies.close()
         self.closed = True
         self.lines.clear()
-        self._copies.clear()
         self._deletions.clear()
         self.text = ""
         self.deletions_with_copies = ""

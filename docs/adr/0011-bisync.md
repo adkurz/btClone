@@ -100,9 +100,11 @@ Match retained structured skipped deletions and copies by exact relative file
 path, or by a descendant copy path for directory removals. Put each matched
 deletion in a separate review section at the top of both report views, inside
 the existing shared budget for rclone text. Keep the original sanitized entry.
-Index validated copy paths before applying the text budget. Keep them in
-memory for matching against visible deletions. Release the index after
-matching or when the preview closes.
+Index validated copy paths before applying the text budget. A per-run private
+SQLite file with a small page cache coalesces duplicate paths. Look up only
+retained deletions with case-sensitive indexed equality and descendant range
+queries. Matching applies in either log order. Remove the file after matching
+or on close. Startup uses the existing transfer preview cleanup.
 The same evidence can represent a dry-run artifact or a genuine deletion during
 conflict resolution. Do not infer side, suppress deletion entries, parse
 free-form queue messages or change execution authority.

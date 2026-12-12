@@ -162,8 +162,10 @@ for the tested cases.
 
 A preview remains an estimate. Stop other writers to the same trees. Measured
 statistics stay scoped to the owned job. The session-only report shows at most
-2 MiB of rclone text. Matching retains validated copy paths in memory for the
-preview, including paths whose messages are omitted from the display.
+2 MiB of rclone text. Matching looks up visible deletions in a private temporary
+SQLite index of validated copy paths, including paths omitted from the display.
+The index is removed after the preview or when btClone cleans up an interrupted
+session at startup. Its disk usage grows with the distinct copy paths.
 Error history keeps bounded diagnostic categories and recognized HTTP error status codes.
 Summary, keyboard actions, default Cancel and focus restoration remain native.
 All btClone labels and explanations are available in English and German.

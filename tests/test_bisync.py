@@ -210,10 +210,10 @@ def test_working_state_is_durable_and_scoped(workspace):
     assert (work / "retained.lst").exists()
 
 
-def test_bisync_report_is_bounded_sanitized_and_session_only(monkeypatch):
+def test_bisync_report_is_bounded_sanitized_and_session_only(workspace, monkeypatch):
     import btclone.infrastructure.bisync_runtime as runtime
 
-    report = BisyncPreview(str(uuid4()))
+    report = BisyncPreview(workspace, str(uuid4()))
     report.add({"msg": "ignored stats", "stats": {"bytes": 9}})
     report.add({"msg": None})
     report.add({"msg": "Skipped copy", "object": "file.txt"})
@@ -230,10 +230,11 @@ def test_bisync_report_is_bounded_sanitized_and_session_only(monkeypatch):
     assert report.closed and not report.text
 
 
-def test_process_drains_json_report_and_preserves_failure():
+def test_process_drains_json_report_and_preserves_failure(workspace):
     p = bisync()
     process = TransferProcess(SimpleNamespace(), run(profile=p))
-    report = process.catalog = BisyncPreview(process.run.run_id)
+    prepare_directory(workspace)
+    report = process.catalog = BisyncPreview(workspace, process.run.run_id)
     raw = [
         {"msg": "Skipped copy", "object": "file.txt", "skipped": "copy"},
         {"level": "error", "msg": "Must run --resync"},
@@ -266,9 +267,9 @@ def test_bisync_has_no_extra_whole_job_deadline():
 
 
 @pytest.mark.parametrize("raw", [b"bare sensitive data\n", b"[]\n", b"null\n"])
-def test_invalid_bisync_json_cannot_authorize_success(raw):
+def test_invalid_bisync_json_cannot_authorize_success(workspace, raw):
     process = TransferProcess(SimpleNamespace(), run(profile=bisync()))
-    process.catalog = BisyncPreview(process.run.run_id)
+    process.catalog = BisyncPreview(workspace, process.run.run_id)
     process._read(io.BytesIO(raw), False)
     assert process.issue == Issue.TRANSFER_FAILED
     assert not process.run.diagnostics

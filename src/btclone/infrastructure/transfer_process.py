@@ -114,7 +114,7 @@ class TransferProcess:
                 )
             if self.run.preview:
                 self.catalog = (
-                    BisyncPreview(self.run.run_id)
+                    BisyncPreview(Path(self.context.state_directory), self.run.run_id)
                     if self.run.profile.kind == TransferKind.BISYNC
                     else PreviewCatalog(
                         Path(self.context.state_directory), self.run.run_id
@@ -260,7 +260,10 @@ class TransferProcess:
             if isinstance(raw, dict):
                 entry = cast(dict[str, Any], raw)
                 if isinstance(self.catalog, BisyncPreview):
-                    self.catalog.add(entry)
+                    try:
+                        self.catalog.add(entry)
+                    except OperationError as exc:
+                        self.issue = exc.issue
                 elif self.catalog and self.run.preview:
                     try:
                         directory_report(self.catalog, self.run.profile.kind, entry)

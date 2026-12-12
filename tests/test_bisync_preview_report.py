@@ -12,9 +12,21 @@ import pytest
 from test_bisync import bisync
 from test_transfers import run
 
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.bisync_runtime import BisyncPreview
+from btclone.infrastructure.config_files import restricted
+from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.transfer_process import TransferProcess
+
+
+@pytest.fixture
+def report(workspace):
+    workspace.mkdir()
+    value = BisyncPreview(workspace, str(uuid4()))
+    try:
+        yield value
+    finally:
+        value.close()
 
 
 @pytest.mark.parametrize(
@@ -40,8 +52,9 @@ from btclone.infrastructure.transfer_process import TransferProcess
         "folder/'quoted name'.txt",
     ],
 )
-def test_structured_operation_preserves_the_complete_relative_path(operation, path):
-    report = BisyncPreview(str(uuid4()))
+def test_structured_operation_preserves_the_complete_relative_path(
+    report, operation, path
+):
     report.add(
         {
             "skipped": operation,
@@ -59,8 +72,7 @@ def test_structured_operation_preserves_the_complete_relative_path(operation, pa
 
 
 @pytest.mark.parametrize("operation", [None, "unknown operation"])
-def test_unstructured_objects_remain_redacted(operation):
-    report = BisyncPreview(str(uuid4()))
+def test_unstructured_objects_remain_redacted(report, operation):
     report.add(
         {
             "skipped": operation,
@@ -85,21 +97,23 @@ def test_unstructured_objects_remain_redacted(operation):
         r"""Failed near "unclosed \" and 'escaped \' canary' """,
     ],
 )
-def test_free_form_report_still_hides_sensitive_values(message):
-    report = BisyncPreview(str(uuid4()))
+def test_free_form_report_still_hides_sensitive_values(report, message):
     report.add({"msg": message})
     report.finish(False)
     assert "canary" not in report.text
 
 
-def test_full_length_log_lines_do_not_stall_bisync_preview():
+def test_full_length_log_lines_do_not_stall_bisync_preview(workspace):
     # Bound the test itself when a regression takes many seconds per log line.
     subprocess.run(
         [
             sys.executable,
             "-c",
+            "from pathlib import Path\n"
+            "from sys import argv\n"
             "from test_bisync_preview_report import _read_full_length_log_lines\n"
-            "_read_full_length_log_lines()",
+            "_read_full_length_log_lines(Path(argv[1]))",
+            str(workspace),
         ],
         cwd=Path(__file__).resolve().parent,
         timeout=10,
@@ -107,9 +121,9 @@ def test_full_length_log_lines_do_not_stall_bisync_preview():
     )
 
 
-def _read_full_length_log_lines():
+def _read_full_length_log_lines(workspace):
     process = TransferProcess(SimpleNamespace(), run(profile=bisync()))
-    report = process.catalog = BisyncPreview(process.run.run_id)
+    report = process.catalog = BisyncPreview(workspace, process.run.run_id)
     messages = ("a." * 32000, "x" * 64000, "password" * 7999 + "/", '"' + r"\"" * 15000)
     lines = [
         json.dumps({"level": "error", "msg": msg}).encode() + b"\n" for msg in messages
@@ -121,13 +135,16 @@ def _read_full_length_log_lines():
 
 
 @pytest.mark.parametrize("deletions_first", [True, False])
-def test_report_groups_only_structured_deletions_with_copy_evidence(deletions_first):
-    report = BisyncPreview(str(uuid4()))
+def test_report_groups_only_structured_deletions_with_copy_evidence(
+    report, deletions_first
+):
     copies = [
         ("copy", "folder/nested/file.txt"),
         ("copy", "similar-extra/file.txt"),
         ("copy", "conflict.txt"),
         ("copy", "case.txt"),
+        ("copy", "exact-name-only"),
+        ("copy", "foo1/other.txt"),
         (None, "unstructured.txt"),
     ]
     deletions = [
@@ -137,6 +154,8 @@ def test_report_groups_only_structured_deletions_with_copy_evidence(deletions_fi
         ("delete", "conflict.txt"),
         ("delete", "unstructured.txt"),
         ("delete", "Case.txt"),
+        ("remove directory", "exact-name-only"),
+        ("remove directory", "foo_"),
     ]
     operations = deletions + copies if deletions_first else copies + deletions
     for operation, path in operations:
@@ -162,9 +181,8 @@ def test_report_groups_only_structured_deletions_with_copy_evidence(deletions_fi
 )
 @pytest.mark.parametrize("deletion_first", [True, False])
 def test_report_groups_a_deletion_with_a_copy_outside_the_display_budget(
-    monkeypatch, operation, deleted, copied, deletion_first
+    report, monkeypatch, operation, deleted, copied, deletion_first
 ):
-    report = BisyncPreview(str(uuid4()))
     deletion = {"skipped": operation, "object": deleted, "msg": "Skipped deletion"}
     copy = {
         "skipped": "copy",
@@ -183,10 +201,18 @@ def test_report_groups_a_deletion_with_a_copy_outside_the_display_budget(
     assert not report.text
 
 
-def test_late_copy_can_match_after_more_than_the_former_index_limits(monkeypatch):
-    report = BisyncPreview(str(uuid4()))
-    deletion = {"skipped": "delete", "object": "file.txt", "msg": "Skipped deletion"}
-    visible = "file.txt: Skipped deletion"
+@pytest.mark.parametrize(
+    "operation,deleted,copied",
+    [
+        ("delete", "file.txt", "file.txt"),
+        ("remove directory", "folder", "folder/file.txt"),
+    ],
+)
+def test_large_copy_index_spills_to_disk_and_matches_late_copies(
+    report, workspace, monkeypatch, operation, deleted, copied
+):
+    deletion = {"skipped": operation, "object": deleted, "msg": "Skipped deletion"}
+    visible = f"{deleted}: Skipped deletion"
     monkeypatch.setattr(
         "btclone.infrastructure.bisync_runtime.MAX_REPORT", len(visible.encode()) + 1
     )
@@ -201,9 +227,13 @@ def test_late_copy_can_match_after_more_than_the_former_index_limits(monkeypatch
                 "msg": "Skipped copy",
             }
         )
-    report.add({"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"})
+    report.add({"skipped": "copy", "object": copied, "msg": "Skipped copy"})
+    index = workspace / "transfer-previews" / (report.run_id + ".sqlite3")
+    assert restricted(index)
+    assert index.stat().st_size > 2 * 1024 * 1024
     report.finish(True)
 
+    assert not list(index.parent.iterdir())
     assert report.truncated and report.complete
     assert report.deletions_with_copies == visible
     assert not report.text
@@ -212,18 +242,70 @@ def test_late_copy_can_match_after_more_than_the_former_index_limits(monkeypatch
 @pytest.mark.parametrize(
     "path", ["../outside", "a\nforged", "a\u202eforged", "a\\b", "https://host/file"]
 )
-def test_structured_paths_reject_unsafe_preview_framing(path):
-    report = BisyncPreview(str(uuid4()))
+def test_structured_paths_reject_unsafe_preview_framing(report, path):
     with pytest.raises(ValueError, match="Unrepresentable preview path"):
         report.add({"skipped": "copy", "object": path, "msg": "Skipped copy"})
     assert not report.complete and not report.lines
 
 
-def test_unsafe_structured_path_cannot_authorize_a_transfer():
+def test_unsafe_structured_path_cannot_authorize_a_transfer(workspace):
     process = TransferProcess(SimpleNamespace(), run(profile=bisync()))
-    report = process.catalog = BisyncPreview(process.run.run_id)
+    report = process.catalog = BisyncPreview(workspace, process.run.run_id)
     raw = {"skipped": "copy", "object": "../outside", "msg": "Skipped copy"}
     process._read(io.BytesIO(json.dumps(raw).encode() + b"\n"), False)
     assert process.issue == Issue.TRANSFER_FAILED
     report.finish(False)
     assert not report.complete and "../outside" not in report.text
+
+
+@pytest.mark.parametrize("release", ["finish", "close", "startup"])
+def test_private_copy_index_is_retired(report, workspace, release):
+    index = workspace / "transfer-previews" / (report.run_id + ".sqlite3")
+    raw = {"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"}
+    if release == "startup":
+        # Exit while the drainer owns the connection, skipping Python cleanup.
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import os, sys\n"
+                "from pathlib import Path\n"
+                "from btclone.infrastructure.bisync_runtime import BisyncPreview\n"
+                "report = BisyncPreview(Path(sys.argv[1]), sys.argv[2])\n"
+                f"report.add({raw!r})\n"
+                "os._exit(0)",
+                str(workspace),
+                report.run_id,
+            ],
+            timeout=10,
+            check=True,
+        )
+        assert restricted(index)
+        PreviewCatalog.cleanup(workspace)
+    else:
+        report.add(raw)
+        assert restricted(index)
+        if release == "finish":
+            report.finish(False)
+            assert report.finalized and not report.complete
+        else:
+            report.close()
+            assert report.closed
+    assert not list(index.parent.iterdir())
+
+
+def test_copy_index_write_error_prevents_review(report, monkeypatch):
+    process = TransferProcess(SimpleNamespace(), run(profile=bisync()))
+    process.catalog = report
+
+    def fail(_path, _data):
+        raise OperationError(Issue.STATE_STORAGE)
+
+    monkeypatch.setattr(
+        "btclone.infrastructure.bisync_preview_files.write_private", fail
+    )
+    raw = {"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"}
+    process._read(io.BytesIO(json.dumps(raw).encode() + b"\n"), False)
+    assert process.issue == Issue.STATE_STORAGE
+    report.finish(True)
+    assert report.finalized and not report.complete
