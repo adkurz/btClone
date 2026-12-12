@@ -133,14 +133,14 @@ class TransferProcess:
                 )
                 if isinstance(self.catalog, BisyncPreview):
                     self.catalog.directory = work
-                    self.catalog.baseline = baseline(work)
+                    self.catalog.baseline = baseline(work, cancel)
                     if self.run.profile.bisync.check_sync == "only":
                         work = self.catalog.isolate_check_only(
                             Path(self.context.state_directory), cancel
                         )
                     elif self.run.profile.bisync.recover:
                         recovery_copies(work, cancel)
-                        if baseline(work) != self.catalog.baseline:
+                        if baseline(work, cancel) != self.catalog.baseline:
                             raise OperationError(Issue.TRANSFER_REVIEW)
                 options += ["--workdir", str(work)]
             if cancel.is_set():

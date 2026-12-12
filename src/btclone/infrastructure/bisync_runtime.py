@@ -63,18 +63,29 @@ def recovery_copies(directory: Path, cancel: threading.Event | None) -> None:
                 writer.write(block)
 
 
-def baseline(directory: Path) -> tuple[tuple[str, str], ...]:
-    """Hash retained state on the worker, with bounded memory for large listings."""
+def baseline(
+    directory: Path, cancel: threading.Event | None = None
+) -> tuple[tuple[str, str], ...]:
+    """Hash retained state in chunks, checking for cancellation during each file."""
     result: list[tuple[str, str]] = []
     for path in directory.iterdir():
+        if cancel is not None and cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
         if ".lst-dry" in path.name:
             continue
         verify_leaf(path)
         digest = hashlib.sha256()
         with path.open("rb") as stream:
-            while block := stream.read(65536):
+            while True:
+                if cancel is not None and cancel.is_set():
+                    raise OperationError(Issue.CANCELLED)
+                block = stream.read(65536)
+                if not block:
+                    break
                 digest.update(block)
         result.append((path.name, digest.hexdigest()))
+    if cancel is not None and cancel.is_set():
+        raise OperationError(Issue.CANCELLED)
     return tuple(sorted(result))
 
 
@@ -169,7 +180,7 @@ class BisyncPreview:
         disposable = state_directory / "bisync-previews" / self.run_id
         check_only_copies(self.directory, disposable, self.baseline, cancel)
         self.disposable = disposable
-        if baseline(self.directory) != self.baseline:
+        if baseline(self.directory, cancel) != self.baseline:
             raise OperationError(Issue.TRANSFER_REVIEW)
         return self.disposable
 

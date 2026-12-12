@@ -120,8 +120,10 @@ are missing. Missing or corrupt backups can cause rclone to fail. When you start
 the actual run, rclone uses the retained backups available at that time. These
 copies follow the same session-lock and stale-dry-file policy above.
 
-Cancellation terminates only the owned process tree and waits for observed exit;
-completed changes cannot be undone. Rclone can retain a lock after forced
+During preview preparation, cancellation stops reading the retained listings
+between chunks and prevents the rclone launch. Once rclone is running,
+cancellation terminates only the owned process tree and waits for observed exit.
+Completed changes cannot be undone. Rclone can retain a lock after forced
 termination. Inspect the recorded error and verify no other session is running
 before deliberately using rclone's lock-expiry option (for example `2m`).
 Recovery/resilient flags remain opt-in. btClone never deletes a lock, automatically
