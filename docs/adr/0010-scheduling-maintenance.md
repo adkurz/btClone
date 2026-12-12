@@ -107,6 +107,12 @@ Observe/cancel the child, resolve storage and restart. Successful/review history
 is bounded; unresolved failures and login deduplication records are retained.
 History reads are limited to 200 rows and schedules to 128.
 
+If starting a child fails after it came under transfer supervision, retain the
+exact run ID in the active occurrence. Wait for observed process exit and pipe
+drain before recording the failure and pausing that schedule. Once the terminal
+transaction releases the claim, unrelated schedules can run. A storage failure
+still suspends dispatch.
+
 If writing a completed run's success event fails, the transfer worker retains
 the result for the next poll. A partial fan-out can resume because each schedule
 deduplicates by run ID before saving the event and claiming execution. A new

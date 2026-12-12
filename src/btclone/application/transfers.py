@@ -96,6 +96,16 @@ class TransferService:
     def active(self) -> bool:
         return self.launching or self.process is not None
 
+    def failed_start_run_id(self) -> str | None:
+        """Identify a failed launch whose child is still under worker supervision."""
+        process = self.process
+        if (
+            process is not None
+            and process.run.failure_stage == TransferFailureStage.START
+        ):
+            return process.run.run_id
+        return None
+
     def running_mounts(self) -> bool:
         """Query owned mount process evidence on the serialized worker."""
         return self.configurations.running_mounts()
@@ -458,11 +468,15 @@ class TransferService:
     def poll(self) -> TransferRun | None:
         # Readback may fail after durable completion and ownership release. The
         # next GUI poll must still receive the original result and diagnostics.
-        if self.completed is not None:
+        process = self.process
+        if self.completed is not None and (
+            process is None or self.completed.run_id != process.run.run_id
+        ):
             self._record(self.completed)
             run, self.completed = self.completed, None
             return run
-        process = self.process
+        # A failed history write during launch may have staged the still-owned
+        # child's failure. Inspect that child through exit and pipe drain first.
         if process is None:
             return None
         cancel_run_id = self.cancel_run_id

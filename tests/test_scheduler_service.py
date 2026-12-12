@@ -32,6 +32,7 @@ def scheduler(workspace, schedule):
         observation=SimpleNamespace(sha256="a" * 64),
     )
     transfers.active.return_value = False
+    transfers.failed_start_run_id.return_value = None
     transfers.running_mounts.return_value = False
     transfers.profile.return_value = schedule.profile
     transfers.profiles.return_value = (schedule.profile,)

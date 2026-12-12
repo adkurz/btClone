@@ -226,13 +226,28 @@ class Scheduler:
                     else self.transfers.preview
                 )
                 run = launch(schedule.profile, reset_cancel=reset_cancel)
-                self.current = replace(occurrence, run_id=run.run_id)
-                self.store.record(self.current)
-                return run
             except Exception as exc:
-                self.fail(exc)
+                run_id = self.transfers.failed_start_run_id()
+                if run_id is None:
+                    self.fail(exc)
+                    raise
+                # The launch failed after acquiring a child. Keep the claim
+                # until poll observes the end of that exact run.
+                if isinstance(exc, OperationError) and exc.issue == Issue.STATE_STORAGE:
+                    self.suspended = True
+                self._record_run_link(occurrence, run_id)
                 raise
+            self._record_run_link(occurrence, run.run_id)
+            return run
         return None
+
+    def _record_run_link(self, occurrence: Occurrence, run_id: str) -> None:
+        self.current = replace(occurrence, run_id=run_id)
+        try:
+            self.store.record(self.current)
+        except Exception as exc:
+            self.fail(exc)
+            raise
 
     def _coalesce_event(self, event: TransferRun | None) -> None:
         """Persist success fan-out even when dispatch is deferred by other work."""

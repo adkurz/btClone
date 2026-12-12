@@ -5,6 +5,7 @@ import json
 import threading
 import time
 from dataclasses import replace
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import DEFAULT, MagicMock
 from uuid import uuid4
@@ -19,7 +20,7 @@ from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.scheduling import Trigger
+from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfers import TransferFailureStage, TransferState
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
@@ -417,3 +418,92 @@ def test_launch_error_survives_owned_child_teardown(
     assert TransferStore(workspace).history() == (failed,)
     if catalog is not None:
         assert catalog.finish.call_args.args[0] is False
+
+
+@pytest.mark.parametrize("automatic", [False, True])
+@pytest.mark.parametrize("history_failure", [False, True])
+def test_scheduled_start_failure_releases_claim_after_teardown(
+    workspace, monkeypatch, schedule, automatic, history_failure
+):
+    service = service_for(workspace, monkeypatch)
+    schedule = replace(schedule, automatic_run=automatic)
+    second = replace(
+        schedule, profile=replace(schedule.profile, profile_id=str(uuid4()))
+    )
+    for item in (schedule, second):
+        service.store.save(item.profile)
+    binding = SimpleNamespace(
+        config_id=schedule.profile.config_id,
+        path=schedule.path,
+        cwd=schedule.cwd,
+        source=schedule.source,
+        location_context=schedule.location_context,
+    )
+    service.configurations.verified_active = lambda: binding
+    prepared = SimpleNamespace(
+        context=SimpleNamespace(binding=binding, rclone_version="1.76.0"),
+        source=schedule.profile.source.path,
+        destination=schedule.profile.destination.path,
+        backup="",
+        local_roots=(),
+    )
+    monkeypatch.setattr("btclone.application.transfers.prepare", lambda *_: prepared)
+    scheduler = Scheduler(service)
+    due = NOW + timedelta(hours=1)
+    scheduler.save(schedule, NOW)
+    scheduler.save(second, due)
+    child = MagicMock(stdout=io.BytesIO(), stderr=io.BytesIO())
+    child.poll.return_value = None
+    reader = MagicMock()
+    reader.is_alive.return_value = True
+    with monkeypatch.context() as fault:
+
+        def fail_start(process, *_args):
+            process.process, process.tree = child, MagicMock()
+            process.readers.append(reader)
+            if history_failure:
+                fault.setattr(
+                    service.store,
+                    "record",
+                    MagicMock(side_effect=OperationError(Issue.STATE_STORAGE)),
+                )
+            raise OperationError(Issue.CHECK_FAILED)
+
+        fault.setattr(TransferProcess, "start", fail_start)
+        launch_issue = Issue.STATE_STORAGE if history_failure else Issue.CHECK_FAILED
+        with pytest.raises(OperationError, match=launch_issue):
+            scheduler.tick(due)
+
+    pending = scheduler.store.history()[0]
+    assert (
+        scheduler.current == pending and pending.run_id == service.history()[0].run_id
+    )
+    assert scheduler.suspended == history_failure
+    assert service.poll() is None and service.active()
+    assert scheduler.tick(due + timedelta(hours=1)) is None
+    child.poll.return_value = 0
+    assert service.poll() is None and service.active()
+    reader.is_alive.return_value = False
+
+    failed = service.poll()
+    assert (
+        failed is not None and failed.run_id == pending.run_id and not service.active()
+    )
+    assert failed.failure_stage == TransferFailureStage.START
+    assert failed.state == TransferState.FAILED and failed.issue == Issue.CHECK_FAILED
+    assert scheduler.advance(failed) == failed
+    assert scheduler.current is None
+    assert scheduler.store.history() == (
+        replace(pending, state=OccurrenceState.FAILED, issue=Issue.CHECK_FAILED),
+    )
+    saved = {item.schedule_id: item for item in scheduler.store.schedules()}
+    assert saved[schedule.schedule_id].state == ScheduleState.PAUSED
+    assert saved[schedule.schedule_id].issue == launch_issue
+    assert saved[second.schedule_id].state == ScheduleState.ENABLED
+    scheduler.save(replace(schedule, state=ScheduleState.DISABLED), due)
+    monkeypatch.setattr(TransferProcess, "start", MagicMock())
+    next_run = scheduler.tick(due + timedelta(hours=1))
+    if history_failure:
+        assert scheduler.suspended and next_run is None
+    else:
+        assert next_run is not None and next_run.profile == second.profile
