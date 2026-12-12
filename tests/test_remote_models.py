@@ -108,6 +108,43 @@ def test_metadata_variants_and_fallback():
     assert text("ok") == "ok"
 
 
+@pytest.mark.parametrize("hide", [2, 3])
+def test_internal_option_does_not_block_the_provider_catalog(hide):
+    icloud, alias = providers(
+        {
+            "providers": [
+                {
+                    "Name": "iclouddrive",
+                    "Options": [
+                        {"Name": "apple_id", "Sensitive": True},
+                        {"Name": "cookies", "Hide": 3, "Sensitive": True},
+                        {"Name": "_auth_session", "Hide": hide, "Sensitive": True},
+                    ],
+                },
+                {"Name": "alias", "Options": [{"Name": "remote", "Required": True}]},
+            ]
+        }
+    )
+    assert tuple(field.name for field in icloud.options) == ("apple_id", "cookies")
+    assert icloud.option("cookies").hidden
+    assert alias.option("remote").required
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        {"Name": "_internal"},
+        {"Name": "_internal", "Hide": 1},
+        {"Name": "_internal", "Hide": "3"},
+        {"Name": "_bad/key", "Hide": 3},
+        {"Name": "_" + "a" * 128, "Hide": 3},
+    ],
+)
+def test_internal_option_exclusion_requires_valid_hidden_metadata(field):
+    with pytest.raises(OperationError, match="remote_metadata"):
+        providers({"providers": [{"Name": "local", "Options": [field]}]})
+
+
 @pytest.mark.parametrize(
     "raw",
     [

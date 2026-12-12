@@ -6,6 +6,8 @@ from typing import Any, cast
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import Option, Provider, safe_backend
 
+_HIDE_CONFIGURATOR = 2
+
 
 def text(value: Any, limit: int = 32768) -> str:
     if not isinstance(value, str) or len(value) > limit or "\0" in value:
@@ -57,10 +59,21 @@ def option(raw: Any, *, backend: str = "") -> Option:
         flag(raw, "Exclusive"),
         tuple(pairs),
         text(raw.get("Provider", ""), 1024),
-        bool(hide & 2),
+        bool(hide & _HIDE_CONFIGURATOR),
         # WebDAV accepts Authorization and Cookie here as ordinary CSV.
         private_input=backend == "webdav" and name == "headers",
     )
+
+
+def _internal_option(raw: Any) -> bool:
+    """Keep configurator-hidden internal keys with rclone, such as _auth_session."""
+    if not isinstance(raw, dict):
+        return False
+    hide = raw.get("Hide", 0)
+    if type(hide) is not int or not hide & _HIDE_CONFIGURATOR:
+        return False
+    name = text(raw.get("Name"), 128)
+    return re.fullmatch(r"_+[a-zA-Z0-9][a-zA-Z0-9_]*", name) is not None
 
 
 def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
@@ -79,7 +92,9 @@ def providers(raw: dict[str, Any]) -> tuple[Provider, ...]:
         fields: Any = value.get("Options") or []
         if not isinstance(fields, list) or len(fields) > 512:
             raise OperationError(Issue.REMOTE_METADATA)
-        options = tuple(option(o, backend=name) for o in fields)
+        options = tuple(
+            option(o, backend=name) for o in fields if not _internal_option(o)
+        )
         # Some backends expose a key once per provider variant (Koofr's three
         # password prompts). Only indistinguishable duplicates are malformed.
         if len({(o.name, o.provider) for o in options}) != len(options):

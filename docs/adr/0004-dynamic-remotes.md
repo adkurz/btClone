@@ -16,7 +16,10 @@ come from the selected, held/hash-validated executable's `config/providers`.
 Parse bounded metadata, including names with spaces, numeric-leading field keys
 and provider-specific duplicate keys. Typed forms support defaults, required and
 secret values, choices, numeric ranges, durations/sizes, advanced and hidden
-options. Unknown custom types retain original English help and backend validation.
+options. Leave internal option keys beginning with an underscore to rclone when
+its catalog hides them from the configurator. This includes `_auth_session` in
+rclone 1.76.1. These keys stay out of forms and the translation catalog.
+Unknown custom types retain original English help and backend validation.
 Separate sparse gettext catalogs localize provider descriptions, option labels,
 help and example choices from public rclone metadata. A lookup includes backend,
 option key and any provider variant. A changed help string falls back to the
