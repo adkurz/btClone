@@ -2,7 +2,7 @@
 
 ## Environment and prerequisites
 
-Run commands from the repository root on Windows x64, using CPython **3.15.2**,
+Run commands from the repository root on Windows x64, using CPython **3.15.3**,
 wxPython **4.3.2** and the locked environment:
 
 ```powershell
@@ -347,7 +347,9 @@ known-host file preservation, exact key replacement, stable identities and
 unchanged credentials/options. Keep expired/stale approval, external edit,
 active workload and missing-credential failures. `test_ssh_host_key.py` covers
 probe bounds, source/frozen helper arguments, untrusted output, plain RSA,
-Ed25519 and ECDSA keys, and unsafe lineage/endpoint rejection.
+Ed25519 and ECDSA keys, and unsafe lineage/endpoint rejection. The bounded
+process test verifies that stderr diagnostics cannot contaminate the public-key
+output or consume its size allowance.
 `test_remote_host_trust_native.py` covers the menu
 and failure-result entry points, explicit consent, safe default, cancellation,
 selectable named native text and focus restoration in the English UI cases.

@@ -19,7 +19,7 @@ Repository-wide instructions for Codex. The product specification belongs in `do
 
 ## 3. Technology and maintainability
 
-- Use CPython 3.15 x64 (3.15.2 pinned in `.python-version` after the authorized 2026-10-26 dependency refresh) and wxPython 4.3.2, native Windows controls, `uv`, SQLite, and PyInstaller onedir packaging. Pin the selected exact wxPython version in `uv.lock`. Verify native accessibility and packaging with that version; subsequent dependency updates require explicit lockfile changes and regression evidence.
+- Use CPython 3.15 x64 at the patch version pinned in `.python-version` and wxPython 4.3.2, native Windows controls, `uv`, SQLite, and PyInstaller onedir packaging. Pin the selected exact wxPython version in `uv.lock`. Verify native accessibility and packaging with that version; subsequent dependency updates require explicit lockfile changes and regression evidence.
 - Keep domain logic, application services, rclone integration, Windows adapters, persistence, and UI separate. Controllers stay thin. Use typed protocols, dataclasses/enums, and explicit dependency boundaries without a heavy framework.
 - Add type annotations to public interfaces and nontrivial models. Keep strict mypy checking for core/domain/services. Aim for fewer than 300 logical lines per Python module; split modules above 400 unless a documented exception is justified.
 - Write useful docstrings and comments for public APIs, invariants, security decisions, concurrency, and Windows resource ownership. Avoid comments that merely repeat the code. Prefer clear names, focused functions, and explicit error types.

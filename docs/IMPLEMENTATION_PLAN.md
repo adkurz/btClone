@@ -74,7 +74,7 @@ the invocation. File revisions are descriptive information only.
 
 | Area | Decision |
 |---|---|
-| Language/runtime | **CPython 3.15 x64**, with 3.15.2 pinned in `.python-version` |
+| Language/runtime | **CPython 3.15 x64**, with 3.15.3 pinned in `.python-version` |
 | GUI | **wxPython 4.3.2**, pinned in `uv.lock` as requested on 2026-10-15 |
 | Python project/dependency management | `pyproject.toml`, `uv` with committed lockfile and hash-verified distribution process |
 | Dependency boundaries | Domain interfaces via `typing.Protocol`; dataclasses / enums for models; no heavy dependency-injection framework |
@@ -90,7 +90,7 @@ the invocation. File revisions are descriptive information only.
 | i18n | English source strings, complete German catalogs, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting |
 | Packaging | Per-user Inno Setup 7 installer for Windows x64 with the PyInstaller onedir layout. Portable ZIP builds are temporarily disabled. |
 
-**Application dependency policy:** Use CPython 3.15 x64 and wxPython 4.3.2, as requested by the user on 2026-10-15. The authorized stable-dependency refresh on 2026-10-26 selects [CPython 3.15.2](https://www.python.org/downloads/release/python-3152/); wxPython 4.3.2 remains the current stable release with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify actual installation, native control/accessibility behavior, and standalone packaging; wheel availability alone is not runtime verification. Subsequent dependency updates require explicit lockfile changes and the same regression and accessibility checks, rather than an unbounded runtime update policy. Follow [Testing](TESTING.md) to verify the selected runtime.
+**Application dependency policy:** Use [CPython 3.15.3 x64](https://www.python.org/downloads/release/python-3153/) and wxPython 4.3.2 with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify installation, native control/accessibility behavior, and standalone packaging for the selected versions. Dependency updates require explicit lockfile changes and the same regression and accessibility checks. Follow [Testing](TESTING.md) to verify the selected runtime.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 

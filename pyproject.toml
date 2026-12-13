@@ -9,7 +9,7 @@ dependencies = [
     "keyring>=25.6,<26",
     "pywin32>=311; sys_platform == 'win32'",
     "httpx>=0.29,<0.30",
-    "cryptography==50.0.2",
+    "cryptography==51.0.1",
     "asyncssh==2.24.2",
     "tzdata==2026.6",
 ]
@@ -46,7 +46,7 @@ dev = [
     "types-pywin32>=312.0.0.20261024",
     "pyftpdlib==2.2.0",
     "paramiko==5.1.0",
-    "pytest-xdist==3.8.0",
+    "pytest-xdist==3.9.0",
 ]
 
 [tool.ruff]
@@ -92,4 +92,6 @@ constraint-dependencies = [
     # CVE-2026-113722 / CVE-2026-113713: require a patched environment builder.
     "virtualenv>=21.14.13",
 ]
+# The Windows runtime depends on CPython-only pywin32 wheels.
+environments = ["platform_python_implementation == 'CPython'"]
 required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]

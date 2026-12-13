@@ -86,7 +86,7 @@ def test_helper_writes_only_public_key_without_authentication(
 )
 def test_helper_fails_without_writing_output(helper, monkeypatch, fault):
     output = Mock()
-    get_host_key = AsyncMock()
+    get_host_key = AsyncMock(wraps=helper._get_host_key)
     monkeypatch.setattr(helper.win32file, "WriteFile", output)
     monkeypatch.setattr(helper, "_get_host_key", get_host_key)
     if fault == "missing_arguments":
@@ -99,7 +99,11 @@ def test_helper_fails_without_writing_output(helper, monkeypatch, fault):
         if fault == "no_key":
             get_host_key.return_value = None
         elif fault == "ssh_error":
-            get_host_key.side_effect = asyncssh.ProtocolError("untrusted error")
+            monkeypatch.setattr(
+                asyncssh,
+                "get_server_host_key",
+                AsyncMock(side_effect=asyncssh.ProtocolError("untrusted error")),
+            )
         else:
             get_host_key.return_value = SimpleNamespace(
                 export_public_key=lambda: b"ssh-rsa " + b"A" * 16384 + b"\n"
@@ -139,6 +143,7 @@ def test_retrieval_launch_is_scoped_and_validates_public_output(
     ) + ("example.test", "2222")
     assert args[2] is cancel
     assert options["timeout"] == 12 and options["output_limit"] == 16384
+    assert not options["merge_stderr"]
     assert options["environment"]["LOGNAME"] == "btclone"
     assert options["environment"]["PATH"] == win32api.GetSystemDirectory()
     assert options["environment"]["USERPROFILE"] == win32api.GetSystemDirectory()

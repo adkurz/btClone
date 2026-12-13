@@ -37,8 +37,9 @@ def run_probe(
     cwd: Path | None = None,
     failure: Issue = Issue.VERSION,
     respond: Callable[[bytearray], bytes | None] | None = None,
+    merge_stderr: bool = True,
 ) -> bytes:
-    """Drain stdout/stderr together with a fixed cap and kill only our child."""
+    """Drain bounded stdout, optionally including stderr, from our child."""
     if not executable.is_absolute():
         raise OperationError(Issue.PATH)
     if cancel.is_set():
@@ -49,7 +50,7 @@ def run_probe(
             shell=False,
             stdin=subprocess.PIPE if respond else subprocess.DEVNULL,
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stderr=subprocess.STDOUT if merge_stderr else subprocess.DEVNULL,
             cwd=str(cwd or executable.parent),
             env=environment if environment is not None else probe_environment(),
             creationflags=subprocess.CREATE_NO_WINDOW | 0x00000004,  # CREATE_SUSPENDED.

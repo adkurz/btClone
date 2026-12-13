@@ -41,6 +41,8 @@ def retrieve(host: str, port: int, cancel: threading.Event) -> str:
         output_limit=16384,
         environment=host_key_probe_environment(),
         failure=Issue.REMOTE_CONNECTION,
+        # Stdout is the key protocol. Dependency diagnostics must stay out of it.
+        merge_stderr=False,
     )
     try:
         public_key = output.decode("ascii")

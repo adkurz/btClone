@@ -110,7 +110,7 @@ External rclone configurations and cloud files are preserved.
   management, mounts and transfers.
 - A separately installed WinFsp runtime for mounting. Configuration management
   and non-mount transfers do not require WinFsp.
-- For source development: CPython 3.15.2 x64 and uv. The locked environment
+- For source development: CPython 3.15.3 x64 and uv. The locked environment
   includes wxPython 4.3.2 and the dependencies in [pyproject.toml](pyproject.toml).
 
 ## Run from source
@@ -128,13 +128,13 @@ uv run --locked btclone
 Rerun `scripts/build_documentation.py` after editing the Markdown files to
 refresh the offline HTML in `target/documentation`.
 
-If CPython 3.15.2 is unavailable through uv, the Python install manager can extract
+If CPython 3.15.3 is unavailable through uv, the Python install manager can extract
 it into a separate development directory. Run the extraction once into a new
 folder, then synchronize the environment with that interpreter:
 
 ```powershell
-py install --target "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2" 3.15.2-64
-$env:UV_PYTHON = "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.2/python.exe"
+py install --target "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.3" 3.15.3-64
+$env:UV_PYTHON = "$env:LOCALAPPDATA/btCloneDevelopment/Python-3.15.3/python.exe"
 uv sync --locked
 Remove-Item Env:UV_PYTHON
 ```

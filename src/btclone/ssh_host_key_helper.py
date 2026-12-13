@@ -7,39 +7,47 @@ The owning process bounds runtime/output and terminates this owned process tree.
 import asyncio
 import logging
 import sys
+from typing import TYPE_CHECKING
 
-import asyncssh
 import pywintypes
 import win32api
 import win32file
 
+if TYPE_CHECKING:
+    from asyncssh import SSHKey
 
-async def _get_host_key(host: str, port: int) -> asyncssh.SSHKey | None:
-    # AsyncSSH prepares connection options before it stops at key exchange.
-    # Disable the default lookups during that preparation as well.
-    options = asyncssh.SSHClientConnectionOptions(
-        config=None,
-        known_hosts=None,
-        x509_trusted_certs=None,
-        x509_trusted_cert_paths=None,
-        client_keys=None,
-        agent_path=None,
-        connect_timeout=9,
-    )
-    return await asyncssh.get_server_host_key(
-        host,
-        port,
-        config=None,
-        server_host_key_algs=(
-            "ssh-ed25519",
-            "ecdsa-sha2-nistp256",
-            "ecdsa-sha2-nistp384",
-            "ecdsa-sha2-nistp521",
-            "rsa-sha2-512",
-            "rsa-sha2-256",
-        ),
-        options=options,
-    )
+
+async def _get_host_key(host: str, port: int) -> SSHKey | None:
+    import asyncssh
+
+    try:
+        # AsyncSSH prepares connection options before it stops at key exchange.
+        # Disable the default lookups during that preparation as well.
+        options = asyncssh.SSHClientConnectionOptions(
+            config=None,
+            known_hosts=None,
+            x509_trusted_certs=None,
+            x509_trusted_cert_paths=None,
+            client_keys=None,
+            agent_path=None,
+            connect_timeout=9,
+        )
+        return await asyncssh.get_server_host_key(
+            host,
+            port,
+            config=None,
+            server_host_key_algs=(
+                "ssh-ed25519",
+                "ecdsa-sha2-nistp256",
+                "ecdsa-sha2-nistp384",
+                "ecdsa-sha2-nistp521",
+                "rsa-sha2-512",
+                "rsa-sha2-256",
+            ),
+            options=options,
+        )
+    except asyncssh.Error:
+        return None
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -64,7 +72,7 @@ def main(arguments: list[str] | None = None) -> int:
         # A windowed PyInstaller executable has no Python sys.stdout.
         win32file.WriteFile(win32api.GetStdHandle(-11), output)
         return 0
-    except OSError, EOFError, ValueError, asyncssh.Error, pywintypes.error:
+    except OSError, EOFError, ValueError, pywintypes.error:
         return 1
 
 

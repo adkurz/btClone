@@ -42,6 +42,18 @@ def test_real_process_bounds(code, timeout, cap, expected):
     assert error.value.issue == expected
 
 
+@pytest.mark.integration
+def test_real_probe_can_read_stdout_without_stderr():
+    output = run_probe(
+        Path(sys.executable),
+        ("-c", "import sys; sys.stderr.write('diagnostic'); sys.stdout.write('key')"),
+        threading.Event(),
+        output_limit=3,
+        merge_stderr=False,
+    )
+    assert output == b"key"
+
+
 def test_cancel_before_launch():
     cancel = threading.Event()
     cancel.set()

@@ -52,7 +52,7 @@ def command(
             timeout=20,
             output_limit=CONFIG_SIZE_LIMIT if respond else 65536,
             failure=Issue.CONFIG_INVALID,
-            **({"respond": respond} if respond is not None else {}),
+            respond=respond,
         )
         if arguments in {
             ("config", "edit"),

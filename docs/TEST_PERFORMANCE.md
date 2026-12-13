@@ -107,7 +107,7 @@ isolation assumptions. To extend the list, inspect all fixtures, environment and
 process ownership, shared ports/names/volumes, module fixture scope, teardown and
 failure paths; then run the complete function matrix with the selected workers.
 
-The locked development dependency is `pytest-xdist==3.8.0`. The runner uses
+The locked development dependency is `pytest-xdist==3.9.0`. The runner uses
 `--dist=load --maxschedchunk=1` and disables worker restarts; it does not silently
 retry a failed test. Small dispatch batches keep slow end-to-end cases from stranding a worker
 behind a long private queue. Previously measured long cases run first, with

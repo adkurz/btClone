@@ -253,8 +253,9 @@ only verified single-target wrapper lineages to their SFTP definition. A separat
 bounded btClone helper uses AsyncSSH for SSH key exchange without login, local
 OpenSSH settings, agent access, private-key loading or backend credentials.
 Isolated source imports and the windowed package share this helper. Its process
-tree, DNS, protocol work and public output have fixed limits. Raw protocol
-errors never enter the UI/log.
+tree, DNS, protocol work and public output have fixed limits. The manager reads
+the public key from stdout and discards the helper's stderr, including library
+diagnostics. Raw protocol errors never enter the UI/log.
 
 Show endpoint, full public key, SHA256 fingerprint and available previous pin
 fingerprints in selectable native text. Require an unchecked consent checkbox;
