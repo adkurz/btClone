@@ -311,6 +311,15 @@ class MountProcess:
                 self.cache_start_message = self.startup_diagnostics.failure_message
             self.startup_diagnostics.clear()
 
+    def snapshot_stop_errors(self) -> int:
+        """Consume buffered log records before checking for errors during stop."""
+        with self.drain_lock:
+            try:
+                self.drain()
+            except OSError, OperationError:
+                self.drain_issue = Issue.MOUNT_START
+            return self.startup_diagnostics.error_generation
+
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None
 

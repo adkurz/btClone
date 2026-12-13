@@ -735,7 +735,7 @@ class MountService:
     ) -> MountObservation:
         if not process.alive():
             return self.inspect(identity)
-        error_generation = process.startup_diagnostics.error_generation
+        error_generation = process.snapshot_stop_errors()
         writes, uploading, verified_paths = self._unmount_status(process)
         if cancel is not None and cancel.is_set():
             raise OperationError(Issue.CANCELLED)

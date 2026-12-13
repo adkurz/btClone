@@ -98,9 +98,9 @@ def test_new_retained_file_during_copy_revokes_review(workspace, monkeypatch):
 def test_existing_destination_is_never_adopted_or_disposed(workspace):
     retained, report = state(workspace)
     root = workspace / "bisync-previews"
-    prepare_directory(root)
+    prepare_private_directory(root)
     existing = root / report.run_id
-    prepare_directory(existing)
+    prepare_private_directory(existing)
     marker = existing / "keep.lst"
     marker.write_bytes(b"preexisting")
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):

@@ -1,6 +1,7 @@
 """Bounds and fail-closed routing for unauthenticated public-key retrieval."""
 
 import logging
+import subprocess
 import sys
 import threading
 from io import StringIO
@@ -105,6 +106,17 @@ def test_helper_fails_without_writing_output(helper, monkeypatch, fault):
             )
     assert helper.main(arguments) == 1
     output.assert_not_called()
+
+
+def test_helper_process_rejects_invalid_port_without_output():
+    result = subprocess.run(
+        [sys.executable, "-I", "-m", "btclone.ssh_host_key_helper", "localhost", "0"],
+        capture_output=True,
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 1
+    assert result.stdout == result.stderr == b""
 
 
 @pytest.mark.parametrize("frozen", [False, True])

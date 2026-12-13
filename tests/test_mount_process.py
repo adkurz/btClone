@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import threading
 import time
 from contextlib import contextmanager
@@ -183,6 +184,25 @@ def test_stopped_cache_cannot_use_locked_metadata(workspace, with_payload):
         )
     finally:
         handle.Close()
+
+
+@pytest.mark.parametrize("linked_leaf", ["payload", "metadata"])
+def test_stopped_cache_rejects_shared_file_identity(workspace, linked_leaf):
+    data = workspace / "vfs"
+    meta = workspace / "vfsMeta"
+    data.mkdir(parents=True)
+    meta.mkdir()
+    payload, stamp = data / "sample", meta / "sample"
+    payload.write_bytes(b"cached")
+    stamp.write_bytes(b'{"Dirty":false}')
+    owned = payload if linked_leaf == "payload" else stamp
+    outside = workspace / "other-link"
+    os.link(owned, outside)
+
+    assert not stopped_cache_is_clean(
+        (str(data), str(meta)), deadline=time.monotonic() + 10
+    )
+    assert outside.samefile(owned)
 
 
 def process(workspace):
@@ -506,6 +526,22 @@ def test_unsupported_polling_does_not_invalidate_stop_diagnostics():
         records.feed(json.dumps({"level": "error", "msg": message}).encode() + b"\n")
     assert records.error_generation == 1
     assert records.message == 'rc: "vfs/poll-interval": error: unexpected response'
+
+
+@pytest.mark.parametrize("drain_fails", [False, True])
+def test_stop_error_snapshot_accounts_for_buffered_diagnostics(
+    workspace, monkeypatch, drain_fails
+):
+    item = process(workspace)
+
+    def drain():
+        item.startup_diagnostics.feed(b"ERROR : Failed to copy: context canceled\n")
+        if drain_fails:
+            raise OSError("pipe read failed")
+
+    monkeypatch.setattr(item, "drain", drain)
+    assert item.snapshot_stop_errors() == 1
+    assert item.drain_issue == (Issue.MOUNT_START if drain_fails else Issue.NONE)
 
 
 def test_mount_json_error_keeps_unclassified_multiline_wording():

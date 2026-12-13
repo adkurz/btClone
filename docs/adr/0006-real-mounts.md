@@ -170,10 +170,11 @@ before exit.
 Rclone persists a Dirty flag for files that need write-back, including writes
 queued after the last live sample. Require matching metadata for each data file
 and an explicit `Dirty: false` for each metadata entry. A metadata entry that
-meets that condition can stand alone. Clear the run only when the scan verifies
-these conditions and rclone reported no new error during the stop. The optional
-polling probe can report that the backend lacks polling support without
-invalidating the stop evidence.
+meets that condition can stand alone. Drain buffered rclone log records before
+the first unmount sample so earlier errors are part of the baseline. Clear the
+run only when the scan verifies these conditions and rclone reported no new
+error during the stop. The optional polling probe can report that the backend
+lacks polling support without invalidating the stop evidence.
 Pending writes, data without metadata, unreadable entries, unfamiliar metadata
 and incomplete scans keep the record. The verification reads metadata only
 and preserves all cache files. Older retained records have no recorded

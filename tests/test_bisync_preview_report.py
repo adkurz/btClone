@@ -2,6 +2,7 @@
 
 import io
 import json
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -309,3 +310,19 @@ def test_copy_index_write_error_prevents_review(report, monkeypatch):
     assert process.issue == Issue.STATE_STORAGE
     report.finish(True)
     assert report.finalized and not report.complete
+
+
+def test_copy_index_open_failure_retires_partial_file(report, workspace, monkeypatch):
+    index = workspace / "transfer-previews" / (report.run_id + ".sqlite3")
+
+    def fail(*args, **kwargs):
+        assert index.is_file()
+        raise sqlite3.OperationalError("index unavailable")
+
+    monkeypatch.setattr(
+        "btclone.infrastructure.bisync_preview_files.sqlite3.connect", fail
+    )
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        report.add({"skipped": "copy", "object": "file.txt", "msg": "Skipped copy"})
+    report.finish(True)
+    assert not report.complete and not index.exists()

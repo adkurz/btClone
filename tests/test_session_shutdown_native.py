@@ -715,7 +715,8 @@ def test_windows_query_unmounts_idle_writable_drive_without_cache(
     try:
         assert mounts.start(profile.profile_id).ready
         assert query(owner.frame)
-        pump(app, lambda: not owner.busy and owner.desktop.shutdown.result is None)
+        # A deferred configuration reload can occupy the worker after stop delivery.
+        pump(app, lambda: owner.desktop.shutdown.result is None)
         assert not mounts.active()
         assert mounts.store.retained(profile.profile_id) is None
         assert not shutdown_reason(owner.frame)

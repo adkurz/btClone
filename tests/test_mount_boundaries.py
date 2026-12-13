@@ -401,6 +401,9 @@ def mount_service(configs, *, cache_dirs=False):
     process.rc_verified = True
     process.drain_issue = Issue.NONE
     process.startup_diagnostics.error_generation = 0
+    process.snapshot_stop_errors.side_effect = lambda: (
+        process.startup_diagnostics.error_generation
+    )
     process.alive.return_value = True
     process.filesystem_ready.return_value = True
 
