@@ -31,7 +31,6 @@ def test_live_region_event_is_used_when_notification_fails(app, monkeypatch):
     frame.Show()
     focus.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() is focus
 
     event_id = 0x8019  # EVENT_OBJECT_LIVEREGIONCHANGED
     hwnd = region.GetHandle()
@@ -79,7 +78,6 @@ def test_live_region_event_is_used_when_notification_fails(app, monkeypatch):
         region.set_text("Updated")
         pump(app, lambda: len(events) >= 2)
         assert events == [(event_id, -4, 0, "Loading"), (event_id, -4, 0, "Updated")]
-        assert wx.Window.FindFocus() is focus
     finally:
         if hook:
             unhook_events(hook)

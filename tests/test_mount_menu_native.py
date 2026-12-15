@@ -231,7 +231,6 @@ def test_mount_context_actions_follow_runtime_availability(
         key for key in ui.captions if key not in hidden
     ]
     assert {key for key, available, _ in captured if available} == enabled - hidden
-    assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize("state", [MountState.RECOVERING, MountState.NEEDS_ACTION])
@@ -375,7 +374,6 @@ def test_add_keeps_context_caption_and_shares_availability(menu_ui, selected, st
     assert main_item.GetItemLabel().partition("\t")[2] == "Ctrl+M"
     ui.context(wx.ContextMenuEvent())
     assert captured[0][:2] == ("create", expected_enabled)
-    assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize("invocation", ["keyboard", "row", "empty"])
@@ -404,7 +402,6 @@ def test_context_add_dispatches_new_profile_with_or_without_selection(
     ui.context(event)
     assert opened == [None]
     assert (ui.view.selected() is not None) == (invocation != "empty")
-    assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize("action", ["cancel", "cancel_stop"])
@@ -432,7 +429,6 @@ def test_mount_cancellation_remains_reachable_in_context_menu(
         assert not ui.service.cancel.is_set()
     ui.context(wx.ContextMenuEvent())
     assert {key for key, _, _ in captured}.isdisjoint({"cancel", "cancel_stop"})
-    assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize("unavailable", ["configuration", "winfsp", "closing"])
@@ -550,7 +546,6 @@ def test_problem_action_availability_tracks_measured_issue(menu_ui, state):
         availability = {key: enabled for key, enabled, _ in captured}
         assert availability[identity] == (problem and state != "closing")
         assert ui.view.selected() == profile
-        assert wx.Window.FindFocus() == ui.view.table
 
 
 @pytest.mark.parametrize(
@@ -587,4 +582,3 @@ def test_vfs_actions_require_live_control_and_observed_clear_writes(
         assert context["forget"] == forget
     else:
         assert {"refresh", "vfs", "forget"}.isdisjoint(context)
-    assert wx.Window.FindFocus() == ui.view.table

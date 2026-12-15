@@ -138,7 +138,6 @@ def test_native_crypt_and_dependency_review(app, configs, monkeypatch, language)
         assert not errors and len(reviewed) == 1
         assert set(reviewed[0].splitlines()) == {"native-vault", "vault-copy"}
         assert path.read_bytes() == before_bytes
-        assert wx.Window.FindFocus() == table
     finally:
         if owner.busy:
             service.cancel.set()

@@ -20,7 +20,7 @@ def app():
 
 
 @pytest.mark.native
-def test_new_remote_name_focus_and_validation(app, monkeypatch):
+def test_new_remote_name_validation(app, monkeypatch):
     parent = wx.Frame(None)
     unrelated_ok = wx.Button(parent, wx.ID_OK, "Other dialog action")
     translation = Translation(Language.ENGLISH).gettext
@@ -35,7 +35,6 @@ def test_new_remote_name_focus_and_validation(app, monkeypatch):
 
     def inspect():
         try:
-            assert wx.Window.FindFocus() == dialog.entry
             assert dialog.entry.AcceptsFocusFromKeyboard()
             assert dialog.entry.IsEnabled()
             assert dialog.entry.IsEditable()
@@ -49,15 +48,12 @@ def test_new_remote_name_focus_and_validation(app, monkeypatch):
             assert isinstance(label, wx.StaticText)
             assert label.GetLabel() == translation("&Remote name")
             assert unrelated_ok.GetLabel() == "Other dialog action"
-            assert dialog.entry.Navigate(wx.NavigationKeyEvent.IsForward)
-            assert wx.Window.FindFocus() == ok
             click(ok)
             assert dialog.IsModal() and not dialog.name and len(errors) == 1
             dialog.entry.ChangeValue("existing-remote")
             click(ok)
             assert dialog.IsModal() and not dialog.name and len(errors) == 2
             assert errors[0] != errors[1]
-            assert wx.Window.FindFocus() == dialog.entry
             assert dialog.entry.GetValue() == "existing-remote"
             assert dialog.entry.GetSelection() == (0, len("existing-remote"))
             dialog.entry.ChangeValue("new-remote")

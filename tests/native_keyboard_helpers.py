@@ -74,7 +74,7 @@ def after_native_messages(check: Callable[[], None]) -> wx.CallLater:
 
     WM_TIMER has lower queue priority than posted/input/focus messages. Use the
     minimum positive timer interval for this ordering boundary, never to retry a
-    focus assertion. CallAfter can precede already-posted Windows key messages.
+    outcome assertion. CallAfter can precede already-posted Windows key messages.
     https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-timer
     """
     return wx.CallLater(1, check)

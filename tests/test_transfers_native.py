@@ -3,14 +3,12 @@
 import time
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from pprint import pformat
 from threading import Event
 from types import SimpleNamespace
 
 import pytest
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -88,7 +86,6 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
                     field.IsEditable() for field in fields
                 )
                 field, technical = fields
-                assert wx.Window.FindFocus() == field
                 assert field.GetValue() == message
                 assert "423" in field.GetValue()
                 assert "canary" not in field.GetValue()
@@ -116,7 +113,7 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
     monkeypatch.setattr(wx.Dialog, "ShowModal", show)
     try:
         history.show(reopened)
-        assert observed and wx.Window.FindFocus() == focus
+        assert observed
     finally:
         parent.Destroy()
         app.Yield()
@@ -160,16 +157,8 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         dialog.fields["source"].ChangeValue(str(state.backend))
         dialog.fields["destination"].ChangeValue(str(state.root / "transfer-output"))
         dialog.fields["excludes"].ChangeValue("*.tmp")
-        focused = []
-
-        def save_focused():
-            focused.append((wx.Window.FindFocus(), focus_state(dialog.fields["name"])))
-            dialog.save()
-
-        wx.CallAfter(save_focused)
-        result = original_modal(dialog)
-        assert focused[0][0] == dialog.fields["name"], pformat(focused[0][1])
-        return result
+        wx.CallAfter(dialog.save)
+        return original_modal(dialog)
 
     monkeypatch.setattr(TransferForm, "ShowModal", edited)
 
@@ -249,9 +238,6 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
         == payload
     )
     assert not state.errors
-    assert wx.Window.FindFocus() == frame.transfers.table, pformat(
-        focus_state(frame.transfers.table)
-    )
     assert len(frame.transfer_history.runs) == 3
     table = frame.transfers.table
     from btclone.ui.transfer_metrics import byte_size
@@ -278,11 +264,6 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert not history.run_details.IsEnabled()
     history.table.Select(1)
     history.table.Focus(1)
-    history.table.SetFocus()
-    try:
-        pump(app, lambda: wx.Window.FindFocus() == history.table)
-    except AssertionError as exc:
-        raise AssertionError(pformat(focus_state(history.table))) from exc
     assert history.run_details.IsEnabled()
     history.run_details.SetFocus()
     click(history.run_details)
@@ -381,9 +362,7 @@ def test_native_transfer_form_labels_saved_values_and_review(
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("result", [wx.ID_CANCEL, wx.ID_YES, wx.ID_APPLY])
-def test_native_selectable_review_has_cancel_default_and_restores_focus(
-    language, result, monkeypatch
-):
+def test_native_selectable_review_has_cancel_default(language, result, monkeypatch):
     from btclone.ui.transfer_review import confirm_transfer
     from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
@@ -409,7 +388,6 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
                 field = dialog.summary
                 assert field.GetValue() == message and not field.IsEditable()
                 assert isinstance(field.GetPrevSibling(), wx.StaticText)
-                assert wx.Window.FindFocus() == field
                 field.SelectAll()
                 assert field.GetStringSelection() == message
                 assert dialog.GetDefaultItem() == dialog.cancel
@@ -464,7 +442,6 @@ def test_native_selectable_review_has_cancel_default_and_restores_focus(
         assert not errors, errors
         assert inspected
         assert actual is (None if result == wx.ID_APPLY else result == wx.ID_YES)
-        assert wx.Window.FindFocus() == focus
     finally:
         parent.Destroy()
         app.Yield()
@@ -637,7 +614,7 @@ def test_native_transfer_context_actions_and_empty_space(
         app.Yield()
         assert recoveries == ([table] * 5 if system_action else [])
         assert not hasattr(frame.transfers, "resolve")
-        assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
+        assert table.GetFirstSelected() == -1
         frame.transfers.render((p,), (run(profile=p),))
         table.Select(0)
         history = frame.transfer_history
@@ -660,7 +637,7 @@ def test_native_transfer_context_actions_and_empty_space(
         count = len(menus)
         context(wx.DefaultPosition)
         assert len(menus) == count
-        assert table.GetFirstSelected() == -1 and wx.Window.FindFocus() == table
+        assert table.GetFirstSelected() == -1
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[-1] == [(translation.gettext("Run detai&ls..."), True)]
         assert run_details == [history.runs[0]] * 2

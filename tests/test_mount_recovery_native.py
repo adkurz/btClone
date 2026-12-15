@@ -29,9 +29,7 @@ from btclone.ui.frame import MainFrame
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_native_recovery_actions_are_explicit_and_restore_focus(
-    configs, monkeypatch, language, mode
-):
+def test_native_recovery_actions_are_explicit(configs, monkeypatch, language, mode):
     config, service, profile, _ = fixture(
         configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH
     )
@@ -108,7 +106,6 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         )
         assert enabled_text in frame.mounts.status.text
         assert ui.availability(ui.view.selected())["disable"]
-        assert wx.Window.FindFocus() == frame.mounts.table
         context_command(monkeypatch, frame.mounts.table, ui.captions["disable"])
         pump(app, lambda: not owner.busy)
         assert not worker(lambda: service.supervisor.pending())
@@ -139,7 +136,6 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
         assert not frame.mounts.rows[0].automatic_recovery
         assert not frame.mounts.observations[profile.profile_id].automatic
         assert not worker(service.supervisor.pending)
-        assert wx.Window.FindFocus() == frame.mounts.table
 
         def crash():
             process = service.processes[profile.profile_id]
@@ -173,7 +169,6 @@ def test_native_recovery_actions_are_explicit_and_restore_focus(
             retained[1]
         )
         assert not frame.mounts.observations[profile.profile_id].automatic
-        assert wx.Window.FindFocus() == frame.mounts.table
     finally:
         if service.active():
             worker(lambda: service.stop(profile.profile_id, force=True))

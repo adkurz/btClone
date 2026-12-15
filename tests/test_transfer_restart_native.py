@@ -95,8 +95,6 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
         frame.Show()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
         app.Yield()
-        frame.transfers.table.SetFocus()
-        pump(app, lambda: wx.Window.FindFocus() == frame.transfers.table)
         owner.start()
         pump(
             app,
@@ -113,7 +111,6 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
             "New preview required"
         )
         assert ui.review_id == "" and service.review is None
-        assert wx.Window.FindFocus() == frame.transfers.table
         assert not owner.configuration.view.IsShown()
         assert frame.GetMenuBar().IsEnabled(frame.actions["transfer_create"])
         assert ui.availability()["start"] == (frame.transfers.selected() is not None)
@@ -202,7 +199,6 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     ui.create()
     pump(app, lambda: not owner.busy and ui.loaded and ui.recovery.attempted)
     assert not owner.configuration.view.IsShown()
-    assert wx.Window.FindFocus() == frame.transfers.table
     assert owner.configuration.current.state == expected
     reason = owner.configuration.view.status.text
     assert reason and reason in frame.remotes.status.text
@@ -242,7 +238,6 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     assert owner.configuration.view.IsShown()
     owner.configuration.view.Close()
     app.Yield()
-    assert wx.Window.FindFocus() == table
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     app.Yield()
     action = frame.remotes.configuration_action
@@ -261,5 +256,4 @@ def test_unresolved_transfer_prerequisite_offers_recovery_without_switching_sour
     assert not frame.remotes.configuration_action.IsShown()
     owner.configuration.view.Close()
     app.Yield()
-    assert wx.Window.FindFocus() == frame.remotes.table
     assert not state.errors

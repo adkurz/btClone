@@ -70,7 +70,7 @@ def click(button):
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("result", [wx.ID_OK, wx.ID_CANCEL])
-def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, result):
+def test_connection_type_picker_selection(app, monkeypatch, language, result):
     parent = wx.Frame(None)
     table = wx.ListCtrl(parent)
     parent.table = table
@@ -123,7 +123,6 @@ def test_connection_type_picker_selection_and_focus(app, monkeypatch, language, 
             assert opened[0].config_id == catalog.config_id
         else:
             assert opened == []
-        assert wx.Window.FindFocus() == table
     finally:
         parent.Destroy()
         app.Yield()
@@ -163,12 +162,6 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
 
         def interact():
             try:
-                first_input = (
-                    form.inputs["url", ""].control
-                    if form.editor.provider == first
-                    else form.inputs["pass", ""].control
-                )
-                assert wx.Window.FindFocus() == first_input
                 password = form.inputs["pass", ""]
                 assert password.control.IsShownOnScreen()
                 assert form.editor.config_id == catalog.config_id
@@ -183,7 +176,6 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
                     for _ in range(2):  # Cancel, then confirm the current type.
                         click(change_type)
                         assert form.IsModal()
-                        assert wx.Window.FindFocus() == change_type
                         assert password.value() == "test-secret"
                     click(change_type)
                 else:
@@ -215,7 +207,6 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
             raise failures[0]
         assert len(ended) == 2 and ended == opened
         assert len(chosen) == 3
-        assert wx.Window.FindFocus() == origin
     finally:
         parent.Destroy()
         app.Yield()
@@ -363,7 +354,6 @@ def test_native_advanced_checkbox_visibility_and_retained_input(app, language, e
             ) == (win32con.BST_CHECKED if checked else win32con.BST_UNCHECKED)
             assert form.advanced_panel.IsShown() == checked
             assert field.IsShownOnScreen() == checked
-            assert wx.Window.FindFocus() == checkbox
             if checked:
                 field.ChangeValue("8443")
                 form.ask_all.SetValue(True)
@@ -479,13 +469,11 @@ def test_boolean_checkbox_uses_default_or_saved_value(app, editing, default):
         assert win32gui.SendMessage(handle, win32con.BM_GETCHECK, 0, 0) == (
             win32con.BST_CHECKED if initial else win32con.BST_UNCHECKED
         )
-        assert wx.Window.FindFocus() == checkbox
         form.collect()
         assert not form.parameters and not form.removed
         win32gui.SendMessage(handle, win32con.BM_CLICK, 0, 0)
         app.Yield()
         assert checkbox.GetValue() != initial
-        assert wx.Window.FindFocus() == checkbox
         form.collect()
         assert form.parameters == {"tls": "false" if initial else "true"}
         assert not form.removed

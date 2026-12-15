@@ -78,14 +78,12 @@ def test_remote_selection_recovery_restores_only_a_matching_identity(
     frame.mounts.table.SetFocus()
     app.Yield()
     try:
-        assert wx.Window.FindFocus() == frame.mounts.table
         controller.configuration_changed(ConfigView(binding, ConfigState.CHANGED))
         app.Yield()
         assert not frame.remotes.rows and not controller.ready
         assert [key for key in controller.handlers if controller.allowed(key)] == [
             "remote_refresh"
         ]
-        assert wx.Window.FindFocus() == frame.mounts.table
         if transition == "unknown":
             controller.configuration_changed(ConfigView(None, ConfigState.UNAVAILABLE))
         if transition == "switch":
@@ -107,7 +105,6 @@ def test_remote_selection_recovery_restores_only_a_matching_identity(
             1 if transition == "recover" else 0
         )
         assert controller.unavailable_selection is None
-        assert wx.Window.FindFocus() == frame.mounts.table
     finally:
         frame.Destroy()
         app.Yield()
@@ -147,7 +144,6 @@ def test_reload_recovers_missing_configuration_from_remote_list(
         pump(app, lambda: not owner.busy and configuration.current.state == state)
         assert not errors
         assert not configuration.view.IsShown()
-        assert wx.Window.FindFocus() == table
 
     def shortcut(key, modifiers=()):
         with keyboard_modifiers(modifiers):

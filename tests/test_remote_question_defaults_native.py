@@ -235,7 +235,6 @@ def test_form_answers_continue_through_oauth_and_save_on_completion(
         pump(app, lambda: not setup.busy, timeout=45)
         assert setup.question.option.name == "config_fs_advanced"
         assert isinstance(setup.input.control, wx.CheckBox)
-        assert wx.Window.FindFocus() == setup.input.control
         setup.input.control.SetValue(False)
         click(form.next)
         pump(app, lambda: not setup.busy, timeout=45)

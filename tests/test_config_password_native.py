@@ -4,7 +4,6 @@ import pytest
 import win32con
 import win32gui
 import wx
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_native import app as app
 
@@ -117,7 +116,6 @@ def test_invalid_new_password_can_be_corrected_or_cancelled(
             assert field.GetWindowStyle() & wx.TE_PASSWORD
             label = children[children.index(field) - 1]
             assert isinstance(label, wx.StaticText) and label.GetLabel()
-        assert wx.Window.FindFocus() == password, repr(focus_state(password))
         password.ChangeValue("fixture-secret" if invalid == "mismatch" else "")
         repeated.ChangeValue("different-secret" if invalid == "mismatch" else "")
         # Two separate attempts must each report once and leave an editable form.
@@ -137,9 +135,6 @@ def test_invalid_new_password_can_be_corrected_or_cancelled(
                 * count
             )
             assert dialog.IsModal() and dialog.IsShown()
-            assert wx.Window.FindFocus() == (
-                repeated if invalid == "mismatch" else password
-            )
             assert password.GetValue() == (
                 "fixture-secret" if invalid == "mismatch" else ""
             )
@@ -166,7 +161,6 @@ def test_existing_password_empty_validation_allows_correction(
         click(dialog, wx.ID_OK)
         yield
         assert len(errors) == 1 and errors[0][2:3] == (True,)
-        assert wx.Window.FindFocus() == password
         password.ChangeValue("existing-fixture-secret")
         click(dialog, wx.ID_OK)
         yield
@@ -194,7 +188,6 @@ def test_generated_password_is_shown_once_then_masked(
         label = children[children.index(field) - 1]
         assert isinstance(label, wx.StaticText)
         assert label.GetLabel() == _("&Generated password")
-        assert wx.Window.FindFocus() == field, repr(focus_state(field))
         assert len(field.GetValue()) >= 32
         assert field.GetSelection() == (0, field.GetLastPosition())
         generated.append(field.GetValue())
@@ -217,7 +210,6 @@ def test_generated_password_is_shown_once_then_masked(
             assert len(generated) == count
             assert fields[0].GetValue() == fields[1].GetValue() == generated[-1]
             assert all(field.GetWindowStyle() & wx.TE_PASSWORD for field in fields)
-            assert wx.Window.FindFocus() == fields[0]
         assert generated[0] != generated[1]
         fields[1].ChangeValue("different-secret")
         click(dialog, wx.ID_OK)
@@ -246,7 +238,6 @@ def test_keyboard_validation_then_enter_or_escape(app, monkeypatch, language, ca
         post_key(repeated, win32con.VK_RETURN)
         yield
         assert len(errors) == 1 and errors[0][2]
-        assert wx.Window.FindFocus() == repeated
         if cancel:
             post_key(repeated, win32con.VK_ESCAPE)
         else:

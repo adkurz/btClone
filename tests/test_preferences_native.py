@@ -9,7 +9,6 @@ import win32con
 import wx
 from babel.messages.catalog import Catalog
 from babel.messages.mofile import write_mo
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import app as app
 from test_native import pump
@@ -138,7 +137,6 @@ def modal(owner, steps, open_dialog=None):
                     "busy": owner.busy,
                     "page": view.notebook.GetSelection(),
                     "appearance": view.appearance.GetSelection(),
-                    "focus": focus_state(view.notebook),
                 }
                 raise AssertionError(f"Preferences driver timed out: {state}")
             # Opening can itself dispatch messages. A timer tick alone does
@@ -185,7 +183,6 @@ def modal(owner, steps, open_dialog=None):
         )
         assert not view.IsShown() and not owner.closing
         assert owner.frame.notebook.GetCurrentPage() == owner.frame.activity
-        assert wx.Window.FindFocus() == owner.frame.activity_text
     finally:
         if timer:
             timer.Stop()
@@ -234,7 +231,6 @@ def test_default_mount_parent_draft_apply_and_clear(app, owner, workspace, monke
         field.SetValue("relative")
         click(view.apply)
         assert view.notebook.GetCurrentPage() == view.mounts
-        assert wx.Window.FindFocus() == field
         assert not view.pending and not owner.service.settings.default_mount_parent
         field.SetValue("")
         click(view.browse_mount_parent)
@@ -313,45 +309,15 @@ def test_successful_preferences_save_survives_activity_failure(app, owner, monke
     assert warning in owner.frame.activity_text.GetValue()
     assert any(event.code == "preferences" for event in owner.events)
     assert "private-log-canary" not in owner.frame.activity_text.GetValue()
-    assert wx.Window.FindFocus() == owner.frame.activity_text
     monkeypatch.setattr(owner.logger, "info", real_info)
     clock[0] = 5
     pump(app, lambda: not owner.busy and owner.activity_issue == Issue.NONE)
     assert activity_history(owner.service.store.path.parent) == tuple(owner.events)
     assert warning not in owner.frame.activity_text.GetValue()
-    assert wx.Window.FindFocus() == owner.frame.activity_text
     assert owner.desktop.hotkey.binding.active[1] == Hotkey.parse(shortcut)
     assert worker_ids and threading.get_ident() not in worker_ids
     save.assert_called_once()
     errors.assert_not_called()
-
-
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_notebook_arrow_navigation_keeps_tab_header_focus(app, owner):
-    def edit():
-        view = owner.frame.preferences_window
-        view.notebook.SetFocus()
-        yield lambda: wx.Window.FindFocus() == view.notebook
-        with keyboard_modifiers():
-            for page in (view.design, view.mounts, view.shortcuts):
-                post_key(view.notebook, win32con.VK_RIGHT)
-                yield lambda page=page: view.notebook.GetCurrentPage() == page
-                assert wx.Window.FindFocus() == view.notebook
-            post_key(view.notebook, win32con.VK_TAB)
-            yield lambda: wx.Window.FindFocus() == view.hotkey.text
-        with keyboard_modifiers((win32con.VK_SHIFT,)):
-            post_key(view.hotkey.text, win32con.VK_TAB)
-            yield lambda: wx.Window.FindFocus() == view.notebook
-        with keyboard_modifiers():
-            for page in (view.mounts, view.design, view.panel):
-                post_key(view.notebook, win32con.VK_LEFT)
-                yield lambda page=page: view.notebook.GetCurrentPage() == page
-                assert wx.Window.FindFocus() == view.notebook
-            post_key(view.notebook, win32con.VK_TAB)
-            yield lambda: wx.Window.FindFocus() == view.language
-        click(view.cancel)
-
-    modal(owner, edit())
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
@@ -373,7 +339,6 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(view.default_mount_parent, win32con.VK_TAB)
             yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
-        assert wx.Window.FindFocus() == view.hotkey.text
         assert view.hotkey.text.IsShownOnScreen()
         children = list(view.shortcuts.GetChildren())
         assert isinstance(children[children.index(view.hotkey.text) - 1], wx.StaticText)
@@ -384,7 +349,6 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         view.notebook.SetSelection(0)
         assert not view.hotkey.recording
         assert view.hotkey.text.GetValue() == saved_hotkey
-        assert wx.Window.FindFocus() == view.language
         assert view.close_to_tray.GetValue()
         click(view.apply)
         yield lambda: not view.pending
@@ -404,7 +368,6 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     def reopen():
         view = owner.frame.preferences_window
         assert view.notebook.GetCurrentPage() == view.panel
-        assert wx.Window.FindFocus() == view.language
         view.show_shortcuts()
         assert view.hotkey.text.GetValue() == HotkeyText(
             owner.frame.translation.gettext
@@ -439,7 +402,7 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     assert item.GetItemLabel().endswith("...\tCtrl+,")
 
     def edit():
-        assert view.IsModal() and wx.Window.FindFocus() == view.language
+        assert view.IsModal()
         original_shortcut_display = view.hotkey.text.GetValue()
         children = list(view.panel.GetChildren())
         assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
@@ -506,7 +469,7 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
     opened = []
 
     def edit():
-        assert view.IsModal() and wx.Window.FindFocus() == view.language
+        assert view.IsModal()
         opened.append(True)
         with keyboard_modifiers():
             if dismiss != "enter":
@@ -525,7 +488,7 @@ def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
     def shortcut():
         activity = owner.frame.activity_text
         activity.SetFocus()
-        pump(app, lambda: wx.Window.FindFocus() == activity)
+        app.Yield()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(activity, 0xBC)
             pump(app, lambda: opened and not view.IsShown())

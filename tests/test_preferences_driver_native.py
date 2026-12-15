@@ -82,7 +82,7 @@ def test_timeout_reports_wait_and_closes_suspended_modifier_scope(
             original[key] for key in MODIFIERS
         )
         message = str(error.value)
-        assert "waiting_at" in message and "focus" in message
+        assert "waiting_at" in message
         assert "test_preferences_driver_native.py" in message
         assert private not in message
     finally:

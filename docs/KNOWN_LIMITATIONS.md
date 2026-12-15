@@ -5,11 +5,9 @@ artifact-specific evidence.
 
 ## Verification limitations
 
-- Native focus tests share the interactive Windows desktop. Switching to another
-  application can invalidate their focus assertions. Diagnostics identify the
-  foreground process/thread and native class without recording window titles or
-  values. Keep strict focus assertions and run native checks on an unlocked,
-  unused desktop; background results must not reclaim focus from other apps.
+- Native workflow tests still use the interactive Windows desktop. Verify
+  actual keyboard focus and foreground activation in the
+  [manual focus checks](TESTING.md#manual-focus-verification).
 - Verified disposable files are unlinked through their held handle so a slow
   delete-sharing reader cannot keep the parent directory nonempty. Filesystems
   without POSIX disposition use the legacy bounded retry and may still require

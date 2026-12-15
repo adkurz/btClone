@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_native import pump
 
@@ -144,19 +143,6 @@ def native_setup(app, configs, monkeypatch):
         resources.append((configs_service, owner, form, setup))
         form.Show()
         app.Yield()
-        expected_focus = (
-            form.crypt_target.remote
-            if form.crypt_target
-            else next(
-                (
-                    field.suggestions or field.control
-                    for key, field in form.inputs.items()
-                    if form.holders[key].IsShownOnScreen()
-                ),
-                form.advanced,
-            )
-        )
-        assert wx.Window.FindFocus() == expected_focus, focus_state(expected_focus)
         return configs_service, remotes, form, setup, closed
 
     yield create

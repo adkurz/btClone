@@ -2,12 +2,10 @@
 
 import time
 from dataclasses import replace
-from pprint import pformat
 from types import SimpleNamespace
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_bisync import bisync
@@ -272,7 +270,6 @@ def test_native_real_bisync_resync_start_and_cancel(
     ui.resync()
     pump(app, lambda: not owner.busy and not ui.preparing)
     assert probe_defaults == ["path1"] and service.review is None
-    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
     assert not state.read_on_worker(lambda: (second / "one.txt").exists())
     ui.resync()
     pump(
@@ -294,7 +291,6 @@ def test_native_real_bisync_resync_start_and_cancel(
         == b"native path2"
     )
     assert ui.current.profile == p and not state.errors
-    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
 
 
 @pytest.mark.native

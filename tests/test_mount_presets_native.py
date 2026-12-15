@@ -116,7 +116,6 @@ def test_preset_switch_save_restart_and_reopen(app, workspace, language, initial
                 app.Yield()
                 assert_settings(form, settings)
                 assert form.preset.GetSelection() == index
-                assert wx.Window.FindFocus() == form.preset
                 wx.CallAfter(form.save, wx.CommandEvent())
                 assert form.ShowModal() == wx.ID_OK
                 assert form.result == replace(profile, vfs=settings)

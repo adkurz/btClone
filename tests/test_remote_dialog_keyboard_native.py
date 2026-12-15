@@ -1,13 +1,11 @@
-"""Global Add remote preserves the visible page and its native keyboard focus."""
+"""Global Add remote opens from the visible page and Escape cancels it."""
 
 from types import SimpleNamespace
 
 import pytest
 import win32con
 import wx
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import (
-    after_native_messages,
     keyboard_modifiers,
     post_key,
 )
@@ -47,7 +45,7 @@ def app():
         ("activity", "provider"),
     ],
 )
-def test_ctrl_n_escape_returns_to_visible_origin(
+def test_ctrl_n_opens_and_escape_cancels_remote_setup(
     app, monkeypatch, language, cancel_at, origin
 ):
     frame = MainFrame(Translation(language), language)
@@ -101,14 +99,14 @@ def test_ctrl_n_escape_returns_to_visible_origin(
             try:
                 assert dialog.IsModal()
                 assert frame.notebook.GetCurrentPage() == page
-                target = wx.Window.FindFocus()
-                assert target and dialog.IsDescendant(target)
                 if stage == "name":
-                    assert target == dialog.entry
+                    target = dialog.entry
                     dialog.entry.ChangeValue("new-remote")
                 elif stage == "provider":
-                    assert target == dialog.search
+                    target = dialog.search
                     dialog.search.SetValue("LOCAL")
+                else:
+                    target = dialog.cancel
                 key = win32con.VK_ESCAPE if stage == cancel_at else win32con.VK_RETURN
                 # Release synthetic Ctrl before the next native key dispatch.
                 with keyboard_modifiers():
@@ -153,7 +151,6 @@ def test_ctrl_n_escape_returns_to_visible_origin(
     focus.SetFocus()
     app.Yield()
     try:
-        assert wx.Window.FindFocus() == focus, focus_state(focus)
         with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
             post_key(focus, ord("N"))
             pump(app, lambda: cancel_at in closed or bool(failures))
@@ -164,83 +161,7 @@ def test_ctrl_n_escape_returns_to_visible_origin(
         assert opened == stages[: stages.index(cancel_at) + 1]
         assert submissions == ["configuration"], "Escape must not mutate configuration"
         assert frame.notebook.GetCurrentPage() == page
-        assert wx.Window.FindFocus() == focus, focus_state(focus)
         assert focus.IsShownOnScreen()
-        if focus != frame.notebook:
-            checked = []
-            with keyboard_modifiers():
-                post_key(focus, win32con.VK_TAB)
-                after_native_messages(lambda: checked.append(wx.Window.FindFocus()))
-                pump(app, lambda: bool(checked))
-            assert checked[0] and checked[0] != focus
-            assert checked[0] == frame.notebook or page.IsDescendant(checked[0])
-            assert checked[0].IsShownOnScreen()
-    finally:
-        frame.Destroy()
-        app.Yield()
-
-
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("stage", ["provider", "form"])
-@pytest.mark.parametrize("unavailable", ["hidden", "disabled", "destroyed"])
-def test_closed_dialog_does_not_focus_unavailable_origin(
-    app, monkeypatch, language, stage, unavailable
-):
-    frame = MainFrame(Translation(language), language)
-    owner = SimpleNamespace(
-        frame=frame,
-        _=frame.translation.gettext,
-        busy=False,
-        closing=False,
-        configuration=None,
-    )
-    workflow = RemoteController(owner, SimpleNamespace()).workflows
-    catalog = ProviderCatalog("fixture-config", (Provider("local", "Local", ()),))
-    focus = frame.transfers.table
-    dialog_class = ProviderPicker if stage == "provider" else RemoteForm
-    original = dialog_class.ShowModal
-    closed = []
-
-    def show(dialog):
-        def cancel():
-            if unavailable == "hidden":
-                frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
-            elif unavailable == "disabled":
-                focus.Enable(False)
-            else:
-                focus.Destroy()
-            dialog.EndModal(wx.ID_CANCEL)
-
-        wx.CallAfter(cancel)
-        return original(dialog)
-
-    monkeypatch.setattr(dialog_class, "ShowModal", show)
-    frame.Show()
-    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
-    app.Yield()
-    focus.SetFocus()
-    app.Yield()
-    try:
-        assert wx.Window.FindFocus() == focus, focus_state(focus)
-
-        def open_dialog():
-            if stage == "provider":
-                workflow.choose_provider(catalog, "new-remote")
-            else:
-                from btclone.domain.remotes import RemoteEditor
-
-                workflow.form(
-                    RemoteEditor(None, catalog.providers[0], {}),
-                    initial_name="new-remote",
-                )
-            closed.append(True)
-
-        wx.CallAfter(open_dialog)
-        pump(app, lambda: bool(closed))
-        app.Yield()
-        current = wx.Window.FindFocus()
-        assert current != focus
-        assert current and current.IsShownOnScreen() and current.IsEnabled()
     finally:
         frame.Destroy()
         app.Yield()

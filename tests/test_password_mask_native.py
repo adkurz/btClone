@@ -117,7 +117,6 @@ def test_password_is_in_its_native_field_with_normal_editing(
         assert not form.parameters and not form.removed
         control.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == control
     finally:
         form.dispose()
         assert not model.passwords

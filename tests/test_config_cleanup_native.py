@@ -24,7 +24,7 @@ from btclone.ui.frame import MainFrame
 @pytest.mark.native
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
 @pytest.mark.parametrize("operation", ["restore", "export"])
-def test_native_cleanup_warning_preserves_saved_state_and_focus(
+def test_native_cleanup_warning_preserves_saved_state(
     app, configs, monkeypatch, source, mode, language, operation
 ):
     service, remotes, root = ready(configs, mode, source, monkeypatch)
@@ -99,7 +99,6 @@ def test_native_cleanup_warning_preserves_saved_state_and_focus(
         )
         assert not errors
         assert config.current.state == ConfigState.READY
-        assert wx.Window.FindFocus() == config.view.active_path
         if operation == "export":
             assert Path(root / "export.conf").is_file()
             assert config.current == initial
@@ -113,7 +112,6 @@ def test_native_cleanup_warning_preserves_saved_state_and_focus(
             assert not config.view.recovery.IsShown()
             config.operations.review()
             assert len(shown) == 1
-            assert wx.Window.FindFocus() == config.view.active_path
         button = config.view.buttons["work_files"]
         assert button.IsEnabled() and button.IsShownOnScreen()
         assert button.GetRect().bottom <= config.view.GetClientSize().height

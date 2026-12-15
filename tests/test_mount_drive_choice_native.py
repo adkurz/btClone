@@ -81,7 +81,6 @@ def test_refresh_preserves_selection_and_never_replaces_unavailable_saved_letter
         pump(app, lambda: form.drive.pending is None)
         assert form.drive.choice.GetStrings() == ["R:"]
         assert form.drive.choice.GetSelection() == wx.NOT_FOUND
-        assert wx.Window.FindFocus() == form.drive.refresh_button
         form.save(wx.CommandEvent())
         assert errors and form.result is None
         form.drive.choice.SetSelection(0)

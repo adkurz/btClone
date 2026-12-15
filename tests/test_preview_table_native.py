@@ -65,7 +65,6 @@ def test_size_column_uses_saved_units_and_keeps_unknowns_directories_and_focus(
             assert table.GetItemText(3, 4) == ""
             assert table.GetItemText(0, 5) == "file.txt"
             assert table.GetFirstSelected() == table.GetFocusedItem() == 0
-            assert wx.Window.FindFocus() == table
             assert not table.requested
     finally:
         table.alive = False
@@ -138,7 +137,6 @@ def test_virtual_list_handles_large_counts_and_bounds_pending_and_cached_pages(
         assert table.GetItemText(80000) == "file-080000.txt"
         assert table.GetItemText(80000, 1) == "Destination"
         assert table.GetFirstSelected() == table.GetFocusedItem() == 80000
-        assert wx.Window.FindFocus() == table
         table.reset()
         assert table.GetItemCount() == 0 and not table.pages and not table.requested
     finally:

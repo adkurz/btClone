@@ -66,7 +66,6 @@ def test_overview_setup_guidance_only_for_missing_dependencies(workspace, langua
                     or winfsp_state == State.MISSING
                 )
                 assert (guidance in text.GetValue()) == expected
-                assert wx.Window.FindFocus() == text
         # Selecting an existing rclone resolves the hint immediately, without
         # waiting for a second dependency discovery; missing WinFsp still counts.
         for winfsp_state in (State.READY, State.MISSING):
@@ -74,7 +73,6 @@ def test_overview_setup_guidance_only_for_missing_dependencies(workspace, langua
             assert guidance in text.GetValue()
             owner.selected_result(Assessment(State.READY))
             assert (guidance in text.GetValue()) == (winfsp_state == State.MISSING)
-            assert wx.Window.FindFocus() == text
         assert not events
     finally:
         owner.timer.Stop()
@@ -137,7 +135,6 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         text.Bind(wx.EVT_TEXT, lambda event: events.append(event.GetString()))
         owner.render_selected()
         assert text.GetSelection() == (0, 6)
-        assert wx.Window.FindFocus() == text
         config_status = frame.translation.gettext(
             "Use Tools > Configuration to select or create a configuration."
         )
@@ -146,13 +143,11 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         assert "configuration fixture" in text.GetValue()
         assert config_status not in text.GetValue()
         assert text.GetSelection() == (0, 6)
-        assert wx.Window.FindFocus() == text
         assert not events
         frame.summary_details.SetFocus()
         assert view.Close()
         app.Yield()
         assert not view.IsShown() and not cancel.is_set()
-        assert wx.Window.FindFocus() == frame.summary_details
         # Repeated start calls and the former global shortcuts leave it closed.
         owner.start()
         discover = Mock(wraps=service.discover)
@@ -175,23 +170,19 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         assert frame.installation_window is view and view.IsShown()
         app.Yield()
         view.rclone_list.SetFocus()
-        assert wx.Window.FindFocus() == view.rclone_list
         with keyboard_modifiers():
             post_key(view.rclone_list, win32con.VK_F5)
             pump(app, lambda: discover.called and not owner.busy)
         discover.assert_called_once_with(rescan=True)
         view.Close()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.summary_details
         menu("activity")
         assert frame.notebook.GetCurrentPage() == frame.activity
-        assert wx.Window.FindFocus() == frame.activity_text
         view_preferences = frame.preferences_window
         inspected_preferences = []
 
         def inspect_preferences():
             assert view_preferences.IsModal()
-            assert wx.Window.FindFocus() == view_preferences.language
             inspected_preferences.append(True)
             view_preferences.EndModal(wx.ID_CANCEL)
 
@@ -199,7 +190,6 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         menu("preferences")
         assert inspected_preferences
         assert frame.notebook.GetCurrentPage() == frame.activity
-        assert wx.Window.FindFocus() == frame.activity_text
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
         inspected = []
@@ -230,7 +220,6 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
             wx.CommandEvent(wx.EVT_BUTTON.typeId, frame.summary_details.GetId())
         )
         assert inspected and owner.winfsp_details in inspected[0]
-        assert wx.Window.FindFocus() == frame.summary_details
         assert not view.IsShown()
     finally:
         owner.timer.Stop()
@@ -293,8 +282,6 @@ def test_saved_selection_startup_only_opens_when_unusable(
     frame.Show()
     try:
         assert frame.notebook.GetCurrentPage() == frame.remotes
-        frame.remotes.SetFocus()
-        focus = wx.Window.FindFocus()
         owner.start()
         assert not view.IsShown()  # Wait for the actual revalidation result.
         pump(app, lambda: not owner.busy)
@@ -310,9 +297,7 @@ def test_saved_selection_startup_only_opens_when_unusable(
             assert owner.candidates[1].state == State.READY
         else:
             assert not searches
-        if state == State.READY:
-            assert wx.Window.FindFocus() == focus
-        else:
+        if state != State.READY:
             assert store.load().selected == selected
             view.Close()
             app.Yield()

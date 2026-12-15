@@ -31,7 +31,7 @@ from btclone.ui.messages import issue_text
         (Language.ENGLISH, Issue.RC),
     ],
 )
-def test_error_dialog_selectable_and_focus_restored(workspace, language, issue):
+def test_error_dialog_has_selectable_details(workspace, language, issue):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     cancel = threading.Event()

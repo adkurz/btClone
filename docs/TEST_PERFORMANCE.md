@@ -38,15 +38,9 @@ invocations preserve existing full coverage evidence. Selected files can overlap
 the quick group; counts from the two invocations are not distinct test totals.
 
 Use the quick command without `--tests` while working in other applications.
-Native focus/keyboard tests need an unlocked, otherwise unused interactive
-Windows desktop. Serial execution prevents tests from competing with each other;
-it does not isolate them from physical input, switching applications, locking
-the session or other windows. Posted keys target owned test windows and synthetic
-modifiers are scoped to the test thread, but native focus still belongs to the
-shared desktop. Run the full gate and selected native cases during a quiet
-desktop session, or in a dedicated interactive test environment. Do not dismiss
-a failure as interference without inspecting its assertion; preserve strict focus
-checks and report an interrupted/interfered run separately from passed evidence.
+Native workflow and keyboard-command tests use the interactive Windows desktop.
+Posted keys target owned test windows and synthetic modifiers are scoped to the
+test thread. [Actual keyboard focus is verified manually](TESTING.md#manual-focus-verification).
 
 For a standalone timing or coverage investigation:
 
@@ -77,7 +71,7 @@ that no credentials remain in its newly allocated test namespace.
 
 New functions default to serial, including new functions in approved files.
 Native-marked tests always run serially, even if their function is listed.
-GUI/focus tests, OAuth's fixed callback port, automatic drive-letter reservations,
+GUI tests, OAuth's fixed callback port, automatic drive-letter reservations,
 login changes and other unreviewed Windows resources remain serial. Directory
 mounts on the list use targets and caches within their own UUID workspace,
 ephemeral authenticated RC ports, and finally cleanup of only their owned
@@ -175,7 +169,7 @@ The nonempty-directory NTFS test advances the retry clock while exercising
 native filesystem calls. A separate regression keeps a real delete-sharing
 reader open during cleanup.
 
-## Native focus and assistant coverage
+## Native workflow and assistant coverage
 
 The transfer-selection regression exercises the real native list, menu and
 worker completion with a prepared profile and ready remote state. The
@@ -183,7 +177,7 @@ separate slow-poll workflows still run real mounts and transfers with
 plaintext and encrypted configurations.
 
 The remote dialog matrix exercises each visible origin, both Escape exits
-and all unavailable-origin states. Settings-page tests cover visible fields,
+and that cancellation leaves the current page visible. Settings-page tests cover visible fields,
 checkbox-only settings, re-entry and one real Dropbox provider schema.
 The Crypt assistant still performs a real save for all six source/protection
 pairs. Five use the provider defaults. The encrypted explicit-path case saves

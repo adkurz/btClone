@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-import wx
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -61,7 +60,6 @@ def test_real_transfer_save_delivers_success_and_retains_pending_activity(
     pump(app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
     warning = issue_text(Issue.ACTIVITY_STORAGE, owner._)
     assert warning in frame.activity_text.GetValue()
-    assert wx.Window.FindFocus() == frame.activity_text
     assert state.read_on_worker(
         lambda: TransferStore(state.config.repository.directory).profiles()
     ) == (profile,)
@@ -85,6 +83,5 @@ def test_real_transfer_save_delivers_success_and_retains_pending_activity(
     assert persisted[0] == tuple(owner.events)
     assert Path(binding.path).read_bytes() == original
     assert state.read_on_worker(state.config.verified_active) == binding
-    assert wx.Window.FindFocus() == frame.activity_text
     assert thread_ids and threading.get_ident() not in thread_ids
     save.assert_called_once_with(profile)

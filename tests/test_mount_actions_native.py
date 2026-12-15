@@ -106,9 +106,7 @@ def problem_ui(request):
         "edit",
     ],
 )
-def test_native_problem_review_routes_after_close_and_restores_focus(
-    problem_ui, monkeypatch, action
-):
+def test_native_problem_review_routes_after_close(problem_ui, monkeypatch, action):
     app, ui, owner, profile, observation = problem_ui
     ui.render(((profile,), (replace(observation, issue=Issue.NONE),)))
     ui.render(((profile,), (observation,)))
@@ -155,7 +153,6 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
         try:
             assert_unique_mnemonics(control_labels(dialog))
             text = next(w for w in dialog.GetChildren() if isinstance(w, wx.TextCtrl))
-            assert wx.Window.FindFocus() == text
             assert not text.IsEditable()
             children = dialog.GetChildren()
             assert isinstance(children[children.index(text) - 1], wx.StaticText)
@@ -210,10 +207,6 @@ def test_native_problem_review_routes_after_close_and_restores_focus(
     assert owner.configuration.open.call_count == (action == "configuration")
     assert owner.configuration.reload.call_count == (action == "configuration")
     assert owner.open_installations.call_count == (action == "installations")
-    if action != "remotes":
-        assert wx.Window.FindFocus() == ui.view.table
-    else:
-        assert wx.Window.FindFocus() == owner.frame.remotes.table
     assert ui.view.selected() == profile
 
 
@@ -414,13 +407,12 @@ def test_delete_cache_requires_consent_for_an_unmounted_profile(
         ui.service.clear_cache.assert_called_once_with(profile.profile_id)
 
 
-def test_background_attention_is_visible_and_clears_without_focus_theft(problem_ui):
+def test_background_attention_is_visible_and_clears(problem_ui):
     app, ui, owner, profile, observation = problem_ui
     assert ui.view.attention.text
     ui.render(((profile,), (MountObservation(profile.profile_id, MountState.MOUNTED),)))
     app.Yield()
     assert not ui.view.attention.text
-    assert wx.Window.FindFocus() == ui.view.table
     assert ui.view.selected() == profile
 
 

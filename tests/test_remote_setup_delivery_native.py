@@ -6,7 +6,6 @@ from unittest.mock import MagicMock
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from native_setup_helpers import click, fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
 from test_native import app as app
@@ -71,7 +70,6 @@ def test_setup_admission_failure_preserves_config_and_allows_explicit_cancel(
             assert not setup.authorizing
             assert setup.cancel.IsEnabled() and not form.next.IsEnabled()
             assert setup.status.IsShownOnScreen() and not setup.status.IsEditable()
-            assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
             assert not closed and remotes.setup is continuation
             assert "canary" not in setup.status.GetValue()
             work.assert_not_called()

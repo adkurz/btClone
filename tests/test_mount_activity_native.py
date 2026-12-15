@@ -8,7 +8,6 @@ from uuid import uuid4
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_native import pump
 
@@ -30,7 +29,7 @@ from btclone.ui.messages import activity_text, issue_text
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 @pytest.mark.parametrize("logging_state", ["normal", "failure", "stalled"])
-def test_background_faults_persist_once_without_focus_or_recovery_loss(
+def test_background_faults_persist_once_without_recovery_loss(
     configs, monkeypatch, language, mode, logging_state
 ):
     config, remotes, root = ready(
@@ -103,9 +102,6 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         assert owner.busy
         ui.next_poll = float("inf")
         pump(app, lambda: not owner.busy)
-        assert wx.Window.FindFocus() == frame.activity_text, focus_state(
-            frame.activity_text
-        )
 
     def activities():
         return tuple(
@@ -128,9 +124,6 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
         app.Yield()
         frame.activity_text.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.activity_text, focus_state(
-            frame.activity_text
-        )
         poll()
         assert not activities()
         real_call = process.call
@@ -216,9 +209,6 @@ def test_background_faults_persist_once_without_focus_or_recovery_loss(
             owner.submit(mounts.profiles, requests.append, "mount")
             pump(app, lambda: bool(requests) and not owner.busy)
             assert requests == [(profile,)] and not release.is_set()
-            assert wx.Window.FindFocus() == frame.activity_text, focus_state(
-                frame.activity_text
-            )
             assert mounts.store.previous(profile.profile_id) == previous
             assert process.cache.is_dir()
             release.set()

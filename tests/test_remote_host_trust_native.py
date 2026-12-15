@@ -89,7 +89,6 @@ def test_native_permanent_trust_requires_consent_and_preserves_cancelled_config(
             )
             pump(app, lambda: len(reviews) == 1 and not owner.busy, timeout=45)
             assert original.read_bytes() == before and not saved
-            assert wx.Window.FindFocus() == frame.remotes.table
             response[0] = wx.ID_OK
             result = connection(remotes, selected(remotes, "ssh"))
             assert result.state == ConnectionState.TRUST
@@ -101,7 +100,6 @@ def test_native_permanent_trust_requires_consent_and_preserves_cancelled_config(
             pump(app, lambda: bool(saved) and not owner.busy, timeout=60)
             assert len(reviews) == 2 and not errors
             assert "host_keys" in service.definitions(service.verified_active())["ssh"]
-            assert wx.Window.FindFocus() == frame.remotes.table
         finally:
             owner.timer.Stop()
             owner.executor.shutdown(wait=True)

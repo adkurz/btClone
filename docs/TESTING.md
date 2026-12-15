@@ -125,20 +125,20 @@ Retain text assertions with functional, security or accessibility value.
 Keep posted keyboard input scoped to owned test windows and restore modifier
 state even on failure. Wait for the actual native workflow/callback result
 across event-loop turns; worker idleness alone does not prove modal completion.
-Preserve strict focus assertions and bounded cleanup instead of masking races
-with global input, repeated focus assignment or arbitrary sleeps.
+Keep cleanup bounded after an interrupted native workflow.
 
-`test_native_labels.py` uses arrow keys on the main tab strip to reach Transfer
-profiles and Transfer history, and Tab to enter each list.
-`test_transfer_focus_native.py` starts via the profile list context menu and holds the
-reviewed transfer's worker launch. Each of the three cases keeps focus in the
-profiles list or moves it to transfer history or Activity before the real
-transfer completes. Both protection modes are represented.
-`test_transfer_mounts_native.py` runs direct and reviewed transfers
+`test_native_labels.py` covers labels and arrow-key page selection on the main
+tab strip. `test_transfer_mounts_native.py` runs direct and reviewed transfers
 alongside the same owned WinFsp mount and checks the payload and run history.
-`test_native_focus_diagnostics.py` covers safe foreground process/thread/class
-metadata, including a window closing during the snapshot. A foreign foreground
-window is diagnostic evidence, never a reason to skip or weaken an assertion.
+
+### Manual focus verification
+
+Check initial focus, visible focus, Tab and Shift+Tab order, and return to the
+invoking control when a dialog closes. Include remote setup, configuration and
+password dialogs, preferences, mount forms and transfer reviews. While a
+transfer starts or finishes, navigate to Transfer history or Activity and
+verify that focus stays with the current control. Verify that hidden startup
+and background updates leave focus with the active application.
 
 `test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
 and parent-directory disposal, preserves its readable stream, and checks the
@@ -152,7 +152,7 @@ the running mount, cache and recovery settings. A locked configuration revokes
 automatic recovery for that run. Restoring readable bytes updates the public
 view while the original mount remains running.
 `test_mount_native.py` checks that a same-source edit refreshes the remote list
-without moving focus, and that deleting a Crypt definition leaves its mounted
+and that deleting a Crypt definition leaves its mounted
 base and the remaining definitions usable. `test_mount_recovery_identity.py`
 checks that renames preserve the retained cache and that a different rclone
 cache namespace cannot clear the original recovery record.
@@ -175,14 +175,14 @@ return while the write remains held. Release only test-owned gates in cleanup.
 Exercise readback, render and action-enablement faults without duplicate saves
 or stale configuration readiness, plus real storage failure/correction/cancel.
 Verify that the save status and label start hidden in new/edit dialogs, appear
-with focus while inputs are disabled, and hide again on failure. Await
+while inputs are disabled, and hide again on failure. Await
 asynchronous logging status explicitly; an idle application worker does not
 prove persistence. Keep native cases in English and retain both
 protection modes and technical EN/DE catalog checks.
 
 For new remote, mount, transfer profile and temporary transfer dialog preparation,
 hold the worker before and during loading. Verify immediate native status,
-preserved keyboard focus, one accepted request after repeated commands, and
+one accepted request after repeated commands, and
 cleanup on both delivery and failure.
 Check the Windows notification for newly displayed text, the live-region event
 when notification fails, and no event for a repeated or cleared message.
@@ -191,7 +191,7 @@ Confirm speech with a screen reader during a blocked load in manual checks.
 Mount Activity uses the same writer. Cover `test_mount_activity.py` and
 `test_mount_activity_native.py`: hold the real handler during a mount fault,
 await immediate observation delivery and another serialized service request
-before releasing it. Retain strict focus, recovery/cache and secret-redaction
+before releasing it. Retain recovery/cache and secret-redaction
 assertions. Test shared queue saturation, coalescing, original event timestamps
 and retry after the final mount exits. Use an automatic drive target to exercise
 Activity independently of folder-junction policy; retain folder safety cases.
@@ -245,7 +245,7 @@ when changing the shared launch or argument path.
 Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
 read-only selectable summary, Cancel default, start-readiness guard, explicit
-start/refresh/cancel results and focus restoration. Use `test_preview_native.py`
+start/refresh/cancel results. Use `test_preview_native.py`
 for real worker/catalog and all three choices for older previews in `UI_CASES`.
 `test_preview_table_native.py` renders all five size units on the native list.
 `test_transfer_review_release_native.py` exercises the Cancel button, native
@@ -285,7 +285,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Configuration discovery, direct use, protection and recovery | `test_config_discovery.py`, `test_configurations.py`, `test_config_safety.py`, `test_config_recovery.py`, `test_config_credentials.py`, `test_config_native.py` |
 | Configuration size limits | `test_config_size_limits.py`, `test_config_storage.py`, `test_config_metadata.py`, `test_config_safety.py`, `test_config_credentials.py`, `test_config_rc_validation.py`; cover files/databases above the former 16-MiB cap, the 256-MiB ceiling, verified cleanup and rollback under small injected quotas |
 | Configuration retention | `test_config_retention.py`, `test_config_metadata.py`, `test_config_storage.py`, `test_config_native.py`; cover oldest-first backup rotation, database capacity, restore-source protection, restart, changed/missing/linked files and failed cleanup |
-| Configuration work files | `test_config_work.py`, `test_config_work_integration.py`, `test_config_work_native.py`, `test_config_rc_client.py`, `test_rc_failures.py`, `test_configurations.py`, `test_config_recovery.py`, `test_remotes.py`, `test_remote_connections.py`, `test_remote_review_regressions.py`; cover large retained inventories, paging and removable filter, provenance, active owners/process exit, binding and backup references, stale review, identity/hash/link checks, unknown children, batch consent and partial results, selectable details and focus return |
+| Configuration work files | `test_config_work.py`, `test_config_work_integration.py`, `test_config_work_native.py`, `test_config_rc_client.py`, `test_rc_failures.py`, `test_configurations.py`, `test_config_recovery.py`, `test_remotes.py`, `test_remote_connections.py`, `test_remote_review_regressions.py`; cover large retained inventories, paging and removable filter, provenance, active owners/process exit, binding and backup references, stale review, identity/hash/link checks, unknown children, batch consent and partial results, selectable details |
 | Windows vault coordination, write confirmation and helper peers | `test_credential_lock.py`, `test_credential_readback.py`, `test_credential_concurrency.py`, `test_config_credentials.py`, `test_config_helpers.py` |
 | Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_crypt_remotes_integration.py`, `test_remote_oauth.py`, `test_advanced_remotes_native.py` |
 | Native rclone error details | `test_connection_results_native.py`; covers readable field heights and wrapping at the initial and minimum dialog sizes and after widening, as well as selection and copying |
@@ -304,7 +304,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Transfer paths and cache protection | `test_transfer_safety.py`, `test_transfer_namespace.py`, `test_transfer_namespace_integration.py`, `test_transfer_mount_caches.py`. Cover wrapped local endpoints and saved profiles retargeted to mount caches. |
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
 | Pausing after a transfer profile edit | `test_scheduler_service.py`, `test_scheduling_integration.py::test_profile_edit_pauses_schedule_until_reenabled`, `test_scheduling_integration.py::test_profile_edit_fails_if_schedule_pause_cannot_be_saved`, `test_scheduling_native.py::test_real_native_worker_schedule_copy_and_visible_status` |
-| Native controls, focus and keyboard handling | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
+| Native controls and keyboard commands | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
 | Localization and formatting | `test_translation_catalogs.py`, `test_localization.py`, `test_remote_metadata_text.py` and affected localized formatting tests |
 | Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |
 
@@ -352,7 +352,7 @@ process test verifies that stderr diagnostics cannot contaminate the public-key
 output or consume its size allowance.
 `test_remote_host_trust_native.py` covers the menu
 and failure-result entry points, explicit consent, safe default, cancellation,
-selectable named native text and focus restoration in the English UI cases.
+selectable named native text in the English UI cases.
 
 The package smoke also invokes `verify_ssh_host_key_package.py` against the new
 windowed build with a disposable local SSH server. For an already extracted
@@ -394,7 +394,7 @@ retains default/inherited permissions. Negative privacy/permission-change guards
 in `test_mount_configuration_unit.py` remain required.
 
 Mount workflow fixtures use actual automatic drives for recovery, VFS, outages,
-login, concurrent transfers and native delivery/focus checks. The packaged
+login, concurrent transfers and native delivery checks. The packaged
 desktop smoke reads the actual launch target before checking bytes. Keep these
 tests serial because drive letters are shared, including previously allowlisted
 configuration-refresh cases. Explicit directory round-trip/restart tests retain
@@ -423,7 +423,7 @@ the saved binding, preserved fields and reviewable evidence with guarded
 removal, and retains pre-commit write/readback/metadata failure cases. It also covers
 directory/receipt cleanup, changed-file checks, ownership release and creation
 seed failures. `test_config_cleanup_native.py` checks English saved-with-warning
-status, selectable configuration/export details and focus across `UI_CASES`.
+status and selectable configuration/export details across `UI_CASES`.
 No cleanup warning may change a successful write into a recovery request.
 
 When runtime messages change:

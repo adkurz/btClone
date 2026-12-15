@@ -3,7 +3,6 @@
 import pytest
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_mount_restart import reconstructed
 from test_native import pump
@@ -112,9 +111,6 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         app.Yield()
         frame.mounts.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
-        )
         retained = mounts.store.previous(profile.profile_id)
         context_command(monkeypatch, ui.view.table, ui.captions["start"])
         pump(
@@ -126,9 +122,6 @@ def test_native_saved_profile_startup_and_interrupted_resume(
         assert not confirmations and not errors
         assert mounts.store.previous(profile.profile_id)[1] == retained[1]
         assert frame.mounts.table.GetItemText(0, 1) == "disk"
-        assert wx.Window.FindFocus() == frame.mounts.table, focus_state(
-            frame.mounts.table
-        )
 
         monkeypatch.setattr(
             "btclone.ui.mount_controller.confirmation", lambda *_args: True

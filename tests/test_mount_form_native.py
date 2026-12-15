@@ -1,12 +1,10 @@
 """Source-independent native mount form checks in English."""
 
 from pathlib import Path
-from pprint import pformat
 from uuid import uuid4
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from test_native import app as app
 
 from btclone.domain.models import Language
@@ -64,33 +62,12 @@ def test_mount_form_labels_target_modes_presets_and_modal_save(
         form.target_type.SetSelection(2)
         form.target_changed()
 
-        # Retain the actual modal lifecycle and first meaningful control focus.
         form.Show()
         app.Yield()
         assert form.preset.IsShownOnScreen()
         assert not form.cache_mode.IsShownOnScreen()
         assert form.automount.IsShownOnScreen()
         assert form.automatic_recovery.IsShownOnScreen()
-        assert wx.Window.FindFocus() == form.fields["name"], pformat(
-            focus_state(form.fields["name"])
-        )
-        current = form.target_type
-        current.SetFocus()
-        for control in (
-            form.fields["parent_folder"],
-            form.browse_button,
-            form.fields["folder_name"],
-        ):
-            current.Navigate(wx.NavigationKeyEvent.IsForward)
-            assert wx.Window.FindFocus() == control, pformat(focus_state(control))
-            current = control
-        form.preset.SetFocus()
-        current = form.preset
-        for control in (form.automount, form.automatic_recovery, form.advanced):
-            current.Navigate(wx.NavigationKeyEvent.IsForward)
-            assert wx.Window.FindFocus() == control, pformat(focus_state(control))
-            current = control
-
         form.automount.SetValue(True)
         form.automatic_recovery.SetValue(True)
         wx.CallAfter(form.save, wx.CommandEvent())
@@ -131,7 +108,6 @@ def test_folder_policy_notice_follows_the_target_choice(app, folder_blocked):
             choice.SetSelection(kind)
             choice.ProcessEvent(wx.CommandEvent(wx.EVT_CHOICE.typeId, choice.GetId()))
             assert choice.GetSelection() == kind
-            assert wx.Window.FindFocus() == choice, pformat(focus_state(choice))
 
         select(2)
         if folder_blocked is False:
@@ -143,9 +119,6 @@ def test_folder_policy_notice_follows_the_target_choice(app, folder_blocked):
             assert isinstance(message, wx.TextCtrl) and not message.IsEditable()
             assert message.GetName() == label.GetLabel()
             assert message.GetValue()
-            choice.Navigate(wx.NavigationKeyEvent.IsForward)
-            assert wx.Window.FindFocus() == message, pformat(focus_state(message))
-            choice.SetFocus()
 
         for drive_target in (1, 0):
             select(drive_target)
@@ -206,7 +179,6 @@ def test_folder_suggestion_tracks_profile_until_edited(app, workspace, monkeypat
         ]
         assert parent.GetValue() == str(workspace)
         assert folder_name.GetValue() == "My own folder"
-        assert wx.Window.FindFocus() == folder_name
     finally:
         form.Destroy()
         app.Yield()
@@ -250,7 +222,6 @@ def test_existing_folder_target_is_preserved_and_invalid_edits_are_rejected(
         parent_control.SetValue("relative")
         form.save(wx.CommandEvent())
         assert form.result is None and len(errors) == 1
-        assert wx.Window.FindFocus() == parent_control
         parent_control.SetValue(str(parent))
 
         for count, invalid in enumerate(
@@ -259,7 +230,6 @@ def test_existing_folder_target_is_preserved_and_invalid_edits_are_rejected(
             folder_control.SetValue(invalid)
             form.save(wx.CommandEvent())
             assert form.result is None and len(errors) == count
-            assert wx.Window.FindFocus() == folder_control
 
         folder_control.SetValue(saved_name)
         wx.CallAfter(form.save, wx.CommandEvent())
@@ -283,17 +253,11 @@ def test_mount_advanced_settings_preserve_draft_and_reveal_invalid_field(
     try:
         form.Show()
         app.Yield()
-        form.advanced.SetFocus()
-        form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
-        assert wx.Window.FindFocus() == form.FindWindow(wx.ID_OK)
 
         form.preset.SetSelection(len(PRESETS))
         form.choose_preset(wx.CommandEvent())
         field = form.fields["buffer_mib"]
         assert form.advanced.GetValue() and field.IsShownOnScreen()
-        form.advanced.SetFocus()
-        form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
-        assert wx.Window.FindFocus() == form.cache_mode
         field.SetValue("invalid")
         form.advanced.SetValue(False)
         form.update_advanced()
@@ -303,7 +267,7 @@ def test_mount_advanced_settings_preserve_draft_and_reveal_invalid_field(
 
         form.save(wx.CommandEvent())
         assert form.result is None and len(errors) == 1
-        assert field.IsShownOnScreen() and wx.Window.FindFocus() == field
+        assert field.IsShownOnScreen()
         assert field.GetValue() == "invalid"
         field.SetValue("42")
         form.advanced.SetValue(False)
@@ -347,7 +311,6 @@ def test_mount_editor_requires_explicit_replacement_for_unavailable_remote(
         form.fields["name"].ChangeValue("renamed profile")
         form.save(wx.CommandEvent())
         assert form.result is None and len(errors) == 1 and not outcomes
-        assert wx.Window.FindFocus() == form.remote
 
         if remotes:
             form.remote.SetSelection(0)

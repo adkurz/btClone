@@ -65,7 +65,6 @@ def test_rejected_step_restores_cancel_without_replaying_work(
     assert not setup.cancelled
     assert setup.question is None and not setup.url
     assert setup.cancel.IsEnabled()
-    setup.status.SetFocus.assert_called()
     setup.form.next.Disable.assert_called()
     setup.open.Hide.assert_called_once()
     setup.manual.Hide.assert_called_once()

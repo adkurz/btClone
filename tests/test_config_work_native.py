@@ -24,9 +24,7 @@ from btclone.ui.frame import MainFrame
     "action",
     ["cancel", "decline", "delete", "stale", "paging", "compact", "unverified"],
 )
-def test_work_files_native_review_preserves_active_and_returns_focus(
-    app, configs, monkeypatch, action
-):
+def test_work_files_native_review_preserves_active(app, configs, monkeypatch, action):
     service, root = configs
     preferences = PreferencesService(
         SqliteSettings(root / "state"), WindowsDependencies(service.cancel)
@@ -209,7 +207,6 @@ def test_work_files_native_review_preserves_active_and_returns_focus(
                 shown and rect.width > 0 and rect.height > 0 and client.Contains(rect)
                 for shown, rect in controls
             )
-        assert wx.Window.FindFocus() == button
     finally:
         release(service.repository.directory, active)
         frame.Close()

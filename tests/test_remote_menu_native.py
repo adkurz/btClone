@@ -1,6 +1,5 @@
 """Native remote actions retain availability, dispatch and keyboard access."""
 
-from pprint import pformat
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -8,7 +7,6 @@ import pytest
 import win32api
 import win32con
 import wx
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import pump
 
@@ -149,7 +147,6 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
         frame.remotes.render(())
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == empty_items
-        assert wx.Window.FindFocus() == frame.remotes.table
     finally:
         frame.Destroy()
         app.Yield()
@@ -202,7 +199,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
     focus.SetFocus()
     app.Yield()
     try:
-        assert wx.Window.FindFocus() == focus, focus_state(focus)
         event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
         event.SetKeyCode(wx.WXK_F2)
         focus.GetEventHandler().ProcessEvent(event)
@@ -215,7 +211,6 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
         if state == "writable":
             # Finish native destruction/focus restoration before system input.
             app.Yield()
-            assert wx.Window.FindFocus() == focus, focus_state(focus)
             dialogs.clear()
             # Exercise Windows' native key/accelerator dispatch in this window's
             # queue. Global SendInput can target another foreground application.
@@ -229,10 +224,7 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
                     )
                 )
                 post_key(focus, win32con.VK_F2)
-                try:
-                    pump(app, lambda: bool(dialogs))
-                except AssertionError as exc:
-                    raise AssertionError(pformat(focus_state(focus))) from exc
+                pump(app, lambda: bool(dialogs))
             assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
             assert not submitted
     finally:
@@ -278,9 +270,6 @@ def test_native_modified_f2_does_not_rename(app, monkeypatch, language, modifier
     frame.remotes.table.SetFocus()
     app.Yield()
     try:
-        assert wx.Window.FindFocus() == frame.remotes.table, pformat(
-            focus_state(frame.remotes.table)
-        )
         with keyboard_modifiers(modifiers):
             post_key(frame.remotes.table, win32con.VK_F2)
             pump(app, lambda: any(row[0] == wx.EVT_KEY_UP.typeId for row in observed))

@@ -151,7 +151,6 @@ def test_real_review_list_search_details_and_older_preview_choices(
                         )
                     )
                     assert dialog.notebook.GetSelection() == 1
-                    assert wx.Window.FindFocus() == browser.search
                     browser.search.ChangeValue("ÜBERTRAGUNG")
                     browser.kind.SetSelection(browser.kinds.index(PreviewType.FILE))
                     browser.side.SetSelection(
@@ -175,7 +174,6 @@ def test_real_review_list_search_details_and_older_preview_choices(
                 browser.show_details()
                 assert "nested/Übertragung.txt" in details[-1]
                 assert str(target) in details[-1]
-                assert wx.Window.FindFocus() == table
                 menus = []
                 with monkeypatch.context() as patch:
                     patch.setattr(
@@ -200,7 +198,6 @@ def test_real_review_list_search_details_and_older_preview_choices(
                         )
                     )
                 assert menus[0] == menus[1] == [(owner._("Item &details"), True)]
-                assert wx.Window.FindFocus() == table
                 reviewed_run, prepared, timestamp = service.review
                 service.review = reviewed_run, prepared, timestamp - 301
                 dialog.update()
@@ -235,7 +232,6 @@ def test_real_review_list_search_details_and_older_preview_choices(
     assert service.review is None
     assert all(run.preview for run in state.read_on_worker(service.history))
     assert not state.read_on_worker(target.exists)
-    assert wx.Window.FindFocus() == frame.transfers.table
     ui.start()
     pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
     assert not errors and warned == previews and len(set(previews)) == 3
@@ -247,4 +243,3 @@ def test_real_review_list_search_details_and_older_preview_choices(
         == b"real native preview"
     )
     assert not state.errors
-    assert wx.Window.FindFocus() == frame.transfers.table

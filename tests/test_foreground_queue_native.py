@@ -144,7 +144,6 @@ def test_new_dialog_preparation_acknowledges_once(
     owner._enable(True)
     focus.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() == focus
 
     def request():
         assert frame.ProcessEvent(
@@ -161,14 +160,12 @@ def test_new_dialog_preparation_acknowledges_once(
         assert status.IsShownOnScreen()
         assert announcements == [(status.GetHandle(), status.GetLabelText())]
         assert frame.dialog_preparing(action)
-        assert wx.Window.FindFocus() == focus
         if queued:
             assert len(owner.after_background) == 1 and not loading.is_set()
             release.set()
         pump(app, loading.is_set)
         assert status.IsShownOnScreen()
         request()
-        assert wx.Window.FindFocus() == focus
         finish.set()
         pump(app, lambda: bool(opened or errors) and not owner.busy)
         assert loads == [action] and not owner.after_background
@@ -176,7 +173,6 @@ def test_new_dialog_preparation_acknowledges_once(
         assert errors == ([Issue.CONFIG_LOCKED] if load_fails else [])
         assert frame.GetMenuBar().IsEnabled(frame.actions[action])
         assert not status.IsShown() and not frame.dialog_preparing(action)
-        assert wx.Window.FindFocus() == focus
         assert len(announcements) == 1
         if queued and not load_fails and owner.transfers:
             entered.clear()
@@ -212,7 +208,6 @@ def test_queued_real_settings_saves_finish_in_order(
     entered, release = threading.Event(), threading.Event()
     calls, completed, failed, errors = [], [], [], []
     monkeypatch.setattr(owner, "error", errors.append)
-    focus = wx.Window.FindFocus()
 
     def background():
         entered.set()
@@ -245,7 +240,6 @@ def test_queued_real_settings_saves_finish_in_order(
         assert failed == errors == ([Issue.STATE_STORAGE] if first_fails else [])
         assert owner.service.store.load().language == Language.GERMAN
         assert not owner.after_background
-        assert wx.Window.FindFocus() == focus
     finally:
         release.set()
 

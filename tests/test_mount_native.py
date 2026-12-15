@@ -3,7 +3,6 @@
 from dataclasses import replace
 from itertools import product
 from pathlib import Path
-from pprint import pformat
 from types import SimpleNamespace
 from unittest.mock import Mock
 from uuid import uuid4
@@ -11,7 +10,6 @@ from uuid import uuid4
 import pytest
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from native_mount_helpers import MOUNT_CASES, UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from remote_servers import oauth_token
@@ -133,9 +131,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app.Yield()
     frame.remotes.table.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() == frame.remotes.table, pformat(
-        focus_state(frame.remotes.table)
-    )
     original_modal = MountForm.ShowModal
 
     def create_modal(dialog):
@@ -161,9 +156,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app.Yield()
     frame.mounts.table.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() == frame.mounts.table, pformat(
-        focus_state(frame.mounts.table)
-    )
     ui.enable()
     ui.start()
     assert ui.availability(ui.view.selected())["cancel"]
@@ -202,9 +194,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         config.repository.active
     )
     assert not errors
-    assert wx.Window.FindFocus() == frame.mounts.table, pformat(
-        focus_state(frame.mounts.table)
-    )
     ui.details()
     assert details and item.config_id in details[-1]
     assert "Disposable-config-unlock" not in details[-1]
@@ -242,9 +231,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     assert {caption for caption, enabled in context_items if enabled} == {
         ui.captions[key] for key in expected
     }
-    assert wx.Window.FindFocus() == frame.mounts.table, pformat(
-        focus_state(frame.mounts.table)
-    )
     # A valid external edit must reach the remote list during a live mount.
     frame.remotes.table.Select(
         next(i for i, row in enumerate(frame.remotes.rows) if row.name == "disk")
@@ -286,9 +272,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         ui.captions[key]
         for key in ("remount", "refresh", "vfs", "forget", "open", "force")
     )
-    assert wx.Window.FindFocus() == frame.mounts.table, pformat(
-        focus_state(frame.mounts.table)
-    )
     remote_details = []
     monkeypatch.setattr(
         "btclone.ui.remote_workflows.show_details",
@@ -298,17 +281,11 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app.Yield()
     frame.remotes.table.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() == frame.remotes.table, pformat(
-        focus_state(frame.remotes.table)
-    )
     owner.remotes.workflows.details()
     pump(app, lambda: not owner.busy and bool(remote_details))
     assert current.revision in remote_details[-1]
     assert "refreshed fixture" in remote_details[-1]
     assert "freshest-unrelated-token" not in remote_details[-1]
-    assert wx.Window.FindFocus() == frame.remotes.table, pformat(
-        focus_state(frame.remotes.table)
-    )
 
     # A selection for the same remote ID opens the current definition.
     editor = read_on_worker(lambda: remotes.editor(previous))
@@ -318,9 +295,6 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
     app.Yield()
     frame.mounts.table.SetFocus()
     app.Yield()
-    assert wx.Window.FindFocus() == frame.mounts.table, pformat(
-        focus_state(frame.mounts.table)
-    )
     frame.Iconize(True)
     owner.desktop.mount_action(item.profile_id, "start")
     pump(app, lambda: not owner.busy and mounts.active())

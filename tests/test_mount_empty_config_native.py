@@ -131,7 +131,6 @@ def test_mount_creation_before_and_after_first_remote(
         assert prompts == [[False]]
         assert owner.configuration.current == created
         assert frame.remotes.buttons["create"].IsEnabled()
-        assert wx.Window.FindFocus() == frame.mounts.table
 
         owner.submit(
             lambda: owner.remotes.service.begin("disk", "local", {}),

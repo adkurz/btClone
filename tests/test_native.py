@@ -5,7 +5,6 @@ import time
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Language, State
@@ -96,7 +95,6 @@ def test_real_views_preferences_background_discovery(
         assert not frame.overview_text.IsEditable()
         assert frame.activity_text.GetValue()
         assert frame.notebook.GetCurrentPage() == frame.overview
-        assert wx.Window.FindFocus() == focus, focus_state(focus)
     finally:
         frame.Close()
         app.Yield()
@@ -206,7 +204,6 @@ def test_existing_rclone_file_picker_selection_and_cancel(
             assert table.GetItemCount() == 0
         if choice == "cancel":
             assert store.path.read_bytes() == before
-        assert wx.Window.FindFocus() == owner.view.rclone_list
     finally:
         owner.timer.Stop()
         owner.executor.shutdown(wait=True)

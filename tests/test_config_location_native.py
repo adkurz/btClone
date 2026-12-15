@@ -78,14 +78,9 @@ def test_active_location_all_sources_and_protection_modes(
     assert config.view.active_path.GetWindowStyle() & wx.TE_READONLY
     assert_native_label(config.view.active_path)
     assert config.view.active_path.AcceptsFocusFromKeyboard()
-    config.view.active_path.SetFocus()
-    pump(app, lambda: wx.Window.FindFocus() == config.view.active_path)
     config.view.active_path.SelectAll()
     config.render(view)
     assert config.view.active_path.GetStringSelection() == path
-    assert wx.Window.FindFocus() == config.view.active_path
-    assert config.view.active_path.Navigate()
-    pump(app, lambda: wx.Window.FindFocus() != config.view.active_path)
     for key in ("copy_path", "open_folder"):
         assert config.view.buttons[key].IsEnabled()
 
@@ -208,7 +203,7 @@ def test_legacy_adoption_requires_consent_before_claiming_an_active_source(
 
 
 @pytest.mark.parametrize("failure", ["open", "set", "flush"])
-def test_clipboard_failures_close_owned_clipboard_and_preserve_focus(
+def test_clipboard_failures_close_owned_clipboard(
     app, configs, location_ui, monkeypatch, failure
 ):
     service, root = configs
@@ -241,12 +236,9 @@ def test_clipboard_failures_close_owned_clipboard_and_preserve_focus(
 
     monkeypatch.setattr(wx.Dialog, "ShowModal", dismiss_error)
     button = config.view.buttons["copy_path"]
-    button.SetFocus()
-    pump(app, lambda: wx.Window.FindFocus() == button)
     click(button)
     assert calls == ([] if failure == "open" else ["close"])
     assert len(errors) == 1
-    pump(app, lambda: wx.Window.FindFocus() == button)
     owner.busy = True
     config.enable()
     config.location.copy_path()

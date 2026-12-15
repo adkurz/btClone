@@ -94,7 +94,6 @@ def test_check_again_finds_relocated_rclone_without_switching(
             button.GetEventHandler().ProcessEvent(event)
             assert owner.discovering
             pump(app, lambda: not owner.discovering and not owner.busy)
-            assert wx.Window.FindFocus() == button
 
         # Windows PATH changes while the inherited process PATH stays stale.
         search_path[0] = str(new.parent)

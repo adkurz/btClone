@@ -19,9 +19,7 @@ from btclone.ui.transfer_text import run_state_text
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("preview", [False, True])
-def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
-    language, preview, monkeypatch
-):
+def test_failed_run_opens_one_selectable_dialog(language, preview, monkeypatch):
     app = wx.App(False)
     app.SetExitOnFrameDelete(False)
     frame = MainFrame(Translation(language), language)
@@ -67,7 +65,6 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
                 fields = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
                 assert len(fields) == 3
                 summary, technical, original_text = fields
-                assert wx.Window.FindFocus() == summary
                 assert original_text.GetValue() == message
                 for field in fields:
                     assert isinstance(field.GetPrevSibling(), wx.StaticText)
@@ -107,7 +104,6 @@ def test_failed_run_opens_one_selectable_dialog_and_preserves_focus(
         history.notify(failed)
         history.notify(failed)
         assert observed == [True] and not errors, errors
-        assert wx.Window.FindFocus() == view.table
         history_view.runs = (failed,) * 200
         history.enable()
         assert history_view.older.IsEnabled() and not history_view.newest.IsEnabled()

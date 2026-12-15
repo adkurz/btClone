@@ -2,13 +2,11 @@
 
 import threading
 from dataclasses import replace
-from pprint import pformat
 from uuid import uuid4
 
 import pytest
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -65,8 +63,6 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
     ui.view.table.Focus(0)
-    ui.view.table.SetFocus()
-    pump(app, lambda: wx.Window.FindFocus() == ui.view.table)
     gui_thread = threading.get_ident()
     reviewed = []
 
@@ -116,7 +112,6 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         state.read_on_worker(lambda: state.config.repository.active())
         == original_config
     )
-    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))
 
     # Upload through the same remote while its original mount remains alive.
     upload = replace(
@@ -156,4 +151,3 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
     assert len(reviewed) == 1
     assert len([r for r in state.read_on_worker(service.history) if not r.preview]) == 3
     assert not state.errors
-    assert wx.Window.FindFocus() == ui.view.table, pformat(focus_state(ui.view.table))

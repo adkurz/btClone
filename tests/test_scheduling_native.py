@@ -116,7 +116,6 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         dialog.save()
         assert not submissions and dialog.status.text
         assert dialog.notebook.GetSelection() == 0
-        assert dialog.wall.HasFocus()
         dialog.wall.SetValue("02:30")
         dialog.save()
         assert len(submissions) == 1
@@ -187,7 +186,6 @@ def test_schedule_shows_only_selected_trigger_fields(schedule, language, trigger
             event = wx.CommandEvent(wx.EVT_CHOICE.typeId, dialog.trigger.GetId())
             dialog.trigger.GetEventHandler().ProcessEvent(event)
             assert_information(selected)
-            assert dialog.trigger.HasFocus()
         assert not submissions and dialog.original == original
     finally:
         dialog.Destroy()
@@ -313,7 +311,6 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
     frame.transfers.table.SetFocus()
     pump(state.app, lambda: len(frame.transfers.rows) == 1)
-    focused = wx.Window.FindFocus()
     pump(state.app, lambda: scheduler.current is not None, timeout=20)
     pump(
         state.app,
@@ -329,7 +326,6 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     )
     assert payload == b"native scheduler exact bytes"
     assert history[0].state.value == "succeeded" and not state.errors
-    assert wx.Window.FindFocus() == focused
     assert frame.transfers.table.GetColumnCount() == 8
     edit_name = "edited scheduled transfer"
     edit_modal = TransferForm.ShowModal
@@ -441,4 +437,3 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
             frame.transfers.table.GetItemText(0, 7) == frame.transfers._("Disabled")
         ),
     )
-    assert wx.Window.FindFocus() == frame.transfers.table

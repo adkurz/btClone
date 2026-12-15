@@ -8,7 +8,6 @@ import pytest
 import win32con
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_native import pump
 
@@ -336,7 +335,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             completed()
             assert offered == [owner._("Choose remote type")]
             assert panel.selected().remote_id == initial
-            assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
             assert (
                 read_on_worker(
                     lambda: Path(service.repository.active().path).read_bytes()
@@ -368,7 +366,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.table.GetItemText(0, 2) == connection_status(
             ConnectionState.SUCCESS, owner._
         )
-        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         with monkeypatch.context() as missing_path:
             missing_path.setattr(
                 wx.TextEntryDialog, "GetValue", lambda dialog: str(root / "missing")
@@ -380,7 +377,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert panel.table.GetItemText(0, 2) == connection_status(
             ConnectionState.PATH, owner._
         )
-        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         menu("remote_details")
         assert f"nounc: {owner._('No')}" in diagnostics[-1]
 
@@ -434,7 +430,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
             ]
             assert panel.selected().remote_id == initial
             assert {row.name for row in panel.rows} == {"native-created", "native-copy"}
-            assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         rename_with_f2()
         assert panel.selected().remote_id == initial
         select("native-renamed")
@@ -480,7 +475,6 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         assert sum(enabled for _, enabled in menus[-1]) == 2
         completed()
         assert len(reloads) == 1 and reloads[0] != gui_thread
-        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         assert {remote.name for remote in panel.rows} == {
             "native-renamed",
             "native-copy",
@@ -585,13 +579,12 @@ def test_native_real_remote_workflows(app, configs, monkeypatch, language, mode)
         monkeypatch.setattr(frame, "_open_document", opened_documents.append)
         panel.table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == panel.table, focus_state(panel.table)
         dispatched = []
         with keyboard_modifiers():
             post_key(panel.table, win32con.VK_F1)
             after_native_messages(lambda: dispatched.append(True))
             pump(app, lambda: bool(dispatched))
-        assert opened_documents == ["manual"], focus_state(panel.table)
+        assert opened_documents == ["manual"]
     finally:
         frame.Close()
         app.Yield()

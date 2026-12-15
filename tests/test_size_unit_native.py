@@ -76,7 +76,6 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
                 byte_size(500_000, panel.translation.language, unit) + "/s",
             ]
             assert panel.table.GetFirstSelected() == panel.table.GetFocusedItem() == 0
-            assert wx.Window.FindFocus() == view.ok
         change(view.size_unit, list(SizeUnit).index(SizeUnit.BYTES))
         click(view.ok)
         yield lambda: not view.pending

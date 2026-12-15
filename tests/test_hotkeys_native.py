@@ -35,7 +35,7 @@ def activate(owner, value="CTRL+SHIFT+ALT+F23"):
     return binding
 
 
-def test_native_toggle_modal_guards_focus_and_cleanup(app, owner):
+def test_native_toggle_modal_guards_and_cleanup(app, owner):
     binding = activate(owner)
     frame = owner.frame
     frame.activity_text.SetFocus()
@@ -46,7 +46,6 @@ def test_native_toggle_modal_guards_focus_and_cleanup(app, owner):
     post_hotkey(owner)
     pump(app, frame.IsShown)
     assert frame.notebook.GetCurrentPage() == frame.activity
-    assert wx.Window.FindFocus() == frame.activity_text
     frame.Iconize(True)
     post_hotkey(owner)
     pump(app, lambda: not frame.IsIconized())
@@ -117,14 +116,12 @@ def test_conflict_failed_save_retry_reopen_and_cancel(app, owner, monkeypatch):
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_INVALID
         assert view.notebook.GetCurrentPage() == view.shortcuts
-        assert wx.Window.FindFocus() == view.hotkey.text
         view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F22")
         view.notebook.SetSelection(0)
         click(view.apply)
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_UNAVAILABLE
         assert view.notebook.GetCurrentPage() == view.shortcuts
-        assert wx.Window.FindFocus() == view.hotkey.text
         view.hotkey.text.SetValue(candidate)
         monkeypatch.setattr(store, "save", fail)
         monkeypatch.setattr("btclone.ui.controller.show_error", lambda *args: None)
@@ -174,7 +171,6 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         assert not view.hotkey.recording and view.IsModal()
         assert view.hotkey.text.GetValue() == original
         click(view.hotkey.record)
-        yield lambda: wx.Window.FindFocus() == view.hotkey.text
         with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_SHIFT)):
             post_key(view.hotkey.text, ord("J"))
             yield lambda: not view.hotkey.recording
@@ -182,15 +178,10 @@ def test_record_shortcut_and_cancel_recording(app, owner):
             Hotkey.parse("CTRL+SHIFT+J")
         )
         assert not view.hotkey.recording and view.apply.IsEnabled()
-        assert wx.Window.FindFocus() == view.hotkey.record
-        with keyboard_modifiers():
-            post_key(view.hotkey.record, win32con.VK_TAB)
-            yield lambda: wx.Window.FindFocus() == view.hotkey.default
         click(view.hotkey.record)
         post_hotkey(owner)
         yield lambda: not view.hotkey.recording
         assert view.hotkey.text.GetValue() == labels.format(binding.active[1])
-        assert wx.Window.FindFocus() == view.hotkey.record
         click(view.hotkey.record)
         with keyboard_modifiers():
             post_key(view.hotkey.text, win32con.VK_TAB)

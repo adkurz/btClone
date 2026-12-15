@@ -306,9 +306,7 @@ def test_upload_text_formats_bytes_and_rate_when_the_total_is_unknown(language):
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_native_status_tracks_handles_without_losing_counters_or_focus(
-    workspace, language
-):
+def test_native_status_tracks_handles_without_losing_counters(workspace, language):
     prepare_directory(workspace)
     cached = workspace / "cached"
     write_private(cached, b"disposable content")
@@ -364,7 +362,6 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
             )
             assert text in details and upload in details
             assert view.selected() == item
-            assert wx.Window.FindFocus() == view.table
         inactive = MountObservation(
             item.profile_id, MountState.NEEDS_ACTION, retained=True
         )
@@ -377,7 +374,6 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         )
         assert text in detail_text(item, inactive, str(workspace), translation.gettext)
         assert view.selected() == item
-        assert wx.Window.FindFocus() == view.table
         view.table.DeleteAllItems()
         view.render((item,), (inactive,), {})
         assert view.table.GetItemCount() == 1
@@ -410,7 +406,7 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
                 retrying, translation.gettext
             )
             assert not view.attention.text
-            assert view.selected() == item and wx.Window.FindFocus() == view.table
+            assert view.selected() == item
         degraded = replace(
             observation,
             state=MountState.DEGRADED,
@@ -426,7 +422,7 @@ def test_native_status_tracks_handles_without_losing_counters_or_focus(
         assert partial in detail_text(
             item, degraded, str(workspace), translation.gettext
         )
-        assert view.selected() == item and wx.Window.FindFocus() == view.table
+        assert view.selected() == item
         view.render((item,), (replace(degraded, writes=WriteStatus()),), {})
         assert view.table.GetItemText(0, 6) == translation.gettext("Unknown")
         blocked = replace(

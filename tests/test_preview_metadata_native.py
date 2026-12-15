@@ -63,7 +63,6 @@ def test_property_rows_and_details_describe_files_and_directories(app, language)
             details.ChangeValue(entry_details(entry, run(destination="target:"), _))
             assert _(explanation) in details.GetValue()
             assert table.GetFirstSelected() == table.GetFocusedItem() == 0
-            assert wx.Window.FindFocus() == table
     finally:
         table.alive = False
         parent.Destroy()

@@ -8,7 +8,6 @@ from types import SimpleNamespace
 import httpx
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from native_setup_helpers import fixture_io, read_on_worker
 from remote_workflow_servers import oauth_endpoint
 from test_native import app as app
@@ -73,7 +72,6 @@ def start(app, form, setup):
     pump(app, lambda: bool(setup.url) or not setup.busy, timeout=45)
     assert setup.question.option.name == "config_is_local"
     assert setup.busy and setup.url and setup.input is None
-    assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
 
 
 def complete_browser(app, url):

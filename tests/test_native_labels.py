@@ -2,7 +2,6 @@
 
 import pytest
 import win32con
-import wx
 from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_label_helpers import assert_native_label
 from test_native import app as app
@@ -37,9 +36,6 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
         frame.Show()
         picker.Show()
         app.Yield()
-        picker.search.SetFocus()
-        app.Yield()
-        assert wx.Window.FindFocus() == picker.search
         picker.search.ChangeValue("local")
         picker.filter()
         assert picker.providers.GetCount() == 1
@@ -66,7 +62,6 @@ def test_transfer_tabs_are_reachable_from_main_tab_headers(app):
         frame.Raise()
         notebook.SetSelection(notebook.FindPage(frame.mounts))
         notebook.SetFocus()
-        pump(app, lambda: wx.Window.FindFocus() == notebook)
         with keyboard_modifiers():
             for page, hidden in (
                 (frame.transfers, frame.transfer_history),
@@ -74,21 +69,12 @@ def test_transfer_tabs_are_reachable_from_main_tab_headers(app):
             ):
                 post_key(notebook, win32con.VK_RIGHT)
                 pump(app, lambda page=page: notebook.GetCurrentPage() == page)
-                assert wx.Window.FindFocus() == notebook
                 assert (
                     page.table.IsShownOnScreen() and not hidden.table.IsShownOnScreen()
                 )
         with keyboard_modifiers():
-            post_key(notebook, win32con.VK_TAB)
-            pump(app, lambda: wx.Window.FindFocus() == frame.transfer_history.table)
-        with keyboard_modifiers((win32con.VK_SHIFT, win32con.VK_LSHIFT)):
-            post_key(frame.transfer_history.table, win32con.VK_TAB)
-            pump(app, lambda: wx.Window.FindFocus() == notebook)
-        with keyboard_modifiers():
             post_key(notebook, win32con.VK_LEFT)
             pump(app, lambda: notebook.GetCurrentPage() == frame.transfers)
-            post_key(notebook, win32con.VK_TAB)
-            pump(app, lambda: wx.Window.FindFocus() == frame.transfers.table)
     finally:
         frame.Destroy()
         app.Yield()

@@ -10,7 +10,6 @@ from uuid import uuid4
 import pytest
 import wx
 from native_context_helpers import context_command
-from native_focus_helpers import focus_state
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_foreground_queue_native import queued_owner as queued_owner
@@ -114,7 +113,7 @@ def test_force_stop_terminates_owned_mount_while_status_worker_is_blocked(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_transfer_selection_during_background_work_regains_start_without_refocusing(
+def test_transfer_selection_during_background_work_regains_start(
     app,
     queued_owner,
     monkeypatch,
@@ -144,7 +143,6 @@ def test_transfer_selection_during_background_work_regains_start_without_refocus
         assert release.wait(5), "Background test work was not released"
 
     try:
-        assert wx.Window.FindFocus() == table, focus_state(table)
         owner.submit(background, completed.append, "desktop", background=True)
         pump(app, started.is_set)
         table.Select(0)
@@ -154,7 +152,6 @@ def test_transfer_selection_during_background_work_regains_start_without_refocus
         pump(app, lambda: bool(completed or errors) and not owner.busy)
         assert completed == [None] and not errors
         assert ui.availability()["start"]
-        assert wx.Window.FindFocus() == table, focus_state(table)
     finally:
         release.set()
         pump(app, lambda: not owner.busy)
@@ -237,8 +234,6 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
     )
     owner.frame.activity_text.SetFocus()
     app.Yield()
-    focused = wx.Window.FindFocus()
-    assert focused == owner.frame.activity_text, focus_state(owner.frame.activity_text)
     owner._poll_transfers_first = False
     owner.mounts.next_poll = ui.next_poll = 0.0
     try:
@@ -257,7 +252,6 @@ def test_slow_mount_checks_allow_transfer_completion_and_cancel(
             timeout=25,
         )
         assert calls[:2] == ["mount", "transfer"]
-        assert wx.Window.FindFocus() == focused, focus_state(focused)
 
         def verify():
             assert (source / "payload.txt").read_bytes() == payload

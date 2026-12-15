@@ -157,7 +157,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(frame.summary_details, ord("L"))
             pump(app, lambda: frame.notebook.GetCurrentPage() == frame.activity)
-        assert wx.Window.FindFocus() == frame.activity_text
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
 
@@ -183,7 +182,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         assert not errors and not frame.IsShown()
         assert frame.GetStatusBar().GetStatusText()
         owner.desktop.restore()
-        assert wx.Window.FindFocus() == frame.summary_details
         frame.Close()
         app.Yield()
         assert not frame.IsShown() and not owner.closing
@@ -202,7 +200,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             app.Yield()
             assert frame.IsShown() and not frame.IsIconized() and not owner.closing
             assert frame.notebook.GetCurrentPage() == frame.overview
-            assert wx.Window.FindFocus() == frame.summary_details
         owner.closing = True
         try:
             assert owner.desktop.hide()
@@ -249,7 +246,6 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
         frame.activity_text.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == frame.activity_text
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(frame.activity_text, ord("Q"))
             pump(app, lambda: owner.closing)

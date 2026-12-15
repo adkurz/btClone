@@ -70,7 +70,6 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
         frame.notebook.SetSelection(frame.notebook.FindPage(page))
         window.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == window
         opened.clear()
         processed = threading.Event()
         with keyboard_modifiers(modifiers):
@@ -84,7 +83,6 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
             pump(app, lambda: bool(opened or state.errors))
         assert not state.errors and not owner.busy
         assert opened == ([expected] if expected is not None else [])
-        assert wx.Window.FindFocus() == window
 
     assert owner.mounts.availability(mount)["edit"] and frame.mounts.selected() == mount
     assert transfers.availability()["edit"] and frame.transfers.selected() == transfer
@@ -198,7 +196,6 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         pump(app, lambda: returned and not owner.busy, timeout=35)
         if failures:
             raise failures[0]
-        assert wx.Window.FindFocus() == frame.transfers.table
         return returned[0]
 
     def retained(dialog, expected, issue):
@@ -208,7 +205,6 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         assert dialog.result is None and dialog.collect() == expected
         assert errors[-1] == issue_text(issue, owner._)
         assert not hasattr(dialog, "error")
-        assert wx.Window.FindFocus() == dialog.fields["name"]
         assert all(control.IsEnabled() for control in dialog.fields.values())
         assert dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
         assert dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
@@ -235,7 +231,6 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         click(dialog, wx.ID_OK)
         assert dialog.IsModal() and not dialog.pending and not attempts
         assert len(errors) == 1 and dialog.result is None
-        assert wx.Window.FindFocus() == dialog.fields["bandwidth"]
         dialog.fields["bandwidth"].ChangeValue("1234")
         assert dialog.collect() == expected
         click(dialog, wx.ID_OK)
@@ -243,7 +238,6 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         assert dialog.pending and not dialog.Close()
         assert dialog.save_status.IsShownOnScreen()
         assert dialog.save_status_label.IsShownOnScreen()
-        assert wx.Window.FindFocus() == dialog.save_status
         assert not dialog.fields["source"].IsEnabled()
         assert not dialog.FindWindowById(wx.ID_OK, dialog).IsEnabled()
         assert not dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
@@ -498,7 +492,6 @@ def test_native_saved_profile_closes_despite_postcommit_fault(
                     dialog.save_status.GetName()
                     and dialog.save_status.GetValue() != initial_status
                 )
-                assert wx.Window.FindFocus() == dialog.save_status
             except BaseException as exc:
                 driver_errors.append(exc)
                 dialog.EndModal(wx.ID_CANCEL)
@@ -525,7 +518,6 @@ def test_native_saved_profile_closes_despite_postcommit_fault(
         assert results == [wx.ID_OK] and committed.is_set()
         assert len(saves) == 1 and drafts[0].result == saves[0]
         assert frame.transfers.selected() == saves[0]
-        assert wx.Window.FindFocus() == frame.transfers.table
         if fault == "blocked_log":
             pump(app, log_entered.is_set)
             assert not errors

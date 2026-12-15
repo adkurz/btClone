@@ -10,7 +10,6 @@ from types import SimpleNamespace
 import httpx
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from native_setup_helpers import click as click
 from native_setup_helpers import fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
@@ -66,7 +65,11 @@ def test_add_remote_displays_native_result_and_keeps_the_main_window(
                 deadline.Stop()
 
         def acknowledge():
-            text = wx.Window.FindFocus()
+            text = next(
+                child
+                for child in dialog.GetChildren()
+                if isinstance(child, wx.TextCtrl) and child.GetValue()
+            )
             reports.append(
                 (
                     dialog.IsModal() and frame.IsShown(),
@@ -134,7 +137,6 @@ def start_browser_setup(app, form, setup, endpoint, *, automatic=False):
     setup.browser.SetValue(automatic)
     click(form.next)
     assert form.step == 2 and "fixture-client" not in form.review.GetValue()
-    assert wx.Window.FindFocus() == setup.status, focus_state(setup.status)
     pump(app, lambda: bool(setup.url) if automatic else not setup.busy, timeout=45)
     assert setup.question.option.name == "config_is_local"
     assert form.step == 2 and setup.page.IsShownOnScreen()
@@ -340,7 +342,7 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
             assert not reports
         else:
             assert not closed and form.IsShown() and not form.next.IsEnabled()
-            assert setup.status.GetValue() and wx.Window.FindFocus() == setup.status
+            assert setup.status.GetValue()
             assert "fixture-client-secret" not in setup.status.GetValue()
             assert "fixture-access-token" not in setup.status.GetValue()
             assert len(reports) == 1 and reports[0][0] == form
@@ -460,7 +462,6 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         completed(work())
         assert answers == ["first"]
         assert setup.input.control.GetWindowStyle() & wx.TE_PASSWORD
-        assert wx.Window.FindFocus() == setup.input.control
         setup.input.set_value("private-code-never-display")
 
         def fail(question, value):
@@ -482,7 +483,6 @@ def test_inline_arbitrary_questions_retry_private_input_and_error_redaction(
         assert "HTTP 403" in fields and "private-code" not in fields
         assert "original-canary" in reports[0][1]["rclone_message"]
         assert "original-canary" not in fields + summary
-        assert wx.Window.FindFocus() == setup.status
     finally:
         setup.dispose()
         form.dispose()

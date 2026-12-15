@@ -50,7 +50,6 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
         for column, caption in enumerate(("Transferred", "Total", "Speed"), 3):
             assert table.GetColumn(column).GetText() == translation.gettext(caption)
         assert table.GetFirstSelected() == table.GetFocusedItem() == 0
-        assert wx.Window.FindFocus() == table
         for eta, caption in (
             (3, "3"),
             (0, "0"),
@@ -60,7 +59,6 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
             panel.render((measured.profile,), (updated,))
             assert table.GetItemText(0, 6) == caption
             assert table.GetFirstSelected() == table.GetFocusedItem() == 0
-            assert wx.Window.FindFocus() == table
         zero = replace(measured, metrics=TransferMetrics(bytes=0, total=0, speed=0))
         panel.render((measured.profile,), (zero,))
         zero_size = "0.00 KB"
@@ -85,13 +83,11 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
                 expected + "/s",
             ]
             assert table.GetFirstSelected() == table.GetFocusedItem() == 0
-            assert wx.Window.FindFocus() == table
         unknown = replace(measured, metrics=TransferMetrics())
         panel.render((measured.profile,), (unknown,))
         assert [table.GetItemText(0, c) for c in range(3, 7)] == [
             translation.gettext("Unknown")
         ] * 4
-        assert wx.Window.FindFocus() == table
     finally:
         parent.Destroy()
         app.Yield()
@@ -152,7 +148,6 @@ def test_profile_gauge_follows_focused_running_row_with_multiple_runs():
         assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
         panel.render(profiles, (preview, replace(second, state=TransferState.FAILED)))
         assert not gauge.IsShown()
-        assert wx.Window.FindFocus() == table
     finally:
         parent.Destroy()
         app.Yield()

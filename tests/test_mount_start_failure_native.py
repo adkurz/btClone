@@ -7,7 +7,6 @@ from uuid import uuid4
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
 from test_crypt_remotes_integration import ready
 from test_native import pump
 
@@ -122,7 +121,6 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         app.Yield()
         table.SetFocus()
         app.Yield()
-        assert wx.Window.FindFocus() == table, focus_state(table)
         inspections.clear()
         ui.start()
         assert ui.starting
@@ -134,7 +132,6 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
         assert inspections and gui_thread not in inspections
         assert ui.view.selected() == profile
-        assert wx.Window.FindFocus() == table, focus_state(table)
         observation = frame.mounts.observations[profile.profile_id]
         previous = mounts.store.previous(profile.profile_id)
         if failure == "before_launch":

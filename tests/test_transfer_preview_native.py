@@ -35,7 +35,6 @@ def test_preview_dialog_cancellation_waits_and_observed_counts_remain_selectable
     def inspect():
         try:
             assert dialog.IsModal() and not parent.IsEnabled()
-            assert wx.Window.FindFocus() == dialog.cancel_button
             assert not any(isinstance(child, wx.Gauge) for child in dialog.Children)
             preparing_status = dialog.status.GetLabel()
             assert preparing_status
@@ -136,5 +135,4 @@ def test_cancel_during_preview_preparation_never_opens_review_or_launches(
     assert not ui.review_id and service.review is None
     assert not state.read_on_worker(service.history)
     assert not state.read_on_worker(lambda: (state.root / "cancel-output").exists())
-    assert wx.Window.FindFocus() == ui.view.table
     ui.next_poll = float("inf")

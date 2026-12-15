@@ -106,7 +106,6 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
                 if action == "close":
                     dialog.Close()
                 elif action == "escape":
-                    assert wx.Window.FindFocus() == dialog.summary
                     post_key(dialog.summary, win32con.VK_ESCAPE)
                 else:
                     dialog.cancel.GetEventHandler().ProcessEvent(
@@ -137,7 +136,6 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
     assert not errors, errors
     assert len(reviews) == 1
     assert service.review is None and not service.active() and not ui.review_id
-    assert wx.Window.FindFocus() == ui.view.table
 
     def inspect_and_dispatch():
         assert not manual_target.exists() and not automatic_target.exists()

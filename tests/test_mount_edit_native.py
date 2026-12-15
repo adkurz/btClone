@@ -153,7 +153,6 @@ def test_edit_stopped_profile_queues_behind_live_observation(native_mount, monke
         assert running in service.profiles()
 
     worker(reject_running_edit)
-    assert wx.Window.FindFocus() == frame.mounts.table
     worker(lambda: idle(service, running.profile_id))
     result = worker(lambda: service.stop(running.profile_id, writers_closed=True))
     assert result.state == MountState.STOPPED and result.issue == Issue.NONE

@@ -205,7 +205,7 @@ uv run pybabel compile -D btclone -d src/btclone/resources/locale --statistics
 
 Provide a single documented project command/script that checks extraction drift, catalog parsing, placeholders, plural forms, untranslated active entries, and fuzzy entries. **Compilation alone is not the coverage check.** Local catalog validation rejects missing or fuzzy German translations for application-owned strings; never compile fuzzy entries with `--use-fuzzy` to hide unfinished work. Ignore only nonsemantic generated timestamp changes when checking reproducible extraction.
 
-Run catalog and locale checks for English and German. Check focus and accessible labels through the native UI tests. Verify that the packaged application contains and loads the German catalog.
+Run catalog and locale checks for English and German. Check accessible labels through the native UI tests and verify actual keyboard focus manually. Verify that the packaged application contains and loads the German catalog.
 
 ## 3. Functional feature matrix
 
@@ -689,7 +689,7 @@ Repository workflow and reporting are defined in [AGENTS.md](../AGENTS.md).
 
 **Security tests:** scan logs/SQLite/arguments/environments/diagnostics and generated files for secrets; permit only exact authorized plaintext config/backup/export/transaction artifacts, validating recorded mode, contents, and cleanup. Verify restrictive ACLs for new application-owned sensitive artifacts and accurate permission assessment/consent for existing external files; opening a source must not silently rewrite its ACLs. Do not exempt entire directories or disable leak checks for plaintext mode. Exercise unknown/corrupt/locked config classification, conversion target-mode mismatches, recovery that preserves the last verified protection mode, missing/deleted/invalid credential references, unexpected backend/environment overrides, credential read/write/delete failures, wrong-user access, interrupted rotation/conversion/rebinding, backup credential retention, and conflict-aware rollback. Keep existing hostile name/path/JSON, RC authentication/loopback, command injection, executable identity/path discovery, selection and dependency audit coverage. Developer fixture download/hash/archive checks remain separate from product behavior. Encrypted-mode operations must not create unapproved decrypted snapshots.
 
-**Accessibility tests:** automated assertions for assigned labels and shortcut bindings wherever possible.
+**Accessibility tests:** automated assertions for assigned labels and shortcut bindings wherever possible. Verify actual keyboard focus manually.
 
 **Localization and packaging tests:** English fallback; German selection on German and non-German Windows; system language resolution; persistence across restart; named placeholders and plural forms; extraction drift; no fuzzy/untranslated active application messages; locale-independent rclone arguments and JSON; translated accessible names; high-DPI German label expansion; packaged MO resource lookup; corrupt-catalog recovery; packaged Windows `keyring` backend/bindings and real helper retrieval; and build assertions excluding rclone/WinFsp payloads and test fixtures.
 

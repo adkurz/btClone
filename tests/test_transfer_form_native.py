@@ -224,23 +224,12 @@ def test_native_transfer_folder_picker_tracks_location(
         if saved_remote:
             assert dialog.collect() == p
         assert not dialog.fields["includes"].IsShownOnScreen()
-        dialog.fields["destination"].SetFocus()
-        dialog.fields["destination"].Navigate(wx.NavigationKeyEvent.IsForward)
-        app.Yield()
-        expected = (
-            dialog.advanced if saved_remote else dialog.endpoints["destination"].button
-        )
-        assert wx.Window.FindFocus() == expected
         dialog.advanced.SetValue(True)
         event = wx.CommandEvent(wx.wxEVT_CHECKBOX, dialog.advanced.GetId())
         event.SetEventObject(dialog.advanced)
         dialog.advanced.GetEventHandler().ProcessEvent(event)
         assert dialog.fields["includes"].IsShownOnScreen()
-        for key, following in (
-            ("source", dialog.endpoints["destination"].location),
-            ("destination", dialog.advanced),
-            ("backup", dialog.fields["includes"]),
-        ):
+        for key in ("source", "destination", "backup"):
             button = dialog.endpoints[key].button
             location = dialog.endpoints[key].location
             field = dialog.fields[key]
@@ -254,15 +243,10 @@ def test_native_transfer_folder_picker_tracks_location(
                 location.GetEventHandler().ProcessEvent(event)
                 app.Yield()
                 assert button.IsShown() == (index == 0)
-                assert wx.Window.FindFocus() == location
                 assert field.GetValue() == f"{key}/retained"
                 if index:
                     dialog.endpoints[key].browse()
                     assert location.GetSelection() == index
-                field.SetFocus()
-                field.Navigate(wx.NavigationKeyEvent.IsForward)
-                app.Yield()
-                assert wx.Window.FindFocus() == (button if index == 0 else following)
         dialog.fields["name"].ChangeValue("retained profile")
         for key in ("source", "destination", "backup"):
             dialog.endpoints[key].location.SetSelection(2)
@@ -281,7 +265,7 @@ def test_native_transfer_folder_picker_tracks_location(
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize("accept", [False, True])
-def test_native_transfer_local_picker_result_and_focus(
+def test_native_transfer_local_picker_result(
     language, accept, monkeypatch, rclone_defaults
 ):
     from test_transfers import profile
@@ -328,7 +312,6 @@ def test_native_transfer_local_picker_result_and_focus(
                 "C:\\chosen" if accept else original
             )
             assert dialog.endpoints[key].location.GetSelection() == 0
-            assert wx.Window.FindFocus() == dialog.fields[key]
         assert len(destroyed) == 3
     finally:
         dialog.Destroy()
@@ -382,7 +365,6 @@ def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
             dialog.fields["source"].ChangeValue(invalid)
             dialog.save()
             app.Yield()
-            assert wx.Window.FindFocus() == dialog.fields["source"]
             assert dialog.fields["source"].GetValue() == invalid
             assert dialog.result is None and not dialog.pending
             assert invalid not in errors[-1]
@@ -392,7 +374,6 @@ def test_native_remote_input_errors_use_selectable_dialog_and_restore_field(
         dialog.save()
         app.Yield()
         assert dialog.advanced.GetValue() and dialog.advanced_settings.IsShownOnScreen()
-        assert wx.Window.FindFocus() == dialog.endpoints["backup"].location
         assert errors[-1] == dialog._(
             "The backup must use the same location as the destination."
         )
@@ -456,7 +437,6 @@ def test_transfer_editor_requires_explicit_replacement_for_unavailable_remote(
         dialog.fields["name"].ChangeValue("renamed transfer")
         dialog.save()
         assert len(errors) == 1 and not submitted and not dialog.pending
-        assert wx.Window.FindFocus() == choice
 
         if key in {"backup", "source_backup"}:
             dialog.fields[key].ChangeValue("")

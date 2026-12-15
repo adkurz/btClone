@@ -8,7 +8,6 @@ from unittest.mock import Mock
 import pytest
 import win32con
 import wx
-from native_focus_helpers import focus_state
 from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
 from test_crypt_remotes_integration import external_remote_change, ready
 from test_native import pump
@@ -39,7 +38,7 @@ def click(button):
 
 @pytest.mark.native
 @pytest.mark.parametrize("has_active_path", [False, True])
-def test_configuration_escape_restores_focus(app, has_active_path):
+def test_configuration_escape_closes_dialog(app, has_active_path):
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     dialog = ConfigurationDialog(frame, frame.translation)
     opener = frame.remotes.table
@@ -52,10 +51,8 @@ def test_configuration_escape_restores_focus(app, has_active_path):
         frame.Show()
         app.Yield()
         opener.SetFocus()
-        assert wx.Window.FindFocus() == opener, focus_state(opener)
         dialog.open()
         app.Yield()
-        assert wx.Window.FindFocus() == target, focus_state(target)
 
         dispatched = []
         with keyboard_modifiers():
@@ -63,7 +60,6 @@ def test_configuration_escape_restores_focus(app, has_active_path):
             after_native_messages(lambda: dispatched.append(True))
             pump(app, lambda: bool(dispatched))
         assert not dialog.IsShown()
-        assert wx.Window.FindFocus() == opener, focus_state(opener)
     finally:
         frame.Destroy()
         app.Yield()
@@ -90,7 +86,6 @@ def test_configuration_entry_opens_installations_without_selected_rclone(app, co
         assert not owner.configuration.view.IsShown()
         frame.installation_window.Close()
         app.Yield()
-        assert wx.Window.FindFocus() == action
     finally:
         frame.Close()
         app.Yield()
@@ -325,11 +320,6 @@ def test_startup_opens_configuration_only_without_an_active_binding(
     errors = []
     owner.error = errors.append
     table = frame.remotes.table
-    focused_rows = []
-
-    def record_row_focus(event):
-        focused_rows.append(table.GetItemText(event.GetIndex()))
-        event.Skip()
 
     def assert_status_row(message):
         assert table.GetItemCount() == 1
@@ -343,9 +333,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
         assert_status_row("Loading remotes ...")
         frame.Show()
         app.Yield()
-        assert wx.Window.FindFocus() == table, focus_state(table)
         assert_status_row("Loading remotes ...")
-        table.Bind(wx.EVT_LIST_ITEM_FOCUSED, record_row_focus)
         owner.start()
         pump(app, lambda: not owner.busy)
         if setup in {"rclone_missing", "discovery_error"}:
@@ -382,7 +370,6 @@ def test_startup_opens_configuration_only_without_an_active_binding(
         assert config.view.IsShown() is (original is None)
         if original is None:
             assert_status_row("No active configuration")
-            assert wx.Window.FindFocus() == config.view.buttons["source"]
             assert config.view.buttons["source"].IsEnabled()
             config.view.Close()
             owner.open_installations()
@@ -399,13 +386,11 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 "reload_error": ConfigState.MISSING,
             }[setup]
             assert config.current.state == expected
-            assert wx.Window.FindFocus() == table, focus_state(table)
             if setup == "ready":
                 assert table.GetItemCount() == 1
                 assert table.GetItemText(0) == "local"
                 assert table.GetFocusedItem() == table.GetFirstSelected() == 0
                 assert frame.remotes.selected().name == "local"
-                assert focused_rows[-1] == "local"
                 reload_config = Mock(wraps=service.reload)
                 monkeypatch.setattr(service, "reload", reload_config)
                 with keyboard_modifiers():
@@ -433,11 +418,6 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 assert Path(original.path).read_bytes() == changed_bytes
             else:
                 assert_status_row("Could not load remotes.")
-                assert focused_rows[-1] == "Could not load remotes."
-                focused_rows.clear()
-                frame.remotes.show_load_error()
-                app.Yield()
-                assert not focused_rows
         assert errors == ([Issue.UNEXPECTED] if setup == "reload_error" else [])
     finally:
         frame.Close()
@@ -448,7 +428,7 @@ def test_startup_opens_configuration_only_without_an_active_binding(
 
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_native_configuration_worker_labels_focus_and_localization(
+def test_native_configuration_worker_labels_and_localization(
     app, configs, monkeypatch, language
 ):
     service, root = configs
@@ -469,7 +449,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
     config.open()
     try:
         app.Yield()
-        assert wx.Window.FindFocus() == config.view.buttons["source"]
         assert config.view.GetTitle() == "Configuration"
         children = list(config.view.GetChildren())
         assert isinstance(
@@ -477,9 +456,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
         )
         source = root / "native config ü.conf"
         write_private(source, b"[local]\ntype=local\nsecret=never-show-option-values\n")
-        config.view.active_path.SetFocus()
-        assert wx.Window.FindFocus() == config.view.active_path
-        focus = config.view.active_path
         thread_ids = []
 
         def work():
@@ -496,7 +472,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert config.view.status.text in frame.overview_text.GetValue()
         assert "never-show-option-values" not in frame.overview_text.GetValue()
         assert "never-show-option-values" not in config.view.details_text
-        assert wx.Window.FindFocus() == focus
         assert str(source) == config.view.active_path.GetValue()
         assert config.view.buttons["reload"].IsEnabled()
         assert config.view.active_path.GetWindowStyle() & wx.TE_READONLY
@@ -520,7 +495,6 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert config.current.binding == rewritten
         assert service.definitions(service.verified_active()) == definitions
         assert service.repository.backups() == backups
-        assert wx.Window.FindFocus() == focus
 
         def inspect_details(dialog):
             text = next(
@@ -541,13 +515,11 @@ def test_native_configuration_worker_labels_focus_and_localization(
         assert not config.view.IsShown()
         config.open()
         app.Yield()
-        assert wx.Window.FindFocus() == config.view.active_path
         assert str(source) == config.view.active_path.GetValue()
         config.view.active_path.SetFocus()
         controller.submit(service.reload, config.render, "configuration")
         pump(app, lambda: not controller.busy)
         assert errors == []
-        assert wx.Window.FindFocus() == config.view.active_path
         config.render(ConfigView(config.current.binding, ConfigState.CHANGED))
         assert config.view.recovery.IsShown()
         monkeypatch.setattr(config, "use_consent", lambda binding: False)

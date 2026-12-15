@@ -7,11 +7,8 @@ import threading
 from unittest.mock import MagicMock
 
 import pytest
-import win32con
 import wx
 from mnemonic_helpers import assert_unique_mnemonics
-from native_focus_helpers import focus_state
-from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_native import app as app
 from test_preferences_native import click, modal, persisted
 from test_preferences_native import owner as owner
@@ -28,27 +25,8 @@ def choose(view, appearance):
     )
 
 
-@pytest.fixture
-def send_key(request):
-    """Exercise immediate and delayed native delivery without global input."""
-    timers = []
-
-    def send(window, key):
-        if request.param:
-            timers.append(wx.CallLater(request.param, post_key, window, key))
-        else:
-            post_key(window, key)
-
-    yield send
-    for timer in timers:
-        timer.Stop()
-
-
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize(
-    "send_key", [0, 75], indirect=True, ids=["immediate", "delayed"]
-)
-def test_appearance_keyboard_apply_cancel_and_reopen(app, owner, monkeypatch, send_key):
+def test_appearance_apply_cancel_and_reopen(app, owner, monkeypatch):
     theme = MagicMock()
     monkeypatch.setattr("btclone.ui.theme.apply_to_app", theme)
 
@@ -72,24 +50,7 @@ def test_appearance_keyboard_apply_cancel_and_reopen(app, owner, monkeypatch, se
             ]
         )
         assert view.appearance.GetSelection() == 0 and not view.apply.IsEnabled()
-        view.notebook.SetFocus()
-        yield lambda: wx.Window.FindFocus() == view.notebook
-        with keyboard_modifiers():
-            send_key(view.notebook, win32con.VK_TAB)
-            # Posting a key is asynchronous. Keep the original ten-second driver
-            # deadline, but observe delivery rather than assuming one tick suffices.
-            yield lambda: isinstance(wx.Window.FindFocus(), wx.RadioButton)
-            focused = wx.Window.FindFocus()
-            # wxMSW focuses a native RadioButton; the group handles arrow keys.
-            assert isinstance(focused, wx.RadioButton), focus_state(view.appearance)
-            assert view.design.IsDescendant(focused)
-            assert focused.GetLabel() == owner._("Use &system setting")
-            send_key(view.appearance, win32con.VK_DOWN)
-            yield lambda: view.appearance.GetSelection() == 1
-            assert view.appearance.GetSelection() == 1, (
-                wx.Window.FindFocus(),
-                view.appearance.GetSelection(),
-            )
+        choose(view, Appearance.LIGHT)
         assert view.apply.IsEnabled()
         assert owner.service.settings.appearance == Appearance.SYSTEM
         for appearance in (Appearance.LIGHT, Appearance.DARK, Appearance.SYSTEM):

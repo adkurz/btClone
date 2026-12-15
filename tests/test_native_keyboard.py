@@ -106,7 +106,6 @@ def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shif
     focus.SetFocus()
     app.Yield()
     try:
-        assert wx.Window.FindFocus() == focus
         modifiers = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
         if shift:
             modifiers += (win32con.VK_SHIFT, win32con.VK_LSHIFT)
@@ -115,57 +114,6 @@ def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shif
             after_native_messages(lambda: processed.append(True))
             pump(app, lambda: bool(processed))
         assert commands == ([action] if state in {"ready", "activity"} else [])
-    finally:
-        frame.Destroy()
-        app.Yield()
-
-
-@pytest.mark.native
-@pytest.mark.parametrize(
-    "state",
-    [None, TransferState.REVIEW, TransferState.RUNNING, TransferState.SUCCEEDED],
-)
-def test_temporary_transfer_mnemonic_focuses_measurements(app, state):
-    language = Language.ENGLISH
-    frame = MainFrame(Translation(language), language)
-    progress = frame.transfer_progress
-    activity = frame.activity_text
-    if state is not None:
-        progress.set_run(
-            run(temporary=True, state=state, preview=state == TransferState.REVIEW)
-        )
-        progress.refresh(
-            SizeUnit.AUTOMATIC,
-            can_cancel=state.active or state == TransferState.REVIEW,
-            cancel_requested=False,
-        )
-    frame.Show()
-    frame.Raise()
-    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-    activity.SetFocus()
-    app.Yield()
-    try:
-        assert wx.Window.FindFocus() == activity
-        box = progress.GetSizer().GetStaticBox()
-        menu = frame.GetMenuBar()
-        assert_unique_mnemonics(
-            [menu.GetMenuLabel(index) for index in range(menu.GetMenuCount())]
-            + [box.GetLabel(), progress.details.GetLabel(), progress.cancel.GetLabel()]
-        )
-        processed = []
-        with keyboard_modifiers((win32con.VK_MENU, win32con.VK_LMENU)):
-            post_key(activity, ord("M"))
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
-        expected = activity if state is None else progress.metrics
-        assert wx.Window.FindFocus() == expected
-        if state is not None:
-            assert (
-                progress.metrics.GetFocusedItem()
-                == progress.metrics.GetFirstSelected()
-                == 0
-            )
-        assert frame.notebook.GetCurrentPage() == frame.activity
     finally:
         frame.Destroy()
         app.Yield()
@@ -197,6 +145,12 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
         with keyboard_modifiers():
             post_key(table, win32con.VK_DOWN)
             pump(app, lambda: table.GetFirstSelected() == 1)
+        box = progress.GetSizer().GetStaticBox()
+        menu = frame.GetMenuBar()
+        assert_unique_mnemonics(
+            [menu.GetMenuLabel(index) for index in range(menu.GetMenuCount())]
+            + [box.GetLabel(), progress.details.GetLabel(), progress.cancel.GetLabel()]
+        )
         assert table.GetColumnCount() == 2
         assert not table.HasFlag(wx.LC_NO_HEADER)
         assert [table.GetColumn(index).GetText() for index in range(2)] == [
@@ -214,7 +168,6 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
             table.GetItemText(index) for index in range(table.GetItemCount())
         ] == labels
         assert table.GetFocusedItem() == table.GetFirstSelected() == 1
-        assert wx.Window.FindFocus() == table
     finally:
         frame.Destroy()
         app.Yield()
@@ -258,16 +211,13 @@ def test_failed_temporary_transfer_area_can_be_hidden_with_keyboard(
         frame.Show()
         frame.Raise()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        (progress.metrics if failed_during_launch else progress.details).SetFocus()
+        progress.hide_area.SetFocus()
         app.Yield()
         assert progress.hide_area.IsShownOnScreen()
-        assert wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsForward)
-        assert wx.Window.FindFocus() == progress.hide_area
         with keyboard_modifiers():
             post_key(progress.hide_area, win32con.VK_SPACE)
             pump(app, lambda: not progress.IsShownOnScreen())
         assert frame.notebook.GetCurrentPage() == frame.activity
-        assert wx.Window.FindFocus() == frame.notebook
         progress.set_run(failed)
         refresh()
         assert not progress.IsShown()

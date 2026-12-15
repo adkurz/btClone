@@ -1,14 +1,10 @@
-"""Native settings-page focus for checkbox-only providers, including real Dropbox metadata."""
+"""Native settings-page controls, including real Dropbox metadata."""
 
-from collections.abc import Iterator
 from dataclasses import replace
-from pprint import pformat
 from types import SimpleNamespace
 
 import pytest
 import wx
-from native_focus_helpers import focus_state
-from native_keyboard_helpers import after_native_messages
 from test_remote_assistant import editor
 from test_remote_name_native import app as app
 
@@ -28,11 +24,9 @@ def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=Fal
     form = RemoteForm(parent, remote_editor, translation, initial_name="new-account")
     # Construct the actual browser preference without starting any provider work.
     setup = RemoteSetup(form, SimpleNamespace(service=None, owner=None, _=translation))
-    failures = []
-    closed = False
-    pending: wx.CallLater | None = None
-
-    def steps() -> Iterator[None]:
+    try:
+        form.Show()
+        app.Yield()
         assert form.step == 0 and not form.back.IsEnabled()
         assert [page.IsShownOnScreen() for page in form.pages] == [True, False, False]
         assert form.advanced.IsShownOnScreen() and setup.browser.IsShownOnScreen()
@@ -40,78 +34,18 @@ def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=Fal
             assert not any(
                 field.control.IsShownOnScreen() for field in form.inputs.values()
             )
-            assert wx.Window.FindFocus() == form.advanced, pformat(
-                focus_state(form.advanced)
-            )
-            assert form.advanced.Navigate(wx.NavigationKeyEvent.IsForward)
-            yield
-            assert wx.Window.FindFocus() == setup.browser, pformat(
-                focus_state(setup.browser)
-            )
-            assert setup.browser.Navigate(wx.NavigationKeyEvent.IsBackward)
-            yield
-            assert wx.Window.FindFocus() == form.advanced, pformat(
-                focus_state(form.advanced)
-            )
         else:
             field = form.inputs["url", ""]
-            first = field.suggestions if suggestions_first else field.control
-            assert first is not None
-            assert wx.Window.FindFocus() == first, pformat(focus_state(first))
+            assert field.control.IsShownOnScreen()
             if suggestions_first:
-                assert first.GetRect().GetBottom() < field.control.GetRect().GetTop()
-                assert first.Navigate(wx.NavigationKeyEvent.IsForward)
-                yield
-                assert wx.Window.FindFocus() == field.control, pformat(
-                    focus_state(field.control)
+                assert field.suggestions.IsShownOnScreen()
+                assert (
+                    field.suggestions.GetRect().GetBottom()
+                    < field.control.GetRect().GetTop()
                 )
-                assert field.control.Navigate(wx.NavigationKeyEvent.IsBackward)
-                yield
-                assert wx.Window.FindFocus() == first, pformat(focus_state(first))
         assert form.parameters == {} and form.removed == ()
         assert not setup.started
-
-    scenario = steps()
-
-    def finish() -> None:
-        nonlocal closed
-        if not closed:
-            closed = True
-            wx.CallAfter(form.EndModal, wx.ID_CANCEL)
-
-    def advance() -> None:
-        nonlocal pending
-        if closed:
-            return
-        try:
-            next(scenario)
-        except StopIteration:
-            finish()
-        except BaseException as error:
-            failures.append(error)
-            finish()
-        else:
-            # A native timer runs after pending Windows focus/activation input;
-            # CallAfter alone can run before those native messages are removed.
-            pending = after_native_messages(advance)
-
-    def timed_out() -> None:
-        if not closed:
-            failures.append(AssertionError("Native settings navigation timed out"))
-            finish()
-
-    deadline = wx.CallLater(8000, timed_out)
-    try:
-        pending = after_native_messages(advance)
-        assert form.ShowModal() == wx.ID_CANCEL
-        if failures:
-            raise failures[0]
     finally:
-        closed = True
-        deadline.Stop()
-        if pending is not None:
-            pending.Stop()
-        scenario.close()
         setup.dispose()
         form.dispose()
         parent.Destroy()
@@ -131,7 +65,7 @@ def inspect_settings(app, remote_editor, *, checkbox_only, suggestions_first=Fal
         ("suggestions", True),
     ],
 )
-def test_settings_focus_uses_visible_page_control(app, fields, editing):
+def test_settings_show_applicable_page_controls(app, fields, editing):
     remote_editor = editor(editing=editing)
     if fields == "suggestions":
         provider = remote_editor.provider

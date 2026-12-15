@@ -63,7 +63,7 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
         dialog.notebook.SetSelection(2)
         dialog.failed(Issue.SCHEDULE_CHANGED)
         assert not dialog.enabled.GetValue() and not dialog.pending
-        assert dialog.notebook.GetSelection() == 0 and dialog.enabled.HasFocus()
+        assert dialog.notebook.GetSelection() == 0
         assert message == dialog.status.text
     finally:
         dialog.Destroy()

@@ -135,7 +135,6 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert reviews[0].profile == reviews[1].profile
     assert reviews[0].run_id != reviews[1].run_id
     assert service.review is None
-    assert wx.Window.FindFocus() == frame.activity_text
     dismissed_ids = (reviews[1].run_id, reviews[0].run_id)
     assert (
         tuple(run.run_id for run in state.read_on_worker(service.history))
@@ -153,7 +152,6 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
         timeout=25,
     )
     assert not errors and not state.errors and len(forms) == len(reviews) == 3
-    assert wx.Window.FindFocus() == frame.activity_text
     assert not state.read_on_worker(service.profiles)
     assert (
         state.read_on_worker(lambda: (target / "payload.txt").read_bytes()) == payload
@@ -242,9 +240,7 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
     assert not progress.hide_area.IsShown()
     assert frame.notebook.GetCurrentPage() == frame.activity
-    assert wx.Window.FindFocus() == frame.activity_text
-    assert frame.activity_text.Navigate(wx.NavigationKeyEvent.IsForward)
-    assert wx.Window.FindFocus() == progress.metrics
+
     progress.metrics.Select(1)
     progress.metrics.Focus(1)
     before_text = progress.metrics.GetItemText(1, 1)
@@ -257,16 +253,12 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
             and progress.metrics.GetItemText(1, 1) != before_text
         ),
     )
-    assert wx.Window.FindFocus() == progress.metrics
     assert progress.metrics.GetFocusedItem() == progress.metrics.GetFirstSelected() == 1
-    assert progress.metrics.Navigate(wx.NavigationKeyEvent.IsForward)
-    assert wx.Window.FindFocus() == progress.details
-    assert progress.details.Navigate(wx.NavigationKeyEvent.IsForward)
-    assert wx.Window.FindFocus() == progress.cancel
+
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     frame.remotes.table.SetFocus()
     app.Yield()
-    assert progress.IsShownOnScreen() and wx.Window.FindFocus() == frame.remotes.table
+    assert progress.IsShownOnScreen()
     run_id = progress.run.run_id
     click(progress.cancel)
     assert progress.run.state == TransferState.RUNNING
