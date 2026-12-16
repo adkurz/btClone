@@ -26,7 +26,8 @@ def test_real_config_updates_before_confirmed_start(
     src.mkdir()
     payload = b"only explicit confirmed execution writes this content\n"
     (src / "content.txt").write_bytes(payload)
-    if not any(row.name == "unrelated" for row in remotes.list()):
+    # The fixture already seeds this remote in both external configuration sources.
+    if change == "unrelated" and source == ConfigSourceMode.MANAGED_PRIVATE:
         remotes.begin("unrelated", "local", {})
     remotes.begin("disk", "local", {})
     remotes.begin("input", "alias", {"remote": f"disk:{src}"})

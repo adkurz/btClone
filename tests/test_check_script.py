@@ -47,7 +47,7 @@ def test_default_runs_coverage_and_dependency_audit(checker, invocations):
             str(report / "coverage.json"),
         ]
     ) > invocations.index(pytest_command)
-    assert pytest_command[pytest_command.index("--workers") + 1] == "6"
+    assert pytest_command[pytest_command.index("--workers") + 1] == "7"
     assert invocations[-1] == ["pip-audit", "--skip-editable"]
 
 

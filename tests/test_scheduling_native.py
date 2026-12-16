@@ -354,13 +354,16 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
     ui.enable()
     assert ui.availability()["schedule"]
     # Source failure must not prevent revoking a saved schedule through the
-    # actual dialog and worker, in either protection mode.
+    # actual dialog and worker, in either protection mode. The automatic run
+    # has finished, so hold periodic poll work while exercising the editor.
+    ui.next_poll = float("inf")
     state.read_on_worker(
         lambda: Path(state.config.repository.active().path).rename(
             Path(state.config.repository.active().path).with_suffix(".retained")
         )
     )
     state.owner.remotes.ready = False
+    pump(state.app, lambda: not state.owner.busy)
     ui.enable()
     assert ui.availability()["schedule"]
     original_modal = ScheduleDialog.ShowModal
@@ -431,6 +434,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
         state.read_on_worker(lambda: scheduler.store.schedules()[0].state)
         == ScheduleState.DISABLED
     )
+    ui.next_poll = 0
     pump(
         state.app,
         lambda: (

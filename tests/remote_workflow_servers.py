@@ -4,8 +4,10 @@ import base64
 import contextlib
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 from xml.sax.saxutils import escape
 
@@ -115,6 +117,20 @@ def writable_webdav(
 
     with server(Handler) as url:
         yield {"url": url + "/", "vendor": "other", "user": USER, "pass": PASSWORD}
+
+
+def oauth_expiry_trigger(monkeypatch) -> threading.Event:
+    """Advance only the job clock once its real loopback URL is visible."""
+    from btclone.infrastructure import oauth_jobs
+
+    expiry = threading.Event()
+
+    def monotonic():
+        advance = 600 if expiry.is_set() else 0
+        return time.monotonic() + advance
+
+    monkeypatch.setattr(oauth_jobs, "time", SimpleNamespace(monotonic=monotonic))
+    return expiry
 
 
 @contextlib.contextmanager

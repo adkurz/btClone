@@ -143,17 +143,21 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             frame.actions["exit"]
         ).GetItemLabel() == ("E&xit application\tCtrl+Q")
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
+        app.Yield()
         frame.summary_details.SetFocus()
+        app.Yield()
         opened_documents = []
         monkeypatch.setattr(frame, "_open_document", opened_documents.append)
         with keyboard_modifiers():
             post_key(frame.summary_details, win32con.VK_F1)
             pump(app, lambda: opened_documents == ["manual"])
         owner.open_installations()
+        app.Yield()
         with keyboard_modifiers():
             post_key(frame.installation_window.rclone_list, win32con.VK_F1)
             pump(app, lambda: opened_documents == ["manual", "manual"])
         frame.installation_window.Close()
+        app.Yield()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(frame.summary_details, ord("L"))
             pump(app, lambda: frame.notebook.GetCurrentPage() == frame.activity)

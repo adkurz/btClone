@@ -46,8 +46,9 @@ def test_login_mounts_only_selected_bound_clean_profiles(
         payload = b"Login exact payload\x00\xff"
         target = Path(result.observations[0].target + "\\")
         (target / "login.bin").write_bytes(payload)
-        idle(mounts, profile.profile_id)
-        assert (backend / "login.bin").read_bytes() == payload
+        uploaded = backend / "login.bin"
+        idle(mounts, profile.profile_id, uploaded=uploaded)
+        assert uploaded.read_bytes() == payload
         assert (
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED

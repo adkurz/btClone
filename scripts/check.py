@@ -39,8 +39,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--workers",
         type=int,
         choices=range(1, 9),
-        default=6,
-        help="Processes for reviewed independent integration tests (default: 6); 1 runs everything serially",
+        default=7,
+        help="Processes for reviewed tests (default: 7). Use 1 for serial execution",
     )
     parser.add_argument(
         "--keep-going",

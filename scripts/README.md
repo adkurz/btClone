@@ -6,11 +6,11 @@
   with `--quick` to run affected integration/native tests without marker exclusions.
   Test execution stops after the first failure; `--keep-going` gathers additional
   failures for diagnosis. `--workers 1` forces serial execution; the default is
-  six workers for explicitly reviewed isolated functions, capped to selection size.
+  seven workers for reviewed independent cases and exclusive Windows resource groups.
 - `test_runner.py`: complete fresh collection/completion evidence and optional
-  combined subprocess coverage. Native/shared-resource tests stay serial;
-  reviewed directory mounts and independent integration matrices run in small
-  batches, ordered using bounded historical timing hints. See
+  combined subprocess coverage. Reviewed desktop, drive and OAuth tests run one
+  at a time per resource, alongside independent cases. Unreviewed and mixed
+  resource cases run in isolation. See
   [test performance](../docs/TEST_PERFORMANCE.md).
 - `check_coverage.py`: require the complete measured production inventory,
   95% per non-UI security/domain module and 85% overall after the fresh full

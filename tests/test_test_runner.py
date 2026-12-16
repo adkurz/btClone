@@ -34,7 +34,7 @@ def runner():
 def test_parallel_policy_requires_reviewed_integration_and_excludes_native(
     native, integration, expected
 ):
-    policy = load_script("pytest_gate")
+    policy = load_script("test_resources")
     assert (
         policy.parallel_safe(APPROVED, integration=integration, native=native)
         == expected
@@ -58,6 +58,9 @@ def test_parallel_policy_requires_reviewed_integration_and_excludes_native(
         {"all": [APPROVED], "parallel": [APPROVED, APPROVED]},
         {"all": ["-k skip"], "parallel": []},
         {"all": ["tests/a.py::bad\narg"], "parallel": []},
+        {"all": [APPROVED], "parallel": [], "resources": {SERIAL: "desktop"}},
+        {"all": [APPROVED], "parallel": [], "resources": {APPROVED: "unknown"}},
+        {"all": [APPROVED], "parallel": [APPROVED], "resources": {APPROVED: "desktop"}},
     ],
 )
 def test_invalid_inventory_rejected_before_execution(runner, data):
@@ -110,7 +113,7 @@ def test_selection_is_complete_disjoint_and_serial_group_has_no_workers(
 
 def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
     """Stale/typoed entries must not quietly leave costly matrices serial."""
-    policy = load_script("pytest_gate")
+    policy = load_script("test_resources")
     for path, names in policy.PARALLEL_TESTS.items():
         functions = {
             node.name: node
@@ -131,6 +134,97 @@ def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
             )
 
 
+def test_reviewed_process_local_native_cases_can_run_independently():
+    policy = load_script("test_resources")
+    windows = load_script("test_windows_resources")
+    for path, names in policy.PARALLEL_NATIVE_TESTS.items():
+        functions = {
+            node.name: node
+            for node in ast.parse((ROOT / path).read_text(encoding="utf-8")).body
+            if isinstance(node, ast.FunctionDef)
+        }
+        for name in names:
+            assert "pytest.mark.native" in [
+                ast.unparse(d) for d in functions[name].decorator_list
+            ]
+            nodeid = f"{path}::{name}[case]"
+            assert policy.parallel_safe(nodeid, integration=False, native=True)
+            assert not policy.parallel_safe(nodeid, integration=True, native=False)
+            assert (
+                windows.shared_resource(nodeid, integration=True, native=True) is None
+            )
+
+
+def test_every_resource_assignment_is_an_existing_marked_function():
+    policy = load_script("test_resources")
+    windows = load_script("test_windows_resources")
+    assignments = set()
+    reviewed = [
+        (resource, resource == windows.DESKTOP, modules)
+        for resource, modules in windows.RESOURCE_TESTS.items()
+    ] + [
+        (resource, True, modules)
+        for resource, modules in windows.OWNED_WINDOW_TESTS.items()
+    ]
+    for resource, native, modules in reviewed:
+        for path, names in modules.items():
+            module = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+            functions = {
+                node.name: node
+                for node in module.body
+                if isinstance(node, ast.FunctionDef)
+            }
+            module_marks = {
+                ast.unparse(mark)
+                for node in module.body
+                if isinstance(node, ast.Assign)
+                and any(
+                    isinstance(target, ast.Name) and target.id == "pytestmark"
+                    for target in node.targets
+                )
+                for mark in (
+                    node.value.elts
+                    if isinstance(node.value, ast.List)
+                    else [node.value]
+                )
+            }
+            for name in names:
+                assert (path, name) not in assignments
+                assignments.add((path, name))
+                function = functions[name]
+                marks = module_marks | {ast.unparse(d) for d in function.decorator_list}
+                assert (
+                    "pytest.mark.native" if native else "pytest.mark.integration"
+                ) in marks, (path, name)
+                nodeid = f"{path}::{name}[case]"
+                assert (
+                    windows.shared_resource(
+                        nodeid, integration=resource != windows.DESKTOP, native=native
+                    )
+                    == resource
+                )
+                assert not policy.parallel_safe(nodeid, integration=True, native=False)
+
+
+def test_drive_pool_policy_keeps_unrestricted_and_child_mounts_separate():
+    windows = load_script("test_windows_resources")
+    for path, names in windows.DRIVE_POOL_FUNCTIONS.items():
+        for name in names:
+            nodeid = f"{path}::{name}[case]"
+            assert windows.shared_resource(nodeid, integration=True, native=False) == (
+                windows.DRIVES
+            )
+            assert windows.pool_compatible(nodeid)
+    for path, names in windows.OWNED_WINDOW_TESTS[windows.DRIVES].items():
+        assert all(windows.pool_compatible(f"{path}::{name}[case]") for name in names)
+    assert not windows.pool_compatible(
+        "tests/test_mounts.py::test_real_automatic_drive_round_trip[case]"
+    )
+    assert not windows.pool_compatible(
+        "tests/test_mount_restart.py::test_real_automatic_drive_manager_restart[case]"
+    )
+
+
 @pytest.mark.parametrize(
     "path,name",
     [
@@ -143,8 +237,8 @@ def test_every_parallel_allowlist_entry_is_an_existing_marked_function():
         ("tests/test_login_mounts.py", "test_login"),
     ],
 )
-def test_shared_resource_workflows_remain_serial(path, name):
-    assert not load_script("pytest_gate").parallel_safe(
+def test_shared_resources_preclude_independent_execution(path, name):
+    assert not load_script("test_resources").parallel_safe(
         f"{path}::{name}[case]", integration=True, native=False
     )
 

@@ -308,7 +308,7 @@ def test_native_mount_profile_worker_and_exit(native_mount, monkeypatch, languag
         )
     )
     owner.desktop.mount_action(item.profile_id, "remount")
-    pump(app, lambda: not owner.busy and mounts.active())
+    pump(app, lambda: not owner.busy and mounts.active(), timeout=20)
     assert frame.IsIconized()
     assert frame.remotes.selected().revision != current.revision
     assert (

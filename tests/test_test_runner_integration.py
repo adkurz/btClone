@@ -61,9 +61,8 @@ def miniature(tmp_path, monkeypatch):
     runner = load_script("test_runner")
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     (tmp_path / "scripts").mkdir()
-    shutil.copyfile(
-        ROOT / "scripts/pytest_gate.py", tmp_path / "scripts/pytest_gate.py"
-    )
+    for module in ("pytest_gate.py", "test_resources.py", "test_windows_resources.py"):
+        shutil.copyfile(ROOT / "scripts" / module, tmp_path / "scripts" / module)
     (tmp_path / "tests").mkdir()
     (tmp_path / "sample.py").write_text(SAMPLE, encoding="utf-8")
     (tmp_path / "tests/test_remotes.py").write_text(PARALLEL, encoding="utf-8")
@@ -221,3 +220,229 @@ def test_actual_diagnostic_mode_runs_serial_after_parallel_failure(miniature):
     assert not (report / "coverage.json").exists()
     for name in (".coverage", "coverage.xml", "target/coverage.json"):
         assert (root / name).read_text() == "previous evidence"
+
+
+def test_resource_workers_overlap_and_keep_same_resource_serial(miniature, monkeypatch):
+    runner, root = miniature
+    monkeypatch.setattr(runner, "longest_first", lambda nodes, durations: nodes[::-1])
+    (root / "tests/test_config_rc_validation.py").write_text(
+        "import pytest\n"
+        "@pytest.mark.integration\n"
+        '@pytest.mark.parametrize("case", range(2))\n'
+        "def test_malformed_reply_cannot_replace_binding_or_expose_fields(case):\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    (root / "tests/test_resource_helpers.py").write_text(
+        """from contextlib import contextmanager
+from pathlib import Path
+from time import monotonic, sleep
+
+@contextmanager
+def occupy(resource, peer):
+    folder = Path(resource)
+    folder.mkdir()
+    try:
+        # Distinct resources must run at the same time. Parameter cases for
+        # this resource must never enter while its folder exists.
+        Path(resource + "-started").touch()
+        until = monotonic() + 15
+        while not Path(peer + "-started").exists():
+            assert monotonic() < until, f"never overlapped with {peer}"
+            sleep(0.01)
+        yield
+    finally:
+        folder.rmdir()
+""",
+        encoding="utf-8",
+    )
+    for module, name, marker, resource, peer in (
+        (
+            "test_config_native",
+            "test_native_source_create_export_protection_and_recovery_actions",
+            "native",
+            "desktop",
+            "drives",
+        ),
+        (
+            "test_mounts",
+            "test_real_automatic_drive_round_trip",
+            "integration",
+            "drives",
+            "desktop",
+        ),
+    ):
+        (root / f"tests/{module}.py").write_text(
+            "import pytest\nfrom time import sleep\nfrom test_resource_helpers import occupy\n"
+            f"@pytest.mark.{marker}\n"
+            '@pytest.mark.parametrize("case", range(3))\n'
+            f"def {name}(case):\n"
+            f"    with occupy({resource!r}, {peer!r}):\n"
+            "        sleep(0.1)\n",
+            encoding="utf-8",
+        )
+    report = root / "resource-evidence"
+    assert runner.main(["--coverage", "--report-dir", str(report)]) == 0
+    assert (root / "serial-completed").exists()
+    plan = json.loads((report / "plan.json").read_text())
+    assert len(plan["resources"]) == 6
+    assert set(plan["resources"].values()) == {"desktop", "drives"}
+    run_order = (report / "parallel.txt").read_text(encoding="utf-8").splitlines()
+    cases = plan["parallel"]
+    assert run_order[6:] == [cases[0], cases[2], cases[1], cases[3]]
+    assert json.loads((report / "complete.json").read_text()) == {
+        "tests": 13,
+        "parallel": 10,
+    }
+
+
+def test_resource_worker_stops_its_queued_tests_after_peer_failure(miniature):
+    runner, root = miniature
+    (root / "tests/test_mounts.py").write_text(
+        """from pathlib import Path
+from time import monotonic, sleep
+import pytest
+
+@pytest.mark.integration
+@pytest.mark.parametrize("case", range(5))
+def test_real_automatic_drive_round_trip(case, pytestconfig):
+    assert case == 0, "queued resource case started after a peer failed"
+    Path("drive-started").touch()
+    signal = Path(pytestconfig.getoption("--gate-resources")).with_name("parallel-stop")
+    until = monotonic() + 15
+    while not signal.exists():
+        assert monotonic() < until, "peer failure did not signal resource worker"
+        sleep(0.01)
+    Path("drive-finished").touch()
+""",
+        encoding="utf-8",
+    )
+    (root / "tests/test_remotes.py").write_text(
+        """from pathlib import Path
+from time import monotonic, sleep
+import pytest
+
+@pytest.mark.integration
+def test_real_crud_modes_sources():
+    until = monotonic() + 15
+    while not Path("drive-started").exists():
+        assert monotonic() < until
+        sleep(0.01)
+    pytest.fail("peer failure")
+""",
+        encoding="utf-8",
+    )
+    report = root / "failed-resource"
+    assert runner.main(["--coverage", "--report-dir", str(report)]) != 0
+    assert (root / "drive-finished").exists()
+    results = json.loads((report / "parallel-results.json").read_text())
+    assert len(results) == 2
+    assert not (root / "serial-completed").exists()
+    assert not (report / "coverage.json").exists()
+    assert not (report / "complete.json").exists()
+
+
+def test_drive_pools_are_disjoint_during_real_worker_execution(miniature, monkeypatch):
+    runner, root = miniature
+    pools = {
+        "drive-pool-1": ("Z:", "Y:"),
+        "drive-pool-2": ("X:", "W:"),
+        "oauth": ("V:", "U:"),
+        "desktop": ("T:", "S:"),
+    }
+    monkeypatch.setattr(
+        runner, "available_drive_pools", lambda workers, *, combined_groups: pools
+    )
+    infrastructure = root / "btclone/infrastructure"
+    infrastructure.mkdir(parents=True)
+    (infrastructure.parent / "__init__.py").touch()
+    (infrastructure / "__init__.py").touch()
+    (infrastructure / "mount_targets.py").write_text(
+        'def automatic_drive_candidates():\n    return ("all letters",)\n',
+        encoding="utf-8",
+    )
+    (root / "tests/test_mount_outages_integration.py").write_text(
+        """from pathlib import Path
+from time import monotonic, sleep
+from btclone.infrastructure.mount_targets import automatic_drive_candidates
+from btclone.infrastructure import mount_targets
+import pytest
+
+@pytest.mark.integration
+@pytest.mark.parametrize("case", range(4))
+def test_live_backend_outage_never_restarts_or_discards_writes(case):
+    group = mount_targets.automatic_drive_candidates()
+    assert group in {("Z:", "Y:"), ("X:", "W:")}
+    folder = Path(group[0][0])
+    folder.mkdir()
+    try:
+        folder.with_name(f"{case}-pool").write_text(group[0])
+        peer = "X:" if group[0] == "Z:" else "Z:"
+        until = monotonic() + 15
+        while not any(path.read_text() == peer for path in Path().glob("*-pool")):
+            assert monotonic() < until, "the other drive pool did not start"
+            sleep(0.01)
+    finally:
+        folder.rmdir()
+    # Only the callable looked up in the production module is patched.
+    assert automatic_drive_candidates() == ("all letters",)
+""",
+        encoding="utf-8",
+    )
+    (root / "tests/test_mounts.py").write_text(
+        """from pathlib import Path
+from btclone.infrastructure import mount_targets
+import pytest
+
+@pytest.mark.integration
+def test_real_automatic_drive_round_trip():
+    assert mount_targets.automatic_drive_candidates() == ("all letters",)
+    assert len(list(Path().glob("*-pool"))) == 4
+""",
+        encoding="utf-8",
+    )
+    (root / "tests/test_remote_oauth.py").write_text(
+        """from btclone.infrastructure import mount_targets
+import pytest
+
+@pytest.mark.integration
+def test_create_oauth_remote_with_active_mounts():
+    assert mount_targets.automatic_drive_candidates() == ("V:", "U:")
+
+@pytest.mark.integration
+def test_real_oauth_candidate_complete_reauthorize():
+    assert mount_targets.automatic_drive_candidates() == ("all letters",)
+""",
+        encoding="utf-8",
+    )
+    (root / "tests/test_mount_activity_native.py").write_text(
+        """from btclone.infrastructure import mount_targets
+import pytest
+
+@pytest.mark.native
+def test_background_faults_persist_once_without_recovery_loss():
+    assert mount_targets.automatic_drive_candidates() == ("T:", "S:")
+""",
+        encoding="utf-8",
+    )
+    (root / "tests/test_config_native.py").write_text(
+        """from btclone.infrastructure import mount_targets
+import pytest
+
+@pytest.mark.native
+def test_native_source_create_export_protection_and_recovery_actions():
+    assert mount_targets.automatic_drive_candidates() == ("all letters",)
+""",
+        encoding="utf-8",
+    )
+    report = root / "drive-pool-evidence"
+    assert runner.main(["--report-dir", str(report)]) == 0
+    schedule = json.loads((report / "parallel-resources.json").read_text())
+    assert schedule["drive_pools"] == {
+        group: list(letters) for group, letters in pools.items()
+    }
+    assert set(schedule["groups"].values()) == set(pools)
+    assert json.loads((report / "complete.json").read_text()) == {
+        "tests": 14,
+        "parallel": 10,
+    }

@@ -90,8 +90,8 @@ checks explicit resync and a subsequent run with the corrected filters.
 
 The check suite stops after the first failure. `--keep-going` gathers diagnostic
 failures without accepting the run. The default is six bounded workers for
-explicitly reviewed independent integration functions; native and shared-resource
-cases remain serial. `--workers 1` forces serial execution. See
+reviewed independent functions and groups for exclusive Windows resources.
+Each group's own cases run serially. `--workers 1` forces serial execution. See
 [test performance](TEST_PERFORMANCE.md) for standalone runner commands and the
 rules for extending parallel selection.
 
@@ -395,9 +395,10 @@ in `test_mount_configuration_unit.py` remain required.
 
 Mount workflow fixtures use actual automatic drives for recovery, VFS, outages,
 login, concurrent transfers and native delivery checks. The packaged
-desktop smoke reads the actual launch target before checking bytes. Keep these
-tests serial because drive letters are shared, including previously allowlisted
-configuration-refresh cases. Explicit directory round-trip/restart tests retain
+desktop smoke reads the actual launch target before checking bytes. Keep drive-letter cases serial with respect to one another because recovery may
+need the original drive letter again. Reviewed cases may use disjoint drive
+pools. Each pool runs one case at a time. Mixed-resource cases and unrestricted
+automatic selection stay separate from the pools. Explicit directory round-trip/restart tests retain
 folder targets and skip under enforced RedirectionGuard; negative folder-policy
 tests still verify rejection before any launch or durable intent.
 `test_transfer_links_integration.py` checks rclone's default and configured

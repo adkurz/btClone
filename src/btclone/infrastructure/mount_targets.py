@@ -105,13 +105,16 @@ def target_free(target: str) -> None:
         raise OperationError(Issue.MOUNT_INPUT)
 
 
+def automatic_drive_candidates() -> tuple[str, ...]:
+    """Return drive letters in the order used by automatic reservation."""
+    return tuple(f"{chr(i)}:" for i in range(ord("Z"), ord("D") - 1, -1))
+
+
 @contextmanager
 def reserve(profile: MountProfile) -> Generator[str]:
     """Semaphores also work when a worker is replaced; never reserve by PID/name."""
     candidates = (
-        tuple(f"{chr(i)}:" for i in range(ord("Z"), ord("D") - 1, -1))
-        if profile.target == "auto"
-        else (profile.target,)
+        automatic_drive_candidates() if profile.target == "auto" else (profile.target,)
     )
     for target in candidates:
         if len(target) != 2:

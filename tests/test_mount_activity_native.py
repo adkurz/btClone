@@ -117,7 +117,7 @@ def test_background_faults_persist_once_without_recovery_loss(
         pump(app, lambda: not owner.busy and bool(frame.mounts.rows))
         frame.mounts.table.Select(0)
         ui.start()
-        pump(app, lambda: not owner.busy and mounts.active())
+        pump(app, lambda: not owner.busy and mounts.active(), timeout=20)
         process = mounts.processes[profile.profile_id]
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
         # SetFocus must target the realized page, not a pending notebook switch.

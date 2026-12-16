@@ -98,11 +98,12 @@ def fixture(configs, monkeypatch, mode, source, *, delay=0, folder=False):
     return config, service, profile, backend
 
 
-def idle(service, identity):
+def idle(service, identity, *, uploaded: Path | None = None):
+    """Wait for a drained queue and, when supplied, the backend file."""
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         result = service.inspect(identity)
-        if result.writes.clear:
+        if result.writes.clear and (uploaded is None or uploaded.is_file()):
             return result
         time.sleep(0.1)
     pytest.fail(f"fixture did not drain: {result}")
@@ -158,7 +159,7 @@ def test_live_upload_progress_survives_vfs_stats_timeout(configs, monkeypatch, m
             assert blocked.issue == Issue.MOUNT_UPLOAD_ACTIVE and process.alive()
             assert blocked.writes.has_active_upload
 
-        settled = idle(service, identity)
+        settled = idle(service, identity, uploaded=backend / name)
         assert settled.state == MountState.MOUNTED
         assert not settled.writes.has_active_upload
         assert (backend / name).read_bytes() == payload
@@ -381,7 +382,7 @@ def test_unmount_retains_upload_for_next_mount(
             assert LoginMounts(rebuilt).run().observations[0].ready
         else:
             assert rebuilt.start(identity).ready
-        idle(rebuilt, identity)
+        idle(rebuilt, identity, uploaded=destination)
         assert destination.read_bytes() == payload
         assert not rebuilt.stop(identity, writers_closed=True).retained
         assert rebuilt.store.previous(identity) is None
@@ -538,7 +539,7 @@ def test_owned_crash_automatic_recovery_uploads_exact_payload(
         resumed = service.supervisor.inspect(identity)
         assert resumed.ready and resumed.retry_attempts == 1
         assert service.store.previous(identity) == retained
-        idle(service, identity)
+        idle(service, identity, uploaded=backend / "pending.bin")
         assert (backend / "pending.bin").read_bytes() == payload
         assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
         assert service.store.previous(identity) is None
@@ -610,7 +611,7 @@ def test_manual_retry_after_manager_restart_replays_retained_cache(
         result = rebuilt.supervisor.retry(identity)
         assert result.ready and result.automatic
         assert rebuilt.store.previous(identity) == retained
-        idle(rebuilt, identity)
+        idle(rebuilt, identity, uploaded=backend / "review.bin")
         assert (backend / "review.bin").read_bytes() == payload
         assert rebuilt.stop(identity, writers_closed=True).state == MountState.STOPPED
         assert rebuilt.profiles()[0].automatic_recovery
@@ -666,7 +667,7 @@ def test_protection_change_blocks_open_writes_then_rebuilds_launch(
             assert service.active() and not changes
             assert Path(config.repository.active().path).read_bytes() == before
             assert not service.supervisor.pending()
-        idle(service, identity)
+        idle(service, identity, uploaded=backend / "open.txt")
         view, results = change_configuration(
             service, change, restart=True, quiesce=True
         )

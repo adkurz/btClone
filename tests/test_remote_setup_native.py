@@ -13,7 +13,7 @@ import wx
 from native_setup_helpers import click as click
 from native_setup_helpers import fixture_io, read_on_worker
 from native_setup_helpers import native_setup as native_setup
-from remote_workflow_servers import oauth_endpoint
+from remote_workflow_servers import oauth_endpoint, oauth_expiry_trigger
 from test_native import app as app
 from test_native import pump
 
@@ -297,6 +297,7 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
     monkeypatch.setattr(
         wx, "LaunchDefaultBrowser", lambda url: launches.append(url) or True
     )
+    expiry = oauth_expiry_trigger(monkeypatch) if fault == "expiry" else None
     with oauth_endpoint() as (endpoint, exchanges):
         start_browser_setup(app, form, setup, endpoint)
         if fault == "manual":
@@ -308,13 +309,11 @@ def test_inline_oauth_original_preserved_and_selectable_failure(
             assert not setup.open.IsShown() and not closed
             click(setup.cancel)
         else:
-            if fault == "expiry":
-                import time
-
-                remotes.setup.started = time.monotonic() - 599
             click(form.next)
             pump(app, lambda: bool(launches), timeout=25)
-            if fault in {"cancel", "close"}:
+            if expiry is not None:
+                expiry.set()
+            elif fault in {"cancel", "close"}:
                 if fault == "close":
                     form.Close()
                 else:

@@ -3,6 +3,7 @@
 import os
 import shutil
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -45,8 +46,16 @@ def workspace(tmp_path):
     root.mkdir(parents=True, exist_ok=True)
     path = root / str(uuid.uuid4())
     yield path
-    if path.exists():
-        shutil.rmtree(path)
+    deadline = time.monotonic() + 2
+    while path.exists():
+        try:
+            shutil.rmtree(path)
+            break
+        except PermissionError as exc:
+            # A recently closed Windows handle can briefly block directory deletion.
+            if exc.winerror != 32 or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
 
 
 @pytest.fixture
@@ -72,12 +81,36 @@ def reviewed_previous_rclone():
     return PREVIOUS_RCLONE, path
 
 
-@pytest.fixture
-def configs(workspace, external_rclone):
+@pytest.fixture(scope="session")
+def assess_external_rclone():
+    """Share only successful fixture setup for the same installed binary."""
+    from btclone.domain.models import Assessment, State
     from btclone.infrastructure.dependencies import WindowsDependencies
 
+    cached = None
+
+    def assess(path: str, cancel: threading.Event) -> Assessment:
+        nonlocal cached
+        probe = WindowsDependencies(cancel)
+        try:
+            info = Path(path).stat()
+        except OSError:
+            cached = None
+            return probe.rclone(path)
+        identity = (path, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+        if cached is not None and cached[0] == identity:
+            return cached[1]
+        selection = probe.rclone(path)
+        cached = (identity, selection) if selection.state == State.READY else None
+        return selection
+
+    return assess
+
+
+@pytest.fixture
+def configs(workspace, external_rclone, assess_external_rclone):
     service = config_service(workspace)
-    service.executable = WindowsDependencies(service.cancel).rclone(external_rclone)
+    service.executable = assess_external_rclone(external_rclone, service.cancel)
     yield service, workspace
     for reference in service.repository.references():
         assert reference.namespace == service.namespace

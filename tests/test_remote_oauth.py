@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from remote_workflow_servers import oauth_endpoint
+from remote_workflow_servers import oauth_endpoint, oauth_expiry_trigger
 from test_crypt_remotes_integration import ready, selected
 
 from btclone.application.mounts import MountService
@@ -196,23 +196,28 @@ def test_real_oauth_abort_expire_conflict(configs, monkeypatch, fault):
     )
     original = Path(service.repository.active().path)
     before = original.read_bytes()
+    expiry = oauth_expiry_trigger(monkeypatch) if fault == "expiry" else None
     with oauth_endpoint() as (endpoint, exchanges):
         question = begin(remotes, endpoint)
         with ThreadPoolExecutor(max_workers=1) as worker:
-            if fault == "expiry":
-                remotes.setup.started = time.monotonic() - 599
             future = worker.submit(remotes.answer, question, "true")
-            url = wait_url(remotes, future)
-            if fault == "cancel":
-                remotes.auth_cancel.set()
-            elif fault == "denied":
-                with httpx.Client(trust_env=False, timeout=5) as browser:
-                    state = url.split("state=", 1)[1]
-                    browser.get(
-                        "http://127.0.0.1:53682/?error=access_denied&state=" + state
-                    )
-            with pytest.raises(OperationError) as error:
-                future.result(timeout=20)
+            try:
+                url = wait_url(remotes, future)
+                if fault == "cancel":
+                    remotes.auth_cancel.set()
+                elif expiry is not None:
+                    expiry.set()
+                else:
+                    with httpx.Client(trust_env=False, timeout=5) as browser:
+                        state = url.split("state=", 1)[1]
+                        browser.get(
+                            "http://127.0.0.1:53682/?error=access_denied&state=" + state
+                        )
+                with pytest.raises(OperationError) as error:
+                    future.result(timeout=20)
+            finally:
+                if not future.done():
+                    remotes.auth_cancel.set()
             assert (
                 error.value.issue
                 == {

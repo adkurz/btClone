@@ -48,11 +48,34 @@ def test_real_directory_mount_round_trip(configs, monkeypatch, mode, source):
     )
 
 
+UNRESTRICTED_DRIVE_ROUND_TRIPS = (
+    (MountMode.FIXED, ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT),
+    (MountMode.NETWORK, ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
+)
+
+
 @pytest.mark.integration
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
-@pytest.mark.parametrize("mount_mode", [MountMode.FIXED, MountMode.NETWORK])
+@pytest.mark.parametrize("mount_mode,source,mode", UNRESTRICTED_DRIVE_ROUND_TRIPS)
 def test_real_automatic_drive_round_trip(
+    configs, monkeypatch, mode, source, mount_mode
+):
+    _check_mount_round_trip(
+        configs, monkeypatch, mode, source, mount_mode, folder=False
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "mount_mode,source,mode",
+    [
+        (mount_mode, source, mode)
+        for mount_mode in (MountMode.FIXED, MountMode.NETWORK)
+        for source in ConfigSourceMode
+        for mode in ConfigProtectionMode
+        if (mount_mode, source, mode) not in UNRESTRICTED_DRIVE_ROUND_TRIPS
+    ],
+)
+def test_real_pooled_automatic_drive_round_trip(
     configs, monkeypatch, mode, source, mount_mode
 ):
     _check_mount_round_trip(

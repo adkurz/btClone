@@ -166,8 +166,11 @@ def test_exceptional_start_refreshes_rows_and_releases_cancel(
         )
         ui.details(profile=profile)
         assert len(details) == 1
-        # A live child can report a newer RC/readiness fault during readback.
-        assert observation.attention_issue.value in details[0]
+        # A live child may be ready by the time the fresh status is read.
+        if observation.attention_issue == Issue.NONE:
+            assert observation.ready and details == [""]
+        else:
+            assert observation.attention_issue.value in details[0]
         assert profile.name not in details[0] and str(backend) not in details[0]
         assert "private-start-error-canary" not in details[0]
         assert any(

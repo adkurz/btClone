@@ -8,14 +8,11 @@ Use the locked environment and the same complete quality command:
 uv run --locked python scripts/check.py
 ```
 
-The default is six processes for explicitly reviewed, independent integration
-workflows. All other tests run serially after that group. No test is dropped.
-Ruff, strict mypy, policy/catalog checks, complete coverage thresholds, Bandit
-and pip-audit remain part of the full gate. Package verification runs separately. Use `--workers 1` for a completely serial comparison. Worker
-counts are bounded to 1–8 and capped to the number of selected independent cases;
-a single case runs without an xdist worker. The runner never chooses the machine's
-entire CPU count. Use `--workers 3` on machines where six concurrent external
-process workflows cause resource pressure.
+On one Windows test environment, the full check aims for about 30 minutes and
+should finish within an hour. Record elapsed time with the run evidence below.
+Package verification runs separately. The default uses up to seven worker
+processes. Use `--workers 1` for a completely serial comparison or
+`--workers 3` if concurrent rclone processes cause resource pressure.
 
 Both test groups now stop after the first failure, allowing in-flight workers
 to finish their owned cleanup. Failed builds no longer continue through hours
@@ -55,8 +52,8 @@ The standalone runner does not execute static/security/coverage-threshold checks
 
 ## Parallel policy and isolation
 
-`scripts/pytest_gate.py` lists reviewed **functions**, not whole directories or
-filename patterns. Its current workflows cover isolated configuration/remote
+`scripts/test_resources.py` and `scripts/test_windows_resources.py` list
+reviewed **functions** and their resource requirements. The lists cover isolated configuration/remote
 CRUD, protocol/SSH trust, Crypt, Bisync, local transfer/preview and scheduling
 cases, plus the explicit directory-mount round trip and manager-restart workflows. Each case retains
 its own workspace, SQLite state, configuration identity and exact credential namespace.
@@ -69,46 +66,64 @@ vault mutex, including helpers. A separate serial integration regression starts
 six owned Python process trees, verifies 600 write/read/delete cycles and checks
 that no credentials remain in its newly allocated test namespace.
 
-New functions default to serial, including new functions in approved files.
-Native-marked tests always run serially, even if their function is listed.
-GUI tests, OAuth's fixed callback port, automatic drive-letter reservations,
-login changes and other unreviewed Windows resources remain serial. Directory
-mounts on the list use targets and caches within their own UUID workspace,
-ephemeral authenticated RC ports, and finally cleanup of only their owned
-processes. Mixed directory/automatic-drive matrices remain serial in full.
-Recovery, VFS, backend-outage, configuration-refresh and native mount workflows
-use automatic drives so they also run under enforced RedirectionGuard. These
-functions are not in the parallel allowlist: drive letters remain shared even
-when all configuration, cache and credential paths are isolated. In particular,
-concurrent recovery must not let another test occupy a retained drive letter.
+The parallel phase includes a worker group for each reviewed Windows resource:
+the desktop, automatic WinFsp drive letters and the fixed OAuth callback port.
+Tests within each group run one at a time in collection order. Groups for
+distinct resources can overlap with one another and with reviewed independent cases.
+Reviewed native cases that interact only with windows owned by their process
+can run independently or in a drive or OAuth group when they use that resource.
+Desktop workflows that need exclusive access exercise native controls and
+keyboard commands in the desktop group or the separate serial phase. Actual focus is verified
+manually.
+
+A new or unreviewed test runs in the separate serial phase. With enough free
+letters, the OAuth and desktop groups can each use a private drive pool for
+reviewed cases that need both resources. Without a private pool, those cases
+stay in the serial phase. Login registration and the vault
+stress test stay in that phase. No other test is scheduled during the serial
+phase. An approved directory mount uses its own target and cache, authenticated
+ephemeral RC port, and cleanup restricted to its own processes.
+Drive cases reviewed for separate drive pools use up to three disjoint sets of
+free drive letters, with two letters per pool. Each pool's worker uses that set
+for automatic reservation and keeps it through recovery and teardown. Windows
+still checks the actual drive state and reserves the actual target. These
+are real WinFsp drives and work under enforced RedirectionGuard. Cases that
+exercise unrestricted automatic selection or select drives in a child manager
+run in the separate serial phase when pools are active. If there are too
+few free drives or workers for two pools, the runner uses one drive group
+with the ordinary automatic search.
+
 Explicit folder-success cases skip when RedirectionGuard disallows them; the
 real rejection-before-launch regression still executes. No mitigation is disabled.
 The manager-crash recovery test separates the six directory-mount source and
 protection pairs from the two automatic-drive cases. Both use the same recovery
-assertions. Only the directory cases are allowlisted. The test contains the
+assertions. Only the directory cases are scheduled independently. The test contains the
 child manager's process tree on failure and verifies that the manager's own job
 releases the mount before closing the outer test job.
-The ordinary WinFsp round trip likewise runs its six directory cases in
-parallel and keeps the twelve automatic-drive cases serial. The identical-file
-Move previews and locked-source deletion test work inside per-case local
+The ordinary WinFsp round trip runs its six directory cases independently
+and ten automatic-drive cases in drive pools. One fixed-drive case and one
+network-drive case exercise unrestricted automatic selection. All twelve real
+drive cases use the same assertions. The identical-file Move previews and locked-source deletion test work inside per-case local
 directories and clean up the owned transfer and preview on failure.
 The wrapped transfer cache check runs all 18 source/protection/backend cases in
 parallel. Its cache path is inside the case's private state directory. The real
 transfer and independent rclone config edit use case-owned local files and
 authenticated loopback listeners, independent of shared WinFsp targets.
-The groups never overlap in time. A function's new parameters must retain its reviewed
-isolation assumptions. To extend the list, inspect all fixtures, environment and
-process ownership, shared ports/names/volumes, module fixture scope, teardown and
-failure paths; then run the complete function matrix with the selected workers.
+A function's new parameters must retain its reviewed isolation assumptions.
+To extend the lists, inspect all fixtures, environment and process ownership,
+shared ports/names/volumes, module fixture scope, teardown and failure paths,
+then run the complete function matrix with the selected workers.
 
-The locked development dependency is `pytest-xdist==3.9.0`. The runner uses
-`--dist=load --maxschedchunk=1` and disables worker restarts; it does not silently
-retry a failed test. Small dispatch batches keep slow end-to-end cases from stranding a worker
-behind a long private queue. Previously measured long cases run first, with
-unknown/new cases ahead of them; ties retain collection order. Serial tests
-retain their original order. This distributes independent parameter cases instead
-of serializing the entire CRUD matrix on one worker. See the upstream [distribution policy](https://pytest-xdist.readthedocs.io/en/stable/distribution.html)
-and [pytest-cov worker/subprocess coverage](https://pytest-cov.readthedocs.io/en/latest/xdist.html).
+The locked `pytest-xdist` uses `--dist=loadgroup` when Windows resource groups
+are present. Each exclusive resource is dispatched as one group, then independent
+cases are dispatched individually. Resource groups start with the largest
+measured workload first. Independent cases are spread across modules to avoid
+starting a whole matrix of similar rclone workloads at once. Within a module,
+they retain collection order. When the selection has only independent and serial cases, the
+runner uses `--dist=load --maxschedchunk=1` and longest-first ordering, with
+cases without timing history at the front. Both modes disable worker restarts.
+In a grouped fail-fast run, workers finish
+current tests and stop before accepting another queued test.
 
 `scripts/test_timing.py` reads bounded JUnit timing hints from the latest complete
 full run, or a complete standalone run if no full timings are available. Missing,
@@ -120,7 +135,8 @@ are needed.
 ## Complete selection and current coverage
 
 Before execution, a real collection writes `plan.json`. The runner validates
-unique IDs and divides the inventory into disjoint groups. Argument files avoid
+unique IDs and divides the inventory into disjoint groups. For `loadgroup` the
+workers check their assignments, including disjoint drive pools, before starting. Argument files avoid
 Windows command-line length limits. Test IDs must be stable between processes:
 the uppercase-UUID validation case now has explicit IDs while retaining its
 random invalid value and original assertions.
@@ -156,8 +172,12 @@ passed. A failed later report/check retains its actual nonzero exit code.
 Mocked mount tests use `unit_configs` for isolated SQLite/Win32 file behavior
 and test-only dependency/capability assessments. Unexpected subprocess or
 credential backend access fails immediately. Integration and native tests use
-`configs` for real executable validation, helper and vault behavior. A collection
-guard keeps the fixtures in their respective test layers.
+`configs` for real helper and vault behavior. Each pytest process reuses the
+successful setup assessment of the installed rclone while its filesystem
+identity matches. A changed executable is assessed again. The tests still run
+real rclone with the normal launch-time validation, and dependency tests
+exercise executable selection separately. A collection guard keeps the fixtures
+in their respective test layers.
 
 `tests/history_helpers.py` batch-inserts filler using production encoding and
 a real SQLite transaction. Tests call production `record()` across the 200-row

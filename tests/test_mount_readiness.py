@@ -207,8 +207,9 @@ def test_real_pending_write_survives_readiness_exhaustion_and_manual_health_rese
         assert healthy.ready and healthy.issue == Issue.NONE
         assert service.supervisor.store.read(identity) == RecoveryPolicy(True)
         assert not service.supervisor.pending() and process.process is owned
-        idle(service, identity)
-        assert (backend / "pending.bin").read_bytes() == payload
+        uploaded = backend / "pending.bin"
+        idle(service, identity, uploaded=uploaded)
+        assert uploaded.read_bytes() == payload
         assert service.stop(identity, writers_closed=True).state == MountState.STOPPED
         assert service.store.previous(identity) is None
     finally:

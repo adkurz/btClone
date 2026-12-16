@@ -11,11 +11,18 @@ from pathlib import Path
 from uuid import uuid4
 
 from test_timing import longest_first, recent_durations
+from test_windows_resources import (
+    COMBINED_DRIVE_GROUPS,
+    DRIVES,
+    DRIVES_PER_POOL,
+    WINDOWS_RESOURCES,
+    pool_compatible,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def validated_plan(data: dict) -> tuple[list[str], list[str]]:
+def validated_plan(data: dict) -> tuple[list[str], list[str], dict[str, str]]:
     """Reject ambiguous/malformed inventories before executing argument files."""
     if not isinstance(data, dict):
         raise ValueError("Invalid test inventory")
@@ -35,7 +42,15 @@ def validated_plan(data: dict) -> tuple[list[str], list[str]]:
             raise ValueError("Invalid or duplicate test IDs")
     if not all_tests or not set(parallel) <= set(all_tests):
         raise ValueError("Empty or inconsistent test inventory")
-    return all_tests, parallel
+    resources = data.get("resources", {})
+    if not isinstance(resources, dict) or any(
+        not isinstance(resource, str) or resource not in WINDOWS_RESOURCES
+        for resource in resources.values()
+    ):
+        raise ValueError("Invalid Windows resource assignments")
+    if set(resources) - set(all_tests) or set(resources) & set(parallel):
+        raise ValueError("Inconsistent Windows resource assignments")
+    return all_tests, parallel, resources
 
 
 def validate_completed(expected: list[str], completed: dict) -> None:
@@ -46,6 +61,85 @@ def validate_completed(expected: list[str], completed: dict) -> None:
         or any(type(count) is not int or count != 1 for count in completed.values())
     ):
         raise ValueError("Missing, unexpected or repeated test completion")
+
+
+def available_drive_pools(
+    workers: int, *, combined_groups: set[str]
+) -> dict[str, tuple[str, ...]]:
+    """Use a snapshot of free letters, leaving actual reservation to WinFsp tests."""
+    from btclone.domain.models import OperationError
+    from btclone.infrastructure.mount_targets import free_drive_letters
+
+    try:
+        letters = free_drive_letters()[::-1]
+    except OperationError:
+        return {}
+    # Leave capacity for desktop/OAuth and ordinary integration cases.
+    count = min(3, workers - 1, len(letters) // DRIVES_PER_POOL)
+    if count < 2:
+        return {}
+    pools = {
+        f"drive-pool-{index + 1}": letters[
+            index * DRIVES_PER_POOL : (index + 1) * DRIVES_PER_POOL
+        ]
+        for index in range(count)
+    }
+    remaining = letters[count * DRIVES_PER_POOL :]
+    for group in COMBINED_DRIVE_GROUPS.values():
+        if group in combined_groups and len(remaining) >= DRIVES_PER_POOL:
+            pools[group] = remaining[:DRIVES_PER_POOL]
+            remaining = remaining[DRIVES_PER_POOL:]
+    return pools
+
+
+def partition_drives(
+    resources: dict[str, str], workers: int, durations: dict[str, float]
+) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
+    pool_cases = [
+        node
+        for node, resource in resources.items()
+        if resource == DRIVES and pool_compatible(node)
+    ]
+    combined = {
+        node: COMBINED_DRIVE_GROUPS[resource]
+        for node, resource in resources.items()
+        if resource in COMBINED_DRIVE_GROUPS
+    }
+    ordinary = {
+        node: group for node, group in resources.items() if node not in combined
+    }
+    combined_groups = set(combined.values())
+    if workers < 3 or len(pool_cases) < 2:
+        return ordinary, {}
+    pools = available_drive_pools(
+        min(workers, len(pool_cases) + 1), combined_groups=combined_groups
+    )
+    if not pools:
+        return ordinary, {}
+    assigned = {node: group for node, group in ordinary.items() if group != DRIVES}
+    work = dict.fromkeys(
+        (group for group in pools if group not in combined_groups), 0.0
+    )
+    assigned.update({node: group for node, group in combined.items() if group in pools})
+    fallback = max(durations.values(), default=0.0)
+    for node in longest_first(pool_cases, durations):
+        group = min(work, key=work.__getitem__)
+        assigned[node] = group
+        work[group] += max(1.0, durations.get(node, fallback))
+    return assigned, pools
+
+
+def interleave_test_modules(nodes: list[str]) -> list[str]:
+    """Spread each module's cases across the parallel phase in collection order."""
+    modules: dict[str, list[str]] = {}
+    for node in nodes:
+        modules.setdefault(node.partition("::")[0], []).append(node)
+    positions = [
+        ((index + 0.5) / len(cases), node)
+        for cases in modules.values()
+        for index, node in enumerate(cases)
+    ]
+    return [node for _, node in sorted(positions, key=lambda case: case[0])]
 
 
 def run_tests(
@@ -114,23 +208,43 @@ def run_tests(
     )
     if code:
         return code
-    all_tests, parallel = validated_plan(
+    all_tests, parallel, resources = validated_plan(
         json.loads(plan_path.read_text(encoding="utf-8"))
     )
-    parallel_set = set(parallel)
-    durations = recent_durations(ROOT) if workers > 1 and parallel else {}
-    groups = (
-        [
-            (
-                "parallel",
-                longest_first(parallel, durations),
-                min(workers, len(parallel)),
-            ),
+    durations = (
+        recent_durations(ROOT) if workers > 1 and (parallel or resources) else {}
+    )
+    resources, drive_pools = partition_drives(resources, workers, durations)
+    lanes: dict[str, list[str]] = {}
+    for node in all_tests:
+        if node in resources:
+            lanes.setdefault(resources[node], []).append(node)
+    slots = len(parallel) + len(lanes)
+    concurrent = workers > 1 and slots > 0
+    if concurrent:
+        resource_first = sorted(
+            lanes.values(),
+            key=lambda nodes: sum(durations.get(node, 1.0) for node in nodes),
+            reverse=True,
+        )
+        # Spread related independent cases across the resource groups' workload.
+        independent_order = (
+            interleave_test_modules(parallel)
+            if lanes
+            else longest_first(parallel, durations)
+        )
+        parallel_order = [
+            *(node for nodes in resource_first for node in nodes),
+            *independent_order,
+        ]
+        parallel_set = set(parallel_order)
+        groups = [
+            ("parallel", parallel_order, min(workers, slots)),
             ("serial", [node for node in all_tests if node not in parallel_set], 1),
         ]
-        if workers > 1
-        else [("serial", all_tests, 1)]
-    )
+    else:
+        groups = [("serial", all_tests, 1)]
+    timed_nodes = resources if lanes else parallel
     print(
         f"Selected {len(all_tests)} tests: "
         + ", ".join(
@@ -138,9 +252,15 @@ def run_tests(
             for name, nodes, processes in groups
             if nodes
         )
-        + f"; {sum(node in durations for node in parallel)} parallel timing hints.",
+        + f"; {sum(node in durations for node in timed_nodes)} parallel timing hints.",
         flush=True,
     )
+    if concurrent and resources:
+        print(
+            "Exclusive Windows resources: "
+            + ", ".join(f"{name}={len(nodes)}" for name, nodes in lanes.items()),
+            flush=True,
+        )
     completed_all = {}
     failed_code = 0
     for name, nodes, processes in groups:
@@ -152,6 +272,19 @@ def run_tests(
         options = (
             ["--cov", "--cov-append", "--cov-report="] if coverage else ["--no-cov"]
         )
+        scheduling = ["--dist=load", "--maxschedchunk=1"]
+        if processes > 1 and resources:
+            assignments = directory / "parallel-resources.json"
+            assignments.write_text(
+                json.dumps({"groups": resources, "drive_pools": drive_pools}, indent=2),
+                encoding="utf-8",
+            )
+            scheduling = [
+                "--dist=loadgroup",
+                "--no-loadscope-reorder",
+                "--gate-resources",
+                str(assignments),
+            ]
         code = execute(
             [
                 "-m",
@@ -163,8 +296,7 @@ def run_tests(
                 "-q",
                 "-n",
                 str(processes if processes > 1 else 0),
-                "--dist=load",
-                "--maxschedchunk=1",
+                *scheduling,
                 "--max-worker-restart=0",
                 "--maxfail=0" if keep_going else "--maxfail=1",
                 "--durations=30",
@@ -191,7 +323,10 @@ def run_tests(
     validate_completed(all_tests, completed_all)
     (directory / "complete.json").write_text(
         json.dumps(
-            {"tests": len(all_tests), "parallel": len(parallel) if workers > 1 else 0},
+            {
+                "tests": len(all_tests),
+                "parallel": len(parallel_order) if concurrent else 0,
+            },
             indent=2,
         ),
         encoding="utf-8",
@@ -212,7 +347,7 @@ def run_tests(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, choices=range(1, 9), default=6)
+    parser.add_argument("--workers", type=int, choices=range(1, 9), default=7)
     parser.add_argument("--coverage", action="store_true")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument(
