@@ -249,6 +249,31 @@ def test_store_atomic_claim_collision_and_restart(workspace, schedule):
     assert len(store.history()) == 1
 
 
+def test_history_filters_by_schedule_before_limiting_rows(workspace, schedule):
+    store = ScheduleStore(workspace)
+    other_id = str(uuid4())
+
+    def entries(schedule_id, count):
+        return tuple(
+            Occurrence(
+                schedule_id, f"time:{i}", NOW.isoformat(), OccurrenceState.SUCCEEDED
+            )
+            for i in range(count)
+        )
+
+    selected = entries(schedule.schedule_id, 201)
+    newer = entries(other_id, 200)
+    with store.connect() as db:
+        db.executemany(
+            "INSERT INTO occurrences (schedule,key,value,active) VALUES (?,?,?,0)",
+            ((o.schedule_id, o.key, encode(o)) for o in (*selected, *newer)),
+        )
+
+    assert store.history() == newer[::-1]
+    assert store.history(schedule.schedule_id) == tuple(reversed(selected[-200:]))
+    assert store.history(str(uuid4())) == ()
+
+
 def test_terminal_history_and_duplicate_login_persist(workspace, schedule):
     store = ScheduleStore(workspace)
     store.save(schedule)

@@ -355,11 +355,19 @@ class ScheduleStore:
                 "DELETE FROM occurrences WHERE active=0 AND json_extract(value,'$.state') IN ('succeeded','review') AND rowid NOT IN (SELECT rowid FROM occurrences ORDER BY rowid DESC LIMIT 500) AND key NOT LIKE 'login:%'"
             )
 
-    def history(self) -> tuple[Occurrence, ...]:
+    def history(self, schedule_id: str | None = None) -> tuple[Occurrence, ...]:
+        """Return the newest 200 retained occurrences for one schedule or overall."""
         with self.connect() as db:
-            rows = db.execute(
-                "SELECT schedule,key,value FROM occurrences ORDER BY rowid DESC LIMIT 200"
-            ).fetchall()
+            if schedule_id is None:
+                rows = db.execute(
+                    "SELECT schedule,key,value FROM occurrences ORDER BY rowid DESC LIMIT 200"
+                ).fetchall()
+            else:
+                rows = db.execute(
+                    "SELECT schedule,key,value FROM occurrences "
+                    "WHERE schedule=? ORDER BY rowid DESC LIMIT 200",
+                    (schedule_id,),
+                ).fetchall()
         result = tuple(occurrence_from(r[2]) for r in rows)
         if any(
             (o.schedule_id, o.key) != (r[0], r[1])

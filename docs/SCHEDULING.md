@@ -77,8 +77,9 @@ that allowed only additions. Trigger settings and history are retained. Review
 and re-enable these schedules to authorize direct execution. To preview
 changes manually, choose **Review and start** on the profile.
 
-The Schedule column shows enabled/disabled/paused. Open Schedule for next due time
-and latest occurrence history. Transfer history retains measured results/errors.
+The Schedule column shows enabled/disabled/paused. Open Schedule for the next due
+time and the latest 200 retained occurrences of that schedule. Transfer history
+retains measured results/errors.
 Interrupted/uncertain runs never retry automatically. If storage fails around an
 active child, supervision/cancellation retain ownership and dispatch suspends.
 Resolve storage and restart after the child stops, then re-enable deliberately.

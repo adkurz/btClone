@@ -158,7 +158,11 @@ class SchedulingController:
                     binding.cwd,
                     binding.location_context,
                 )
-            return existing, parent.service.profiles(), service.store.history()
+            return (
+                existing,
+                parent.service.profiles(),
+                service.store.history(existing.schedule_id),
+            )
 
         def show(result):
             schedule, profiles, history = result

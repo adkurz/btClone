@@ -70,6 +70,7 @@ def test_schedule_editor_uses_current_source_only_with_consent(
         controller.open()
         load, show = owner.submit.call_args.args[:2]
         show(load())
+        service.store.history.assert_called_once_with(schedule.schedule_id)
         if action in {"cancel", "preview"}:
             assert owner.submit.call_count == 1
             service.save.assert_not_called()
