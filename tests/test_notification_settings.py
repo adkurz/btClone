@@ -127,21 +127,21 @@ def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
 
 @pytest.mark.parametrize("state", [TransferState.FAILED, TransferState.SUCCEEDED])
 @pytest.mark.parametrize("temporary", [False, True])
-def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
+def test_transfer_completion_notifies_when_dispatch_starts_another_transfer(
     monkeypatch, state, temporary
 ):
     finished = run(state=state, preview=False, temporary=temporary)
-    next_preview = run(state=TransferState.PREVIEWING, preview=True)
+    next_run = run(state=TransferState.RUNNING, preview=False)
     owner, service, scheduler = MagicMock(), MagicMock(), MagicMock()
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
     owner.desktop.tray.installed = True
     service.poll.return_value = finished
     service.error_output.return_value = ((), False)
-    service.profiles.return_value = (finished.profile, next_preview.profile)
-    service.history.return_value = (next_preview, finished)
-    service.latest.return_value = (next_preview, finished)
+    service.profiles.return_value = (finished.profile, next_run.profile)
+    service.history.return_value = (next_run, finished)
+    service.latest.return_value = (next_run, finished)
     scheduler.advance.return_value = finished
-    scheduler.tick.return_value = next_preview
+    scheduler.tick.return_value = next_run
     ui = TransferController.__new__(TransferController)
     vars(ui).update(
         _=lambda text: text,
@@ -178,8 +178,8 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_preview(
         ui.progress.set_run.assert_not_called()
     render(result)
 
-    assert ui.current == next_preview
-    ui.history_view.render.assert_called_with((next_preview, finished))
+    assert ui.current == next_run
+    ui.history_view.render.assert_called_with((next_run, finished))
     assert modal.call_count == int(state == TransferState.FAILED)
     assert owner.desktop.tray.ShowBalloon.call_count == int(
         state == TransferState.SUCCEEDED

@@ -137,6 +137,13 @@ class ScheduleDialog(wx.Dialog):
         self.enabled = wx.CheckBox(panel, label=_("&Enable this schedule"))
         self.enabled.SetValue(schedule.state == ScheduleState.ENABLED)
         content.Add(self.enabled, 0, wx.ALL, 6)
+        self.execution = Summary(
+            panel,
+            _(
+                "When due, this schedule runs the transfer without confirmation. It can overwrite, move or delete files even while mounts are active. Avoid editing the same files during a run."
+            ),
+        )
+        content.Add(self.execution, 0, wx.EXPAND | wx.ALL, 6)
         self.trigger = field(
             _("&Trigger"),
             lambda: wx.Choice(
@@ -179,19 +186,6 @@ class ScheduleDialog(wx.Dialog):
         )
         self.timing = Summary(panel)
         content.Add(self.timing, 0, wx.EXPAND | wx.ALL, 6)
-        self.automatic = wx.CheckBox(
-            panel,
-            label=_("&Run transfers automatically without confirmation"),
-        )
-        self.automatic.SetValue(schedule.automatic_run)
-        content.Add(self.automatic, 0, wx.ALL, 6)
-        self.execution = Summary(
-            panel,
-            _(
-                "Automatic runs can overwrite, move or delete files, even while mounts are running. Avoid editing the same files during a run. Turn off automatic execution to schedule dry-runs."
-            ),
-        )
-        content.Add(self.execution, 0, wx.EXPAND | wx.ALL, 6)
         guidance = Summary(
             panel,
             _(
@@ -251,7 +245,7 @@ class ScheduleDialog(wx.Dialog):
             control.Enable(visible and not self.pending)
         self.panel.Layout()
         self.panel.FitInside()
-        for control in (self.enabled, self.trigger, self.automatic):
+        for control in (self.enabled, self.trigger):
             control.Enable(not self.pending)
         for identity in (wx.ID_OK, wx.ID_CANCEL):
             self.FindWindowById(identity).Enable(not self.pending)
@@ -291,7 +285,6 @@ class ScheduleDialog(wx.Dialog):
                 )
                 if trigger == Trigger.SUCCESS
                 else self.original.after_profile,
-                automatic_run=self.automatic.GetValue(),
                 state=ScheduleState.ENABLED,
                 next_at="",
                 issue=Issue.NONE,

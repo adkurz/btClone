@@ -10,6 +10,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.WORK_QUEUE_FULL: _(
             "Too many actions are waiting. This action was not queued. Wait for the pending actions to finish, then try again. Previously queued actions are preserved."
         ),
+        Issue.SCHEDULE_PREVIEW_ONLY: _(
+            "This schedule was paused because it did not allow full transfers. Review the profile and enable the schedule to run transfers without confirmation."
+        ),
         Issue.SCHEDULE_CHANGED: _(
             "The schedule's approved remote settings changed or could not be verified. Review the source, destination and backup remote settings, then explicitly enable and save the schedule again. Existing automatic schedules need this approval once after the upgrade."
         ),

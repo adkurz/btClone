@@ -75,7 +75,6 @@ def test_webdav_url_change_reaches_rclone_bisync(
             binding.path,
             binding.cwd,
             binding.location_context,
-            automatic_run=True,
             state=ScheduleState.ENABLED,
         )
         scheduler.save(schedule, NOW)

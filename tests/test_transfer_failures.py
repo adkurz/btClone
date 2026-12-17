@@ -165,19 +165,19 @@ def test_polling_failure_retries_delivery_but_only_opens_one_error_dialog():
     owner.error.assert_called_once_with(Issue.CONFIG_ACCESS)
 
 
-@pytest.mark.parametrize("start_next_preview", [False, True])
+@pytest.mark.parametrize("start_next_transfer", [False, True])
 def test_history_query_failure_preserves_completed_result_for_redelivery(
-    start_next_preview,
+    start_next_transfer,
 ):
     finished = log_error(run(state=TransferState.FAILED), "Failed to copy: 423 Locked")
     service = MagicMock(completed=None)
     service.poll.return_value = finished
     service.history.side_effect = OperationError(Issue.STATE_STORAGE)
     scheduler = None
-    if start_next_preview:
+    if start_next_transfer:
         scheduler = MagicMock()
         scheduler.advance.return_value = finished
-        scheduler.tick.return_value = run(state=TransferState.PREVIEWING)
+        scheduler.tick.return_value = run(state=TransferState.RUNNING, preview=False)
     ui = SimpleNamespace(
         service=service,
         owner=MagicMock(),
@@ -257,18 +257,20 @@ def test_success_event_survives_a_partial_schedule_write(
     with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
         service.preview(predecessor.profile_id)
 
-    preview = MagicMock(
-        side_effect=lambda item, *, reset_cancel: run(profile=item, preview=True)
+    start = MagicMock(
+        side_effect=lambda item, *, reset_cancel: run(
+            profile=item, preview=False, state=TransferState.RUNNING
+        )
     )
-    monkeypatch.setattr(service, "preview", preview)
+    monkeypatch.setattr(service, "start", start)
     result = work()
     assert result.completed == finished and result.run is not None
-    scheduler.advance(replace(result.run, state=TransferState.REVIEW))
+    scheduler.advance(replace(result.run, state=TransferState.SUCCEEDED))
     next_run = scheduler.tick(event=finished)
     assert next_run is not None
-    scheduler.advance(replace(next_run, state=TransferState.REVIEW))
+    scheduler.advance(replace(next_run, state=TransferState.SUCCEEDED))
     assert scheduler.tick(event=finished) is None
-    assert preview.call_count == 2
+    assert start.call_count == 2
     assert {o.schedule_id for o in scheduler.store.history()} == {
         schedule.schedule_id,
         second.profile_id,
@@ -420,13 +422,11 @@ def test_launch_error_survives_owned_child_teardown(
         assert catalog.finish.call_args.args[0] is False
 
 
-@pytest.mark.parametrize("automatic", [False, True])
 @pytest.mark.parametrize("history_failure", [False, True])
 def test_scheduled_start_failure_releases_claim_after_teardown(
-    workspace, monkeypatch, schedule, automatic, history_failure
+    workspace, monkeypatch, schedule, history_failure
 ):
     service = service_for(workspace, monkeypatch)
-    schedule = replace(schedule, automatic_run=automatic)
     second = replace(
         schedule, profile=replace(schedule.profile, profile_id=str(uuid4()))
     )

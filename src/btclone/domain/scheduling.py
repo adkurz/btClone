@@ -68,7 +68,6 @@ class Schedule:
     local_time: str = "09:00"
     clock_key: str = ""
     after_profile: str = ""
-    automatic_run: bool = False
     state: ScheduleState = ScheduleState.DISABLED
     next_at: str = ""
     issue: Issue = Issue.NONE
@@ -85,7 +84,6 @@ class Schedule:
             or type(self.source) is not ConfigSourceMode
             or type(self.state) is not ScheduleState
             or type(self.issue) is not Issue
-            or type(self.automatic_run) is not bool
             or type(self.interval_s) is not int
             or not 60 <= self.interval_s <= 31536000
             or not Path(self.path).is_absolute()

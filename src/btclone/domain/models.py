@@ -61,6 +61,7 @@ class State(StrEnum):
 class Issue(StrEnum):
     SCHEDULE_INPUT = "schedule_input"
     SCHEDULE_CLOCK = "schedule_clock"
+    SCHEDULE_PREVIEW_ONLY = "schedule_preview_only"
     SCHEDULE_CHANGED = "schedule_changed"
     SCHEDULE_PROFILE_CHANGED = "schedule_profile_changed"
     TRANSFER_INPUT = "transfer_input"

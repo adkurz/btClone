@@ -145,11 +145,7 @@ class SchedulingController:
             # Show the saved pause and its reason while preparing the current
             # profile for a new decision in the editor.
             if existing is not None and existing.profile != profile:
-                existing = replace(
-                    existing,
-                    profile=profile,
-                    automatic_run=False,
-                )
+                existing = replace(existing, profile=profile)
             if existing is None:
                 binding = parent.service.configurations.verified_active()
                 if binding.config_id != profile.config_id:

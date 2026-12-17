@@ -220,8 +220,8 @@ to the native transfer confirmation during application exit and after Windows
 returns to a hidden btClone. Yes waits for rclone to stop, No lets the sync
 finish, and Windows accepts a new query after either outcome. During explicit
 Exit, hold an admitted schedule in validation and confirm that Yes cancels
-before process creation and closes btClone. No allows the scheduled preview
-or transfer to complete.
+before process creation and closes btClone. No allows the scheduled transfer
+to complete.
 
 `test_transfers_native.py::test_profile_menu_cancel_cannot_stop_unreported_scheduled_transfer`
 uses real local copies with default plaintext and explicit encrypted sources.
@@ -241,6 +241,11 @@ interruption recovery and localized history details. Historical metadata must
 never add `--ignore-existing` to a new command. Run the ordinary transfer matrix
 and scheduled COPY overwrite/MOVE/SYNC cases across all source/protection pairs
 when changing the shared launch or argument path.
+
+For upgrades, verify that preview-only schedules pause before dispatch,
+retain their settings and history, and only run after explicit re-enabling.
+The scheduler service tests cover stored consent flags. The scheduling
+integration tests verify unchanged files for all four transfer types.
 
 Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
@@ -262,7 +267,7 @@ integration fails a direct Sync while retaining the destination file, then
 checks durable pause and non-replay after an injected SQLite fault.
 
 `test_notification_settings.py` verifies completion and failure delivery when
-the same poll starts another scheduled preview. `test_transfer_failures.py`
+the same poll starts another scheduled transfer. `test_transfer_failures.py`
 covers retention of the original result if reading history then fails.
 
 `test_bisync_webdav_integration.py` checks that a scheduled run reaches rclone

@@ -51,7 +51,6 @@ def configured(configs, monkeypatch, source, mode):
         binding.path,
         binding.cwd,
         binding.location_context,
-        automatic_run=True,
         state=ScheduleState.ENABLED,
     )
     scheduler.save(schedule, NOW)
@@ -107,7 +106,7 @@ def test_real_scheduled_copy_overwrite_and_restart(configs, monkeypatch, source,
     restarted = Scheduler(TransferService(config))
     assert restarted.tick(NOW + timedelta(hours=20)) is None
     assert restarted.store.schedules()[0].profile == schedule.profile
-    assert restarted.store.schedules()[0].automatic_run
+    assert restarted.store.schedules()[0].state == ScheduleState.ENABLED
     (src / "another.txt").write_bytes(b"second actual scheduled payload")
     (src / "new.txt").write_bytes(b"changed source payload")
     restarted.tick(NOW + timedelta(hours=22))
@@ -163,7 +162,7 @@ def test_scheduled_move_and_sync_execute_automatically(
 
 @pytest.mark.integration
 @pytest.mark.parametrize("kind", list(TransferKind))
-def test_without_automation_no_files_change(configs, monkeypatch, kind):
+def test_legacy_preview_schedule_does_not_change_files(configs, monkeypatch, kind):
     scheduler, service, schedule, src, dst, _ = configured(
         configs,
         monkeypatch,
@@ -172,34 +171,30 @@ def test_without_automation_no_files_change(configs, monkeypatch, kind):
     )
     profile = replace(schedule.profile, kind=kind)
     service.save(profile)
-    if kind == TransferKind.BISYNC:
-        # Keep an unchanged baseline item so rclone's own all-files-changed
-        # safeguard does not intentionally abort this review-only scenario.
-        (src / "unchanged.txt").write_bytes(b"retained baseline")
-        service.preview(profile.profile_id, bisync_resync="default")
-        review = wait(service)
-        service.execute(review.run_id, confirmed=True)
-        assert wait(service).state == TransferState.SUCCEEDED
-    scheduler.save(replace(schedule, profile=profile, automatic_run=False), NOW)
+    scheduler.save(replace(schedule, profile=profile), NOW)
+    with scheduler.store.connect() as db:
+        db.execute(
+            "UPDATE schedules SET value=json_set(value, '$.automatic_run', json('false'))"
+        )
     (dst / "extra.txt").write_bytes(b"retain without consent")
     (dst / "new.txt").write_bytes(b"retain existing content")
-    scheduler.tick(NOW + timedelta(hours=2))
-    result = wait(service)
-    scheduler.advance(result)
+    restarted = Scheduler(service)
+    assert restarted.tick(NOW + timedelta(hours=2)) is None
+    assert not service.active() and not service.history()
     assert (src / "new.txt").read_bytes() == b"scheduled exact payload"
     assert (dst / "new.txt").read_bytes() == b"retain existing content"
     assert (dst / "extra.txt").exists()
-    assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
-    assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
+    assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
+    assert restarted.store.schedules()[0].issue == Issue.SCHEDULE_PREVIEW_ONLY
+    assert not restarted.store.history()
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode):
+def test_scheduled_transfer_runs_with_independent_mount(configs, monkeypatch, mode):
     scheduler, service, schedule, _, dst, config = configured(
         configs, monkeypatch, ConfigSourceMode.EXPLICIT_PATH, mode
     )
-    scheduler.save(replace(schedule, automatic_run=False), NOW)
     backend = dst.parent / "mount-content"
     backend.mkdir()
     result = service.remotes.begin("mounted", "local", {})
@@ -211,14 +206,13 @@ def test_scheduled_review_runs_with_independent_mount(configs, monkeypatch, mode
     mounts.save(profile)
     try:
         assert mounts.start(profile.profile_id).ready
-        assert scheduler.tick(NOW + timedelta(hours=2)).preview
-        preview = wait(service)
-        assert preview.state == TransferState.REVIEW
-        scheduler.advance(preview)
-        assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
-        assert not list(dst.iterdir())
-        with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
-            service.execute(preview.run_id, confirmed=True)
+        started = scheduler.tick(NOW + timedelta(hours=2))
+        assert not started.preview and started.profile == schedule.profile
+        completed = wait(service)
+        assert completed.state == TransferState.SUCCEEDED
+        scheduler.advance(completed)
+        assert scheduler.store.history()[0].state == OccurrenceState.SUCCEEDED
+        assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
         assert (
             mounts.stop(profile.profile_id, writers_closed=True).state
             == MountState.STOPPED
@@ -284,7 +278,7 @@ def test_profile_edit_pauses_schedule_until_reenabled(
     paused = scheduler.store.schedules()[0]
     assert paused.state == ScheduleState.PAUSED
     assert paused.issue == Issue.SCHEDULE_PROFILE_CHANGED
-    assert not paused.automatic_run and not paused.next_at
+    assert not paused.next_at
     assert scheduler.store.history() == history
     assert scheduler.tick(due + timedelta(hours=2)) is None
     assert not service.active() and not new_destination.exists()
@@ -419,23 +413,23 @@ def test_windows_logon_identity_stable_and_not_a_credential():
 
 
 @pytest.mark.integration
-def test_restart_after_reserved_preview_never_replays(configs, monkeypatch):
-    scheduler, service, schedule, _, dst, config = configured(
+def test_restart_before_recording_completion_never_replays(configs, monkeypatch):
+    scheduler, service, _, _, dst, config = configured(
         configs,
         monkeypatch,
         ConfigSourceMode.EXPLICIT_PATH,
         ConfigProtectionMode.PLAINTEXT,
     )
-    scheduler.save(replace(schedule, automatic_run=False), NOW)
-    preview = scheduler.tick(NOW + timedelta(hours=2))
-    assert preview.state == TransferState.PREVIEWING and preview.preview
-    assert wait(service).state == TransferState.REVIEW
-    # Simulate restart after the real preview exited, before advancing intent.
+    started = scheduler.tick(NOW + timedelta(hours=2))
+    assert started.state == TransferState.RUNNING and not started.preview
+    assert wait(service).state == TransferState.SUCCEEDED
+    # Simulate restart after rclone exited, before advancing intent.
+    (dst / "new.txt").write_bytes(b"changed after transfer")
     restarted = Scheduler(TransferService(config))
     assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
     assert restarted.store.history()[0].state == OccurrenceState.INTERRUPTED
     assert restarted.tick(NOW + timedelta(days=10)) is None
-    assert not list(dst.iterdir())
+    assert (dst / "new.txt").read_bytes() == b"changed after transfer"
 
 
 @pytest.mark.integration

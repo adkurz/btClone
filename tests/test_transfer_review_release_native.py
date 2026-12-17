@@ -70,7 +70,6 @@ def test_cancelled_native_review_allows_another_scheduled_profile(
                 binding.path,
                 binding.cwd,
                 binding.location_context,
-                automatic_run=True,
                 state=ScheduleState.ENABLED,
             ),
             instant,

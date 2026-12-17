@@ -45,7 +45,6 @@ def setup(configs, monkeypatch, source, mode):
         binding.path,
         binding.cwd,
         binding.location_context,
-        automatic_run=True,
         state=ScheduleState.ENABLED,
     )
     scheduler.save(schedule, NOW)

@@ -86,7 +86,6 @@ def test_utc_rejects_naive_and_non_utc():
         {"state": "enabled"},
         {"source": "explicit_path"},
         {"issue": "none"},
-        {"automatic_run": 1},
         {"path": "relative"},
         {"cwd": "relative"},
         {"path": "C:\\bad\nfile"},
@@ -116,18 +115,29 @@ def test_self_event_rejected(schedule):
 
 @pytest.mark.parametrize("legacy", [False, True])
 def test_legacy_additions_consent_does_not_authorize_full_transfers(schedule, legacy):
-    raw = json.loads(encode(replace(schedule, automatic_run=True)))
+    raw = json.loads(encode(schedule))
     del raw["automatic_run"]
     raw["automatic_copy"] = legacy
     migrated = schedule_from(json.dumps(raw))
-    assert migrated == replace(schedule, automatic_run=False)
+    assert migrated == replace(
+        schedule, state=ScheduleState.PAUSED, issue=Issue.SCHEDULE_PREVIEW_ONLY
+    )
     assert "automatic_copy" not in json.loads(encode(migrated))
-    assert schedule_from(encode(replace(migrated, automatic_run=True))).automatic_run
+    assert schedule_from(encode(migrated)) == migrated
 
 
-def test_invalid_legacy_consent_is_rejected(schedule):
+@pytest.mark.parametrize("state", [ScheduleState.DISABLED, ScheduleState.PAUSED])
+def test_inactive_legacy_schedules_keep_their_state_and_reason(schedule, state):
+    original = replace(schedule, state=state, issue=Issue.OUTCOME_UNKNOWN)
+    raw = json.loads(encode(original))
+    raw["automatic_run"] = False
+    assert schedule_from(json.dumps(raw)) == original
+
+
+@pytest.mark.parametrize("field", ["automatic_copy", "automatic_run"])
+def test_invalid_legacy_consent_is_rejected(schedule, field):
     raw = json.loads(encode(schedule))
-    raw["automatic_copy"] = 1
+    raw[field] = 1
     with pytest.raises(OperationError, match="state_storage"):
         schedule_from(json.dumps(raw))
 
@@ -192,7 +202,6 @@ def test_legacy_timezone_migration_preserves_rules_and_authority(
         trigger=trigger,
         next_at=NOW.isoformat(),
         after_profile=str(uuid4()),
-        automatic_run=True,
     )
     raw = json.loads(encode(original))
     del raw["clock_key"]

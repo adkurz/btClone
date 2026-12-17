@@ -2,11 +2,10 @@
 
 ### Scheduled execution
 
-An enabled automatic schedule runs its operation directly using current
-definitions from the same selected configuration. Preview-only schedules
-still run dry-runs. Durable occurrence claims remain. This supersedes the
-earlier approved revision, semantic signature and automatic preview gate
-below. A schedule already paused keeps its saved state.
+Enabling a schedule authorizes direct execution when due using the current
+definitions from the same selected configuration. Previews are manual.
+Durable occurrence claims remain. This supersedes the earlier approved
+revision, semantic signature and automatic preview gate below.
 
 Date: 2026-10-27. Current verification: [Testing](../TESTING.md).
 
@@ -20,7 +19,7 @@ events.
 Events never come from scanning old history. One coalescing event slot per
 schedule supports bounded serial fan-out; cycles/self-dependencies are rejected.
 Pending event slots are discarded on restart. Missed time periods produce one
-fresh preview, with the next interval measured from dispatch. Daily earliest-UTC
+run, with the next interval measured from dispatch. Daily earliest-UTC
 candidates run repeated clock times once; nonexistent spring times are skipped.
 Windows provides yearly rules through GetDynamicTimeZoneInformation,
 GetTimeZoneInformationForYear and native UTC-to-local conversions. No IANA
@@ -53,7 +52,7 @@ Nonsecret `schedules.sqlite3` contains exact profile snapshots, public source UU
 path/cwd/location context, trigger rules, UTC deadlines, safe issues and occurrence
 identities. It contains no definitions, passwords or copied credentials. An
 IMMEDIATE transaction advances the cursor and inserts a unique occurrence before
-even a dry-run child. A partial unique index admits one active occurrence; the
+starting the transfer. A partial unique index admits one active occurrence; the
 transfer service independently excludes manual overlap. Busy jobs defer time
 work. Event slots coalesce bursts rather than creating an unbounded queue.
 
@@ -76,8 +75,7 @@ delayed dismissal cannot revoke a newer review. Preview catalogs and durable
 history stay readable; dismissal grants no execution. Cancel/Escape/close,
 abandoned progress and declined/failed start checks release their own authority.
 An open manual review defers scheduling in the UI. Dismissing the review releases
-its authority. Scheduled previews also run alongside mounts. A review-only
-schedule records the preview in history for inspection.
+its authority.
 
 An edit revokes the enabled schedule's authority before the profile write,
 using the schedule database's existing idle-claim check. If the pause cannot be
@@ -133,29 +131,21 @@ explicit conversions without pinning an obsolete generation. Plaintext remains
 credential-free. Serialization excludes configuration transactions; native modal
 workflows defer dispatch. All I/O stays on the worker.
 
-### Automatic execution clarification — 2026-10-27
+### Enabling a schedule — 2026-12-17
 
-The user explicitly replaced additions-only consent with **Run transfers
-without confirmation**. Enabling that option authorizes the exact saved
-COPY/MOVE/SYNC profile, including overwrites, source removals and destination
-cleanup, and permits execution alongside live mounts. The native EN/DE checkbox
-and concise adjacent note explain the effects and recommend avoiding concurrent
-edits. The worker retains real previews, complete catalog validation and final
-source/executable/identity/reservation checks in the background. No successful
-automatic occurrence requires a new human review. Errors, interruptions and
-invalidated profiles/sources pause; uncertain runs never retry automatically.
-Without the option, successful previews still pause for manual review.
-Modal workflows can defer scheduled dispatch until the dialog closes.
+The single **Enable this schedule** checkbox authorizes the saved transfer.
+The adjacent warning explains overwrites, moves, deletions and execution
+alongside mounts. Dispatch always uses the ordinary direct start path.
+Profile filters, backups and deletion limits apply. Bisync initialization
+and resync remain manual.
 
-Persist `automatic_run` separately from the retired `automatic_copy` flag.
-Reading legacy payloads preserves profile, trigger and history, but grants no
-broader authority: the new checkbox starts unchecked. The next deliberate Save
-writes the new field through the existing database transaction. Unknown or
-invalid legacy flag types remain storage errors. A changed profile resets the
-authorization in the editor. Source bindings and credential policies are unchanged.
-Automatic execution uses the ordinary execute path with the schedule's explicit
-confirmation and mount consent; it does not use `--ignore-existing` or bypass
-profile filters, backups or deletion limits. Manual per-start consent is unchanged.
+The on-disk boolean `automatic_run` mirrors the enabled state. It is no longer
+an independent setting. When reading older enabled schedules, require explicit
+full-transfer consent. A false or absent flag or a legacy `automatic_copy`
+field pauses the schedule and clears pending triggers. Startup persists the
+pause during recovery. Keep trigger settings, history and existing inactive
+states. Invalid flag types remain storage errors. Explicit re-enablement
+sets a fresh deadline. Legacy preview and review history stays readable.
 
 The unused additions-only execution path was removed on 2026-11-08. Launch APIs
 no longer accept that mode and argument construction never emits
@@ -164,7 +154,7 @@ English/German history explanation remain solely to preserve old records,
 including interrupted-run recovery. Missing fields still default to false;
 reading old history neither rewrites it nor grants execution authority.
 
-### Approved remote dependencies — 2026-10-28
+### Approved remote dependencies — 2026-10-28 (superseded)
 
 Persist an additive `approval_revision` containing the already-public
 configuration observation SHA-256. Deliberate automatic Save performs the real

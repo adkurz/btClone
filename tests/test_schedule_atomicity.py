@@ -158,13 +158,10 @@ def test_active_claim_cannot_be_paused_by_record(workspace, schedule, state):
     assert store.history() == (pending,) and store.schedules() == (schedule,)
 
 
-@pytest.mark.parametrize("phase", ["preview", "actual"])
 @pytest.mark.parametrize("boundary", ["schedule", "commit"])
 def test_scheduler_suspends_on_failed_completion_and_restart_never_dispatches(
-    scheduler, monkeypatch, phase, boundary
+    scheduler, monkeypatch, boundary
 ):
-    saved = scheduler.store.schedules()[0]
-    scheduler.save(replace(saved, automatic_run=phase == "actual"), NOW)
     observed = scheduler.tick(NOW + timedelta(hours=2))
     pending = scheduler.store.history()[0]
     refuse_write(scheduler.store, monkeypatch, boundary)
@@ -174,37 +171,35 @@ def test_scheduler_suspends_on_failed_completion_and_restart_never_dispatches(
         )
     assert scheduler.suspended and scheduler.current is not None
     assert scheduler.store.history() == (pending,)
-    scheduler.transfers.preview.reset_mock()
+    scheduler.transfers.start.reset_mock()
     assert scheduler.tick(NOW + timedelta(days=1)) is None
-    scheduler.transfers.preview.assert_not_called()
+    scheduler.transfers.start.assert_not_called()
 
     restarted = Scheduler(scheduler.transfers)
     assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
     assert restarted.store.history()[0].state == OccurrenceState.INTERRUPTED
     assert restarted.tick(NOW + timedelta(days=2)) is None
-    scheduler.transfers.preview.assert_not_called()
+    scheduler.transfers.start.assert_not_called()
 
 
 def test_preparation_failure_uses_atomic_pause_and_retains_uncommitted_intent(
     scheduler, monkeypatch
 ):
-    def failed_preview(identity, *, reset_cancel):
+    def failed_start(identity, *, reset_cancel):
         refuse_write(scheduler.store, monkeypatch, "schedule")
         raise OperationError(Issue.CREDENTIAL)
 
-    scheduler.transfers.preview.side_effect = failed_preview
+    scheduler.transfers.start.side_effect = failed_start
     with pytest.raises(OperationError, match="state_storage"):
         scheduler.tick(NOW + timedelta(hours=2))
     assert scheduler.suspended
-    assert scheduler.store.history()[0].state == OccurrenceState.PREVIEW
+    assert scheduler.store.history()[0].state == OccurrenceState.RUNNING
     restarted = Scheduler(scheduler.transfers)
     assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
     assert restarted.tick(NOW + timedelta(days=2)) is None
 
 
 def test_failed_success_write_keeps_original_claim(scheduler, monkeypatch):
-    saved = replace(scheduler.store.schedules()[0], automatic_run=True)
-    scheduler.save(saved, NOW)
     started = scheduler.tick(NOW + timedelta(hours=2))
     pending = scheduler.store.history()[0]
     record = scheduler.store.record
@@ -232,9 +227,9 @@ def test_storage_failure_keeps_live_child_owned_until_terminal_pause(
         def started(profile, *, reset_cancel):
             scheduler.transfers.active.return_value = True
             refuse_write(scheduler.store, fault, "occurrence")
-            return run(profile=profile)
+            return run(profile=profile, preview=False, state=TransferState.RUNNING)
 
-        scheduler.transfers.preview.side_effect = started
+        scheduler.transfers.start.side_effect = started
         with pytest.raises(OperationError, match="state_storage"):
             scheduler.tick(NOW + timedelta(hours=2))
         assert scheduler.suspended and scheduler.transfers.active()
@@ -245,6 +240,7 @@ def test_storage_failure_keeps_live_child_owned_until_terminal_pause(
         run(
             run_id=pending.run_id,
             profile=scheduler.transfers.profile.return_value,
+            preview=False,
             state=TransferState.CANCELLED,
             issue=Issue.CANCELLED,
         )

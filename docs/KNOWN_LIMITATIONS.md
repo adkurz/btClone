@@ -176,9 +176,10 @@ artifact-specific evidence.
 - Time triggers coalesce missed periods. Nonexistent daily times are skipped;
   repeated times use the first occurrence. Backward clock changes can delay UTC
   interval deadlines. Events have one coalescing slot and are skipped on restart.
-- Exact saved-profile consent authorizes unattended COPY overwrites, MOVE source
-  removal and SYNC deletions, including alongside mounts. Automatic runs use current remote settings from the selected file. Old additions-only
-  consent does not authorize these effects. See [Scheduling](SCHEDULING.md).
+- Enabled schedules run without confirmation and can overwrite, move or delete
+  files, including alongside mounts. They use current remote settings. Existing
+  preview-only and additions-only schedules require re-enabling after upgrade.
+  See [Scheduling](SCHEDULING.md).
 - Bisync uses upstream algorithms/defaults and separate private per-profile
   comparison state. Resync can restore deletions and is never selected by a
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.

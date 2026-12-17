@@ -30,7 +30,11 @@ from btclone.infrastructure.transfer_store import profile_from
 
 
 def encode(value: Schedule | Occurrence) -> str:
-    result = json.dumps(asdict(value), ensure_ascii=False, allow_nan=False)
+    payload = asdict(value)
+    if isinstance(value, Schedule):
+        # Keep the existing on-disk consent marker for older schedule readers.
+        payload["automatic_run"] = value.state == ScheduleState.ENABLED
+    result = json.dumps(payload, ensure_ascii=False, allow_nan=False)
     if len(result.encode("utf-8")) > 262144:
         raise OperationError(Issue.STATE_STORAGE)
     return result
@@ -53,20 +57,25 @@ def schedule_from(value: str) -> Schedule:
                 if raw["next_at"]:
                     utc(raw["next_at"])
                 raw["next_at"] = ""
-        # The former additions-only opt-in never grants the broader authority
-        # to overwrite, move or delete. Keep the trigger/profile for re-enabling.
+        # Missing consent, previews and the older additions-only mode must
+        # never grant permission to overwrite, move or delete files.
+        authorized = raw.pop("automatic_run", False)
+        if type(authorized) is not bool:
+            raise ValueError("Invalid automation flag")
         if "automatic_copy" in raw:
-            legacy = raw.pop("automatic_copy")
-            if type(legacy) is not bool:
+            if type(raw.pop("automatic_copy")) is not bool:
                 raise ValueError("Invalid legacy automation flag")
-            raw["automatic_run"] = False
+            authorized = False
         raw["profile"] = profile_from(raw["profile"])
         raw["source"] = ConfigSourceMode(raw["source"])
         raw["trigger"] = Trigger(raw["trigger"])
         raw["state"] = ScheduleState(raw["state"])
         raw["issue"] = Issue(raw["issue"])
         raw["location_context"] = tuple(tuple(p) for p in raw["location_context"])
-        return Schedule(**raw)
+        schedule = Schedule(**raw)
+        if schedule.state == ScheduleState.ENABLED and not authorized:
+            return _paused(schedule, Issue.SCHEDULE_PREVIEW_ONLY)
+        return schedule
     except (
         ValueError,
         TypeError,
@@ -91,8 +100,8 @@ def occurrence_from(value: str) -> Occurrence:
 
 def _paused(schedule: Schedule, issue: Issue) -> Schedule:
     result = replace(schedule, state=ScheduleState.PAUSED, issue=issue)
-    if issue == Issue.SCHEDULE_PROFILE_CHANGED:
-        return replace(result, automatic_run=False, next_at="", event_run="")
+    if issue in {Issue.SCHEDULE_PROFILE_CHANGED, Issue.SCHEDULE_PREVIEW_ONLY}:
+        return replace(result, next_at="", event_run="")
     return result
 
 
@@ -394,7 +403,10 @@ class ScheduleStore:
                 "SELECT id,value FROM schedules LIMIT 129"
             ).fetchall():
                 schedule = schedule_from(value)
-                if schedule.event_run:
+                if schedule.event_run or (
+                    schedule.issue == Issue.SCHEDULE_PREVIEW_ONLY
+                    and json.loads(value)["state"] == ScheduleState.ENABLED
+                ):
                     db.execute(
                         "UPDATE schedules SET value=? WHERE id=?",
                         (encode(replace(schedule, event_run="")), identifier),

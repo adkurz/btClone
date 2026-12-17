@@ -688,7 +688,6 @@ def test_profile_menu_cancel_cannot_stop_unreported_scheduled_transfer(
                 binding.path,
                 binding.cwd,
                 binding.location_context,
-                automatic_run=True,
                 state=ScheduleState.ENABLED,
             ),
             datetime.now(UTC) - timedelta(hours=2),

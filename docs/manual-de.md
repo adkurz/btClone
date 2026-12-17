@@ -515,15 +515,18 @@ die Einstellungen.
 | **Windows-Anmeldung** | Wenn btClone durch den im Installationsprogramm eingerichteten Autostart geöffnet wird. |
 | **Nach einer erfolgreichen Übertragung** | Nach einem neuen, erfolgreichen Übertragungslauf eines anderen ausgewählten Profils. |
 
-Ist das Kontrollkästchen **Übertragungen automatisch ohne Rückfrage
-ausführen** aktiviert, startet btClone bei Fälligkeit direkt mit den
-gespeicherten Profileinstellungen und den aktuellen Verbindungsdaten.
-Automatische Läufe können je nach Übertragungsart Dateien überschreiben,
-verschieben oder löschen. Für den ersten geplanten Bisync-Lauf muss das
-Profil bereits initialisiert sein. Ohne automatische Ausführung
-erstellt btClone bei Fälligkeit einen Probelauf. Das Ergebnis steht auf
-der Registerkarte **Übertragungsverlauf**. Die Übertragung kann bei Bedarf
-über das Profil gestartet werden.
+Bei Fälligkeit führt btClone die Übertragung ohne weitere Rückfrage aus.
+Dabei gelten die gespeicherten Profileinstellungen und die aktuellen
+Verbindungsdaten. Je nach Übertragungsart können Dateien überschrieben,
+verschoben oder gelöscht werden. Vor dem ersten geplanten Bisync-Lauf muss
+das Profil bereits initialisiert sein.
+
+Für eine Vorschau steht im Kontextmenü des Profils **Prüfen und starten**
+zur Verfügung. Beim Umstieg pausiert btClone aktive Zeitpläne, die bisher
+nur einen Probelauf erlaubt haben. Die Einstellungen und der Verlauf bleiben
+erhalten. Nach Prüfung des Profils lässt sich der Zeitplan mit
+**Diesen Zeitplan aktivieren** und **OK** für die automatische Ausführung
+freigeben.
 
 Zeitpläne benötigen eine laufende btClone-Instanz. Das Hauptfenster kann
 dafür im Infobereich ausgeblendet sein. Läuft gerade eine Übertragung,
@@ -531,10 +534,9 @@ können fällige Zeitpläne warten. Mehrere verpasste tägliche oder
 wiederkehrende Termine können zu einem Lauf zusammengefasst werden.
 
 Nach dem Speichern von Änderungen an einem Übertragungsprofil pausiert
-btClone den Zeitplan und schaltet die automatische Ausführung dafür aus.
-Die gespeicherten Einstellungen lassen sich im Dialog **Zeitplan** prüfen.
-Dort können der Zeitplan und bei Bedarf die automatische Ausführung erneut
-aktiviert werden. Ein Wechsel des Speicherorts einer Verbindung kann
+btClone den Zeitplan. Im Dialog **Zeitplan** lässt sich das geänderte
+Profil prüfen und der Zeitplan wieder aktivieren.
+Ein Wechsel des Speicherorts einer Verbindung kann
 außerdem das Ziel eines bereits aktiven Zeitplans beeinflussen. Bei solchen
 Änderungen sollten die betroffenen Zeitpläne überprüft werden.
 

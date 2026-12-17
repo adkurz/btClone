@@ -9,10 +9,8 @@ The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
 - After successful transfer: another saved profile; only newly completed real
   transfers trigger it, never previews or old history.
 
-The editor's **Schedule information** field explains only the selected trigger.
-Changing the trigger or automatic-execution checkbox updates the selectable
-English/German text immediately without moving keyboard focus. Common runtime
-and recovery guidance remains available for every trigger.
+The editor shows the fields and timing information for the selected trigger.
+The warning about unattended execution appears next to **Enable this schedule**.
 
 btClone must stay running, including in the tray. Exit stops scheduling; no Windows
 task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
@@ -25,8 +23,8 @@ Windows supplies the yearly rules, including its setting for disabled daylight
 saving time. Changes to the Windows time zone or DST setting recalculate the next
 future daily deadline on the next idle dispatch (also after restart), without
 launching an overdue deadline from the previous settings. Existing schedules
-retain their entered `HH:MM`, profile, state and automatic-execution consent;
-the retired zone and UTC deadline are replaced the same way. Interval, login and
+retain their entered `HH:MM`, profile, and state.
+The retired zone and UTC deadline are replaced the same way. Interval, login and
 success-event triggers keep their existing semantics.
 
 If the Windows clock is corrected backwards and a schedule is saved again,
@@ -38,18 +36,17 @@ Time claims are kept until the transfer profile is removed. When upgrading
 an existing database, btClone creates a recovery backup and carries over the
 time claims still present in its occurrence history.
 
-Enable **Run transfers automatically without confirmation** to run the saved
-profile unattended. This covers COPY with overwrites, MOVE with removal from the
+Enabling a schedule runs the saved profile unattended when due.
+This covers COPY with overwrites, MOVE with removal from the
 source, SYNC with deletion of extra destination files, and BISYNC with changes
 and deletions on both sides. Bisync initialization/resync is a separate manual
 one-time operation; schedules never choose it automatically. See [Bisync](BISYNC.md).
-The editor shows the
-saved profile and a short explanation of these effects. The option also permits
-execution while mounts run; avoid concurrent edits through mounts or other apps.
+Use the **Profile** tab to review the saved settings. Transfers can run while
+mounts are active. Avoid concurrent edits through mounts or other apps.
 Profile filters, backups and deletion limits still apply. Existing destination
 files are updated normally; automatic jobs no longer use `--ignore-existing`.
 
-At the due time, an automatic schedule runs its saved profile using the
+At the due time, an enabled schedule runs its saved profile using the
 selected configuration's current settings. Editing the file, renewing tokens
 or restarting btClone requires no new schedule approval. An open dialog or an
 active transfer can defer dispatch. Missing sources, unavailable credentials
@@ -58,19 +55,18 @@ retains its saved state until enabled again. Disabling a schedule requires
 only access to btClone's schedule database.
 
 Saving a change to a transfer profile pauses its enabled schedule and clears
-automatic execution and pending triggers. The schedule keeps its trigger
+pending triggers. The schedule keeps its trigger
 settings and run history. To resume, open **Schedule** from the context menu of
 the profile you already saved. Review it on the **Profile** tab. On
-**Settings**, select **Enable this schedule** and confirm with **OK**. For
-unattended runs, also select **Run transfers automatically without
-confirmation** before confirming.
+**Settings**, select **Enable this schedule** and confirm with **OK**.
 
 At startup and before dispatch, btClone also pauses enabled schedules that still
 refer to an older version of their profile.
 
-Without automatic execution, the scheduler runs a dry-run. Use Transfer
-history to inspect the report. To perform the transfer, select the profile
-and choose **Run now** or **Review and start**.
+On upgrade, btClone pauses enabled preview-only schedules and older schedules
+that allowed only additions. Trigger settings and history are retained. Review
+and re-enable these schedules to authorize direct execution. To preview
+changes manually, choose **Review and start** on the profile.
 
 The Schedule column shows enabled/disabled/paused. Open Schedule for next due time
 and latest occurrence history. Transfer history retains measured results/errors.

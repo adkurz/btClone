@@ -452,14 +452,16 @@ settings.
 | **Windows login** | When btClone opens through the startup option configured in Setup. |
 | **After a successful transfer** | After a new successful transfer run of another selected profile. |
 
-If **Run transfers automatically without confirmation** is selected,
-btClone starts directly when the schedule is due, using the saved
-profile settings and the current remote settings. Depending on the
-transfer type, automatic runs can overwrite, move, or delete files.
-A Bisync profile must already be initialized before its first scheduled
-run. With automatic execution turned off, btClone performs a dry run
-when the schedule is due. The result appears on the **Transfer history**
-tab. You can start the transfer from its profile if needed.
+When the schedule is due, btClone runs the transfer without further
+confirmation, using the saved profile and current remote settings.
+Depending on the transfer type, this can overwrite, move, or delete files.
+Initialize a Bisync profile before its first scheduled run.
+
+To preview changes manually, choose **Review and start...** in the profile's
+context menu. On upgrade, btClone pauses enabled schedules that previously
+allowed only dry runs. It keeps their settings and history. To run the
+transfer automatically, review the profile, select **Enable this schedule**,
+and choose **OK**.
 
 Schedules require btClone to be running. The main window can be hidden
 in the notification area. A schedule that is due can wait while a
@@ -467,12 +469,10 @@ transfer is already running. Several missed daily or recurring
 occurrences can be combined into one run.
 
 After you save changes to a transfer profile, btClone pauses its
-schedule and turns off automatic execution for it. You can review
-the saved settings in the **Schedule** dialog. You can also re-enable
-the schedule and, if needed, automatic execution there. Changing a
-remote's storage location can also affect the destination of an
-already active schedule. Check any affected schedules after such
-changes.
+schedule. Open **Schedule** to review the updated profile and enable
+the schedule again. Changing a remote's storage location can also
+affect the destination of an already active schedule. Check any
+affected schedules after such changes.
 
 The **Schedule** dialog shows the next scheduled time and previous
 runs. A missing storage location, an unavailable configuration password,

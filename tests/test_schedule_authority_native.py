@@ -28,7 +28,6 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
     paused = replace(
         schedule,
         state=ScheduleState.PAUSED,
-        automatic_run=True,
         issue=Issue.SCHEDULE_CHANGED,
         next_at=old_deadline.isoformat(),
     )
@@ -55,7 +54,7 @@ def test_reapproval_guidance_is_selectable_and_requires_deliberate_enable(
         assert (
             dialog.saved_status.GetStringSelection() == dialog.saved_status.GetValue()
         )
-        assert not dialog.enabled.GetValue() and dialog.automatic.GetValue()
+        assert not dialog.enabled.GetValue()
         assert not submitted
         dialog.enabled.SetValue(True)
         dialog.save()

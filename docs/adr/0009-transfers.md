@@ -158,9 +158,8 @@ Activity retry, queued foreground delivery, modal guards and safe Exit retain
 their established ordering and ownership. No forced preemption of a running
 batch is introduced; transfer cancellation waits for the current bounded batch.
 
-The 2026-10-27 [scheduling clarification](0010-scheduling-maintenance.md#automatic-execution-clarification--2026-10-27)
-adds persisted consent for automatic schedules. The per-start interactive review
-and mount warning described below continue to apply to manual transfers.
+[Enabled schedules](0010-scheduling-maintenance.md#scheduled-execution) run
+their saved profile directly. Manual previews remain available separately.
 
 ## File property changes in preview — 2026-10-26
 
@@ -500,8 +499,8 @@ diagnostic evidence. Completed results remain
 pending for GUI delivery if configuration readback or the history query fails;
 later readback cannot consume or replace the original run error. A clean preview
 whose readback fails becomes a durable failed result and loses review authority.
-If dispatch starts another scheduled preview during the same poll, display
-that preview as current and deliver the previous run's notification with its
+If dispatch starts another scheduled transfer during the same poll, display
+that transfer as current and deliver the previous run's notification with its
 original result. If history or profile readback then fails, keep that completed
 result pending for delivery on the next poll.
 

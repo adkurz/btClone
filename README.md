@@ -50,8 +50,8 @@ or Bisync.
 btClone uses wxPython for its interface and stores profiles and settings
 in SQLite. rclone manages the connections in your configuration file and
 performs the file operations. Keep btClone running for mounts and schedules.
-You can hide the window in the notification area. Schedules run a preview
-unless you explicitly enable automatic transfers.
+You can hide the window in the notification area. Enabled schedules run the
+saved transfer directly when due. You can preview changes manually.
 
 For encrypted configurations, btClone saves the unlock password in Windows
 Credential Manager for your Windows account on this computer. Unencrypted

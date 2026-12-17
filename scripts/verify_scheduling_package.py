@@ -134,7 +134,6 @@ def verify(package: Path) -> Path:
                             binding.path,
                             binding.cwd,
                             binding.location_context,
-                            automatic_run=True,
                             state=ScheduleState.ENABLED,
                         ),
                         datetime.now(UTC) - timedelta(hours=2),

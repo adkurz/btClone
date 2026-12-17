@@ -82,7 +82,7 @@ DRIVE_POOL_FUNCTIONS = {
         "test_next_mount_uses_externally_changed_alias",
     },
     "tests/test_scheduling_integration.py": {
-        "test_scheduled_review_runs_with_independent_mount",
+        "test_scheduled_transfer_runs_with_independent_mount",
     },
 }
 DRIVES_PER_POOL = 2
@@ -278,7 +278,7 @@ RESOURCE_TESTS = {
             "test_protection_change_blocks_open_writes_then_rebuilds_launch",
         ),
         "tests/test_scheduling_integration.py": (
-            "test_scheduled_review_runs_with_independent_mount",
+            "test_scheduled_transfer_runs_with_independent_mount",
         ),
         "tests/test_login_mounts.py": (
             "test_login_mounts_only_selected_bound_clean_profiles",

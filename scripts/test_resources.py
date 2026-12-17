@@ -283,7 +283,7 @@ PARALLEL_TESTS = {
         "test_real_daily_windows_time_and_restart",
         "test_real_scheduled_copy_overwrite_and_restart",
         "test_scheduled_move_and_sync_execute_automatically",
-        "test_without_automation_no_files_change",
+        "test_legacy_preview_schedule_does_not_change_files",
         "test_automatic_dispatch_waits_until_ui_allows_new_work",
         "test_profile_edit_pauses_schedule_until_reenabled",
         "test_profile_edit_fails_if_schedule_pause_cannot_be_saved",
@@ -291,7 +291,7 @@ PARALLEL_TESTS = {
         "test_automatic_sync_failure_pauses_without_retry",
         "test_current_protection_conversion_and_missing_credential_pause",
         "test_windows_logon_identity_stable_and_not_a_credential",
-        "test_restart_after_reserved_preview_never_replays",
+        "test_restart_before_recording_completion_never_replays",
         "test_deleted_profile_removes_schedule_without_touching_files_or_history",
     ),
     "tests/test_schedule_atomicity_integration.py": (

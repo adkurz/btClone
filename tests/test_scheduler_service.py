@@ -37,7 +37,6 @@ def scheduler(workspace, schedule):
     transfers.profile.return_value = schedule.profile
     transfers.profiles.return_value = (schedule.profile,)
     transfers.review = None
-    transfers.preview.return_value = run(profile=schedule.profile)
     transfers.start.return_value = run(
         profile=schedule.profile, preview=False, state=TransferState.RUNNING
     )
@@ -65,9 +64,7 @@ def test_old_profile_snapshot_pauses_before_dispatch(scheduler, schedule, restar
     scheduler.transfers.profiles.return_value = (edited,)
     scheduler.transfers.profile.return_value = edited
     scheduler.store.save(
-        replace(
-            scheduler.store.schedules()[0], event_run=str(uuid4()), automatic_run=True
-        )
+        replace(scheduler.store.schedules()[0], event_run=str(uuid4()))
     )
     if restart:
         scheduler = Scheduler(scheduler.transfers)
@@ -76,7 +73,7 @@ def test_old_profile_snapshot_pauses_before_dispatch(scheduler, schedule, restar
     saved = scheduler.store.schedules()[0]
     assert saved.state == ScheduleState.PAUSED
     assert saved.issue == Issue.SCHEDULE_PROFILE_CHANGED
-    assert not saved.automatic_run and not saved.event_run and not saved.next_at
+    assert not saved.event_run and not saved.next_at
     assert scheduler.store.history() == ()
     scheduler.transfers.start.assert_not_called()
     scheduler.transfers.preview.assert_not_called()
@@ -90,7 +87,7 @@ def test_profile_snapshot_is_checked_again_after_claim(scheduler, schedule):
     paused = scheduler.store.schedules()[0]
     assert paused.state == ScheduleState.PAUSED
     assert paused.issue == Issue.SCHEDULE_PROFILE_CHANGED
-    assert not paused.automatic_run and not paused.next_at
+    assert not paused.next_at
     assert scheduler.store.history()[0].issue == Issue.SCHEDULE_PROFILE_CHANGED
     scheduler.transfers.start.assert_not_called()
     scheduler.transfers.preview.assert_not_called()
@@ -152,7 +149,7 @@ def test_windows_clock_failure_never_launches_or_uses_utc(
     monkeypatch.setattr("btclone.application.scheduling.WindowsClock", failed)
     with pytest.raises(OperationError, match="schedule_clock"):
         scheduler.tick(NOW)
-    scheduler.transfers.preview.assert_not_called()
+    scheduler.transfers.start.assert_not_called()
     assert not scheduler.store.history()
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
 
@@ -209,7 +206,7 @@ def test_success_event_is_retained_before_dispatch_guards(
         scheduler.transfers.active.return_value = True
     event = run(profile=predecessor, preview=False, state=TransferState.SUCCEEDED)
     assert scheduler.tick(NOW, event, dispatch=deferred != "dispatch") is None
-    scheduler.transfers.preview.assert_not_called()
+    scheduler.transfers.start.assert_not_called()
     assert scheduler.store.schedules()[0].event_run == event.run_id
     scheduler.suspended = False
     scheduler.transfers.active.return_value = False
@@ -225,7 +222,7 @@ def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
             r"C:\other.conf"
         )
     else:
-        scheduler.transfers.preview.side_effect = RuntimeError("private details")
+        scheduler.transfers.start.side_effect = RuntimeError("private details")
     with pytest.raises((OperationError, RuntimeError)):
         scheduler.tick(NOW + timedelta(days=1))
     assert scheduler.current is None
@@ -235,39 +232,52 @@ def test_launch_fault_pauses_without_replay(scheduler, schedule, fault):
     assert scheduler.tick(NOW + timedelta(days=2)) is None
 
 
-def test_scheduled_preview_remains_available_with_running_mounts(scheduler):
-    scheduler.transfers.running_mounts.return_value = True
-    preview = scheduler.tick(NOW + timedelta(days=1))
-    assert preview is not None
-    scheduler.advance(replace(preview, state=TransferState.REVIEW))
-    assert scheduler.store.history()[0].state == OccurrenceState.REVIEW
-    scheduler.transfers.execute.assert_not_called()
-
-
 def test_unexpected_child_retains_ownership_and_suspends(scheduler, schedule):
-    scheduler.transfers.preview.side_effect = RuntimeError("failure after child")
+    scheduler.transfers.start.side_effect = RuntimeError("failure after child")
     scheduler.transfers.active.side_effect = [False, True]
     with pytest.raises(RuntimeError):
         scheduler.tick(NOW + timedelta(days=1))
     assert scheduler.suspended and scheduler.current is not None
-    assert scheduler.store.history()[0].state == OccurrenceState.PREVIEW
+    assert scheduler.store.history()[0].state == OccurrenceState.RUNNING
 
 
-def test_legacy_schedule_keeps_trigger_but_cannot_execute(scheduler):
+@pytest.mark.parametrize(
+    "flags", [{}, {"automatic_copy": True}, {"automatic_run": False}]
+)
+def test_legacy_schedule_requires_explicit_enable_before_execution(scheduler, flags):
     original = scheduler.store.schedules()[0]
+    previous = occurrence(original, "time:" + NOW.isoformat())
+    assert scheduler.store.claim(original, original, previous)
+    scheduler.store.record(replace(previous, state=OccurrenceState.SUCCEEDED))
+    history = scheduler.store.history()
     with scheduler.store.connect() as db:
         raw = json.loads(db.execute("SELECT value FROM schedules").fetchone()[0])
         del raw["automatic_run"]
-        raw["automatic_copy"] = True
+        raw.update(flags, event_run=str(uuid4()))
         db.execute("UPDATE schedules SET value=?", (json.dumps(raw),))
     restarted = Scheduler(scheduler.transfers)
-    assert restarted.store.schedules() == (original,)
-    preview = restarted.tick(NOW + timedelta(days=1))
-    assert preview
-    restarted.advance(replace(preview, state=TransferState.REVIEW))
-    assert restarted.store.schedules()[0].state == ScheduleState.PAUSED
-    assert restarted.store.history()[0].state == OccurrenceState.REVIEW
-    restarted.transfers.execute.assert_not_called()
+    paused = replace(
+        original,
+        state=ScheduleState.PAUSED,
+        issue=Issue.SCHEDULE_PREVIEW_ONLY,
+        next_at="",
+    )
+    assert restarted.store.schedules() == (paused,)
+    with restarted.store.connect() as db:
+        saved = json.loads(db.execute("SELECT value FROM schedules").fetchone()[0])
+        assert saved["state"] == ScheduleState.PAUSED and not saved["automatic_run"]
+    later = NOW + timedelta(days=1)
+    assert restarted.tick(later) is None
+    assert restarted.store.history() == history
+    restarted.transfers.start.assert_not_called()
+    restarted.transfers.preview.assert_not_called()
+    restarted.save(replace(paused, state=ScheduleState.ENABLED), later)
+    assert restarted.tick(later) is None
+    assert restarted.store.history() == history
+    assert not restarted.tick(later + timedelta(hours=1)).preview
+    restarted.transfers.start.assert_called_once_with(
+        original.profile, reset_cancel=True
+    )
 
 
 @pytest.mark.parametrize("kind", list(TransferKind))
@@ -278,7 +288,8 @@ def test_automatic_transfer_and_completion(scheduler, kind, mounts):
     original = replace(original, profile=profile)
     scheduler.transfers.profile.return_value = profile
     scheduler.transfers.profiles.return_value = (profile,)
-    scheduler.save(replace(original, automatic_run=True), NOW)
+    scheduler.transfers.running_mounts.return_value = mounts
+    scheduler.save(original, NOW)
     execution = run(profile=profile, state=TransferState.RUNNING, preview=False)
     scheduler.transfers.start.return_value = execution
     assert scheduler.tick(NOW + timedelta(days=1)) == execution
@@ -304,17 +315,11 @@ def test_automatic_transfer_and_completion(scheduler, kind, mounts):
         TransferState.REVIEW,
     ],
 )
-@pytest.mark.parametrize("automatic", [False, True])
-def test_terminal_non_success_pauses(scheduler, state, automatic):
-    original = scheduler.store.schedules()[0]
-    scheduler.save(replace(original, automatic_run=automatic), NOW)
-    preview = scheduler.tick(NOW + timedelta(days=1))
-    if state == TransferState.REVIEW and automatic:
-        # Storage suspension still revokes launch authority.
-        scheduler.suspended = True
-        scheduler.advance(replace(preview, state=state))
-    else:
-        scheduler.advance(replace(preview, state=state))
+@pytest.mark.parametrize("suspended", [False, True])
+def test_terminal_non_success_pauses(scheduler, state, suspended):
+    started = scheduler.tick(NOW + timedelta(days=1))
+    scheduler.suspended = suspended
+    scheduler.advance(replace(started, state=state))
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
     assert scheduler.transfers.review is None
     scheduler.transfers.execute.assert_not_called()
@@ -340,8 +345,8 @@ def test_event_fanout_is_bounded_serialized_and_not_replayed(scheduler, schedule
     }
     scheduler.transfers.profiles.return_value = tuple(profiles.values())
     scheduler.transfers.profile.side_effect = profiles.__getitem__
-    scheduler.transfers.preview.side_effect = lambda profile, *, reset_cancel: run(
-        profile=profile
+    scheduler.transfers.start.side_effect = lambda profile, *, reset_cancel: run(
+        profile=profile, preview=False, state=TransferState.RUNNING
     )
     for item in (schedule, second):
         scheduler.save(
@@ -406,8 +411,8 @@ def test_earliest_due_schedule_prevents_uuid_starvation(scheduler, schedule):
     profiles = {p.profile_id: p for p in (schedule.profile, second.profile)}
     scheduler.transfers.profiles.return_value = tuple(profiles.values())
     scheduler.transfers.profile.side_effect = profiles.__getitem__
-    scheduler.transfers.preview.side_effect = lambda profile, *, reset_cancel: run(
-        profile=profile
+    scheduler.transfers.start.side_effect = lambda profile, *, reset_cancel: run(
+        profile=profile, preview=False, state=TransferState.RUNNING
     )
     first = scheduler.tick(NOW + timedelta(hours=4))
     assert first.profile == second.profile

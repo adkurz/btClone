@@ -38,7 +38,6 @@ def consumed_time(
         trigger=trigger,
         next_at=NOW.isoformat(),
         interval_s=60,
-        automatic_run=True,
         approval_revision="a" * 64,
     )
     after = replace(before, next_at=before.following(NOW, ZoneClock("UTC")))
@@ -262,7 +261,6 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
     scheduler.save(
         replace(
             original,
-            automatic_run=True,
             interval_s=60,
             trigger=trigger,
             local_time="10:01",
@@ -282,7 +280,7 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
     scheduler.save(scheduler.store.schedules()[0], NOW)
     saved = scheduler.store.schedules()[0]
     assert saved.next_at == due.isoformat()
-    previews = scheduler.transfers.start.call_count
+    starts = scheduler.transfers.start.call_count
     if restart_before:
         scheduler = Scheduler(scheduler.transfers)
     observed_at = due + late
@@ -292,7 +290,7 @@ def test_reenable_after_clock_rollback_skips_consumed_time_and_resumes(
     repaired = scheduler.store.schedules()[0]
     assert repaired == replace(saved, next_at=saved.following(observed_at, clock))
     assert utc(repaired.next_at) > observed_at
-    assert scheduler.transfers.start.call_count == previews
+    assert scheduler.transfers.start.call_count == starts
     assert scheduler.current is None and scheduler.store.history() == history
     restarted = Scheduler(scheduler.transfers)
     assert restarted.store.schedules() == (repaired,)
@@ -325,7 +323,6 @@ def test_only_the_consumed_time_cursor_changes(workspace, schedule, trigger, sta
     proposed = replace(
         after,
         approval_revision="b" * 64,
-        automatic_run=False,
         state=ScheduleState.PAUSED,
     )
 
@@ -358,7 +355,7 @@ def test_busy_global_reservation_keeps_the_consumed_cursor(workspace, schedule):
     [
         {"approval_revision": "b" * 64},
         {"interval_s": 120},
-        {"automatic_run": False},
+        {"state": ScheduleState.DISABLED},
         {"next_at": (NOW + timedelta(days=1)).isoformat()},
     ],
 )

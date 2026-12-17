@@ -496,11 +496,8 @@ def test_open_review_waits_for_cancelled_session_end(
 
 @pytest.mark.native
 @pytest.mark.integration
-@pytest.mark.parametrize("automatic_run", [True, False], ids=["copy", "preview"])
 @pytest.mark.parametrize("accept", [True, False], ids=["yes", "no"])
-def test_exit_while_admitted_schedule_validates(
-    app, configs, monkeypatch, automatic_run, accept
-):
+def test_exit_while_admitted_schedule_validates(app, configs, monkeypatch, accept):
     scheduler, service, schedule, _, destination, config = configured(
         configs,
         monkeypatch,
@@ -508,7 +505,7 @@ def test_exit_while_admitted_schedule_validates(
         ConfigProtectionMode.PLAINTEXT,
     )
     scheduler.save(
-        replace(schedule, automatic_run=automatic_run),
+        schedule,
         datetime.now(UTC) - timedelta(hours=20),
     )
     owner = controller(
@@ -567,14 +564,8 @@ def test_exit_while_admitted_schedule_validates(
         else:
             (run,) = service.history()
             assert len(process_starts) == 1 and run.run_id == occurrence.run_id
-            if automatic_run:
-                assert occurrence.state == OccurrenceState.SUCCEEDED
-                assert (
-                    destination / "new.txt"
-                ).read_bytes() == b"scheduled exact payload"
-            else:
-                assert occurrence.state == OccurrenceState.REVIEW
-                assert run.preview and not tuple(destination.iterdir())
+            assert occurrence.state == OccurrenceState.SUCCEEDED and not run.preview
+            assert (destination / "new.txt").read_bytes() == b"scheduled exact payload"
     finally:
         release.set()
         if not owner.closing:

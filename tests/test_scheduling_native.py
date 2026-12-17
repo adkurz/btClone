@@ -90,9 +90,11 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         assert due in dialog.saved_status.GetValue()
         assert not dialog.profile_details.IsShownOnScreen()
         assert not dialog.history.IsShownOnScreen()
-        assert dialog.automatic.GetLabelText()
-        assert not dialog.automatic.GetValue()
-        dialog.automatic.SetValue(True)
+        assert [
+            child
+            for child in dialog.panel.GetChildren()
+            if isinstance(child, wx.CheckBox)
+        ] == [dialog.enabled]
         dialog.trigger.SetSelection(list(Trigger).index(Trigger.DAILY))
         dialog.update()
         dialog.wall.SetValue("02:15")
@@ -110,7 +112,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
             occurrence.run_id in history_text and unrelated.run_id not in history_text
         )
         dialog.notebook.SetSelection(0)
-        assert dialog.wall.GetValue() == "02:15" and dialog.automatic.GetValue()
+        assert dialog.wall.GetValue() == "02:15" and dialog.enabled.GetValue()
         dialog.wall.SetValue("25:00")
         dialog.notebook.SetSelection(2)
         dialog.save()
@@ -119,7 +121,7 @@ def test_schedule_form_native_labels_validation_cancel_and_pending(schedule, lan
         dialog.wall.SetValue("02:30")
         dialog.save()
         assert len(submissions) == 1
-        assert submissions[0].automatic_run
+        assert submissions[0].state == ScheduleState.ENABLED
         assert submissions[0].local_time == "02:30"
         assert dialog.pending and not dialog.enabled.IsEnabled()
         dialog.cancel()
@@ -176,7 +178,7 @@ def test_schedule_shows_only_selected_trigger_fields(schedule, language, trigger
         app.Yield()
         assert_information(trigger)
         siblings = list(dialog.panel.GetChildren())
-        assert siblings[siblings.index(dialog.automatic) + 1] == dialog.execution
+        assert siblings[siblings.index(dialog.enabled) + 1] == dialog.execution
         assert dialog.execution.IsShownOnScreen()
         dialog.trigger.SetFocus()
         app.Yield()
@@ -289,7 +291,6 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
             binding.path,
             binding.cwd,
             binding.location_context,
-            automatic_run=True,
             state=ScheduleState.ENABLED,
         )
         scheduler.save(schedule, datetime.now(UTC) - timedelta(hours=2))
@@ -378,7 +379,6 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
                 dialog.original.issue,
                 dialog.original.profile,
                 dialog.enabled.GetValue(),
-                dialog.automatic.GetValue(),
             )
         )
 
@@ -428,7 +428,7 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
         ) from exc
     assert closed == [wx.ID_OK] and not state.errors
     assert opened == [
-        (ScheduleState.PAUSED, Issue.SCHEDULE_PROFILE_CHANGED, edited, False, False)
+        (ScheduleState.PAUSED, Issue.SCHEDULE_PROFILE_CHANGED, edited, False)
     ]
     assert (
         state.read_on_worker(lambda: scheduler.store.schedules()[0].state)

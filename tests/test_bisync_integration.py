@@ -295,7 +295,6 @@ def test_real_scheduled_bisync_requires_initialization_then_propagates_both_ways
         binding.path,
         binding.cwd,
         binding.location_context,
-        automatic_run=True,
         state=ScheduleState.ENABLED,
     )
     scheduler.save(schedule, NOW)

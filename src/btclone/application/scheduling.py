@@ -1,4 +1,4 @@
-"""Worker-owned scheduler reusing the real transfer preflight, preview and history."""
+"""Worker-owned scheduler reusing the real transfer preflight and history."""
 
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -21,9 +21,8 @@ from btclone.infrastructure.windows_clock import WindowsClock
 class Scheduler:
     """Only the serialized application worker may call this service.
 
-    An enabled schedule is consent to fresh previews. Automatic execution also
-    authorizes the saved profile's overwrites, moves and deletions, including
-    while owned mounts run, using the current selected configuration.
+    Enabling a schedule authorizes the saved profile's overwrites, moves and
+    deletions, including while mounts run, using the selected configuration.
     """
 
     def __init__(self, transfers: TransferService, *, login_key: str = "") -> None:
@@ -199,9 +198,7 @@ class Scheduler:
                 schedule.schedule_id,
                 key,
                 now.isoformat(),
-                OccurrenceState.RUNNING
-                if schedule.automatic_run
-                else OccurrenceState.PREVIEW,
+                OccurrenceState.RUNNING,
             )
             try:
                 next_at = schedule.following(now, clock)
@@ -220,12 +217,7 @@ class Scheduler:
             schedule = after
             try:
                 schedule = self.validate(schedule)
-                launch = (
-                    self.transfers.start
-                    if schedule.automatic_run
-                    else self.transfers.preview
-                )
-                run = launch(schedule.profile, reset_cancel=reset_cancel)
+                run = self.transfers.start(schedule.profile, reset_cancel=reset_cancel)
             except Exception as exc:
                 run_id = self.transfers.failed_start_run_id()
                 if run_id is None:
