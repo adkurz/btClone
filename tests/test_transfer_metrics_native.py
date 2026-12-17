@@ -40,6 +40,20 @@ def test_native_metric_columns_show_units_in_cells_and_preserve_focus(language):
         table.Focus(0)
         table.SetFocus()
         app.Yield()
+        unknown_value = translation.gettext("Unknown")
+        for state in (
+            TransferState.PREVIEWING,
+            TransferState.REVIEW,
+            TransferState.FAILED,
+        ):
+            preview = replace(measured, preview=True, state=state)
+            panel.render((measured.profile,), (preview,))
+            assert [table.GetItemText(0, c) for c in range(3, 7)] == [
+                unknown_value,
+                "2.00 GB",
+                unknown_value,
+                unknown_value,
+            ]
         panel.render((measured.profile,), (measured,))
         assert [table.GetItemText(0, c) for c in range(3, 7)] == [
             "1.23 MB",

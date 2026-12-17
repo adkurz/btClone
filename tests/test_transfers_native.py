@@ -212,6 +212,7 @@ def test_native_real_transfer_profile_preview_confirm_cancel_and_history(
     assert service.review is None
     assert ui.current.state == TransferState.REVIEW
     first_preview = ui.current.run_id
+    assert frame.transfers.table.GetItemText(0, 3) == owner._("Unknown")
     assert not state.read_on_worker(lambda: (state.root / "transfer-output").exists())
     assert ui.availability()["start"]
     assert not service.active()

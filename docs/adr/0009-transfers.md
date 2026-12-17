@@ -533,8 +533,10 @@ Preview work uses future wording for size, file transfers and source removals.
 The planned file count is new plus differing comparison records; observed
 comparisons/errors remain evidence of the dry-run itself. Runtime transferred
 bytes, completed-transfer counts, speed and ETA are omitted from preview details
-and review. The reported total size stays unknown when unavailable. Actual-run
-metrics, stored counters, deletion placement and execution authority are unchanged.
+and review. For every preview, the profile list shows only the planned total
+when available. Transferred size, speed and ETA remain unknown until an actual
+run reports them. Actual-run metrics, stored counters, deletion placement and
+execution authority are unchanged.
 
 Review and start combines preparation and review in one user action: every
 invocation creates a fresh dry-run, displays a native cancellable progress dialog,

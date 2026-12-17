@@ -8,7 +8,7 @@ from babel.numbers import format_decimal
 
 from btclone.domain.models import SizeUnit
 from btclone.domain.scheduling import Schedule
-from btclone.domain.transfers import TransferKind, TransferProfile, TransferRun
+from btclone.domain.transfers import TransferProfile, TransferRun
 from btclone.infrastructure.localization import Translation
 from btclone.ui.name_order import name_order
 from btclone.ui.schedule_dialog import state_text as schedule_state_text
@@ -141,12 +141,7 @@ class TransferProfilesPanel(wx.Panel):
         for metric in ("bytes", "total", "speed", "eta"):
             value = (
                 getattr(run.metrics, metric)
-                if run
-                and not (
-                    run.preview
-                    and run.profile.kind == TransferKind.BISYNC
-                    and metric != "total"
-                )
+                if run and (not run.preview or metric == "total")
                 else None
             )
             display = (
