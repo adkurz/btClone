@@ -43,6 +43,7 @@ _STATE_FILES = re.compile(
     r"(?:activity\.jsonl(?:\.[12])?|"
     r"(?:settings|transfers|schedules)\.sqlite3(?:-wal|-shm|-journal)?|"
     r"settings-v[1-9][0-9]*-[0-9a-f]{32}\.sqlite3|"
+    r"schedules-v1-[0-9a-f]{32}\.sqlite3\.backup|"
     r"(?:configurations|transfers)-v1-[0-9a-f-]{36}\.sqlite3\.backup)",
     re.IGNORECASE,
 )

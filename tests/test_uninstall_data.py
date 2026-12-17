@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 import win32con
 import win32file
+from test_schedule_clock_recovery import restore_v1_schema
 from transfer_link_helpers import junction, require_junction_traversal
 
 from btclone.domain.configuration import (
@@ -29,6 +30,7 @@ from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.mount_cache_removal import discard_profile_caches
 from btclone.infrastructure.mount_store import MountStore
 from btclone.infrastructure.paths import prepare_private_directory
+from btclone.infrastructure.schedule_store import ScheduleStore
 from btclone.infrastructure.uninstall_data import remove_user_data
 from btclone.infrastructure.uninstall_inventory import cache_leaf
 from btclone.infrastructure.user_data_access import user_data_access
@@ -136,6 +138,25 @@ def test_purge_deletes_pending_vfs_and_configs_in_appdata(roots, tmp_path, monke
     )
     assert not (state / "config-runtime" / "rc-disposable.auth").exists()
     assert sibling.is_file() and unknown.is_file() and unknown_roaming.is_file()
+
+
+def test_purge_removes_schedule_migration_backup_and_preserves_similar_files(roots):
+    state, private = roots
+    restore_v1_schema(ScheduleStore(state))
+    migrated = ScheduleStore(state)
+    (backup,) = state.glob("schedules-v1-*.sqlite3.backup")
+    unrelated = (
+        _write(state / f"schedules-v1-{uuid4()}.sqlite3.backup"),
+        _write(state / f"schedules-v2-{uuid4().hex}.sqlite3.backup"),
+        _write(state / f"{backup.name}.old"),
+        _write(private / backup.name),
+    )
+
+    remove_user_data(state, private)
+
+    assert not backup.exists()
+    assert not migrated.path.exists()
+    assert all(path.read_bytes() == b"test data" for path in unrelated)
 
 
 def test_locked_cache_leaves_inventory_for_retry(roots):

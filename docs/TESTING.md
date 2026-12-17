@@ -548,7 +548,9 @@ A separate case removes the test uninstaller and verifies that fallback cleanup
 removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
 registered configurations in both AppData folders, preservation outside those
-folders, Windows links and exact vault entries. It retargets a native junction
+folders, Windows links and exact vault entries. It verifies that the purge
+removes the backup created by a v1 schedule migration while preserving
+similarly named files. It retargets a native junction
 into a custom cache and checks preservation during uninstall, Delete cache and
 Force remove profile for both external source modes and both protection modes.
 The installer integration also checks the cleanup boundary after confirmation.
