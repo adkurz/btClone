@@ -155,6 +155,7 @@ class MountController:
                     or (active and not observation.automatic)
                 )
             ),
+            "edit": not self.owner.frame.dialog_preparing("mount_edit"),
             "disable": bool(profile and profile.automatic_recovery),
             "clear_cache": not active
             and not (
@@ -186,7 +187,7 @@ class MountController:
                 continue
             enabled = available and bool(profile)
             if key == "edit" and self.owner.busy and self.owner.background:
-                # submit() queues the editor read behind status work. Saving still
+                # The editor read queues behind status work. Saving still
                 # checks this profile's process and retained launch on the worker.
                 enabled = self.loaded and not self.owner.closing and bool(profile)
             if key in {"start", "edit", "delete"}:
@@ -392,7 +393,8 @@ class MountController:
                 "mount",
             )
         else:
-            self.owner.submit(
+            self.owner.prepare_dialog(
+                "mount_edit",
                 load,
                 lambda result: wx.CallAfter(ready, *result),
                 "mount",

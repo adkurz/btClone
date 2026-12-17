@@ -394,7 +394,9 @@ class TransferController:
             )
 
         if profile is not None:
-            self.owner.submit(load, show, "transfer", failed=self.failed)
+            self.owner.prepare_dialog(
+                "transfer_edit", load, show, "transfer", failed=self.failed
+            )
             return
 
         def failed(issue: Issue) -> None:

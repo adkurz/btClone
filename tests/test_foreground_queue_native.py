@@ -2,6 +2,7 @@
 
 import threading
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 import wx
@@ -10,7 +11,9 @@ from test_native import pump
 
 from btclone.application.services import PreferencesService
 from btclone.domain.models import Issue, Language, OperationError
-from btclone.domain.transfers import TransferDefaults
+from btclone.domain.mounts import MountProfile
+from btclone.domain.remotes import Remote
+from btclone.domain.transfers import Endpoint, TransferDefaults, TransferProfile
 from btclone.infrastructure.activity import activity_logger
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.live_region import announce_text
@@ -46,11 +49,22 @@ def queued_owner(app, workspace, language):
 @pytest.mark.native
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 @pytest.mark.parametrize(
-    "action", ["remote_create", "mount_create", "transfer_create", "transfer_temporary"]
+    "action,queued",
+    [
+        (action, queued)
+        for action in (
+            "remote_create",
+            "mount_create",
+            "transfer_create",
+            "transfer_temporary",
+            "mount_edit",
+        )
+        for queued in (False, True)
+    ]
+    + [("remote_edit", False), ("transfer_edit", False)],
 )
-@pytest.mark.parametrize("queued", [False, True])
 @pytest.mark.parametrize("load_fails", [False, True])
-def test_new_dialog_preparation_acknowledges_once(
+def test_dialog_preparation_acknowledges_once(
     app, queued_owner, monkeypatch, action, queued, load_fails
 ):
     owner = queued_owner
@@ -88,14 +102,18 @@ def test_new_dialog_preparation_acknowledges_once(
         errors.append(issue)
 
     owner.error = failed
-    owner.remotes = RemoteController(owner, SimpleNamespace(catalog=load))
+    owner.remotes = RemoteController(
+        owner, SimpleNamespace(catalog=load, editor=lambda remote: load())
+    )
     owner.remotes.ready = owner.remotes.writable = True
-    if action == "mount_create":
+    config_id = owner.remotes.config_id = str(uuid4())
+    if action in {"mount_create", "mount_edit"}:
         owner.mounts = MountController(
             owner,
             SimpleNamespace(
                 processes={},
                 remotes=SimpleNamespace(list=load),
+                defaults=lambda: None,
                 take_configuration_view=lambda: None,
                 launch_pending=lambda: False,
                 active=lambda: False,
@@ -103,15 +121,28 @@ def test_new_dialog_preparation_acknowledges_once(
         )
         owner.mounts.loaded = True
         owner.mounts.next_poll = float("inf")
-        monkeypatch.setattr("btclone.ui.mount_controller.show_details", opened_dialog)
+        if action == "mount_edit":
+            profile = MountProfile(str(uuid4()), config_id, str(uuid4()), "Mount")
+            owner.mounts.render(((profile,), ()))
+            monkeypatch.setattr(
+                "btclone.ui.mount_controller.MountForm.ShowModal", opened_dialog
+            )
+        else:
+            monkeypatch.setattr(
+                "btclone.ui.mount_controller.show_details", opened_dialog
+            )
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         focus = frame.summary_details
-    elif action == "remote_create":
-        monkeypatch.setattr(owner.remotes.workflows, "choose_name", opened_dialog)
+    elif action in {"remote_create", "remote_edit"}:
+        if action == "remote_edit":
+            remote = Remote(config_id, str(uuid4()), "a" * 64, "remote", "local")
+            owner.remotes.listed((remote,))
+            monkeypatch.setattr(owner.remotes.workflows, "form", opened_dialog)
+        else:
+            monkeypatch.setattr(owner.remotes.workflows, "choose_name", opened_dialog)
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
         focus = frame.remotes.buttons["create"]
     else:
-        config_id = "test-config"
         temporary = action == "transfer_temporary"
 
         def defaults(requested_id, *, include_bisync):
@@ -138,23 +169,56 @@ def test_new_dialog_preparation_acknowledges_once(
         )
         owner.transfers.loaded = True
         owner.transfers.next_poll = float("inf")
+        if action == "transfer_edit":
+            profile = TransferProfile(
+                str(uuid4()),
+                config_id,
+                "Transfer",
+                Endpoint(r"C:\source"),
+                Endpoint(r"C:\destination"),
+            )
+            frame.transfers.render((profile,), ())
         monkeypatch.setattr(owner.transfers, "show_form", show_form)
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         focus = frame.summary_details
+    if action.endswith("_edit"):
+        if action == "remote_edit":
+            page = frame.remotes
+            target = page
+            command = int(owner.remotes._shortcut_ids[action])
+        else:
+            controller = owner.mounts or owner.transfers
+            page = controller.view
+            target = page.table
+            command = int(controller._edit_id)
+        frame.notebook.SetSelection(frame.notebook.FindPage(page))
+        focus = page.table
+        focus.Select(0)
+        focus.Focus(0)
+    else:
+        target = frame
+        command = frame.actions[action]
     owner._enable(True)
     focus.SetFocus()
     app.Yield()
 
     def request():
-        assert frame.ProcessEvent(
-            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions[action])
-        )
+        assert target.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, command))
+
+    def available():
+        if action == "remote_edit":
+            return owner.remotes.allowed(action)
+        if action == "mount_edit":
+            return owner.mounts.availability(frame.mounts.selected())["edit"]
+        if action == "transfer_edit":
+            return owner.transfers.availability()["edit"]
+        return frame.GetMenuBar().IsEnabled(command)
 
     try:
         if queued:
             owner.submit(background, lambda _: None, "discovery", background=True)
             pump(app, entered.is_set)
-        assert frame.GetMenuBar().IsEnabled(frame.actions[action])
+        assert available()
         request()
         request()
         assert status.IsShownOnScreen()
@@ -171,7 +235,7 @@ def test_new_dialog_preparation_acknowledges_once(
         assert loads == [action] and not owner.after_background
         assert opened == ([] if load_fails else [action])
         assert errors == ([Issue.CONFIG_LOCKED] if load_fails else [])
-        assert frame.GetMenuBar().IsEnabled(frame.actions[action])
+        assert available()
         assert not status.IsShown() and not frame.dialog_preparing(action)
         assert len(announcements) == 1
         if queued and not load_fails and owner.transfers:

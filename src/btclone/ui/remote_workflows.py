@@ -125,7 +125,8 @@ class RemoteWorkflows:
             return
         remote = self.view.selected()
         if remote:
-            self.owner.submit(
+            self.owner.prepare_dialog(
+                "remote_edit",
                 lambda: self.service.editor(remote),
                 lambda editor: wx.CallAfter(self.form, editor),
                 "configuration",
