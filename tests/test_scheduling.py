@@ -95,6 +95,8 @@ def test_utc_rejects_naive_and_non_utc():
         {"local_time": "09:60"},
         {"local_time": "０９:００"},
         {"clock_key": "x" * 129},
+        {"deferred_login": "invalid\nkey"},
+        {"deferred_login": False},
         {"approval_revision": "x" * 64},
         {"approval_revision": "a" * 63},
         {"approval_revision": 1},

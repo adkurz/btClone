@@ -74,6 +74,7 @@ class Schedule:
     event_run: str = ""
     last_event: str = ""
     approval_revision: str = ""
+    deferred_login: str = ""
 
     def __post_init__(self) -> None:
         from pathlib import Path
@@ -114,6 +115,9 @@ class Schedule:
             text(key, 32)
             text(value, 32768, empty=True)
         text(self.clock_key, 128, empty=True)
+        if type(self.deferred_login) is not str:
+            raise ValueError("Invalid login identity")
+        text("login:" + self.deferred_login, 160)
         if type(self.approval_revision) is not str or (
             self.approval_revision
             and re.fullmatch(r"[0-9a-f]{64}", self.approval_revision) is None

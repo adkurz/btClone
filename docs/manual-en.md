@@ -449,7 +449,7 @@ settings.
 | --- | --- |
 | **Interval** | At a fixed interval in minutes, measured from the start of the last scheduled run. |
 | **Daily at a local time** | At the set time in the Windows time zone. |
-| **Windows login** | When btClone opens through the startup option configured in Setup. |
+| **Windows login** | When btClone opens through the startup option configured in Setup. After you enable the schedule or switch to this trigger, it first runs at the next Windows sign-in. |
 | **After a successful transfer** | After a new successful transfer run of another selected profile. |
 
 When the schedule is due, btClone runs the transfer without further

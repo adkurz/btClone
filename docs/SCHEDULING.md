@@ -6,6 +6,9 @@ The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
 - Interval: one minute to one year, measured from actual dispatch.
 - Daily: `HH:MM` in the local Windows time zone. There is no separate zone setting.
 - Windows login: select **Start btClone automatically when I sign in** in btClone Setup.
+  New or re-enabled login schedules first run at the next Windows sign-in.
+  Switching to this trigger also takes effect at the next sign-in. Restarting
+  btClone in the same session preserves that decision.
 - After successful transfer: another saved profile; only newly completed real
   transfers trigger it, never previews or old history.
 

@@ -154,12 +154,84 @@ def test_windows_clock_failure_never_launches_or_uses_utc(
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
 
 
-def test_disabled_missing_deadline_and_duplicate_occurrence(scheduler, schedule):
+def test_disabled_and_missing_deadline(scheduler, schedule):
     scheduler.store.save(replace(schedule, state=ScheduleState.DISABLED))
     assert scheduler.tick(NOW + timedelta(days=2)) is None
     scheduler.store.save(replace(schedule, next_at=""))
     assert scheduler.tick(NOW + timedelta(days=2)) is None
-    scheduler.save(replace(schedule, trigger=Trigger.LOGIN), NOW)
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_enabling_login_waits_for_a_new_session(scheduler, schedule, existing):
+    if not existing:
+        scheduler.store.remove(schedule.schedule_id)
+    assert scheduler.tick(NOW) is None
+    later = NOW + timedelta(hours=6)
+    login = replace(schedule, trigger=Trigger.LOGIN)
+    scheduler.save(login, later)
+    assert scheduler.tick(later) is None
+    scheduler = Scheduler(scheduler.transfers, login_key="logon-one")
+    scheduler.save(login, later)
+    assert scheduler.tick(later) is None
+    assert scheduler.store.history() == ()
+    scheduler.transfers.start.assert_not_called()
+    scheduler.transfers.preview.assert_not_called()
+    assert Scheduler(scheduler.transfers, login_key="logon-two").tick(later)
+
+
+@pytest.mark.parametrize("change", ["disable", "interval", "profile"])
+def test_revoking_pending_login_prevents_same_session_reactivation(
+    scheduler, schedule, change
+):
+    login = replace(schedule, trigger=Trigger.LOGIN)
+    scheduler.save(login, NOW)
+    scheduler = Scheduler(scheduler.transfers, login_key="logon-two")
+    assert scheduler.tick(NOW, dispatch=False) is None
+    if change == "disable":
+        scheduler.save(replace(login, state=ScheduleState.DISABLED), NOW)
+    elif change == "interval":
+        scheduler.save(schedule, NOW)
+    else:
+        edited = replace(schedule.profile, name="edited")
+        scheduler.store.pause_changed_profile(edited)
+        scheduler.transfers.profiles.return_value = (edited,)
+        scheduler.transfers.profile.return_value = edited
+        login = replace(login, profile=edited)
+    scheduler.save(login, NOW)
+    assert scheduler.tick(NOW) is None
+    assert scheduler.store.history() == ()
+    scheduler.transfers.start.assert_not_called()
+    assert Scheduler(scheduler.transfers, login_key="logon-three").tick(NOW)
+
+
+def test_normal_start_cannot_grant_a_run_for_the_current_login(
+    scheduler, schedule, monkeypatch
+):
+    normal = Scheduler(scheduler.transfers)
+    login = replace(schedule, trigger=Trigger.LOGIN)
+    original = normal.store.schedules()
+    probe = MagicMock(side_effect=OperationError(Issue.LOGIN_STARTUP))
+    monkeypatch.setattr("btclone.application.scheduling.logon_identity", probe)
+    with pytest.raises(OperationError, match=Issue.LOGIN_STARTUP):
+        normal.save(login, NOW)
+    assert normal.store.schedules() == original
+    probe.side_effect = None
+    probe.return_value = "logon-one"
+    normal.save(login, NOW)
+    assert normal.tick(NOW) is None
+    assert Scheduler(normal.transfers, login_key="logon-one").tick(NOW) is None
+    normal.transfers.start.assert_not_called()
+    assert Scheduler(normal.transfers, login_key="logon-two").tick(NOW)
+
+
+def test_pending_login_survives_busy_worker_and_runs_once(scheduler, schedule):
+    login = replace(schedule, trigger=Trigger.LOGIN)
+    scheduler.save(login, NOW)
+    scheduler = Scheduler(scheduler.transfers, login_key="logon-two")
+    scheduler.transfers.active.return_value = True
+    assert scheduler.tick(NOW) is None
+    scheduler.transfers.active.return_value = False
+    scheduler.save(scheduler.store.schedules()[0], NOW)
     first = scheduler.tick(NOW)
     assert first
     assert scheduler.advance(None) is None
@@ -167,6 +239,14 @@ def test_disabled_missing_deadline_and_duplicate_occurrence(scheduler, schedule)
     assert scheduler.advance(replace(first, run_id=str(uuid4()))) is not None
     scheduler.advance(replace(first, state=TransferState.SUCCEEDED, preview=False))
     assert scheduler.tick(NOW + timedelta(days=2)) is None
+    assert Scheduler(scheduler.transfers, login_key="logon-two").tick(NOW) is None
+    scheduler.transfers.start.assert_called_once()
+
+
+def test_existing_login_without_activation_marker_runs_at_startup(scheduler, schedule):
+    scheduler.store.save(replace(schedule, trigger=Trigger.LOGIN))
+    assert Scheduler(scheduler.transfers).tick(NOW) is None
+    assert Scheduler(scheduler.transfers, login_key="logon-two").tick(NOW)
 
 
 def test_event_success_only_and_current_run_key(scheduler, schedule):

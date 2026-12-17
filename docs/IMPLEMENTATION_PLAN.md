@@ -1045,6 +1045,10 @@ Keep the total unknown when the backend cannot report it.
   profile and occurrence history on separate, keyboard-accessible tabs.
 - Persistent scheduler with supported login/time/interval/event triggers, collision/deduplication locks, history, missed-run/restart policy, local Windows time/DST tests, and explicit automatic-execution consent. **Local-time clarification, 2026-10-27:** remove per-schedule time-zone selection; daily HH:MM uses current Windows yearly/DST settings. Recalculate future deadlines when those settings change and when migrating old zones, without executing an overdue deadline from the old zone. **User clarification, 2026-12-17:** enabling the schedule authorizes unattended COPY/MOVE/SYNC/BISYNC, including overwrites, moves, deletions and execution alongside mounts. Explain those effects briefly in EN/DE. Run the saved transfer directly when due. Previews are manual. Pause enabled preview-only and additions-only schedules until deliberately re-enabled. Revalidate each job's bound config UUID/path and its current protection at execution time; pause a missing/changed source rather than following a new default; plaintext jobs have no unlock-store prerequisite and encrypted credential failures require action, not a downgrade. Pause launches during protection changes. In-process schedules run only while the app/tray supervisor runs; any OS scheduler integration must be explicitly implemented and separately tested.
 - Richer real VFS queue/cache and capability diagnostics, notification preferences/quiet mode, and safe supported cache actions. Never synthesize an empty queue when the API cannot supply it.
+- Enabling or re-enabling a Windows login schedule takes effect at the next
+  Windows sign-in. Switching to that trigger follows the same rule. A restart
+  in the current session must preserve the deferral. Login work already due
+  may wait for an idle worker and runs at most once per sign-in.
 - An enabled schedule authorizes the saved operation against the
   selected file's current contents. Existing enabled schedules remain enabled
   when their configuration revision changes.

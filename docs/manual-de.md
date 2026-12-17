@@ -512,7 +512,7 @@ die Einstellungen.
 | --- | --- |
 | **Intervall** | In einem festen Abstand in Minuten, gerechnet ab dem Start des letzten geplanten Laufs. |
 | **Täglich zur Ortszeit** | Zur eingestellten Uhrzeit in der Windows-Zeitzone. |
-| **Windows-Anmeldung** | Wenn btClone durch den im Installationsprogramm eingerichteten Autostart geöffnet wird. |
+| **Windows-Anmeldung** | Wenn der im Installationsprogramm eingerichtete Autostart btClone öffnet. Nach dem Aktivieren oder einem Wechsel zu diesem Auslöser läuft der Zeitplan erstmals bei der nächsten Windows-Anmeldung. |
 | **Nach einer erfolgreichen Übertragung** | Nach einem neuen, erfolgreichen Übertragungslauf eines anderen ausgewählten Profils. |
 
 Bei Fälligkeit führt btClone die Übertragung ohne weitere Rückfrage aus.

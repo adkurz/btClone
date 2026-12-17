@@ -5207,13 +5207,13 @@ msgstr ""
 
 #: ui/schedule_dialog.py:43
 msgid ""
-"Enable automatic startup in btClone Setup to run login schedules when you"
-" sign in to Windows. Restarting btClone during the same session does not "
-"repeat the run."
+"Enable automatic startup in btClone Setup. A newly enabled schedule first"
+" runs the next time you sign in to Windows. Restarting btClone during the"
+" same session does not repeat the run."
 msgstr ""
-"Aktivieren Sie den Autostart im btClone-Installationsprogramm, damit "
-"Zeitpläne für die Windows-Anmeldung ausgeführt werden. Ein Neustart von "
-"btClone in derselben Sitzung wiederholt die Ausführung nicht."
+"Aktivieren Sie den Autostart im btClone-Installationsprogramm. Ein neu "
+"aktivierter Zeitplan läuft erstmals bei der nächsten Windows-Anmeldung. "
+"Ein Neustart von btClone in derselben Sitzung wiederholt den Lauf nicht."
 
 #: ui/schedule_dialog.py:46
 msgid ""

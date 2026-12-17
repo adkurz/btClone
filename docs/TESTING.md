@@ -247,6 +247,13 @@ retain their settings and history, and only run after explicit re-enabling.
 The scheduler service tests cover stored consent flags. The scheduling
 integration tests verify unchanged files for all four transfer types.
 
+For Windows login schedules, run the scheduler service tests and
+`test_scheduling_integration.py::test_login_sync_waits_until_next_sign_in`.
+The latter uses distinct test logon identities and real rclone Sync across
+all six source/protection pairs. Verify that activation and a same-session
+restart leave the destination and occurrence history unchanged, then check
+the deletion and single completed run at the next sign-in.
+
 Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
 read-only selectable summary, Cancel default, start-readiness guard, explicit

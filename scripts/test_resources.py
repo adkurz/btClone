@@ -290,6 +290,7 @@ PARALLEL_TESTS = {
         "test_pauses_for_missing_source",
         "test_automatic_sync_failure_pauses_without_retry",
         "test_current_protection_conversion_and_missing_credential_pause",
+        "test_login_sync_waits_until_next_sign_in",
         "test_windows_logon_identity_stable_and_not_a_credential",
         "test_restart_before_recording_completion_never_replays",
         "test_deleted_profile_removes_schedule_without_touching_files_or_history",

@@ -48,6 +48,17 @@ by Setup passes this argument. The existing
 primary-instance guard excludes a second supervisor; a login launch while one is
 already running conservatively skips login work until the next login.
 
+On activation, persist the current logon identity in the optional
+`deferred_login` field with the schedule. A normal launch reads that identity
+on the worker only when enabling a login trigger. This read grants no dispatch
+authority. If it fails, leave the previous schedule intact. An unchanged
+enabled login trigger keeps its stored identity so a busy worker can still
+dispatch pending work. A profile edit, disable or trigger change ends that
+eligibility. Re-enabling records the session again. A matching identity skips
+dispatch before claiming an occurrence, even on a second `--login` launch.
+Older schedules without this field retain their existing login eligibility.
+The occurrence key still prevents duplicate runs after dispatch.
+
 Nonsecret `schedules.sqlite3` contains exact profile snapshots, public source UUID,
 path/cwd/location context, trigger rules, UTC deadlines, safe issues and occurrence
 identities. It contains no definitions, passwords or copied credentials. An

@@ -4345,9 +4345,9 @@ msgstr ""
 
 #: ui/schedule_dialog.py:43
 msgid ""
-"Enable automatic startup in btClone Setup to run login schedules when you"
-" sign in to Windows. Restarting btClone during the same session does not "
-"repeat the run."
+"Enable automatic startup in btClone Setup. A newly enabled schedule first"
+" runs the next time you sign in to Windows. Restarting btClone during the"
+" same session does not repeat the run."
 msgstr ""
 
 #: ui/schedule_dialog.py:46

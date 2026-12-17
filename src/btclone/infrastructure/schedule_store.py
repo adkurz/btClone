@@ -34,6 +34,8 @@ def encode(value: Schedule | Occurrence) -> str:
     if isinstance(value, Schedule):
         # Keep the existing on-disk consent marker for older schedule readers.
         payload["automatic_run"] = value.state == ScheduleState.ENABLED
+        if not value.deferred_login:
+            del payload["deferred_login"]
     result = json.dumps(payload, ensure_ascii=False, allow_nan=False)
     if len(result.encode("utf-8")) > 262144:
         raise OperationError(Issue.STATE_STORAGE)

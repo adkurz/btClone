@@ -14,6 +14,7 @@ from btclone.domain.scheduling import (
     utc,
 )
 from btclone.domain.transfers import TransferRun, TransferState
+from btclone.infrastructure.logon import logon_identity
 from btclone.infrastructure.schedule_store import ScheduleStore
 from btclone.infrastructure.windows_clock import WindowsClock
 
@@ -93,6 +94,7 @@ class Scheduler:
             raise OperationError(Issue.CONFIG_CONFLICT)
         self.reconcile_profiles()
         schedules = {s.schedule_id: s for s in self.store.schedules()}
+        previous = schedules.get(schedule.schedule_id)
         schedules[schedule.schedule_id] = schedule
         # Reject event cycles, even through disabled entries, before persisting.
         visited: set[str] = set()
@@ -117,11 +119,27 @@ class Scheduler:
                 event_run="",
                 next_at=schedule.following(now or datetime.now(UTC), clock),
                 clock_key=clock.key if clock else "",
+                deferred_login=self._deferred_login(schedule, previous),
                 approval_revision="",
             )
         )
         if self.current is None:
             self.suspended = False
+
+    def _deferred_login(self, schedule: Schedule, previous: Schedule | None) -> str:
+        """Exclude the activation session without consuming a real occurrence."""
+        if schedule.trigger != Trigger.LOGIN:
+            return ""
+        if (
+            previous is not None
+            and previous.trigger == Trigger.LOGIN
+            and previous.state == ScheduleState.ENABLED
+        ):
+            # Saving an unchanged trigger must preserve a pending login run.
+            return previous.deferred_login
+        # A normal launch may save a schedule but cannot dispatch login work.
+        # Record the same evidence even if --login is invoked later this session.
+        return self.login_key or logon_identity(self.transfers.configurations.cancel)
 
     @staticmethod
     def matches(
@@ -260,7 +278,11 @@ class Scheduler:
         if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
             if schedule.next_at and utc(schedule.next_at) <= now:
                 return "time:" + schedule.next_at
-        elif schedule.trigger == Trigger.LOGIN and self.login_key:
+        elif (
+            schedule.trigger == Trigger.LOGIN
+            and self.login_key
+            and self.login_key != schedule.deferred_login
+        ):
             return "login:" + self.login_key
         elif schedule.trigger == Trigger.SUCCESS and schedule.event_run:
             return "event:" + schedule.event_run

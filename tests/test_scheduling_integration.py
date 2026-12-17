@@ -405,6 +405,38 @@ def test_current_protection_conversion_and_missing_credential_pause(
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_login_sync_waits_until_next_sign_in(configs, monkeypatch, source, mode):
+    _, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    scheduler = Scheduler(service, login_key="session-one")
+    profile = replace(schedule.profile, kind=TransferKind.SYNC)
+    service.save(profile)
+    extra = dst / "extra.txt"
+    extra.write_bytes(b"retain until next login")
+    scheduler.save(replace(schedule, profile=profile, trigger=Trigger.LOGIN), NOW)
+    later = NOW + timedelta(hours=6)
+    assert scheduler.tick(later) is None
+    restarted = Scheduler(TransferService(config), login_key="session-one")
+    assert restarted.tick(later) is None
+    assert restarted.store.history() == ()
+    assert extra.read_bytes() == b"retain until next login"
+    assert not (dst / "new.txt").exists()
+
+    next_login = Scheduler(TransferService(config), login_key="session-two")
+    assert next_login.tick(later)
+    completed = wait(next_login.transfers)
+    next_login.advance(completed)
+    assert completed.state == TransferState.SUCCEEDED and not completed.preview
+    assert not extra.exists()
+    assert (dst / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert next_login.tick(later) is None
+    assert len(next_login.store.history()) == 1
+
+
+@pytest.mark.integration
 def test_windows_logon_identity_stable_and_not_a_credential():
     from btclone.infrastructure.logon import logon_identity
 
