@@ -10,7 +10,7 @@ from test_transfer_safety import safety as safety
 
 from btclone.application.transfer_safety import local_path, prepare
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfers import Endpoint
+from btclone.domain.transfers import Endpoint, TransferKind
 from btclone.infrastructure import transfer_local
 from btclone.infrastructure.transfer_local import local_root
 
@@ -74,3 +74,23 @@ def test_configured_drive_root_can_still_supply_an_ordinary_subdirectory(safety)
         remotes, replace(profile, source=Endpoint(relative, rows[0].remote_id))
     )
     assert prepared.local_roots == (str(root / "src"),)
+
+
+@pytest.mark.parametrize("role", ["source", "destination", "backup", "source_backup"])
+@pytest.mark.parametrize("upstream", ["src", "disk:src", ":local,encoding=Raw:src"])
+def test_nested_alias_checks_encoded_local_paths_in_every_role(safety, role, upstream):
+    remotes, profile, definitions, rows, root = safety
+    definitions["disk"] = {"type": "local", "encoding": "Raw"}
+    definitions["first"] = {"type": "alias", "remote": upstream}
+    definitions["wrapped"] = {"type": "alias", "remote": "first:"}
+    profile = replace(
+        profile, kind=TransferKind.BISYNC, source=Endpoint(str(root / "input"))
+    )
+    remote_id = rows[2].remote_id
+    ordinary = replace(profile, **{role: Endpoint("Grüße 2026", remote_id)})
+    assert str(root / "src" / "Grüße 2026") in prepare(remotes, ordinary).local_roots
+    ambiguous = replace(
+        profile, **{role: Endpoint("．．/state/mount-cache", remote_id)}
+    )
+    with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+        prepare(remotes, ambiguous)

@@ -76,8 +76,18 @@ def test_wrapped_mount_cache_rechecked_at_save_preview_and_run(
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("form", ["combine-child", "combine-root", "union-child"])
-def test_aggregate_encoded_path_cannot_redirect_to_a_mount_cache(
+@pytest.mark.parametrize(
+    "form",
+    [
+        "combine-child",
+        "combine-root",
+        "union-child",
+        "alias-child",
+        "alias-root",
+        "local",
+    ],
+)
+def test_encoded_local_path_cannot_redirect_to_a_mount_cache(
     configs, monkeypatch, form
 ):
     config, remotes, root = ready(
@@ -94,29 +104,47 @@ def test_aggregate_encoded_path_cannot_redirect_to_a_mount_cache(
     spare.mkdir()
     child = f"ordinary/．．/{cache.relative_to(root).as_posix()}"
     local = f":local,encoding=Raw:{root.as_posix()}"
-    if form == "combine-child":
-        upstreams, suffix = f'"branch={local}"', f"branch/{child}"
-    elif form == "combine-root":
-        upstreams, suffix = f'"branch={local}/{child}"', "branch"
+    name = "encoded-storage"
+    if form == "local":
+        remotes.begin(name, "local", {"encoding": "Raw"})
+        suffix = child
+    elif form.startswith("alias-"):
+        target, suffix = (
+            (local, child) if form == "alias-child" else (f"{local}/{child}", "")
+        )
+        remotes.begin(name, "alias", {"remote": target})
     else:
-        upstreams, suffix = f'"{local}" "{spare.as_posix()}"', child
-    remotes.begin("encoded-aggregate", form.split("-")[0], {"upstreams": upstreams})
+        if form == "combine-child":
+            upstreams, suffix = f'"branch={local}"', f"branch/{child}"
+        elif form == "combine-root":
+            upstreams, suffix = f'"branch={local}/{child}"', "branch"
+        else:
+            upstreams, suffix = f'"{local}" "{spare.as_posix()}"', child
+        remotes.begin(name, form.split("-")[0], {"upstreams": upstreams})
     entries = command(
         config.context(config.verified_active()),
-        ("lsf", "encoded-aggregate:" + suffix),
+        ("lsf", name + ":" + suffix),
         config.cancel,
     )
     assert "cached.txt" in entries.decode("utf-8").splitlines()
-    row = selected(remotes, "encoded-aggregate")
+    row = selected(remotes, name)
     transfer = TransferService(config)
     profile = TransferProfile.new(
         row.config_id,
-        "Encoded aggregate path",
+        "Encoded local path",
         Endpoint(suffix, row.remote_id),
         Endpoint(str(root / "output")),
     )
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         transfer.save(profile)
+    assert not transfer.profiles()
+    transfer.store.save(profile)
+    launch = MagicMock(side_effect=AssertionError("Unsafe transfer child"))
+    monkeypatch.setattr(transfer_process.TransferProcess, "start", launch)
+    for action in (transfer.preview, transfer.start):
+        with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
+            action(profile.profile_id)
+    launch.assert_not_called()
 
 
 @pytest.mark.integration

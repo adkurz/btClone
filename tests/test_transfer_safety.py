@@ -77,7 +77,7 @@ def test_rclone_resolves_provider_specific_endpoints(safety):
     assert prepare(remotes, p).source == "first:subdir"
 
 
-def test_bisync_webdav_locations_include_ports_and_exclude_backups(safety):
+def test_bisync_preparation_keeps_remote_arguments_without_webdav_settings(safety):
     remotes, profile, definitions, rows, _ = safety
     definitions["wrapped"] = {
         "type": "webdav",
@@ -87,17 +87,22 @@ def test_bisync_webdav_locations_include_ports_and_exclude_backups(safety):
         profile, kind=TransferKind.BISYNC, backup=Endpoint("", rows[2].remote_id)
     )
     initial = prepare(remotes, profile)
-    assert len(initial.bisync_roots) == 2
+    assert (initial.source, initial.destination, initial.backup) == (
+        "first:subdir",
+        "second:destination",
+        "wrapped:",
+    )
+    assert initial.local_roots == ()
     for name in ("first", "second"):
         fields = definitions[name]
         original_url = fields["url"]
         fields["url"] = original_url.replace("127.0.0.1", "127.0.0.1:8080")
-        assert prepare(remotes, profile).bisync_roots != initial.bisync_roots
+        assert prepare(remotes, profile) == initial
         fields["url"] = original_url
 
     definitions["wrapped"]["url"] = "http://127.0.0.1/other-versions"
     definitions["first"]["pass"] = "changed-disposable-credential"
-    assert prepare(remotes, profile).bisync_roots == initial.bisync_roots
+    assert prepare(remotes, profile) == initial
 
 
 @pytest.mark.parametrize(
@@ -142,7 +147,6 @@ def test_endpoint_evidence_is_isolated_between_preparations(safety, monkeypatch)
         )
     second = prepare(remotes, profile)
     assert second.local_roots == ()
-    assert second.bisync_roots == ()
     assert first.local_roots == (str(root / "src"),)
     assert all("private-endpoint-fixture" not in value for value in representations)
 
@@ -195,9 +199,7 @@ def test_wrapper_child_with_leading_slash_stays_below_local_root(safety):
 
 
 @pytest.mark.parametrize("upstream", [".", "first:", ":local:", ""])
-def test_hasher_checks_effective_local_subdirectory_and_keeps_bisync_scope(
-    safety, upstream
-):
+def test_hasher_checks_effective_local_subdirectory(safety, upstream):
     remotes, profile, definitions, rows, root = safety
     definitions["first"] = {"type": "local"}
     definitions["wrapped"] = {"type": "hasher", "remote": upstream}
@@ -215,7 +217,6 @@ def test_hasher_checks_effective_local_subdirectory_and_keeps_bisync_scope(
     prepared = prepare(remotes, profile)
     assert prepared.source == "wrapped:src"
     assert prepared.local_roots == (str(root / "src"),)
-    assert len(prepared.bisync_roots) == 1  # The ordinary WebDAV destination.
 
 
 @pytest.mark.parametrize("role", ["source", "destination", "backup", "source_backup"])
@@ -264,7 +265,7 @@ def test_union_upstream_paths_keep_tags_and_quoted_connection_options_distinct(s
     assert prepare(remotes, profile).local_roots == prepared.local_roots
 
 
-def test_combine_checks_only_selected_branch_and_keeps_legacy_bisync_scope(safety):
+def test_combine_checks_only_selected_branch(safety):
     remotes, profile, definitions, rows, root = safety
     definitions["wrapped"] = {
         "type": "combine",
@@ -277,7 +278,6 @@ def test_combine_checks_only_selected_branch_and_keeps_legacy_bisync_scope(safet
     )
     prepared = prepare(remotes, profile)
     assert prepared.local_roots == (str(root / "src" / "child"),)
-    assert len(prepared.bisync_roots) == 1  # The ordinary WebDAV destination.
     with pytest.raises(OperationError, match=Issue.TRANSFER_INPUT):
         prepare(remotes, replace(profile, source=Endpoint("", rows[2].remote_id)))
 

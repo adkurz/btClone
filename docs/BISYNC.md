@@ -93,11 +93,11 @@ isolated by configuration/profile UUID and endpoint/filter/comparison scope.
 This `--workdir` routing prevents distinct profiles/configurations from sharing
 baselines and protects listing filenames; it does not alter Bisync algorithms.
 Existing standalone rclone work directories are not imported or modified.
-State survives restart, cancellation and profile deletion. New work
+State survives restart, cancellation and profile deletion. Work
 directories are scoped by the endpoint arguments, filters and comparison
-options. BtClone continues using existing directories when it can resolve
-their legacy scope. Rclone chooses the applicable listings and reports when
-initialization or recovery is needed. Earlier listings stay on disk.
+options. Rclone chooses the applicable listings and reports when
+initialization or recovery is needed. Older directories keyed by resolved
+storage locations stay on disk. btClone skips them without migrating their listings.
 
 Before ordinary previews, only disposable `*.lst-dry*` files from previous previews
 are retired, and not when a session lock is present. This avoids a real rclone

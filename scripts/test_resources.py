@@ -213,7 +213,7 @@ PARALLEL_TESTS = {
     ),
     "tests/test_transfer_namespace_integration.py": (
         "test_wrapped_mount_cache_rechecked_at_save_preview_and_run",
-        "test_aggregate_encoded_path_cannot_redirect_to_a_mount_cache",
+        "test_encoded_local_path_cannot_redirect_to_a_mount_cache",
         "test_inline_local_alias_rechecks_the_mount_cache_for_saved_transfers",
         "test_wrapped_namespace_blocks_save_existing_preview_and_changed_review",
     ),

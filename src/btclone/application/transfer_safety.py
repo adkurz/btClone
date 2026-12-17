@@ -1,6 +1,5 @@
 """Resolve transfer arguments and protect local btClone storage."""
 
-import json
 import re
 import threading
 from collections.abc import Iterator
@@ -17,7 +16,7 @@ from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_graph import SINGLE_TARGET
 from btclone.domain.remotes import Remote, remote_name
-from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
+from btclone.domain.transfers import Endpoint, TransferProfile
 from btclone.infrastructure.transfer_local import local_root, protect_mount_caches
 
 _WRAPPER_BACKENDS = SINGLE_TARGET | AGGREGATE_BACKENDS | {"hasher"}
@@ -70,7 +69,6 @@ class PreparedTransfer:
     backup: str
     local_roots: tuple[str, ...] = ()
     source_backup: str = ""
-    bisync_roots: tuple[str, ...] = field(default=(), repr=False)
 
 
 def local_path(value: str) -> str:
@@ -115,8 +113,17 @@ def validate_profile_remotes(remotes: RemoteService, profile: TransferProfile) -
 class _StorageTarget:
     value: str
     suffix: str
-    legacy_scope: bool
     union_upstream: bool = False
+
+    def parse(self) -> tuple[str, dict[str, str], str]:
+        """Strip Union tags only from the path after parsing connection options."""
+        remote, options, path = _wrapper_target(self.value)
+        if self.union_upstream:
+            for tag in (":ro", ":nc", ":writeback"):
+                if path.endswith(tag):
+                    path = path.removesuffix(tag)
+                    break
+        return remote, options, path
 
 
 @dataclass(repr=False)
@@ -129,13 +136,10 @@ class _EndpointResolver:
     rows: tuple[Remote, ...]
     cancel: threading.Event
     local_roots: list[str] = field(default_factory=list[str])
-    data_roots: list[str] = field(default_factory=list[str])
 
-    def local(self, value: str, *, legacy_scope: bool = True) -> None:
+    def local(self, value: str) -> None:
         path = local_path(value)
         self.local_roots.extend((str(Path(value)), path))
-        if legacy_scope:
-            self.data_roots.append(path)
 
     def endpoint(self, endpoint: Endpoint) -> str:
         if not endpoint.remote_id:
@@ -152,7 +156,7 @@ class _EndpointResolver:
         """Walk branches iteratively and reuse evidence for identical targets."""
         type Wrapper = tuple[str, tuple[tuple[str, str], ...]]
         stack: list[tuple[Wrapper | None, Iterator[_StorageTarget]]] = [
-            (None, iter((_StorageTarget(name + ":", suffix, True),)))
+            (None, iter((_StorageTarget(name + ":", suffix),)))
         ]
         active: set[Wrapper] = set()
         seen: set[_StorageTarget] = set()
@@ -169,86 +173,52 @@ class _EndpointResolver:
             if target in seen:
                 continue
             seen.add(target)
-            remote, options, path = _wrapper_target(target.value)
-            if target.union_upstream:
-                for tag in (":ro", ":nc", ":writeback"):
-                    if path.endswith(tag):
-                        path = path.removesuffix(tag)
-                        break
+            remote, options, path = target.parse()
             if not remote:
                 # Validate the backing root before joining any child path.
-                if not target.legacy_scope:
-                    require_unambiguous_local_root(
-                        _join_wrapper_path(path, target.suffix)
-                    )
                 root = Path(path)
                 if not root.anchor:
                     root = Path(self.binding.cwd) / root
-                root = local_root(str(root), allow_drive_root=True)
-                self.local(
-                    _join_wrapper_path(str(root), target.suffix),
-                    legacy_scope=target.legacy_scope,
-                )
-                continue
-            fields = (
-                {**options, "type": remote[1:]}
-                if remote.startswith(":")
-                else {**self.definitions.get(remote, {}), **options}
-            )
+                path = str(local_root(str(root), allow_drive_root=True))
+                fields = {"type": "local"}
+            elif remote.startswith(":"):
+                fields = {**options, "type": remote[1:]}
+            else:
+                fields = {**self.definitions.get(remote, {}), **options}
             backend = fields.get("type", "")
             child = _join_wrapper_path(
                 path if backend == "local" else path.rstrip("/"), target.suffix
             )
+            if backend == "local":
+                # Check the effective rclone root before resolving it as a
+                # Windows path, including aliases and inline Local options.
+                require_unambiguous_local_root(child, fields.get("encoding", ""))
+                local = Path(child)
+                if not local.drive:
+                    local = Path(self.binding.cwd) / local
+                self.local(str(local))
+                continue
             if backend not in _WRAPPER_BACKENDS:
-                self._inspect_leaf(name, fields, child, target.legacy_scope)
                 continue
             key = (remote, tuple(sorted(options.items())))
             if key in active:
                 continue  # rclone owns cyclic configuration errors.
             active.add(key)
-            stack.append((key, _children(backend, fields, child, target.legacy_scope)))
-
-    def _inspect_leaf(
-        self, name: str, fields: dict[str, str], suffix: str, legacy_scope: bool
-    ) -> None:
-        if fields.get("type") == "local":
-            if not legacy_scope:
-                require_unambiguous_local_root(suffix, fields.get("encoding", ""))
-            local = Path(suffix)
-            if not local.drive:
-                local = Path(self.binding.cwd) / local
-            self.local(str(local), legacy_scope=legacy_scope)
-        elif fields.get("type") == "webdav" and legacy_scope:
-            # Keep access to work directories created by earlier versions.
-            self.data_roots.append(
-                json.dumps(
-                    (
-                        name,
-                        fields.get("url", ""),
-                        suffix,
-                        fields.get("unix_socket", ""),
-                    ),
-                    ensure_ascii=False,
-                )
-            )
+            stack.append((key, _children(backend, fields, child)))
 
 
 def _children(
-    backend: str, fields: dict[str, str], suffix: str, legacy_scope: bool
+    backend: str, fields: dict[str, str], suffix: str
 ) -> Iterator[_StorageTarget]:
     if backend in AGGREGATE_BACKENDS:
         for value, child in aggregate_targets(backend, fields, suffix):
-            # These backends never contributed to legacy Bisync directory keys.
-            yield _StorageTarget(value, child, False, backend == "union")
+            yield _StorageTarget(value, child, union_upstream=backend == "union")
     elif backend == "hasher":
         # Hasher joins the suffix to its upstream. An empty upstream is local.
-        # Keep this new evidence out of legacy Bisync directory keys.
-        yield _StorageTarget(fields.get("remote", ""), suffix, False)
+        yield _StorageTarget(fields.get("remote", ""), suffix)
     elif upstream := fields.get("remote"):
         # An encoded suffix need not correspond to a local path.
-        yield _StorageTarget(
-            upstream, suffix if backend == "alias" else "", legacy_scope
-        )
+        yield _StorageTarget(upstream, suffix if backend == "alias" else "")
 
 
 def prepare(
@@ -267,11 +237,6 @@ def prepare(
         resolver.endpoint(profile.source),
         resolver.endpoint(profile.destination),
     )
-    # A remote may keep its UUID/name while pointing at a different data tree.
-    # Capture the data roots before resolving backups, which have no baseline.
-    bisync_roots = (
-        tuple(resolver.data_roots) if profile.kind == TransferKind.BISYNC else ()
-    )
     backup = resolver.endpoint(profile.backup) if profile.backup else None
     source_backup = (
         resolver.endpoint(profile.source_backup) if profile.source_backup else None
@@ -285,5 +250,4 @@ def prepare(
         backup or "",
         local_roots,
         source_backup or "",
-        bisync_roots,
     )

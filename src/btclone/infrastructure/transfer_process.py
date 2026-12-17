@@ -85,7 +85,6 @@ class TransferProcess:
     ) -> None:
         self.context, self.run = context, run
         self.local_roots = local_roots
-        self.bisync_roots: tuple[str, ...] = ()
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
@@ -129,7 +128,6 @@ class TransferProcess:
                     self.run,
                     source,
                     destination,
-                    data_roots=self.bisync_roots,
                 )
                 if isinstance(self.catalog, BisyncPreview):
                     self.catalog.directory = work

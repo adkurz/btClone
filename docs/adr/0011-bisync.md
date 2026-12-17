@@ -5,9 +5,9 @@
 Run now and enabled automatic schedules invoke Bisync directly. Choose an
 explicit resync mode to initialize or rebuild listings. Preview remains
 available independently. Rclone selects listings within the supplied work
-directory and decides whether to accept its current state. Existing work
-directories are preserved and used when their prior scope can be resolved.
-New work directories use the supplied endpoint arguments and profile options.
+directory and decides whether to accept its current state. Work directories
+use the supplied endpoint arguments and profile options. Leave older directories
+keyed by resolved storage locations untouched without looking them up or migrating them.
 
 Date: 2026-11-01. Follow [Testing](../TESTING.md) for verification. Bisync uses rclone defaults
 and shares the safety requirements of other transfer kinds.
@@ -46,17 +46,9 @@ The correction that gives exclusions precedence changes the work scope of
 profiles with both include and exclude patterns. Earlier listings remain in
 their original directory. The established missing-baseline flow requires an
 explicit resync and pauses scheduled runs.
-Local data roots and WebDAV locations are captured before backup resolution and
-included in the work scope. WebDAV location evidence includes the validated
-configured URL, underlying path and configured socket even when the profile
-uses a wrapper. A change of WebDAV base URL selects a different scope despite
-unchanged profile and remote UUIDs. Overlap checks retain their conservative
-host-based comparison. Legacy WebDAV scopes lack location evidence and remain
-intact. Explicit resync initializes the location-bound scope before ordinary
-manual or scheduled execution can use it. The scope key contains no raw location
-data or authentication settings. Changing only backups does not invalidate
-comparison state. Routing or account changes behind an unchanged location
-still require review of the underlying data.
+Changing only backups leaves comparison state intact. The work directory key
+excludes resolved local paths and WebDAV settings. Review the underlying data
+when a remote changes location or account without changing its name.
 
 The separate [Bisync safety specification](../BISYNC.md) covers initialization,
 conflicts, deletion guards, interruption recovery, backups and dry-run semantics.

@@ -372,8 +372,6 @@ class TransferService:
             run,
             prepared.local_roots,
         )
-        if profile.kind == TransferKind.BISYNC:
-            process.bisync_roots = prepared.bisync_roots
         self.process = process
         self.prepared = prepared
         try:

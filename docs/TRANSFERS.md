@@ -34,9 +34,10 @@ the effective upstream directory, including the selected subdirectory. Combine
 checks the selected branch, or all branches when the transfer uses its root. When
 rclone filename encoding can change the selected subdirectory, btClone checks
 the entire affected branch. Union checks the effective directory in every
-upstream, including read-only, no-create and writeback entries. Use an
-unambiguous local directory in the upstream definition if filename encoding
-can reinterpret its root.
+upstream, including read-only, no-create and writeback entries. btClone rejects
+ambiguous local roots when filename encoding could redirect a transfer.
+Check both the configured path and the selected subdirectory, including for
+named Local remotes, nested aliases and backup directories.
 btClone rechecks cache overlap immediately before launching rclone.
 
 Move previews include source removals for files already identical at the

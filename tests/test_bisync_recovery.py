@@ -30,7 +30,6 @@ def test_recover_preview_preserves_backups_and_runs_without_resync(
         initial,
         initial.source,
         initial.destination,
-        data_roots=(str(first.resolve()), str(second.resolve())),
     )
     for listing in work.glob("*.lst"):
         copy2(listing, Path(str(listing) + "-old"))
@@ -82,7 +81,6 @@ def test_recovery_preview_requires_valid_opted_in_backup_pair(
         initial,
         initial.source,
         initial.destination,
-        data_roots=(str(first.resolve()), str(second.resolve())),
     )
     listings = sorted(work.glob("*.lst"))
     for index, listing in enumerate(listings):

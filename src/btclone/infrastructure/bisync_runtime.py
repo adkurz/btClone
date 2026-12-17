@@ -94,14 +94,8 @@ def work_directory(
     run: TransferRun,
     source: str,
     destination: str,
-    *,
-    data_roots: tuple[str, ...] = (),
 ) -> Path:
-    """Find an existing legacy directory or use a stable per-profile workdir.
-
-    New state uses the arguments supplied to rclone. Rclone decides which pair
-    of listings applies to the current endpoints and options.
-    """
+    """Scope the work directory by profile, endpoint arguments and comparison options."""
     p = run.profile
     scope: list[object] = [
         source,
@@ -117,15 +111,10 @@ def work_directory(
         # Older listings may contain excluded files. Keep those listings in
         # their original scope and require explicit resync for the new rules.
         scope.append("exclude-first")
-    key = _scope_key(scope)
     root = directory
-    for component in ("bisync", p.config_id, p.profile_id):
+    for component in ("bisync", p.config_id, p.profile_id, _scope_key(scope)):
         root = root / component
         prepare_private_directory(root)
-    legacy = root / _scope_key([*scope[:2], data_roots, *scope[2:]])
-    current = root / key
-    root = legacy if not current.exists() and legacy.exists() else current
-    prepare_private_directory(root)
     # Never let rclone follow planted state leaves or junctions.
     for path in root.iterdir():
         verify_leaf(path)

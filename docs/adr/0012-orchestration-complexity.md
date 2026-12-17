@@ -19,8 +19,8 @@ new workers. Extract stages along existing decision/effect boundaries:
   and chooses occurrence identities separately from durable claims. Clock-rule
   rebasing, approval validation and transaction/launch ordering are unchanged.
 - Per-preflight endpoint resolution owns only that preparation's local roots
-  and remote lineage evidence. Resolve data roots before backups so Bisync state
-  identity continues to exclude backup-only paths. Its private context also
+  and remote lineage evidence. Check both endpoints and their backups independently
+  of Bisync work directory selection. Its private context also
   excludes secret-bearing definitions from repr. Candidate remote mutations
   remain inside their private RC scope and compare complete definitions before
   publication.

@@ -42,8 +42,11 @@ remotes with connection options. Apply cache overlap checks to both transfer sid
 and their backups. Resolve relative local paths from the selected config's working
 directory. Rclone receives the original
 endpoint arguments and writes the selected config in place. Hasher appends the
-selected subdirectory to its upstream using rclone's `JoinRootPath`. Hasher and
-aggregate path checks leave legacy Bisync directory keys unchanged.
+selected subdirectory to its upstream using rclone's `JoinRootPath`.
+Check every effective Local root for ambiguous filename encoding before
+comparing Windows paths. This includes named Local remotes, bare paths behind
+aliases and inline connection options. Bisync work directory selection is
+independent of these checks.
 
 Protect the default mount-cache directory and use the recorded inventory to
 protect custom caches during profile validation and before each transfer or

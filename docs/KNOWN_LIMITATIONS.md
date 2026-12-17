@@ -183,8 +183,8 @@ artifact-specific evidence.
 - Bisync uses upstream algorithms/defaults and separate private per-profile
   comparison state. Resync can restore deletions and is never selected by a
   schedule. Interrupted jobs can retain locks; profile deletion preserves state.
-  Standalone rclone listings are not imported. BtClone retains legacy work
-  directories and uses them when their original scope matches. Rclone decides
+  Standalone rclone listings are not imported. Older btClone work directories
+  keyed by resolved storage locations remain unused. Rclone decides
   whether the supplied work directory has usable listings. See
   [Bisync](BISYNC.md).
 - Bisync dry-run events can omit the affected side or miss changes, including

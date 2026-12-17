@@ -203,9 +203,9 @@ def test_working_state_is_durable_and_scoped(workspace):
             work_directory(workspace, replace(r, profile=other), "one", "two") != work
         )
     assert work_directory(workspace, r, "different", "two") != work
+    with_backup = replace(p, backup=Endpoint(str(workspace / "versions")))
     assert (
-        work_directory(workspace, r, "one", "two", data_roots=("C:\\resolved-alias",))
-        == work
+        work_directory(workspace, replace(r, profile=with_backup), "one", "two") == work
     )
     assert (work / "retained.lst").exists()
 
