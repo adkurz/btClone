@@ -474,6 +474,13 @@ the schedule again. Changing a remote's storage location can also
 affect the destination of an already active schedule. Check any
 affected schedules after such changes.
 
+If you select the same configuration file another way, for example by
+choosing it manually after automatic detection, the schedule uses the new
+source only after confirmation. Open **Schedule** and check the source,
+file path and working directory. Select **Enable this schedule with the
+current configuration source** and confirm with **OK**. The trigger and
+history are preserved.
+
 The **Schedule** dialog shows the next scheduled time and previous
 runs. A missing storage location, an unavailable configuration password,
 or a failed run can pause the schedule. To investigate, use

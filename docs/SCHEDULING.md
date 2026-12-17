@@ -57,6 +57,12 @@ and failed runs are recorded in the occurrence history. A paused schedule
 retains its saved state until enabled again. Disabling a schedule requires
 only access to btClone's schedule database.
 
+If you select the same configuration file another way, open **Schedule**
+and check the proposed source, path and working directory. Select **Enable
+this schedule with the current configuration source** and confirm with **OK**.
+This keeps the trigger settings and history. Cancel leaves the saved schedule
+unchanged. A due run pauses if the selected source still differs.
+
 Saving a change to a transfer profile pauses its enabled schedule and clears
 pending triggers. The schedule keeps its trigger
 settings and run history. To resume, open **Schedule** from the context menu of

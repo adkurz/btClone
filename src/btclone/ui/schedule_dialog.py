@@ -17,6 +17,7 @@ from btclone.domain.scheduling import (
 )
 from btclone.domain.transfers import TransferProfile
 from btclone.infrastructure.localization import Translation
+from btclone.ui.config_dialog import source_text
 from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 from btclone.ui.transfer_text import profile_text
@@ -93,6 +94,7 @@ class ScheduleDialog(wx.Dialog):
         profiles: tuple[TransferProfile, ...],
         history: tuple[Occurrence, ...],
         submit: Callable[[Schedule, ScheduleDialog], None],
+        activation: Schedule | None = None,
     ) -> None:
         self._ = _ = translation.gettext
         super().__init__(
@@ -101,6 +103,7 @@ class ScheduleDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.original, self.submit = schedule, submit
+        self.activation = activation or schedule
         self.pending = False
         self.notebook = wx.Notebook(self)
         self.panel = panel = scrolled.ScrolledPanel(self.notebook)
@@ -117,6 +120,18 @@ class ScheduleDialog(wx.Dialog):
         ]
         if schedule.issue != Issue.NONE:
             saved.append(issue_text(schedule.issue, _))
+        if activation is not None:
+            saved.insert(
+                0,
+                _(
+                    "The configuration source changed. Enabling this schedule will use %(source)s at %(path)s. Relative paths will use %(cwd)s."
+                )
+                % {
+                    "source": source_text(activation.source, _),
+                    "path": activation.path,
+                    "cwd": activation.cwd,
+                },
+            )
         self.saved_status = read_only_field(
             panel, content, _("Saved schedule status"), "\n".join(saved), proportion=0
         )
@@ -134,8 +149,13 @@ class ScheduleDialog(wx.Dialog):
             self.trigger_labels[control] = caption
             return control
 
-        self.enabled = wx.CheckBox(panel, label=_("&Enable this schedule"))
-        self.enabled.SetValue(schedule.state == ScheduleState.ENABLED)
+        self.enabled = wx.CheckBox(
+            panel,
+            label=_("&Enable this schedule with the current configuration source")
+            if activation is not None
+            else _("&Enable this schedule"),
+        )
+        self.enabled.SetValue(self.activation.state == ScheduleState.ENABLED)
         content.Add(self.enabled, 0, wx.ALL, 6)
         self.execution = Summary(
             panel,
@@ -272,7 +292,7 @@ class ScheduleDialog(wx.Dialog):
         selection = self.after.GetSelection()
         try:
             result = replace(
-                self.original,
+                self.activation,
                 trigger=trigger,
                 interval_s=self.interval.GetValue() * 60
                 if trigger == Trigger.INTERVAL

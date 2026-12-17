@@ -150,6 +150,17 @@ alongside mounts. Dispatch always uses the ordinary direct start path.
 Profile filters, backups and deletion limits apply. Bisync initialization
 and resync remain manual.
 
+For an existing schedule, offer a changed source, working directory or
+location context only for the same configuration UUID and path, using the
+same case comparison as configuration identity lookup. The editor uses the
+ready, adopted configuration shown in the main window. An inspection preview
+cannot supply a replacement. Present the proposed source and paths in the
+selectable status and leave the checkbox clear even for an enabled schedule.
+Cancel preserves the original schedule. Disabling retains its saved binding.
+Enabling checks the proposed binding against the freshly verified active
+selection on the worker, resets pending triggers and defers login work until
+the next sign-in. Dispatch only checks the saved binding and pauses on mismatch.
+
 The on-disk boolean `automatic_run` mirrors the enabled state. It is no longer
 an independent setting. When reading older enabled schedules, require explicit
 full-transfer consent. A false or absent flag or a legacy `automatic_copy`

@@ -327,6 +327,48 @@ def test_profile_edit_fails_if_schedule_pause_cannot_be_saved(configs, monkeypat
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_schedule_reactivation_after_reselecting_same_file(
+    configs, monkeypatch, source, mode
+):
+    scheduler, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    path = Path(schedule.path)
+    original = path.read_bytes()
+    target = ConfigSourceMode.EXPLICIT_PATH
+    if source == target:
+        target = ConfigSourceMode.RCLONE_DEFAULT
+        monkeypatch.setenv("RCLONE_CONFIG", str(path))
+        assert config.discover(path.parent) == path
+    active = config.accept(config.inspect(path, target).binding).binding
+    assert active.config_id == schedule.profile.config_id
+    due = NOW + timedelta(hours=2)
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        scheduler.tick(due)
+    assert not service.active() and not list(dst.iterdir())
+    paused = scheduler.store.schedules()[0]
+    assert paused.state == ScheduleState.PAUSED and paused.source == source
+    history = scheduler.store.history()
+    assert history[0].issue == Issue.CONFIG_CONFLICT
+    draft = paused.activation_draft(active)
+    assert draft is not None and draft.matches_binding(active)
+    assert scheduler.store.schedules() == (paused,)
+    scheduler.save(replace(draft, state=ScheduleState.ENABLED), due)
+    restarted = Scheduler(service)
+    assert restarted.store.history() == history
+    assert restarted.store.schedules()[0].matches_binding(active)
+    assert restarted.tick(due) is None
+    assert restarted.tick(due + timedelta(hours=1))
+    completed = wait(service)
+    restarted.advance(completed)
+    assert completed.state == TransferState.SUCCEEDED
+    assert (dst / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert path.read_bytes() == original
+
+
+@pytest.mark.integration
 def test_pauses_for_missing_source(configs, monkeypatch):
     scheduler, service, schedule, *_ = configured(
         configs,

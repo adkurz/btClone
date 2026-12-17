@@ -1056,6 +1056,11 @@ Keep the total unknown when the backend cannot report it.
   pending triggers. Re-enabling requires saving the
   schedule for the current profile. Startup and dispatch also pause schedules
   whose saved profile differs from the current profile.
+- When the user selects the same configuration UUID and path through a
+  different source or with different location settings, show the current
+  source, path and working directory in the schedule editor. Require explicit
+  re-enablement and verify that selection again on Save. Automatic runs
+  remain bound to the saved selection.
 
 - **Atomic completion correction, 2026-10-28:** terminal occurrence history,
   active-claim release and required schedule pause commit in one SQLite

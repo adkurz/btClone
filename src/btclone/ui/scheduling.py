@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from btclone.application.scheduling import Scheduler
+from btclone.domain.configuration import ConfigState
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Schedule
 from btclone.domain.transfers import TransferRun
@@ -161,6 +162,18 @@ class SchedulingController:
 
         def show(result):
             schedule, profiles, history = result
+            # Use only the adopted selection shown in the main window. Save
+            # verifies it again on the worker. Revocation needs no source I/O.
+            configuration = parent.owner.configuration
+            view = configuration.current if configuration else None
+            activation = (
+                schedule.activation_draft(view.binding)
+                if view
+                and view.state == ConfigState.READY
+                and not view.is_preview
+                and view.binding is not None
+                else None
+            )
 
             def save(value, dialog):
                 parent.owner.submit(
@@ -183,6 +196,7 @@ class SchedulingController:
                     profiles,
                     history,
                     save,
+                    activation,
                 )
                 if dialog.ShowModal() == wx.ID_OK:
                     parent.loaded = False

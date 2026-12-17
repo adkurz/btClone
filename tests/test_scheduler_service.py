@@ -161,6 +161,39 @@ def test_disabled_and_missing_deadline(scheduler, schedule):
     assert scheduler.tick(NOW + timedelta(days=2)) is None
 
 
+def test_source_approval_requires_same_identity_and_fresh_selection(scheduler):
+    saved = scheduler.store.schedules()[0]
+    binding = scheduler.transfers.configurations.verified_active.return_value
+    assert saved.activation_draft(binding) is None
+    binding.config_id = str(uuid4())
+    assert saved.activation_draft(binding) is None
+    binding.config_id = saved.profile.config_id
+    binding.path = r"C:\other.conf"
+    assert saved.activation_draft(binding) is None
+    binding.path = saved.path
+    binding.location_context = (("HOME", r"C:\new"),)
+    draft = saved.activation_draft(binding)
+    assert draft is not None and draft.state == ScheduleState.DISABLED
+    assert not draft.next_at and not draft.event_run
+    binding.cwd = r"C:\changed-again"
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        scheduler.save(replace(draft, state=ScheduleState.ENABLED), NOW)
+    assert scheduler.store.schedules() == (saved,)
+    scheduler.transfers.start.assert_not_called()
+
+
+def test_new_source_cannot_inherit_a_pending_login(scheduler, schedule):
+    scheduler.save(replace(schedule, trigger=Trigger.LOGIN), NOW)
+    scheduler = Scheduler(scheduler.transfers, login_key="logon-two")
+    binding = scheduler.transfers.configurations.verified_active.return_value
+    binding.cwd = r"C:\new-working-directory"
+    draft = scheduler.store.schedules()[0].activation_draft(binding)
+    scheduler.save(replace(draft, state=ScheduleState.ENABLED), NOW)
+    assert scheduler.tick(NOW) is None
+    assert not scheduler.store.history()
+    assert Scheduler(scheduler.transfers, login_key="logon-three").tick(NOW)
+
+
 @pytest.mark.parametrize("existing", [False, True])
 def test_enabling_login_waits_for_a_new_session(scheduler, schedule, existing):
     if not existing:

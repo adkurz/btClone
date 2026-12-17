@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 20:03+0100\n"
+"POT-Creation-Date: 2026-12-17 21:46+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -88,11 +88,11 @@ msgstr "Entf"
 msgid "Final listing check"
 msgstr "Abschließende Prüfung der Vergleichslisten"
 
-#: ui/bisync_options.py:56 ui/schedule_dialog.py:27
+#: ui/bisync_options.py:56 ui/schedule_dialog.py:28
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: ui/bisync_options.py:56 ui/schedule_dialog.py:28 ui/transfer_text.py:119
+#: ui/bisync_options.py:56 ui/schedule_dialog.py:29 ui/transfer_text.py:119
 #: ui/transfer_text.py:140 ui/transfers_panel.py:138
 msgid "Disabled"
 msgstr "Deaktiviert"
@@ -184,12 +184,12 @@ msgstr ""
 " den Vergleich für den rclone-Standard leer."
 
 #: ui/bisync_options.py:168 ui/controller.py:638 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:537
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:539
 #: ui/mount_form.py:184 ui/mounts_panel.py:68 ui/mounts_panel.py:104
 #: ui/mounts_panel.py:119 ui/mounts_panel.py:156 ui/mounts_panel.py:191
 #: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
 #: ui/transfer_preview.py:74 ui/transfer_progress.py:180
-#: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:153
+#: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:148
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -1297,7 +1297,7 @@ msgid "Version"
 msgstr "Version"
 
 #: ui/dependencies_dialog.py:27 ui/transfers_panel.py:38
-#: ui/transfers_panel.py:182
+#: ui/transfers_panel.py:177
 msgid "State"
 msgstr "Status"
 
@@ -1699,9 +1699,9 @@ msgid ""
 "the profile and enable the schedule to run transfers without "
 "confirmation."
 msgstr ""
-"Dieser Zeitplan wurde pausiert, weil er keine vollständigen "
-"Übertragungen erlaubte. Prüfen Sie das Profil und aktivieren Sie den "
-"Zeitplan, um Übertragungen ohne Rückfrage auszuführen."
+"Dieser Zeitplan wurde pausiert, weil er keine vollständigen Übertragungen"
+" erlaubte. Prüfen Sie das Profil und aktivieren Sie den Zeitplan, um "
+"Übertragungen ohne Rückfrage auszuführen."
 
 #: ui/messages.py:17
 msgid ""
@@ -2734,11 +2734,11 @@ msgstr "Automatische &Wiederherstellung aktivieren..."
 msgid "Disable au&tomatic recovery"
 msgstr "Automatische Wiederherstellung deak&tivieren"
 
-#: ui/mount_controller.py:358
+#: ui/mount_controller.py:359
 msgid "Add mount"
 msgstr "Einbindung hinzufügen"
 
-#: ui/mount_controller.py:360
+#: ui/mount_controller.py:361
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
@@ -2746,21 +2746,21 @@ msgstr ""
 "Die aktive Konfiguration enthält keine Verbindungen. Richten Sie zuerst "
 "auf der Registerkarte „Verbindungen“ eine Verbindung ein."
 
-#: ui/mount_controller.py:412
+#: ui/mount_controller.py:414
 msgid "Remove mount profile"
 msgstr "Einbindungsprofil entfernen"
 
-#: ui/mount_controller.py:414
+#: ui/mount_controller.py:416
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 "Dieses Profil entfernen? Cloud-Daten und aufbewahrte VFS-Zwischenspeicher"
 " bleiben erhalten."
 
-#: ui/mount_controller.py:446
+#: ui/mount_controller.py:448
 msgid "Enable automatic recovery"
 msgstr "Automatische Wiederherstellung aktivieren"
 
-#: ui/mount_controller.py:448
+#: ui/mount_controller.py:450
 msgid ""
 "Enable automatic recovery for this profile? BtClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
@@ -2770,19 +2770,19 @@ msgstr ""
 " einen beendeten Mount bis zu fünfmal neu starten. Rclone verwendet jedes"
 " Mal die ausgewählte Konfiguration und den vorhandenen Cache."
 
-#: ui/mount_controller.py:480 ui/mounts_panel.py:172
+#: ui/mount_controller.py:482 ui/mounts_panel.py:172
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "aktiviert."
 
-#: ui/mount_controller.py:482 ui/mounts_panel.py:174
+#: ui/mount_controller.py:484 ui/mounts_panel.py:174
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 "Die automatische Wiederherstellung ist für dieses Profil dauerhaft "
 "deaktiviert."
 
-#: ui/mount_controller.py:492
+#: ui/mount_controller.py:494
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
@@ -2790,7 +2790,7 @@ msgstr ""
 "Einbindung wird gestartet; Dateisystemnachweis steht aus. Beim Abbrechen "
 "des Starts bleiben laufende Prozesse für kontrolliertes Stoppen erhalten."
 
-#: ui/mount_controller.py:535
+#: ui/mount_controller.py:537
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
@@ -2799,11 +2799,11 @@ msgstr ""
 "Letzter Einbindungsvorgang um %(time)s: %(state)s\n"
 "%(writes)s"
 
-#: ui/mount_controller.py:578
+#: ui/mount_controller.py:580
 msgid "Unmount safely"
 msgstr "Einbindung trennen"
 
-#: ui/mount_controller.py:580
+#: ui/mount_controller.py:582
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2818,7 +2818,7 @@ msgstr ""
 "fehlgeschlagenen oder unbekannten Schreibvorgängen behält btClone den "
 "Cache für das nächste Einhängen mit rclone. Jetzt aushängen?"
 
-#: ui/mount_controller.py:622
+#: ui/mount_controller.py:624
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
@@ -2826,11 +2826,11 @@ msgstr ""
 "Laufende Uploads werden geprüft. Wählen Sie vor der Stoppanforderung im "
 "Kontextmenü der Einbindungsliste Aushängen abbrechen."
 
-#: ui/mount_controller.py:640
+#: ui/mount_controller.py:642
 msgid "Unmount cancelled. Review the current mount states."
 msgstr "Aushängen abgebrochen. Prüfen Sie den aktuellen Status der Einbindungen."
 
-#: ui/mount_controller.py:680
+#: ui/mount_controller.py:682
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
@@ -2840,25 +2840,25 @@ msgstr ""
 "können verloren gehen. Lokal zwischengespeicherte Dateien bleiben zur "
 "Wiederherstellung erhalten."
 
-#: ui/mount_controller.py:684
+#: ui/mount_controller.py:686
 msgid "Safe unmount could not complete."
 msgstr "Das sichere Aushängen konnte nicht abgeschlossen werden."
 
-#: ui/mount_controller.py:692
+#: ui/mount_controller.py:694
 msgid "Force stop — risk of data loss"
 msgstr "Stoppen erzwingen — Gefahr von Datenverlust"
 
-#: ui/mount_controller.py:709
+#: ui/mount_controller.py:711
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 "Der von btClone gestartete Mount-Prozess konnte nicht beendet werden. "
 "Wählen Sie erneut „Stoppen erzwingen“."
 
-#: ui/mount_controller.py:771
+#: ui/mount_controller.py:773
 msgid "Mount details"
 msgstr "Einbindungsdetails"
 
-#: ui/mount_controller.py:791
+#: ui/mount_controller.py:793
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
@@ -2866,11 +2866,11 @@ msgstr ""
 "Warten Sie vor dem Beenden auf den laufenden Einbindungsvorgang. Die "
 "Anwendung bleibt geöffnet."
 
-#: ui/mount_controller.py:797
+#: ui/mount_controller.py:799
 msgid "Stop mounts and exit"
 msgstr "Einbindungen stoppen und beenden"
 
-#: ui/mount_controller.py:799
+#: ui/mount_controller.py:801
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2885,7 +2885,7 @@ msgstr ""
 "bleiben zur Wiederherstellung erhalten. Alle Einbindungen aushängen und "
 "btClone beenden?"
 
-#: ui/mount_controller.py:820
+#: ui/mount_controller.py:822
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -3598,7 +3598,7 @@ msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
 #: ui/mounts_panel.py:122 ui/transfer_progress.py:195 ui/transfer_text.py:283
-#: ui/transfers_panel.py:160
+#: ui/transfers_panel.py:155
 #, python-format
 msgid "%(size)s/s"
 msgstr "%(size)s/s"
@@ -5066,38 +5066,38 @@ msgstr ""
 " angenommen. Führen Sie den Verbindungstest erneut aus, um die Anmeldung "
 "und den Verzeichniszugriff zu prüfen."
 
-#: ui/remote_workflows.py:163
+#: ui/remote_workflows.py:164
 msgid "Authorize remote again"
 msgstr "Verbindung erneut autorisieren"
 
-#: ui/remote_workflows.py:180
+#: ui/remote_workflows.py:181
 msgid "Remote added"
 msgstr "Verbindung hinzugefügt"
 
-#: ui/remote_workflows.py:182
+#: ui/remote_workflows.py:183
 #, python-format
 msgid "Rclone added the remote %(name)s to the selected configuration."
 msgstr ""
 "Rclone hat die Verbindung %(name)s zur ausgewählten Konfiguration "
 "hinzugefügt."
 
-#: ui/remote_workflows.py:221
+#: ui/remote_workflows.py:222
 msgid "New remote name"
 msgstr "Neuer Verbindungsname"
 
-#: ui/remote_workflows.py:222
+#: ui/remote_workflows.py:223
 msgid "Duplicate remote"
 msgstr "Verbindung duplizieren"
 
-#: ui/remote_workflows.py:224
+#: ui/remote_workflows.py:225
 msgid "Rename remote"
 msgstr "Verbindung umbenennen"
 
-#: ui/remote_workflows.py:235
+#: ui/remote_workflows.py:236
 msgid "Remove remote definition"
 msgstr "Verbindungsdefinition entfernen"
 
-#: ui/remote_workflows.py:237
+#: ui/remote_workflows.py:238
 #, python-format
 msgid ""
 "Remove the definition %(name)s from this configuration? Remotes that "
@@ -5106,7 +5106,7 @@ msgstr ""
 "Die Definition %(name)s aus dieser Konfiguration entfernen? Remotes, die "
 "diesen Namen verwenden, können danach ausfallen."
 
-#: ui/remote_workflows.py:263
+#: ui/remote_workflows.py:264
 #, python-format
 msgid ""
 "Name: %(name)s\n"
@@ -5121,16 +5121,16 @@ msgstr ""
 "Verbindungs-ID: %(remote)s\n"
 "Dateistand: %(revision)s"
 
-#: ui/remote_workflows.py:274
+#: ui/remote_workflows.py:275
 msgid "Saved settings"
 msgstr "Gespeicherte Einstellungen"
 
-#: ui/remote_workflows.py:283
+#: ui/remote_workflows.py:284
 #, python-format
 msgid "Checked: %(time)s; applies only to revision %(revision)s."
 msgstr "Geprüft: %(time)s; gilt nur für den Dateistand %(revision)s."
 
-#: ui/remote_workflows.py:295 ui/remote_workflows.py:302
+#: ui/remote_workflows.py:296 ui/remote_workflows.py:303
 msgid "Remote details"
 msgstr "Verbindungsdetails"
 
@@ -5178,11 +5178,11 @@ msgstr "Crypt (siehe Einstellungen)"
 msgid "None / upstream unknown"
 msgstr "Keine / beim Anbieter unbekannt"
 
-#: ui/schedule_dialog.py:29
+#: ui/schedule_dialog.py:30
 msgid "Paused — review required"
 msgstr "Pausiert — Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:37
+#: ui/schedule_dialog.py:38
 msgid ""
 "Interval schedules wait the selected number of minutes before the first "
 "run. Each following interval starts when a run is dispatched. Missed "
@@ -5192,7 +5192,7 @@ msgstr ""
 "Minuten. Jedes weitere Intervall beginnt mit dem Start eines Laufs. "
 "Verpasste Intervalle führen zu höchstens einem Lauf."
 
-#: ui/schedule_dialog.py:40
+#: ui/schedule_dialog.py:41
 msgid ""
 "Daily schedules use local Windows time at the selected HH:MM. Missed "
 "times produce at most one run. Invalid daylight-saving times are skipped;"
@@ -5205,7 +5205,7 @@ msgstr ""
 "laufen einmal. Bei Änderungen der Windows-Zeitzoneneinstellungen wird der"
 " nächste zukünftige Termin neu berechnet."
 
-#: ui/schedule_dialog.py:43
+#: ui/schedule_dialog.py:44
 msgid ""
 "Enable automatic startup in btClone Setup. A newly enabled schedule first"
 " runs the next time you sign in to Windows. Restarting btClone during the"
@@ -5215,7 +5215,7 @@ msgstr ""
 "aktivierter Zeitplan läuft erstmals bei der nächsten Windows-Anmeldung. "
 "Ein Neustart von btClone in derselben Sitzung wiederholt den Lauf nicht."
 
-#: ui/schedule_dialog.py:46
+#: ui/schedule_dialog.py:47
 msgid ""
 "This schedule runs after a newly completed successful transfer of the "
 "selected preceding profile. Previews and old history do not trigger it. "
@@ -5226,31 +5226,31 @@ msgstr ""
 "Verlaufseinträge lösen ihn nicht aus. Ausstehende Ereignisse werden beim "
 "Beenden von btClone verworfen."
 
-#: ui/schedule_dialog.py:56 ui/transfer_text.py:29
+#: ui/schedule_dialog.py:57 ui/transfer_text.py:29
 msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
-#: ui/schedule_dialog.py:57 ui/transfer_text.py:31
+#: ui/schedule_dialog.py:58 ui/transfer_text.py:31
 msgid "Running"
 msgstr "Wird ausgeführt"
 
-#: ui/schedule_dialog.py:58
+#: ui/schedule_dialog.py:59
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:59 ui/transfer_text.py:33
+#: ui/schedule_dialog.py:60 ui/transfer_text.py:33
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: ui/schedule_dialog.py:60 ui/transfer_text.py:34
+#: ui/schedule_dialog.py:61 ui/transfer_text.py:34
 msgid "Failed / partial results possible"
 msgstr "Fehlgeschlagen / Teilergebnisse möglich"
 
-#: ui/schedule_dialog.py:61 ui/transfer_text.py:36
+#: ui/schedule_dialog.py:62 ui/transfer_text.py:36
 msgid "Interrupted / review required"
 msgstr "Unterbrochen / Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:64
+#: ui/schedule_dialog.py:65
 #, python-format
 msgid ""
 "%(time)s · %(state)s\n"
@@ -5261,83 +5261,97 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:69 ui/transfer_controller.py:162
-#: ui/transfer_history.py:106 ui/transfers_panel.py:165
+#: ui/schedule_dialog.py:70 ui/transfer_controller.py:162
+#: ui/transfer_history.py:106 ui/transfers_panel.py:160
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
 
-#: ui/schedule_dialog.py:73
+#: ui/schedule_dialog.py:74
 msgid "This schedule has no recorded occurrences."
 msgstr "Für diesen Zeitplan sind keine Ausführungen gespeichert."
 
-#: ui/schedule_dialog.py:100
+#: ui/schedule_dialog.py:102
 msgid "Transfer schedule"
 msgstr "Übertragungszeitplan"
 
-#: ui/schedule_dialog.py:108
+#: ui/schedule_dialog.py:111
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: ui/schedule_dialog.py:112
+#: ui/schedule_dialog.py:115
 msgid "No time scheduled"
 msgstr "Kein fester Termin"
 
-#: ui/schedule_dialog.py:116
+#: ui/schedule_dialog.py:119
 #, python-format
 msgid "Next due (local Windows time): %(time)s"
 msgstr "Nächster Termin (lokale Windows-Zeit): %(time)s"
 
-#: ui/schedule_dialog.py:121
+#: ui/schedule_dialog.py:127
+#, python-format
+msgid ""
+"The configuration source changed. Enabling this schedule will use "
+"%(source)s at %(path)s. Relative paths will use %(cwd)s."
+msgstr ""
+"Die Konfigurationsquelle hat sich geändert. Beim Aktivieren verwendet der "
+"Zeitplan die Quelle „%(source)s“ mit der Datei %(path)s. Relative Pfade "
+"beziehen sich auf %(cwd)s."
+
+#: ui/schedule_dialog.py:136
 msgid "Saved schedule status"
 msgstr "Gespeicherter Zeitplanstatus"
 
-#: ui/schedule_dialog.py:137
+#: ui/schedule_dialog.py:154
+msgid "&Enable this schedule with the current configuration source"
+msgstr "Diesen Zeitplan mit der aktuellen Konfigurationsquelle &aktivieren"
+
+#: ui/schedule_dialog.py:156
 msgid "&Enable this schedule"
 msgstr "Diesen Zeitplan a&ktivieren"
 
-#: ui/schedule_dialog.py:143
+#: ui/schedule_dialog.py:163
 msgid ""
 "When due, this schedule runs the transfer without confirmation. It can "
 "overwrite, move or delete files even while mounts are active. Avoid "
 "editing the same files during a run."
 msgstr ""
 "Bei Fälligkeit startet die Übertragung ohne Rückfrage. Sie kann auch bei "
-"aktiven Mounts Dateien überschreiben, verschieben oder löschen. Bearbeiten "
-"Sie dieselben Dateien während des Laufs nicht."
+"aktiven Mounts Dateien überschreiben, verschieben oder löschen. "
+"Bearbeiten Sie dieselben Dateien während des Laufs nicht."
 
-#: ui/schedule_dialog.py:148
+#: ui/schedule_dialog.py:168
 msgid "&Trigger"
 msgstr "Aus&löser"
 
-#: ui/schedule_dialog.py:152
+#: ui/schedule_dialog.py:172
 msgid "Interval"
 msgstr "Intervall"
 
-#: ui/schedule_dialog.py:153
+#: ui/schedule_dialog.py:173
 msgid "Daily at a local time"
 msgstr "Täglich zur Ortszeit"
 
-#: ui/schedule_dialog.py:154
+#: ui/schedule_dialog.py:174
 msgid "Windows login"
 msgstr "Windows-Anmeldung"
 
-#: ui/schedule_dialog.py:155
+#: ui/schedule_dialog.py:175
 msgid "After a successful transfer"
 msgstr "Nach einer erfolgreichen Übertragung"
 
-#: ui/schedule_dialog.py:161
+#: ui/schedule_dialog.py:181
 msgid "Interval in &minutes"
 msgstr "Intervall in &Minuten"
 
-#: ui/schedule_dialog.py:167
+#: ui/schedule_dialog.py:187
 msgid "Local t&ime (HH:MM)"
 msgstr "&Uhrzeit vor Ort (HH:MM)"
 
-#: ui/schedule_dialog.py:174
+#: ui/schedule_dialog.py:194
 msgid "Preceding &profile"
 msgstr "Vorheriges &Profil"
 
-#: ui/schedule_dialog.py:192
+#: ui/schedule_dialog.py:212
 msgid ""
 "btClone must stay running, including in the notification area. Errors, "
 "interruptions or changed profiles or sources pause the schedule; resolve "
@@ -5347,23 +5361,23 @@ msgstr ""
 "oder geänderte Profile oder Quellen pausieren den Zeitplan. Nach Behebung"
 " des Problems muss der Zeitplan erneut aktiviert werden."
 
-#: ui/schedule_dialog.py:199 ui/transfers_panel.py:36
+#: ui/schedule_dialog.py:219 ui/transfers_panel.py:36
 msgid "Profile"
 msgstr "Profil"
 
-#: ui/schedule_dialog.py:200
+#: ui/schedule_dialog.py:220
 msgid "Saved transfer profile"
 msgstr "Gespeichertes Übertragungsprofil"
 
-#: ui/schedule_dialog.py:204
+#: ui/schedule_dialog.py:224
 msgid "History"
 msgstr "Verlauf"
 
-#: ui/schedule_dialog.py:205
+#: ui/schedule_dialog.py:225
 msgid "Schedule history (latest 200 occurrences)"
 msgstr "Zeitplanverlauf (letzte 200 Ausführungen)"
 
-#: ui/schedule_dialog.py:302
+#: ui/schedule_dialog.py:322
 msgid ""
 "Review the setting for the selected trigger. Enter a valid interval or "
 "time, or select a preceding profile."
@@ -5464,11 +5478,11 @@ msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:471
+#: ui/transfer_controller.py:473
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:473
+#: ui/transfer_controller.py:475
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5476,7 +5490,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:627 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:629 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5484,8 +5498,8 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:689 ui/transfer_progress.py:76
-#: ui/transfers_panel.py:187
+#: ui/transfer_controller.py:691 ui/transfer_progress.py:76
+#: ui/transfers_panel.py:182
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
 
@@ -6346,23 +6360,23 @@ msgstr "Zeitplan"
 msgid "Progress for %(profile)s: %(percent)s"
 msgstr "Fortschritt für %(profile)s: %(percent)s"
 
-#: ui/transfers_panel.py:178
+#: ui/transfers_panel.py:173
 msgid "Run history (newest first)"
 msgstr "Ausführungsverlauf (neueste zuerst)"
 
-#: ui/transfers_panel.py:182
+#: ui/transfers_panel.py:177
 msgid "Transfer"
 msgstr "Übertragung"
 
-#: ui/transfers_panel.py:182
+#: ui/transfers_panel.py:177
 msgid "Started"
 msgstr "Gestartet"
 
-#: ui/transfers_panel.py:188
+#: ui/transfers_panel.py:183
 msgid "Ne&west runs"
 msgstr "&Neueste Läufe"
 
-#: ui/transfers_panel.py:189
+#: ui/transfers_panel.py:184
 msgid "&Older runs"
 msgstr "Ä&ltere Läufe"
 

@@ -1,12 +1,12 @@
 """Persistent trigger rules; UTC occurrence identities prevent DST duplicates."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Protocol
 
-from btclone.domain.configuration import ConfigSourceMode
+from btclone.domain.configuration import ConfigBinding, ConfigSourceMode
 from btclone.domain.models import Issue
 from btclone.domain.transfers import TransferProfile, identity, text
 
@@ -146,6 +146,35 @@ class Schedule:
     @property
     def schedule_id(self) -> str:
         return self.profile.profile_id
+
+    def matches_binding(self, binding: ConfigBinding) -> bool:
+        """Save and dispatch require the exact source approved for this profile."""
+        return (
+            self.profile.config_id == binding.config_id
+            and self.path == binding.path
+            and self.cwd == binding.cwd
+            and self.source == binding.source
+            and self.location_context == binding.location_context
+        )
+
+    def activation_draft(self, binding: ConfigBinding) -> Schedule | None:
+        """Offer a changed selection of the same file for explicit approval only."""
+        if (
+            self.profile.config_id != binding.config_id
+            or self.path.casefold() != binding.path.casefold()
+            or self.matches_binding(binding)
+        ):
+            return None
+        return replace(
+            self,
+            source=binding.source,
+            path=binding.path,
+            cwd=binding.cwd,
+            location_context=binding.location_context,
+            state=ScheduleState.DISABLED,
+            next_at="",
+            event_run="",
+        )
 
     def following(self, now: datetime, clock: LocalClock | None = None) -> str:
         """Skip missed intervals, spring gaps and the second fall-back occurrence.

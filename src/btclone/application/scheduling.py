@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from btclone.application.transfers import TransferService
+from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import (
     Occurrence,
@@ -83,14 +84,7 @@ class Scheduler:
         binding = self.transfers.configurations.verified_active()
         if self.transfers.profile(schedule.schedule_id) != schedule.profile:
             raise OperationError(Issue.SCHEDULE_PROFILE_CHANGED)
-        if not self.matches(
-            schedule,
-            binding.config_id,
-            binding.path,
-            binding.cwd,
-            binding.source,
-            binding.location_context,
-        ):
+        if not schedule.matches_binding(binding):
             raise OperationError(Issue.CONFIG_CONFLICT)
         self.reconcile_profiles()
         schedules = {s.schedule_id: s for s in self.store.schedules()}
@@ -119,14 +113,16 @@ class Scheduler:
                 event_run="",
                 next_at=schedule.following(now or datetime.now(UTC), clock),
                 clock_key=clock.key if clock else "",
-                deferred_login=self._deferred_login(schedule, previous),
+                deferred_login=self._deferred_login(schedule, previous, binding),
                 approval_revision="",
             )
         )
         if self.current is None:
             self.suspended = False
 
-    def _deferred_login(self, schedule: Schedule, previous: Schedule | None) -> str:
+    def _deferred_login(
+        self, schedule: Schedule, previous: Schedule | None, binding: ConfigBinding
+    ) -> str:
         """Exclude the activation session without consuming a real occurrence."""
         if schedule.trigger != Trigger.LOGIN:
             return ""
@@ -134,29 +130,13 @@ class Scheduler:
             previous is not None
             and previous.trigger == Trigger.LOGIN
             and previous.state == ScheduleState.ENABLED
+            and previous.matches_binding(binding)
         ):
             # Saving an unchanged trigger must preserve a pending login run.
             return previous.deferred_login
         # A normal launch may save a schedule but cannot dispatch login work.
         # Record the same evidence even if --login is invoked later this session.
         return self.login_key or logon_identity(self.transfers.configurations.cancel)
-
-    @staticmethod
-    def matches(
-        schedule: Schedule,
-        config: str,
-        path: str,
-        cwd: str,
-        source: object,
-        location: tuple[tuple[str, str], ...],
-    ) -> bool:
-        return (
-            schedule.profile.config_id,
-            schedule.path,
-            schedule.cwd,
-            schedule.source,
-            schedule.location_context,
-        ) == (config, path, cwd, source, location)
 
     def pause(self, schedule: Schedule, issue: Issue) -> None:
         self.store.save(replace(schedule, state=ScheduleState.PAUSED, issue=issue))
@@ -294,14 +274,7 @@ class Scheduler:
             raise OperationError(Issue.SCHEDULE_PROFILE_CHANGED)
         configs = self.transfers.configurations
         binding = configs.verified_active()
-        if not self.matches(
-            schedule,
-            binding.config_id,
-            binding.path,
-            binding.cwd,
-            binding.source,
-            binding.location_context,
-        ):
+        if not schedule.matches_binding(binding):
             raise OperationError(Issue.CONFIG_CONFLICT)
         return schedule
 

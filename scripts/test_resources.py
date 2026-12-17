@@ -287,6 +287,7 @@ PARALLEL_TESTS = {
         "test_automatic_dispatch_waits_until_ui_allows_new_work",
         "test_profile_edit_pauses_schedule_until_reenabled",
         "test_profile_edit_fails_if_schedule_pause_cannot_be_saved",
+        "test_schedule_reactivation_after_reselecting_same_file",
         "test_pauses_for_missing_source",
         "test_automatic_sync_failure_pauses_without_retry",
         "test_current_protection_conversion_and_missing_credential_pause",

@@ -540,6 +540,13 @@ Ein Wechsel des Speicherorts einer Verbindung kann
 außerdem das Ziel eines bereits aktiven Zeitplans beeinflussen. Bei solchen
 Änderungen sollten die betroffenen Zeitpläne überprüft werden.
 
+Wird dieselbe Konfigurationsdatei auf einem anderen Weg ausgewählt, etwa
+manuell nach der automatischen Erkennung, übernimmt der Zeitplan die neue
+Quelle erst nach Bestätigung. Im Dialog **Zeitplan** zunächst die Quelle,
+den Dateipfad und das Arbeitsverzeichnis prüfen. Dann **Diesen Zeitplan mit
+der aktuellen Konfigurationsquelle aktivieren** auswählen und mit **OK**
+bestätigen. Auslöser und Verlauf bleiben erhalten.
+
 Der Dialog **Zeitplan** zeigt den nächsten Termin und bisherige
 Ausführungen. Ein fehlender Speicherort, ein nicht verfügbares
 Konfigurationspasswort oder ein fehlgeschlagener Lauf kann den Zeitplan
