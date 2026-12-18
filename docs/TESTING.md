@@ -2,8 +2,8 @@
 
 ## Environment and prerequisites
 
-Run commands from the repository root on Windows x64, using CPython **3.15.3**,
-wxPython **4.3.2** and the locked environment:
+Run commands from the repository root on Windows x64 with CPython **3.15.3**.
+Install wxPython and the other dependencies from the lockfile.
 
 ```powershell
 uv sync --locked
@@ -51,6 +51,19 @@ Cover automatic candidate search when the saved executable is missing at startup
 including empty results and failed searches without changing the saved choice.
 Native relocation cases cover both an immediately available replacement and one
 that appears only on a later explicit search.
+
+## Dependency upgrades
+
+Always upgrade wxPython alongside the other selected packages. For a full
+refresh, run `uv lock --upgrade`. For a targeted refresh, include
+`--upgrade-package wxPython` in the same command, for example
+`uv lock --upgrade-package Babel --upgrade-package wxPython`.
+
+Review the lockfile diff and verify the latest compatible stable wxPython
+wheel on Windows x64. Run `uv sync --locked` and check the loaded versions
+with `uv run --locked python -c "import wx; print(wx.version())"`.
+Include native control, keyboard, accessibility and tray checks and a fresh
+[package smoke test](#real-integration-and-packaging) in regression testing.
 
 ## Development feedback
 

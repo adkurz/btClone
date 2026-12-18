@@ -62,8 +62,8 @@ def main_window(pid: int) -> int | None:
     frames = []
     for handle in windows(pid):
         try:
-            # Verified against the pinned wxPython: native ComboLBox popups
-            # expose a control ID through GetMenu, not a real frame menu.
+            # Native ComboLBox popups expose a control ID through GetMenu
+            # even though they have no frame menu.
             if (
                 win32gui.GetClassName(handle) == "wxWindowNR"
                 and win32gui.GetMenu(handle)

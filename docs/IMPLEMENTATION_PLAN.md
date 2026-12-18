@@ -75,7 +75,7 @@ the invocation. File revisions are descriptive information only.
 | Area | Decision |
 |---|---|
 | Language/runtime | **CPython 3.15 x64**, with 3.15.3 pinned in `.python-version` |
-| GUI | **wxPython 4.3.2**, pinned in `uv.lock` as requested on 2026-10-15 |
+| GUI | **wxPython** with native Windows controls |
 | Python project/dependency management | `pyproject.toml`, `uv` with committed lockfile and hash-verified distribution process |
 | Dependency boundaries | Domain interfaces via `typing.Protocol`; dataclasses / enums for models; no heavy dependency-injection framework |
 | Local application database | SQLite (`sqlite3`), migrations with a project-owned migration runner |
@@ -90,7 +90,7 @@ the invocation. File revisions are descriptive information only.
 | i18n | English source strings, complete German catalogs, Python `gettext` runtime, and **Babel/pybabel** catalog tooling and locale-aware formatting |
 | Packaging | Per-user Inno Setup 7 installer for Windows x64 with the PyInstaller onedir layout. Portable ZIP builds are temporarily disabled. |
 
-**Application dependency policy:** Use [CPython 3.15.3 x64](https://www.python.org/downloads/release/python-3153/) and wxPython 4.3.2 with its CPython 3.15 Windows x64 wheel. Pin the exact wxPython version together with Babel, `keyring`, its required Windows bindings, and other Python dependencies in `uv.lock`. Verify installation, native control/accessibility behavior, and standalone packaging for the selected versions. Dependency updates require explicit lockfile changes and the same regression and accessibility checks. Follow [Testing](TESTING.md) to verify the selected runtime.
+**Application dependency policy** — Use [CPython 3.15.3 x64](https://www.python.org/downloads/release/python-3153/). Every dependency upgrade includes the latest stable wxPython release with a compatible Windows x64 wheel. Declare wxPython without a version constraint in `pyproject.toml`. Record the exact versions of all dependencies in `uv.lock`. Follow [Testing](TESTING.md) to verify installation, native accessibility and standalone packaging after updates.
 
 ### 2.1 External rclone discovery, ownership, and compatibility
 
@@ -1082,7 +1082,6 @@ Keep the total unknown when the backend cannot report it.
 | Topic | Decision / required proof |
 |---|---|
 | Main GUI | Native wxPython, never embedded web UI |
-| wxPython baseline | 4.3.2 as requested on 2026-10-15; pin the exact release and verify native UI and packaging |
 | Rclone version | Use an existing compatible external binary; record tested API baselines, not a bundled pin; no implicit update |
 | Configuration file | One active `ConfigBinding`; default discovered by rclone and used in place, explicit file used in place, or optional private setup/import. Both protection modes supported; no mandatory copy |
 | Default discovery | Selected executable + `rclone config file`, no manager `--config` during discovery; preserve supported location inputs including exact `RCLONE_CONFIG`; validate the result, no guessed search order |
@@ -1113,7 +1112,7 @@ Keep the total unknown when the backend cannot report it.
 
 **Integration checks**
 
-1. Verify wxPython 4.3.2 with CPython 3.15 on Windows x64: native labels/lists/dialogs, focus, menu keys, English/German resources, and a working standalone build. Pin the actual tested versions in the locked environment. Include tray interactions.
+1. Verify the locked wxPython release with CPython 3.15 on Windows x64. Check native labels, lists, dialogs, focus, menu keys, tray interactions, English/German resources and a working standalone build.
 2. Verify actual rclone-led discovery and direct existing-file use via the Section 10 matrix, plus manual selection, changed defaults, and private-config migration without copying or silent switches. Then verify real Windows keyring store/read/delete, local persistence, unavailable/missing paths, and source/packaged password helper behavior with external rclone. Separately prove that ordinary plaintext create/load/save/restart never needs backend initialization, a credential entry, or helper invocation, including when the store is unavailable. Test spaces/Unicode, override sanitization, and no fallback backend.
 3. Verify empty-config initialization and import/backup/export/restore in both protection modes; imports preserve source mode unless conversion is explicit. Verify both conversion directions and interrupted-state recovery using actual rclone operations, complete field preservation, and mode-aware leak/ACL checks. A failed encryption check is not proof of plaintext. Encrypted password rotation must never create a plaintext intermediate; deliberately authorized plaintext output is tracked separately.
 4. Verify authenticated RC `config/create`/`config/update`/`config/password` and crypt continuations in both config modes. Secret-bearing input belongs in protected JSON/process memory, not CLI arguments, ordinary stdout/logs, or diagnostics. Persistence is limited to the chosen rclone config and authorized mode-aware files; the helper's private password pipe is the encrypted-only exception. Test config protection preservation during backend token refresh.

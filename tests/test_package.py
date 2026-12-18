@@ -416,6 +416,13 @@ def test_trim_preserves_catalog_fallbacks_native_libraries_and_time_zones(
     packager, artifact
 ):
     internal = artifact / "_internal"
+    # wxWidgets DLL names vary with the release and the Windows toolchain.
+    core_dlls = [
+        path.as_posix()
+        for path in distribution("wxPython").files
+        if path.match("wx/wxmsw*_core*.dll")
+    ]
+    assert core_dlls
     kept = (
         "babel/locale-data/es_AR.dat",
         "babel/locale-data/es_419.dat",
@@ -423,7 +430,7 @@ def test_trim_preserves_catalog_fallbacks_native_libraries_and_time_zones(
         "babel/locale-data/LICENSE.unicode",
         "wx/locale/es/LC_MESSAGES/wxstd.mo",
         "wx/locale/es_ES/LC_MESSAGES/wxstd.mo",
-        "wx/wxmsw334u_core_vc140_x64.dll",
+        *core_dlls,
         "tzdata/zoneinfo/Asia/Tokyo",
     )
     omitted = (
