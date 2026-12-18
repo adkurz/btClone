@@ -34,7 +34,7 @@ exclude = ["**/.gitkeep", "**/README.md"]
 [dependency-groups]
 dev = [
     "ruff",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pytest",
     "pytest-cov",
     "hypothesis",

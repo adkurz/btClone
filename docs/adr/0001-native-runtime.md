@@ -99,7 +99,7 @@ See [upstream external-program guidance](https://pyinstaller.org/en/stable/commo
 ## Type-checker update — 2026-11-03
 
 The user requested replacing Pyright and its Node.js dependency with mypy.
-Use locked mypy 2.4.1 with `strict = true`, Python 3.15, Windows and the existing
+Use locked mypy 2.5.0 with `strict = true`, Python 3.15, Windows and the existing
 local pywin32 stubs. Keep the same domain/application/infrastructure scope in
 both quick and full local gates. Real mypy subprocess regressions verify target
 configuration and valid and invalid local Windows stubs. Following the user's

@@ -11,7 +11,7 @@ from test_preferences_native import owner as owner
 from test_transfers import run
 
 from btclone.domain.models import Issue, Language, OperationError, SizeUnit
-from btclone.domain.transfers import TransferMetrics
+from btclone.domain.transfers import TransferMetrics, TransferState
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.transfer_metrics import byte_size
 
@@ -29,7 +29,9 @@ def isolate_preferences_hotkey(workspace):
 def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owner):
     panel = owner.frame.transfers
     measured = run(
-        metrics=TransferMetrics(bytes=1_234_567, total=2_000_000_000, speed=500_000)
+        preview=False,
+        state=TransferState.RUNNING,
+        metrics=TransferMetrics(bytes=1_234_567, total=2_000_000_000, speed=500_000),
     )
     # The profile's last result may lie outside the displayed history page.
     panel.render((measured.profile,), (measured,))
