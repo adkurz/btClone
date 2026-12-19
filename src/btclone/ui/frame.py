@@ -24,6 +24,26 @@ from btclone.ui.transfer_progress import TransferProgressPanel
 from btclone.ui.transfers_panel import TransferHistoryPanel, TransferProfilesPanel
 
 
+class _AboutLabels(wx.ModalDialogHook):
+    """Label the standard About box before wx shows its first modal window."""
+
+    def __init__(self, parent: wx.Window) -> None:
+        super().__init__()
+        self._parent: wx.Window | None = parent
+
+    def Enter(self, dialog: wx.Dialog) -> int:
+        if self._parent is not None and dialog.GetParent() is self._parent:
+            self._parent = None  # Ignore any nested dialogs.
+            for panel in dialog.GetChildren():
+                for pane in panel.GetChildren():
+                    if not isinstance(pane, wx.CollapsiblePane):
+                        continue
+                    for field in pane.GetPane().GetChildren():
+                        if isinstance(field, wx.TextCtrl) and not field.IsEditable():
+                            field.SetAccessibleName(pane.GetLabelText())
+        return wx.ID_NONE
+
+
 class MainFrame(wx.Frame):
     def __init__(
         self, translation: Translation, language: str, *, version: str | None = None
@@ -168,7 +188,13 @@ class MainFrame(wx.Frame):
         info.AddDeveloper("Adrian Kurz")
         info.SetCopyright("Copyright (c) 2026 Adrian Kurz.")
         info.SetLicense(_("MIT License"))
-        wx.adv.AboutBox(info, self)
+        # AboutBox creates and shows its dialog internally.
+        labels = _AboutLabels(self)
+        labels.Register()
+        try:
+            wx.adv.AboutBox(info, self)
+        finally:
+            labels.Unregister()
 
     def open_user_manual(self, event: wx.CommandEvent) -> None:
         """Open the localized manual from the menu or a window accelerator."""

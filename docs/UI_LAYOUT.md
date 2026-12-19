@@ -184,3 +184,8 @@ installation status/selection, provider search/selection, transfer profile/histo
 lists, SSH identity review and schedule controls. Field-specific Details button
 context remains separate. Automated native tests check the label order and
 nonempty captions; these structural checks do not establish screen-reader output.
+
+In the standard wx About dialog, the License and Developers headers serve as
+visible labels. Each expandable section's read-only field uses its localized
+header as its accessible name. The native test checks the names through MSAA
+after expanding the sections.
