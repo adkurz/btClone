@@ -6,6 +6,7 @@ from threading import Thread
 from typing import Literal
 
 import wx
+import wx.adv
 
 from btclone.infrastructure.documentation import (
     Document,
@@ -24,12 +25,15 @@ from btclone.ui.transfers_panel import TransferHistoryPanel, TransferProfilesPan
 
 
 class MainFrame(wx.Frame):
-    def __init__(self, translation: Translation, language: str) -> None:
+    def __init__(
+        self, translation: Translation, language: str, *, version: str | None = None
+    ) -> None:
         _ = translation.gettext
         super().__init__(None, title=_("btClone"), size=(820, 540))
         self.SetMinSize(self.FromDIP((640, 420)))
         self.SetSize(self.FromDIP((820, 540)))
         self.translation = translation
+        self._version = version
         content = wx.Panel(self)
         self.notebook = wx.Notebook(content)
         self.overview = wx.Panel(self.notebook)
@@ -101,6 +105,10 @@ class MainFrame(wx.Frame):
         ):
             item = help_menu.Append(wx.ID_ANY, caption)
             self.actions[key] = item.GetId()
+        help_menu.AppendSeparator()
+        about_item = help_menu.Append(wx.ID_ABOUT, _("&About"))
+        self.actions["about"] = about_item.GetId()
+        self.Bind(wx.EVT_MENU, self._show_about, about_item)
         menu_bar.Append(file_menu, _("&File"))
         menu_bar.Append(tools_menu, _("&Tools"))
         menu_bar.Append(help_menu, _("&Help"))
@@ -151,6 +159,16 @@ class MainFrame(wx.Frame):
         self.dialog_preparation.set_text(
             _("Please wait...") if self._pending_dialogs else ""
         )
+
+    def _show_about(self, event: wx.CommandEvent) -> None:
+        _ = self.translation.gettext
+        info = wx.adv.AboutDialogInfo()
+        info.SetName("btClone")
+        info.SetVersion(self._version or _("Unknown"))
+        info.AddDeveloper("Adrian Kurz")
+        info.SetCopyright("Copyright (c) 2026 Adrian Kurz.")
+        info.SetLicense(_("MIT License"))
+        wx.adv.AboutBox(info, self)
 
     def open_user_manual(self, event: wx.CommandEvent) -> None:
         """Open the localized manual from the menu or a window accelerator."""

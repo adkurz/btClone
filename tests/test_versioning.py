@@ -1,15 +1,57 @@
 """Version-only TOML changes reach native build resources without source edits."""
 
 import importlib
+import shutil
+import sys
+from importlib import metadata
 from pathlib import Path
 
 import pytest
+
+from btclone.infrastructure.frozen_runtime import application_version
 
 
 @pytest.fixture
 def versioning(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
     return importlib.import_module("versioning")
+
+
+def test_source_display_version_uses_distribution_metadata(monkeypatch):
+    assert application_version() == metadata.version("btclone")
+
+    def missing(name):
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(metadata, "version", missing)
+    assert application_version() is None
+
+
+def test_packaged_display_version_uses_executable_resource(
+    versioning, tmp_path, monkeypatch
+):
+    import PyInstaller
+    from PyInstaller.utils.win32.versioninfo import (
+        load_version_info_from_text_file,
+        write_version_info_to_executable,
+    )
+
+    executable = tmp_path / "btClone.exe"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(executable))
+    assert application_version() is None
+
+    bootloader = Path(PyInstaller.__file__).parent / "bootloader" / PyInstaller.PLATFORM
+    shutil.copyfile(bootloader / "runw.exe", executable)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nversion = "2.3.4rc2"\n', encoding="utf-8"
+    )
+    resource = tmp_path / "version.txt"
+    versioning.write_windows_version(resource, versioning.project_version(tmp_path))
+    write_version_info_to_executable(
+        str(executable), load_version_info_from_text_file(str(resource))
+    )
+    assert application_version() == "2.3.4rc2"
 
 
 @pytest.mark.parametrize(

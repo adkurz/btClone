@@ -8,6 +8,7 @@ from threading import current_thread, main_thread
 import pytest
 import win32gui
 import wx
+import wx.adv
 from test_native import app as app
 from test_native import pump
 
@@ -62,6 +63,33 @@ def test_package_window_uses_owned_native_menu_and_rejects_ambiguity(monkeypatch
         frame.Destroy()
         app.Yield()
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("version", ["2.3.4rc2", None])
+def test_help_about_uses_wx_dialog_with_running_version(app, monkeypatch, version):
+    shown = []
+    monkeypatch.setattr(
+        wx.adv, "AboutBox", lambda info, parent: shown.append((info, parent))
+    )
+    frame = frame_module.MainFrame(
+        Translation(Language.ENGLISH), Language.ENGLISH, version=version
+    )
+    try:
+        menus = frame.GetMenuBar()
+        separator, about = menus.GetMenu(menus.FindMenu("Help")).GetMenuItems()[-2:]
+        assert separator.IsSeparator()
+        assert about.GetId() == wx.ID_ABOUT and about.IsEnabled()
+        assert frame.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, wx.ID_ABOUT))
+        [(info, parent)] = shown
+        assert parent is frame
+        assert isinstance(info, wx.adv.AboutDialogInfo)
+        assert info.GetName() == "btClone"
+        assert info.GetVersion() == (version or frame.translation.gettext("Unknown"))
+        assert info.GetDevelopers() and info.GetCopyright() and info.GetLicence()
+    finally:
+        frame.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native

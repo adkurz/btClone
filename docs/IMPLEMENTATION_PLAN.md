@@ -123,6 +123,8 @@ first group in the Help menu. They open the corresponding offline HTML
 document through the Windows HTML file association, in the interface language
 with English as the fallback. `F1` opens the manual from the main window or
 Installations. The source checkout uses the same HTML build.
+The Help menu ends with **About**, which opens the standard wxPython About
+dialog with the btClone name, version, developer, copyright, and license.
 Keep the executable and its `_internal` directory together. Pin PyInstaller and
 its hooks in `uv.lock` and use its prebuilt Windows x64 bootloader without UPX
 or elevation. Build into a fresh destination and preserve failed artifacts.

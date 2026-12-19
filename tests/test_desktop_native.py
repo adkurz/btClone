@@ -120,7 +120,7 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             item.GetId() for item in help_menu.GetMenuItems() if not item.IsSeparator()
         ] == [
             frame.actions[key]
-            for key in ("manual", "changelog", "rclone_help", "winfsp_help")
+            for key in ("manual", "changelog", "rclone_help", "winfsp_help", "about")
         ]
         manual = help_menu.FindItemById(frame.actions["manual"])
         assert manual.GetAccel().GetKeyCode() == wx.WXK_F1

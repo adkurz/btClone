@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 21:46+0100\n"
+"POT-Creation-Date: 2026-12-19 21:20+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:227 ui/controller.py:845 ui/transfer_form.py:419
+#: main.py:229 ui/controller.py:845 ui/transfer_form.py:419
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:230
+#: main.py:232
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:232 ui/config_location.py:82 ui/controller.py:858
+#: main.py:234 ui/config_location.py:82 ui/controller.py:858
 #: ui/mount_form.py:445 ui/mount_form.py:461 ui/transfer_form.py:422
 msgid "Details"
 msgstr "Details"
@@ -184,14 +184,14 @@ msgstr ""
 " den Vergleich für den rclone-Standard leer."
 
 #: ui/bisync_options.py:168 ui/controller.py:638 ui/dependency_text.py:30
-#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/mount_controller.py:539
-#: ui/mount_form.py:184 ui/mounts_panel.py:68 ui/mounts_panel.py:104
-#: ui/mounts_panel.py:119 ui/mounts_panel.py:156 ui/mounts_panel.py:191
-#: ui/preview_text.py:48 ui/transfer_metrics.py:23 ui/transfer_preview.py:34
-#: ui/transfer_preview.py:74 ui/transfer_progress.py:180
-#: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:148
-#: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
-#: ui/vfs_diagnostics.py:53
+#: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/frame.py:167
+#: ui/mount_controller.py:539 ui/mount_form.py:184 ui/mounts_panel.py:68
+#: ui/mounts_panel.py:104 ui/mounts_panel.py:119 ui/mounts_panel.py:156
+#: ui/mounts_panel.py:191 ui/preview_text.py:48 ui/transfer_metrics.py:23
+#: ui/transfer_preview.py:34 ui/transfer_preview.py:74
+#: ui/transfer_progress.py:180 ui/transfer_text.py:187 ui/transfer_text.py:357
+#: ui/transfers_panel.py:148 ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30
+#: ui/vfs_diagnostics.py:42 ui/vfs_diagnostics.py:53
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -823,7 +823,7 @@ msgstr "&Erzeugtes Passwort"
 msgid "btClone — %(name)s"
 msgstr "btClone — %(name)s"
 
-#: ui/config_location.py:35 ui/frame.py:29
+#: ui/config_location.py:35 ui/frame.py:32
 msgid "btClone"
 msgstr "btClone"
 
@@ -1172,7 +1172,7 @@ msgstr "Datei bereits nicht mehr vorhanden"
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:492 ui/controller.py:522 ui/frame.py:137
+#: ui/controller.py:492 ui/controller.py:522 ui/frame.py:145
 #: ui/transfer_form.py:248 ui/transfer_form.py:448
 msgid "Ready"
 msgstr "Bereit"
@@ -1322,7 +1322,7 @@ msgstr "Erneut s&uchen"
 msgid "&Details..."
 msgstr "Detai&ls..."
 
-#: ui/dependencies_dialog.py:47 ui/frame.py:223
+#: ui/dependencies_dialog.py:47 ui/frame.py:241
 msgid "WinFsp: checking..."
 msgstr "WinFsp: Prüfung läuft..."
 
@@ -1417,107 +1417,115 @@ msgstr ""
 msgid "Original rclone error output"
 msgstr "rclone-Fehlermeldung im Original"
 
-#: ui/frame.py:38
+#: ui/frame.py:42
 msgid "Overview"
 msgstr "Übersicht"
 
-#: ui/frame.py:39
+#: ui/frame.py:43
 msgid "Activity (Ctrl+L)"
 msgstr "Aktivitäten (Strg+L)"
 
-#: ui/frame.py:47
+#: ui/frame.py:51
 msgid "Remotes"
 msgstr "Verbindungen"
 
-#: ui/frame.py:49 ui/preferences_dialog.py:51
+#: ui/frame.py:53 ui/preferences_dialog.py:51
 msgid "Mounts"
 msgstr "Einbindungen"
 
-#: ui/frame.py:51 ui/transfers_panel.py:31
+#: ui/frame.py:55 ui/transfers_panel.py:31
 msgid "Transfer profiles"
 msgstr "Übertragungsprofile"
 
-#: ui/frame.py:53
+#: ui/frame.py:57
 msgid "Transfer history"
 msgstr "Übertragungsverlauf"
 
-#: ui/frame.py:70
+#: ui/frame.py:74
 msgid "&New"
 msgstr "&Neu"
 
-#: ui/frame.py:72
+#: ui/frame.py:76
 msgid "&Remote...\tCtrl+N"
 msgstr "&Verbindung...\tCtrl+N"
 
-#: ui/frame.py:73
+#: ui/frame.py:77
 msgid "&Mount...\tCtrl+M"
 msgstr "&Einbindung...\tCtrl+M"
 
-#: ui/frame.py:74
+#: ui/frame.py:78
 msgid "&Transfer profile...\tCtrl+T"
 msgstr "Übertragungs&profil...\tCtrl+T"
 
-#: ui/frame.py:75
+#: ui/frame.py:79
 msgid "Tem&porary transfer...\tCtrl+Shift+T"
 msgstr "Te&mporäre Übertragung...\tCtrl+Shift+T"
 
-#: ui/frame.py:79
+#: ui/frame.py:83
 msgid "View user &manual\tF1"
 msgstr "&Benutzerhandbuch anzeigen\tF1"
 
-#: ui/frame.py:82
+#: ui/frame.py:86
 msgid "View &changelog"
 msgstr "Änderungs&protokoll anzeigen"
 
-#: ui/frame.py:90
+#: ui/frame.py:94
 msgid "Hide to notification a&rea"
 msgstr "In den &Infobereich ausblenden"
 
-#: ui/frame.py:91
+#: ui/frame.py:95
 msgid "E&xit application\tCtrl+Q"
 msgstr "Anwendung &beenden\tCtrl+Q"
 
-#: ui/frame.py:92 ui/mount_actions.py:87
+#: ui/frame.py:96 ui/mount_actions.py:87
 msgid "&Installations..."
 msgstr "&Installationen..."
 
-#: ui/frame.py:93 ui/mount_actions.py:85
+#: ui/frame.py:97 ui/mount_actions.py:85
 msgid "Con&figuration..."
 msgstr "&Konfiguration..."
 
-#: ui/frame.py:94
+#: ui/frame.py:98
 msgid "&Preferences...\tCtrl+,"
 msgstr "&Einstellungen...\tCtrl+,"
 
-#: ui/frame.py:99
+#: ui/frame.py:103
 msgid "Rclone instructions"
 msgstr "Rclone-Anleitung"
 
-#: ui/frame.py:100
+#: ui/frame.py:104
 msgid "WinFsp instructions"
 msgstr "WinFsp-Anleitung"
 
-#: ui/frame.py:104
+#: ui/frame.py:109
+msgid "&About"
+msgstr "&Über btClone"
+
+#: ui/frame.py:112
 msgid "&File"
 msgstr "&Datei"
 
-#: ui/frame.py:105
+#: ui/frame.py:113
 msgid "&Tools"
 msgstr "E&xtras"
 
-#: ui/frame.py:106
+#: ui/frame.py:114
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: ui/frame.py:152
+#: ui/frame.py:160
 msgid "Please wait..."
 msgstr "Bitte warten..."
 
-#: ui/frame.py:189
+#: ui/frame.py:170
+msgid "MIT License"
+msgstr "MIT-Lizenz"
+
+#: ui/frame.py:207
 msgid "User manual"
 msgstr "Benutzerhandbuch"
 
-#: ui/frame.py:191
+#: ui/frame.py:209
 msgid ""
 "The user manual could not be opened. Check that the application folder is"
 " complete and that Windows can open HTML files."
@@ -1525,11 +1533,11 @@ msgstr ""
 "Das Benutzerhandbuch konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:194
+#: ui/frame.py:212
 msgid "Changelog"
 msgstr "Änderungsprotokoll"
 
-#: ui/frame.py:196
+#: ui/frame.py:214
 msgid ""
 "The changelog could not be opened. Check that the application folder is "
 "complete and that Windows can open HTML files."
@@ -1537,7 +1545,7 @@ msgstr ""
 "Das Änderungsprotokoll konnte nicht geöffnet werden. Prüfen Sie, ob der "
 "Programmordner vollständig ist und Windows HTML-Dateien öffnen kann."
 
-#: ui/frame.py:200
+#: ui/frame.py:218
 #, python-format
 msgid ""
 "When running from source, generate the HTML files from the repository "
@@ -1546,23 +1554,23 @@ msgstr ""
 "Beim Start aus dem Quellcode erzeugen Sie die HTML-Dateien im Repository-"
 "Stammverzeichnis mit %(command)s."
 
-#: ui/frame.py:218
+#: ui/frame.py:236
 msgid "Installation status"
 msgstr "Installationsstatus"
 
-#: ui/frame.py:222
+#: ui/frame.py:240
 msgid "Rclone: checking..."
 msgstr "Rclone: Prüfung läuft..."
 
-#: ui/frame.py:226
+#: ui/frame.py:244
 msgid "Use Tools > Configuration to select or create a configuration."
 msgstr "Wählen oder erstellen Sie eine Konfiguration über Extras > Konfiguration."
 
-#: ui/frame.py:238
+#: ui/frame.py:256
 msgid "Installation &details..."
 msgstr "Installationsde&tails..."
 
-#: ui/frame.py:266
+#: ui/frame.py:284
 msgid "Recent activity (newest entries at the end)"
 msgstr "Letzte Aktivitäten (neueste Einträge am Ende)"
 

@@ -72,6 +72,8 @@ Installationsdatei für denselben Ordner ausgeführt werden.
 Die Registerkarte **Übersicht** zeigt den Status von rclone, WinFsp und der
 Konfiguration. Der Menüeintrag **Hilfe > Benutzerhandbuch anzeigen** (`F1`)
 öffnet das Handbuch auch offline im Standardbrowser.
+Unter **Hilfe > Über btClone** finden Sie die Versionsnummer, den Namen
+des Entwicklers sowie Angaben zu Copyright und Lizenz.
 
 ## Konfiguration verwalten
 

@@ -21,6 +21,7 @@ from btclone.infrastructure.config_repository import ConfigRepository
 from btclone.infrastructure.credentials import WindowsCredentialStore
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.frozen_runtime import (
+    application_version,
     prepare_external_program_runtime,
 )
 from btclone.infrastructure.instance import SingleInstance
@@ -119,6 +120,7 @@ def main() -> int:
                 # ordinary schedules, plaintext operation or safe supervision.
                 events += (record(logger, "login", Issue.LOGIN_STARTUP),)
         scheduler = Scheduler(transfers, login_key=login_key)
+        version = application_version()
         app = wx.App(False)
         theme.apply_to_app(app, service.settings.appearance)
         app.SetAppName("btClone")
@@ -130,7 +132,7 @@ def main() -> int:
         wx_locale = wx.Locale(
             language_info.Language if language_info else wx.LANGUAGE_ENGLISH
         )
-        frame = MainFrame(translation, service.settings.language)
+        frame = MainFrame(translation, service.settings.language, version=version)
         controller = Controller(
             frame,
             service,

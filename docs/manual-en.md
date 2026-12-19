@@ -62,6 +62,7 @@ folder.
 The **Overview** tab shows the status of rclone, WinFsp, and the
 configuration. **Help > View user manual** (`F1`) opens the manual in your
 default browser, including when you are offline.
+**Help > About** shows the btClone version, developer, copyright, and license.
 
 ## Manage the configuration
 
