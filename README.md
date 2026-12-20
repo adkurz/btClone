@@ -101,6 +101,9 @@ uv run --locked scripts/build_documentation.py
 uv run --locked btclone
 ```
 
+To edit a translation, add a language or translate rclone provider text, see
+[Translating btClone](docs/translation-workflow.md).
+
 <details>
 <summary>If uv cannot find CPython 3.15.3</summary>
 

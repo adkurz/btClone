@@ -442,8 +442,6 @@ and its visibility for folder and drive targets. `test_mount_empty_config_native
 exercises worker-to-editor policy delivery across configuration sources and
 protection modes.
 
-## Catalog workflow
-
 `test_config_cleanup.py` injects post-commit candidate cleanup failure across
 all six source/protection pairs for restore and export, checks
 the saved binding, preserved fields and reviewable evidence with guarded
@@ -452,6 +450,11 @@ directory/receipt cleanup, changed-file checks, ownership release and creation
 seed failures. `test_config_cleanup_native.py` checks English saved-with-warning
 status and selectable configuration/export details across `UI_CASES`.
 No cleanup warning may change a successful write into a recovery request.
+
+## Catalog workflow
+
+See [Translating btClone](translation-workflow.md) for the contributor workflow,
+including how to add a language and test it in the application.
 
 When runtime messages change:
 
