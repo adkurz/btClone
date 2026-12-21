@@ -349,15 +349,17 @@ def test_real_native_worker_schedule_copy_and_visible_status(native_mount, monke
         ),
     )
     edited = frame.transfers.rows[0]
+    # A scheduler poll can start as the edited row becomes visible. Let it
+    # finish and hold further polls while checking the idle menu actions.
+    ui.next_poll = float("inf")
+    pump(state.app, lambda: not state.owner.busy)
     # Selection and both menu surfaces use the same real schedule handler.
     frame.transfers.table.Select(0)
     frame.transfers.table.Focus(0)
     ui.enable()
     assert ui.availability()["schedule"]
     # Source failure must not prevent revoking a saved schedule through the
-    # actual dialog and worker, in either protection mode. The automatic run
-    # has finished, so hold periodic poll work while exercising the editor.
-    ui.next_poll = float("inf")
+    # actual dialog and worker, in either protection mode.
     state.read_on_worker(
         lambda: Path(state.config.repository.active().path).rename(
             Path(state.config.repository.active().path).with_suffix(".retained")

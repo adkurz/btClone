@@ -36,13 +36,14 @@ from btclone.ui.tray import TrayIcon
 
 @pytest.mark.native
 def test_tray_timer_refreshes_while_main_window_is_hidden(app):
-    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH, version="1.2")
     tray = TrayIcon(SimpleNamespace(owner=SimpleNamespace(frame=frame)))
     timer = tray.timer
     try:
         assert tray.installed, "A real Windows notification area is required"
         assert timer.IsRunning() and timer.GetInterval() == 1000
         initial = tray.tooltip
+        assert initial.startswith("btClone 1.2 – ")
         frame.mounts.observations["mounted"] = MountObservation(
             "mounted",
             MountState.MOUNTED,
@@ -53,6 +54,7 @@ def test_tray_timer_refreshes_while_main_window_is_hidden(app):
         pump(app, lambda: tray.tooltip != initial)
         assert tray.installed and not frame.IsShown()
         assert len(tray.tooltip.splitlines()) == 2
+        assert tray.tooltip.startswith("btClone 1.2 – ")
         frame.mounts.observations.clear()
         pump(app, lambda: tray.tooltip == initial)
         assert tray.installed and not frame.IsShown()

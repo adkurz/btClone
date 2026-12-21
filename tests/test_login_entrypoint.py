@@ -55,8 +55,8 @@ def test_second_login_is_quiet_and_explicit_launch_restores_hidden_instance(work
 from pathlib import Path
 import btclone.main as entry
 original = entry.MainFrame
-def frame(translation, language):
-    value = original(translation, language)
+def frame(*args, **kwargs):
+    value = original(*args, **kwargs)
     activate = value.activate
     def restore():
         Path(marker).write_text('user activation', encoding='utf-8')

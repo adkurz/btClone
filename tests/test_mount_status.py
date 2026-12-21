@@ -32,6 +32,7 @@ from btclone.ui.tray import tooltip_text
 def test_tray_combines_live_uploads_and_omits_inapplicable_status(language, decimal):
     translation = Translation(language)
     _ = translation.gettext
+    version = "2.3.4rc2"
     first = MountObservation("first", MountState.MOUNTED, pid=123, ready=True)
     second = replace(first, profile_id="second", pid=456)
     queued = WriteStatus(queued=1, uploading=0, progress=UploadProgress(1, 0, 10))
@@ -42,8 +43,10 @@ def test_tray_combines_live_uploads_and_omits_inapplicable_status(language, deci
             MountObservation("stopped", writes=WriteStatus(uploading=1)),
         ),
         translation,
+        version,
     )
     assert len(idle.splitlines()) == 1
+    assert idle.startswith(f"btClone {version} – ")
     assert idle.endswith("2")
 
     uploading = replace(
@@ -60,12 +63,13 @@ def test_tray_combines_live_uploads_and_omits_inapplicable_status(language, deci
             progress=UploadProgress(1, 60, 300, bytes_per_second=1_000),
         ),
     )
-    status = tooltip_text((uploading, streaming), translation).splitlines()
+    status = tooltip_text((uploading, streaming), translation, version).splitlines()
     assert status[0] == idle
     assert status[1] == _("Mounts needing attention: %(count)s") % {"count": 1}
     assert status[2].endswith(f"27 % (1{decimal}50 KB/s)")
     unmeasured = replace(streaming, writes=replace(streaming.writes, progress=None))
-    unknown = tooltip_text((uploading, unmeasured), translation).splitlines()
+    unknown = tooltip_text((uploading, unmeasured), translation, None).splitlines()
+    assert unknown[0] == idle.replace(f" {version}", "")
     assert unknown[2] == _("Uploading: %(progress)s") % {"progress": _("Unknown")}
 
 

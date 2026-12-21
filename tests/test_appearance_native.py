@@ -156,7 +156,7 @@ class ObservedApp:
 def apply(app, saved):
     assert saved == appearance
     real_apply(ObservedApp(app), saved)
-def frame(*args):
+def frame(*args, **kwargs):
     assert requests == [{
         Appearance.SYSTEM: wx.PyApp.Appearance.System,
         Appearance.LIGHT: wx.PyApp.Appearance.Light,
@@ -164,7 +164,7 @@ def frame(*args):
     }[appearance]]
     if appearance != Appearance.SYSTEM:
         assert wx.SystemSettings.GetAppearance().IsDark() == (appearance == Appearance.DARK)
-    return real_frame(*args)
+    return real_frame(*args, **kwargs)
 entry.theme.apply_to_app = apply
 entry.MainFrame = frame
 assert entry.main() == 0

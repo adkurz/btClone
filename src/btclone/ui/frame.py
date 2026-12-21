@@ -53,7 +53,7 @@ class MainFrame(wx.Frame):
         self.SetMinSize(self.FromDIP((640, 420)))
         self.SetSize(self.FromDIP((820, 540)))
         self.translation = translation
-        self._version = version
+        self.version = version
         content = wx.Panel(self)
         self.notebook = wx.Notebook(content)
         self.overview = wx.Panel(self.notebook)
@@ -184,7 +184,7 @@ class MainFrame(wx.Frame):
         _ = self.translation.gettext
         info = wx.adv.AboutDialogInfo()
         info.SetName("btClone")
-        info.SetVersion(self._version or _("Unknown"))
+        info.SetVersion(self.version or _("Unknown"))
         info.AddDeveloper("Adrian Kurz")
         info.SetCopyright("Copyright (c) 2026 Adrian Kurz.")
         info.SetLicense(_("MIT License"))

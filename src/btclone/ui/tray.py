@@ -47,13 +47,18 @@ def _combined_upload_progress(uploads: tuple[WriteStatus, ...]) -> UploadProgres
 
 
 def tooltip_text(
-    observations: tuple[MountObservation, ...], translation: Translation
+    observations: tuple[MountObservation, ...],
+    translation: Translation,
+    version: str | None,
 ) -> str:
     """Summarize measured status without exposing mount or file names."""
     _ = translation.gettext
     lines = [
-        _("btClone — Mounted: %(count)s")
-        % {"count": sum(o.ready for o in observations)}
+        _("%(application)s – Mounted: %(count)s")
+        % {
+            "application": f"btClone {version}" if version else "btClone",
+            "count": sum(o.ready for o in observations),
+        }
     ]
     attention = sum(o.attention_issue != Issue.NONE for o in observations)
     if attention:
@@ -92,7 +97,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
     def _tooltip_text(self) -> str:
         frame = self.desktop.owner.frame
         return tooltip_text(
-            tuple(frame.mounts.observations.values()), frame.translation
+            tuple(frame.mounts.observations.values()), frame.translation, frame.version
         )
 
     def update(self, event: wx.TimerEvent) -> None:
