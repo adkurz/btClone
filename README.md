@@ -6,6 +6,8 @@ File Explorer, transfer files between storage locations, and keep folders
 in sync. If you already use rclone, you can open your existing configuration
 file in place.
 
+[Download btClone for Windows](https://github.com/adkurz/btClone/releases/latest)
+
 ## Features
 
 - Set up and test connections using the providers available in your version
