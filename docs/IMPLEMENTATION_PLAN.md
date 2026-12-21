@@ -43,7 +43,7 @@ btClone is a keyboard-first desktop manager for rclone with native screen-reader
 
 ### Rclone execution
 
-The selected rclone command defines the effect of a routine operation. BtClone
+The selected rclone command defines the effect of a routine operation. btClone
 presents native controls, passes the selected file and options, and displays
 observed status and errors. The user's action or enabled schedule authorizes
 the invocation. File revisions are descriptive information only.
@@ -835,7 +835,7 @@ after a write, independent edits, secret masking, and a fresh read after failure
 **Verification:** mount disposable local, WebDAV/SFTP, and crypt fixtures using both protection modes and an existing external config; verify the launched config path, real Explorer access, a test write at the backend, independent mounts, both drive modes, and folder mounts. Plaintext mounting works without the unlock store/helper. Reject folder/network combinations and collisions; test failed starts/blocked unmounts, report unknown queue data honestly, and verify every state against observations. A fixture-backed GUI screenshot is not a mount test.
 
 Mount, Remount and enabled login automount all use the current configuration.
-BtClone passes the profile's existing VFS cache to rclone, including legacy
+btClone passes the profile's existing VFS cache to rclone, including legacy
 retained caches. The target must be available and btClone reserves it and the
 cache before starting. Rclone decides whether and where to upload retained writes.
 
@@ -1027,7 +1027,7 @@ shutdown, tray and pending-write safety.
   from the profile list context menu or Tools. Keep fresh explicit transfer
   review/start authority.
 - Mounts and transfers can run concurrently. Each owned child retains its own
-  lifecycle and status. BtClone protects its configuration and state storage.
+  lifecycle and status. btClone protects its configuration and state storage.
   Keep local transfer directories separate from the default mount-cache directory
   and current or previously recorded custom caches, including when mounts are stopped.
 

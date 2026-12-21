@@ -447,7 +447,7 @@ class MountController:
             self.owner.frame,
             self._("Enable automatic recovery"),
             self._(
-                "Enable automatic recovery for this profile? BtClone can retry an exited mount up to five times. Rclone uses the selected configuration and the existing cache each time."
+                "Enable automatic recovery for this profile? btClone can retry an exited mount up to five times. Rclone uses the selected configuration and the existing cache each time."
             ),
         ):
 

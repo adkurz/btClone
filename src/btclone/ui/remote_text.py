@@ -135,7 +135,7 @@ def connection_text(
             "The local rclone control interface did not respond in time. Retry the test. If the problem persists, open Tools > Installations and recheck the selected rclone executable."
         ),
         ConnectionState.FAILED: _(
-            "BtClone could not identify the cause from rclone's response. Include the technical details if you report the problem."
+            "btClone could not identify the cause from rclone's response. Include the technical details if you report the problem."
         ),
     }[state]
 

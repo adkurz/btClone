@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:37+0100\n"
+"POT-Creation-Date: 2026-12-21 19:39+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -554,7 +554,7 @@ msgstr ""
 #: ui/config_controller.py:439
 msgid ""
 "Stop all independent editors and rclone token writers until completion. "
-"BtClone backs up the file before rclone rewrites it. On Windows the "
+"btClone backs up the file before rclone rewrites it. On Windows the "
 "replacement can inherit broader access permissions from its folder. This "
 "also affects other clients. Keep the required recovery passwords."
 msgstr ""
@@ -2700,15 +2700,15 @@ msgstr "Stammverzeichnis a&ktualisieren"
 
 #: ui/mount_controller.py:71
 msgid "VFS &queue and capabilities..."
-msgstr "VF&S-Warteschlange und Fähigkeiten…"
+msgstr "VF&S-Warteschlange und Fähigkeiten..."
 
 #: ui/mount_controller.py:72
 msgid "Forget d&irectory metadata..."
-msgstr "Verzeichnis-&Metadaten verwerfen…"
+msgstr "Verzeichnis-&Metadaten verwerfen..."
 
 #: ui/mount_controller.py:73
 msgid "De&lete cache..."
-msgstr "Cache &löschen…"
+msgstr "Cache &löschen..."
 
 #: ui/mount_controller.py:74
 msgid "Open in E&xplorer"
@@ -2770,7 +2770,7 @@ msgstr "Automatische Wiederherstellung aktivieren"
 
 #: ui/mount_controller.py:450
 msgid ""
-"Enable automatic recovery for this profile? BtClone can retry an exited "
+"Enable automatic recovery for this profile? btClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
 "existing cache each time."
 msgstr ""
@@ -3338,7 +3338,7 @@ msgid ""
 "settings. For an inactive profile without retained writes, choose Edit in"
 " its context menu and select a free drive letter or a nonexistent local "
 "NTFS folder; folders require fixed disk mode. If another program owns the"
-" target, release it in that program. BtClone does not stop unrelated "
+" target, release it in that program. btClone does not stop unrelated "
 "processes."
 msgstr ""
 "Schließen Sie Dateien und hängen Sie aktive Profile sicher aus, bevor Sie"
@@ -3346,7 +3346,7 @@ msgstr ""
 "aufbewahrte Schreibdaten im Kontextmenü Bearbeiten und wählen Sie einen "
 "freien Laufwerksbuchstaben oder ein noch nicht vorhandenes lokales NTFS-"
 "Verzeichnis; Verzeichnisse erfordern den Festplattenmodus. Belegt ein "
-"anderes Programm das Ziel, geben Sie es in diesem Programm frei. BtClone "
+"anderes Programm das Ziel, geben Sie es in diesem Programm frei. btClone "
 "beendet keine fremden Prozesse."
 
 #: ui/mount_guidance.py:106
@@ -4964,7 +4964,7 @@ msgstr ""
 
 #: ui/remote_text.py:138
 msgid ""
-"BtClone could not identify the cause from rclone's response. Include the "
+"btClone could not identify the cause from rclone's response. Include the "
 "technical details if you report the problem."
 msgstr ""
 "btClone konnte die Ursache anhand der rclone-Antwort nicht bestimmen. "
@@ -5172,7 +5172,7 @@ msgstr "Verbindung hin&zufügen..."
 
 #: ui/remotes_panel.py:87
 msgid "Could not load remotes."
-msgstr "Verbindungen konnten nicht geladen werden"
+msgstr "Verbindungen konnten nicht geladen werden."
 
 #: ui/remotes_panel.py:107
 msgid "Not tested for this configuration revision"
@@ -5468,7 +5468,7 @@ msgstr "Übertragungs&details..."
 
 #: ui/transfer_controller.py:90
 msgid "Sc&hedule..."
-msgstr "&Zeitplan…"
+msgstr "&Zeitplan..."
 
 #: ui/transfer_controller.py:148
 msgid ""

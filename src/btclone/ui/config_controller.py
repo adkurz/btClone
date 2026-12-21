@@ -436,7 +436,7 @@ class ConfigurationController:
                     )
                     if restore
                     else self._(
-                        "Stop all independent editors and rclone token writers until completion. BtClone backs up the file before rclone rewrites it. On Windows the replacement can inherit broader access permissions from its folder. This also affects other clients. Keep the required recovery passwords."
+                        "Stop all independent editors and rclone token writers until completion. btClone backs up the file before rclone rewrites it. On Windows the replacement can inherit broader access permissions from its folder. This also affects other clients. Keep the required recovery passwords."
                     )
                 )
                 + "\n\n"

@@ -97,7 +97,7 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
             )
         case Issue.MOUNT_BUSY | Issue.MOUNT_INPUT:
             return _(
-                "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Edit in its context menu and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. BtClone does not stop unrelated processes."
+                "Close files and safely unmount active profiles before changing their settings. For an inactive profile without retained writes, choose Edit in its context menu and select a free drive letter or a nonexistent local NTFS folder; folders require fixed disk mode. If another program owns the target, release it in that program. btClone does not stop unrelated processes."
             )
         case Issue.RC:
             return (

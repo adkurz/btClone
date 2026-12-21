@@ -178,7 +178,7 @@ still requires a verified clear write-back status. Rclone reads retained data wh
 writes. It preserves all cache files and marks the launch uncertain. The profile
 and retained run stay available for recovery.
 Select the preserved profile and choose **Mount** to resume after an interruption.
-BtClone starts rclone with the selected configuration and the existing VFS cache.
+btClone starts rclone with the selected configuration and the existing VFS cache.
 This also applies to **Remount** and enabled login automount. The drive letter or
 folder and cache are reserved for the owned process. Rclone decides how to upload
 pending writes, which can overwrite changes at the storage location.
