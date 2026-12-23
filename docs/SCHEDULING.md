@@ -89,7 +89,9 @@ Terminal history and its required schedule pause are saved in one transaction.
 **Preferences > Notifications for mounts and transfers** offers errors (default), completion and
 errors, or quiet. Quiet keeps status/history without automated failure dialogs
 or completion balloons. User-requested errors and confirmations stay actionable.
-Completion balloons are limited to one per 30 seconds; results remain in history.
+Transfer completion balloons are limited to one per 30 seconds. Results remain
+in history. Mount notifications use a separate 30-second limit for each profile
+and message type, so mounts that become ready together can each be announced.
 
 Removing a transfer profile also revokes its schedule while preserving occurrence
 and transfer history. Interrupted metadata cleanup is reconciled on startup or

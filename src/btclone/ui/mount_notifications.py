@@ -19,7 +19,7 @@ class MountNotifications:
         self._mounted: dict[str, int] = {}
         self._issues: dict[str, Issue] = {}
         self._inspection_issue = Issue.NONE
-        self._balloon_after: dict[str, float] = {}
+        self._balloon_after: dict[tuple[str, str], float] = {}
 
     def observe(
         self,
@@ -32,6 +32,9 @@ class MountNotifications:
             del self._mounted[identity]
         for identity in self._issues.keys() - names.keys():
             del self._issues[identity]
+        for key in tuple(self._balloon_after):
+            if key[0] and key[0] not in names:
+                del self._balloon_after[key]
         for observation in observations:
             if (name := names.get(observation.profile_id)) is not None:
                 self.report(observation, name)
@@ -58,11 +61,14 @@ class MountNotifications:
         if issue != Issue.NONE:
             if issue != previous_issue:
                 self.problem(
-                    issue, name, detail=mount_failure_text(observation, self._)
+                    issue,
+                    name,
+                    profile_id=identity,
+                    detail=mount_failure_text(observation, self._),
                 )
         elif self.owner.service.settings.notifications == NotificationMode.ALL:
             if mounted_pid is not None and mounted_pid != previous_pid:
-                self._balloon(self._("Mount ready"), name)
+                self._balloon(self._("Mount ready"), name, profile_id=identity)
             elif (
                 previous_pid is not None
                 and pid is None
@@ -70,7 +76,9 @@ class MountNotifications:
                 and not observation.ready
                 and not observation.retained
             ):
-                self._balloon(self._("Mount safely unmounted"), name)
+                self._balloon(
+                    self._("Mount safely unmounted"), name, profile_id=identity
+                )
 
     def inspection_failed(self, issue: Issue) -> None:
         """Report a failed status read once until the error changes or clears."""
@@ -83,7 +91,9 @@ class MountNotifications:
         if self.owner.service.settings.notifications == NotificationMode.ALL:
             self._balloon(self._("Mount safely unmounted"), message)
 
-    def problem(self, issue: Issue, name: str = "", *, detail: str = "") -> None:
+    def problem(
+        self, issue: Issue, name: str = "", *, profile_id: str = "", detail: str = ""
+    ) -> None:
         if issue in {Issue.NONE, Issue.CANCELLED}:
             return
         if self.owner.service.settings.notifications == NotificationMode.QUIET:
@@ -91,15 +101,27 @@ class MountNotifications:
         message = detail or mount_issue_text(issue, self._)
         if name:
             message = f"{name}\n{message}"
-        self._balloon(self._("Mount problem"), message, flags=wx.ICON_WARNING)
+        self._balloon(
+            self._("Mount problem"),
+            message,
+            profile_id=profile_id,
+            flags=wx.ICON_WARNING,
+        )
 
     def _balloon(
-        self, title: str, message: str, *, flags: int = wx.ICON_INFORMATION
+        self,
+        title: str,
+        message: str,
+        *,
+        profile_id: str = "",
+        flags: int = wx.ICON_INFORMATION,
     ) -> None:
         tray = self.owner.desktop.tray
         now = monotonic()
-        if tray.installed and now >= self._balloon_after.get(title, 0.0):
-            self._balloon_after[title] = now + 30
+        # A login batch can report several profiles with the same title at once.
+        key = (profile_id, title)
+        if tray.installed and now >= self._balloon_after.get(key, 0.0):
+            self._balloon_after[key] = now + 30
             # The Windows balloon body holds 255 UTF-16 code units.
             text = message.encode("utf-16-le")[: 255 * 2].decode(
                 "utf-16-le", errors="ignore"

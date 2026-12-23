@@ -232,6 +232,51 @@ def test_mount_notification_modes_and_measured_transitions(mount_notifier, mode)
         assert balloon.call_args_list[0].args[0] != balloon.call_args_list[-1].args[0]
 
 
+@pytest.mark.parametrize("batch", [True, False], ids=["login", "manual"])
+def test_rapid_mounts_notify_once_per_profile(mount_notifier, batch):
+    notifications, owner, first, clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    second = replace(first, profile_id=str(uuid4()), name="Second mount")
+    profiles = (first, second)
+    mounted = tuple(
+        MountObservation(profile.profile_id, MountState.MOUNTED, pid=pid, ready=True)
+        for pid, profile in enumerate(profiles, start=42)
+    )
+    if batch:
+        notifications.observe(profiles, mounted)
+    else:
+        for profile, observation in zip(profiles, mounted, strict=True):
+            notifications.report(observation, profile.name)
+            clock[0] += 1
+    notifications.observe(profiles, mounted)
+    balloon = owner.desktop.tray.ShowBalloon
+    assert [call.args[1] for call in balloon.call_args_list] == [
+        first.name,
+        second.name,
+    ]
+
+    stopped = tuple(MountObservation(profile.profile_id) for profile in profiles)
+    notifications.observe(profiles, stopped)
+    assert [call.args[1] for call in balloon.call_args_list[2:]] == [
+        first.name,
+        second.name,
+    ]
+    notifications.report(replace(mounted[0], pid=44), "Renamed mount")
+    assert balloon.call_count == 4
+
+
+def test_mount_problems_do_not_silence_other_profiles(mount_notifier):
+    notifications, owner, first, _clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ERRORS)
+    second = replace(first, profile_id=str(uuid4()), name="Second mount")
+    for profile in (first, second):
+        problem = MountObservation(profile.profile_id, issue=Issue.MOUNT_RECOVERY)
+        notifications.report(problem, profile.name)
+        notifications.report(problem, profile.name)
+    calls = owner.desktop.tray.ShowBalloon.call_args_list
+    assert [call.args[1].splitlines()[0] for call in calls] == [first.name, second.name]
+
+
 def test_mount_notifications_skip_cancellation_and_throttle_bursts(mount_notifier):
     notifications, owner, profile, clock = mount_notifier
     owner.service.settings = Settings(notifications=NotificationMode.ALL)

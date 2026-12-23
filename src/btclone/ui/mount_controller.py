@@ -459,7 +459,7 @@ class MountController:
                 work,
                 lambda result: self.recovery_changed(result, enabled=True),
                 "mount",
-                failed=self.operation_failed,
+                failed=lambda issue: self.operation_failed(issue, profile.profile_id),
             )
 
     def disable(self, event: wx.Event | None = None) -> None:
@@ -473,7 +473,7 @@ class MountController:
                 work,
                 lambda result: self.recovery_changed(result, enabled=False),
                 "mount",
-                failed=self.operation_failed,
+                failed=lambda issue: self.operation_failed(issue, profile.profile_id),
             )
 
     def recovery_changed(self, observation: MountObservation, *, enabled: bool) -> None:
@@ -510,11 +510,13 @@ class MountController:
         self.starting = False
         self._reconcile_after_failure(issue)
         if profile is not None:
-            self.notifications.problem(issue, profile.name)
+            self.notifications.problem(
+                issue, profile.name, profile_id=profile.profile_id
+            )
 
-    def operation_failed(self, issue: Issue) -> None:
+    def operation_failed(self, issue: Issue, profile_id: str = "") -> None:
         self._reconcile_after_failure(issue)
-        self.notifications.problem(issue)
+        self.notifications.problem(issue, profile_id=profile_id)
 
     def _reconcile_after_failure(self, issue: Issue) -> None:
         """Reconcile retained launches and partially saved settings after failure."""
@@ -606,10 +608,15 @@ class MountController:
                 profile.profile_id, writers_closed=True, cancel=cancel
             ),
             complete,
+            profile_id=profile.profile_id,
         )
 
     def _submit_unmount[T](
-        self, work: Callable[[Event], T], complete: Callable[[T], None]
+        self,
+        work: Callable[[Event], T],
+        complete: Callable[[T], None],
+        *,
+        profile_id: str = "",
     ) -> None:
         """Keep cancellation scoped to one accepted unmount request or batch."""
         if (
@@ -647,7 +654,7 @@ class MountController:
 
         def failed(issue: Issue) -> None:
             self.stop_cancel = None
-            self.operation_failed(issue)
+            self.operation_failed(issue, profile_id)
 
         self.owner.submit(run, finished, "mount", failed=failed)
 
@@ -731,7 +738,9 @@ class MountController:
                 lambda: self.service.refresh(profile.profile_id),
                 self.completed,
                 "mount",
-                failed=self.notifications.problem,
+                failed=lambda issue: self.notifications.problem(
+                    issue, profile_id=profile.profile_id
+                ),
             )
 
     def open(self, event: wx.Event | None = None) -> None:

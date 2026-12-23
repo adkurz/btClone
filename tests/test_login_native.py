@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 import wx
@@ -43,6 +44,16 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         configs, monkeypatch, mode, ConfigSourceMode.EXPLICIT_PATH, delay=30
     )
     mounts.save(replace(profile, automount=True))
+    other_backend = backend.with_name("second-backend")
+    other_backend.mkdir()
+    other = replace(
+        profile,
+        profile_id=str(uuid4()),
+        name="Second login mount",
+        subpath=str(other_backend),
+        automount=True,
+    )
+    mounts.save(other)
     store = SqliteSettings(config.repository.directory)
     preferences = PreferencesService(store, WindowsDependencies(config.cancel))
     preferences.select(config.executable.path)
@@ -71,9 +82,11 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
     balloon = Mock()
     monkeypatch.setattr(tray, "ShowBalloon", balloon)
     entered, release = Event(), Event()
+    starting = []
     await_start = mounts._await_start
 
     def held_start(identity, process):
+        starting.append(identity)
         entered.set()
         assert release.wait(12)
         return await_start(identity, process)
@@ -84,10 +97,14 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
         owner.start()
         pump(app, lambda: entered.is_set() and bool(frame.mounts.rows), timeout=25)
         assert owner.busy and owner.mounts.starting
-        assert frame.mounts.rows[0].profile_id == profile.profile_id
-        frame.mounts.table.Select(0)
-        assert owner.mounts.availability(profile)["force"]
-        assert owner.mounts.availability(profile)["cancel"]
+        rows = frame.mounts.rows
+        identities = [row.profile_id for row in rows]
+        assert set(identities) == {profile.profile_id, other.profile_id}
+        index = identities.index(starting[0])
+        first = rows[index]
+        frame.mounts.table.Select(index)
+        assert owner.mounts.availability(first)["force"]
+        assert owner.mounts.availability(first)["cancel"]
         release.set()
         pump(
             app,
@@ -100,9 +117,15 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
             timeout=35,
         )
         assert not errors and not frame.IsShown()
-        balloon.assert_called_once()
-        assert balloon.call_args.args[1] == profile.name
-        assert balloon.call_args.kwargs["flags"] == wx.ICON_INFORMATION
+        assert balloon.call_count == 2
+        assert {call.args[1] for call in balloon.call_args_list} == {
+            profile.name,
+            other.name,
+        }
+        assert all(
+            call.kwargs["flags"] == wx.ICON_INFORMATION
+            for call in balloon.call_args_list
+        )
         assert not frame.installation_window.IsShown()
         initial_view = owner.configuration.current
         newer_view = replace(
@@ -168,8 +191,8 @@ def test_hidden_login_real_mount_restore_and_pending_write_exit(
                 owner.closing = True
                 owner._dispose()
             owner.executor.shutdown(wait=True)
-            if mounts.active():
-                mounts.stop(profile.profile_id, force=True)
+            for identity in tuple(mounts.processes):
+                mounts.stop(identity, force=True)
         finally:
             app.Yield()
             owner.operation_activity.close(timeout=5)

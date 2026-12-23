@@ -233,9 +233,12 @@ Mount balloons cover verified readiness, safe unmount and new observed or
 operation-reported problems. They leave keyboard focus in place. A blocked
 unmount, unexpected process exit or retained recovery state is a problem;
 cancellation is skipped. Mounts and Activity retain the measured status and safe
-diagnostics. Where the notification icon is installed, each mount message type
-uses the same monotonic 30-second cooldown as transfer completion. Repeated
-observations and notifications skipped during the cooldown are never queued.
+diagnostics. Where the notification icon is installed, apply the monotonic
+30-second cooldown separately for each mount profile UUID and message type.
+This keeps simultaneous login mounts and rapid manual starts independent.
+Messages without a single profile, such as a failed status read, have their own
+cooldown per type. Repeated observations and notifications skipped during the
+cooldown are never queued by btClone.
 English and German texts ship together.
 
 ## Maintenance and portable upgrades

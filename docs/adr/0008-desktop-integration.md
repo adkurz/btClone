@@ -175,8 +175,9 @@ popup presentation. Mount actions
 leave the main window and its selection alone, including when minimized or
 hidden. Required confirmations and requested details appear in their own native
 dialog when the main window is minimized or hidden. Restore occurs only
-on a user action or explicit second launch; background observations do not raise
-the window or post balloons. Duplicate login launches stay quiet. Initial login
+on a user action or explicit second launch. Background observations leave the
+window in place and follow the [mount notification preferences](0010-scheduling-maintenance.md).
+Duplicate login launches stay quiet. Initial login
 errors remain in reviewable Activity/config/mount status without surprise dialogs.
 The same rule applies when the main window is minimized or hidden: operation
 failures retain status and Activity without opening a modal dialog over another
