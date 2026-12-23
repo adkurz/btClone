@@ -35,7 +35,14 @@ from btclone.ui.tray import TrayIcon
 
 
 @pytest.mark.native
-def test_tray_timer_refreshes_while_main_window_is_hidden(app):
+def test_tray_timer_refreshes_while_main_window_is_hidden(app, monkeypatch):
+    tooltips = []
+
+    def record_tooltip(tray, icon, tooltip):
+        tooltips.append(tooltip)
+        return wx.adv.TaskBarIcon.SetIcon(tray, icon, tooltip)
+
+    monkeypatch.setattr(TrayIcon, "SetIcon", record_tooltip)
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH, version="1.2")
     tray = TrayIcon(SimpleNamespace(owner=SimpleNamespace(frame=frame)))
     timer = tray.timer
@@ -43,6 +50,7 @@ def test_tray_timer_refreshes_while_main_window_is_hidden(app):
         assert tray.installed, "A real Windows notification area is required"
         assert timer.IsRunning() and timer.GetInterval() == 1000
         initial = tray.tooltip
+        assert tooltips == ["", initial]
         assert initial.startswith("btClone 1.2 – ")
         frame.mounts.observations["mounted"] = MountObservation(
             "mounted",
@@ -55,12 +63,35 @@ def test_tray_timer_refreshes_while_main_window_is_hidden(app):
         assert tray.installed and not frame.IsShown()
         assert len(tray.tooltip.splitlines()) == 2
         assert tray.tooltip.startswith("btClone 1.2 – ")
+        mounted = tray.tooltip
         frame.mounts.observations.clear()
         pump(app, lambda: tray.tooltip == initial)
+        assert tooltips == ["", initial, mounted, initial]
         assert tray.installed and not frame.IsShown()
     finally:
         tray.dispose()
         assert not timer.IsRunning()
+        frame.Destroy()
+        app.Yield()
+
+
+@pytest.mark.native
+def test_tray_removes_unnamed_icon_if_initial_tooltip_fails(app, monkeypatch):
+    def reject_tooltip(tray, icon, tooltip):
+        if tooltip:
+            assert tray.IsIconInstalled()
+            return False
+        return wx.adv.TaskBarIcon.SetIcon(tray, icon, tooltip)
+
+    monkeypatch.setattr(TrayIcon, "SetIcon", reject_tooltip)
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    tray = TrayIcon(SimpleNamespace(owner=SimpleNamespace(frame=frame)))
+    try:
+        assert not tray.installed
+        assert not tray.IsIconInstalled()
+        assert not tray.timer.IsRunning()
+    finally:
+        tray.dispose()
         frame.Destroy()
         app.Yield()
 

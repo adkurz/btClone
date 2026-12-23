@@ -82,9 +82,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
         self.desktop = desktop
         self.tooltip = self._tooltip_text()
         self.icon = wx.ArtProvider.GetIcon(wx.ART_HARDDISK, wx.ART_OTHER, (16, 16))
-        self.installed = bool(
-            self.IsAvailable() and self.SetIcon(self.icon, self.tooltip)
-        )
+        self.installed = self._install()
         self.timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.update, self.timer)
         if self.installed:
@@ -93,6 +91,16 @@ class TrayIcon(wx.adv.TaskBarIcon):
         # mouse double-click. Keep both paths on the same guarded restore action.
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda event: desktop.restore())
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda event: desktop.restore())
+
+    def _install(self) -> bool:
+        # Windows 11 can prepend the original tooltip to the current UI Automation
+        # name. Register an empty tooltip and immediately update the same icon.
+        if not self.IsAvailable() or not self.SetIcon(self.icon, ""):
+            return False
+        if not self.SetIcon(self.icon, self.tooltip):
+            self.RemoveIcon()
+            return False
+        return True
 
     def _tooltip_text(self) -> str:
         frame = self.desktop.owner.frame
