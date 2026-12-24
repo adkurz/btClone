@@ -18,6 +18,7 @@ from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigBinding, ConfigState, ConfigView
 from btclone.domain.live_configuration import LiveConfiguration
 from btclone.domain.models import Issue, OperationError, State
+from btclone.domain.mount_recovery import rc_grace_deadline
 from btclone.domain.mounts import (
     CacheMode,
     MountObservation,
@@ -260,11 +261,12 @@ class MountService:
         process = self.processes.get(identity)
         if stage is None and issue == Issue.RC:
             stage = MountStage.CONTROL
+        pid = process.process.pid if process and process.process else None
         result = MountObservation(
             identity,
             state,
             process.target if process else "",
-            process.process.pid if process and process.process else None,
+            pid,
             bool(process and process.filesystem_ready())
             if filesystem_ready is None and issue != Issue.RC
             else bool(filesystem_ready),
@@ -279,6 +281,11 @@ class MountService:
             rclone_message=rclone_message,
             backend=process.backend if process else "",
             rclone_version=process.context.rclone_version if process else "",
+            rc_grace_until=rc_grace_deadline(
+                self.observations.get(identity), pid, time.monotonic()
+            )
+            if state == MountState.DEGRADED and issue == Issue.RC
+            else None,
         )
         self.observations[identity] = result
         return result
@@ -919,6 +926,7 @@ class MountService:
             and not process.force_requested
             else "",
             exit_code=process.process.poll() if process.process is not None else None,
+            rc_grace_until=None,
             suppressed_bytes=process.suppressed,
         )
         self.observations[identity] = result

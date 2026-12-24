@@ -290,9 +290,13 @@ class MountSupervisor:
             )
         # A partial VFS observation can still refresh transfer accounting on
         # each poll when the authenticated controller answers core/stats.
-        if context is not None and (
-            issue in {Issue.TIMEOUT, Issue.MOUNT_START}
-            or (issue == Issue.RC and not result.rc)
+        if (
+            context is not None
+            and not result.rc_grace_active
+            and (
+                issue in {Issue.TIMEOUT, Issue.MOUNT_START}
+                or (issue == Issue.RC and not result.rc)
+            )
         ):
             attempts = min(MAX_ATTEMPTS, policy.attempts + 1)
             delay = retry_delay(attempts, secrets.randbelow(1001) / 1000)

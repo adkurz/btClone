@@ -12,7 +12,7 @@ from test_mount_recovery_integration import idle
 
 from btclone.application.mount_supervision import MountSupervisor
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.mount_recovery import MAX_ATTEMPTS, RecoveryPolicy, retry_delay
 from btclone.domain.mounts import MountState
 
@@ -45,6 +45,77 @@ def unready_mount(unit_configs, monkeypatch):
     )
     service.supervisor.launched(profile.profile_id)
     return service, profile.profile_id, process, clock
+
+
+@pytest.mark.parametrize("automatic", [False, True])
+def test_live_control_grace_requires_a_fresh_failure_after_ten_seconds(
+    unready_mount, automatic
+):
+    service, identity, process, clock = unready_mount
+    supervisor = service.supervisor
+    process.filesystem_ready.return_value = True
+    if automatic:
+        supervisor.enable(identity)
+    assert supervisor.inspect(identity).ready
+    policy = supervisor.store.read(identity)
+    working = process.call.side_effect
+
+    def interrupt():
+        process.rc_verified = False
+        process.call.side_effect = OperationError(Issue.RC)
+
+    def recover():
+        process.rc_verified = True
+        process.call.side_effect = working
+        result = supervisor.inspect(identity)
+        assert result.ready and not result.rc_grace_active
+
+    # Separate short outages must never accumulate or use the retry budget.
+    for _ in range(MAX_ATTEMPTS + 1):
+        interrupt()
+        start = clock["monotonic"]
+        for elapsed in (0, 3, 9.99):
+            clock["monotonic"] = start + elapsed
+            clock["utc"] += 1000
+            calls = process.call.call_count
+            result = supervisor.inspect(identity)
+            assert process.call.call_count > calls
+            assert result.rc_grace_active and result.attention_issue == Issue.RC
+            assert not result.ready and not result.writes.clear
+            assert result.retry_attempts == result.retry_at == 0
+            assert supervisor.store.read(identity) == policy
+            assert identity not in supervisor.monotonic_due
+        clock["monotonic"] = start + 11
+        recover()
+
+    interrupt()
+    assert supervisor.inspect(identity).rc_grace_active
+    clock["monotonic"] += 10
+    confirmed = supervisor.inspect(identity)
+    assert not confirmed.rc_grace_active and confirmed.issue == Issue.RC
+    assert confirmed.retry_attempts == int(automatic)
+    assert (identity in supervisor.monotonic_due) == automatic
+    assert not supervisor.inspect(identity).rc_grace_active
+    if automatic:
+        clock["monotonic"] = supervisor.monotonic_due[identity]
+        assert supervisor.inspect(identity).retry_attempts == 2
+        clock["monotonic"] = supervisor.monotonic_due[identity]
+    recover()
+    assert supervisor.store.read(identity).attempts == (2 if automatic else 0)
+    interrupt()
+    assert supervisor.inspect(identity).rc_grace_active
+    service.start.assert_not_called()
+    process.dispose.assert_not_called()
+
+
+def test_control_failure_before_first_ready_sample_is_immediate(unready_mount):
+    service, identity, process, _ = unready_mount
+    service.supervisor.enable(identity)
+    process.rc_verified = False
+    process.call.side_effect = OperationError(Issue.RC)
+    result = service.supervisor.inspect(identity)
+    assert result.issue == Issue.RC and not result.rc_grace_active
+    assert result.retry_attempts == 1
 
 
 def test_missing_filesystem_is_actionable_without_automatic_consent(unready_mount):

@@ -237,6 +237,19 @@ class MountObservation:
     rclone_version: str = ""
     exit_code: int | None = None
     rclone_message: str = field(default="", repr=False)
+    rc_grace_until: float | None = None
+
+    @property
+    def rc_grace_active(self) -> bool:
+        """Only defer a live control fault, even if supervision overrides the sample."""
+        return (
+            self.rc_grace_until is not None
+            and self.pid is not None
+            and self.state == MountState.DEGRADED
+            and self.issue == Issue.RC
+            and self.stage == MountStage.CONTROL
+            and not self.writes.has_current_failure
+        )
 
     @property
     def attention_issue(self) -> Issue:

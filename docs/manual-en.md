@@ -269,6 +269,13 @@ a new check. Automatic recovery pauses for this mount. Use
 **Enable automatic recovery...** in the context menu to turn it
 back on if needed.
 
+If rclone fails to return a usable response to a status check on a running
+mount, btClone shows the problem immediately in the mount status and on
+the **Activity** tab.
+A Windows notification can appear only if another check still fails at
+least ten seconds later. Brief interruptions do not use up automatic
+recovery attempts.
+
 **Force stop...** stops rclone for the selected mount. Changes to open
 files that have yet to be uploaded can be lost even if the cache is
 kept. Use this command only if you can accept the possible data loss.

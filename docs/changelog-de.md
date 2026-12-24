@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+- Behoben: Wenn rclone bei einer laufenden Einbindung kurzzeitig nicht auf Statusabfragen antwortet, zeigt btClone keine Windows-Benachrichtigung mehr an und verbraucht keinen Versuch der automatischen Wiederherstellung. Erst wenn eine weitere Abfrage nach mindestens zehn Sekunden erneut fehlschlägt, warnt btClone.
+
 - Behoben: Wenn mehrere Einbindungen bei der Windows-Anmeldung oder kurz hintereinander eingehängt wurden, meldet btClone nun jede Einbindung einzeln als Windows Benachrichtigung, auch beim sicheren Aushängen und bei Problemen.
 
 - Behoben: Nach einer Statusänderung geben Hilfstechnologien beim btClone-Symbol im Infobereich nur noch den aktuellen Status aus. Bisher wurde zuerst der Status vom Programmstart, danach der aktuelle Wert ausgegeben.

@@ -208,6 +208,10 @@ before releasing it. Retain recovery/cache and secret-redaction
 assertions. Test shared queue saturation, coalescing, original event timestamps
 and retry after the final mount exits. Use an automatic drive target to exercise
 Activity independently of folder-junction policy; retain folder safety cases.
+Use `test_mount_readiness.py` and `test_mount_activity_native.py` to verify
+that a live RC failure immediately updates status and Activity, successive
+polls do not extend the ten-second grace period, and only a fresh failure
+at or after the deadline can trigger a warning or consume a retry.
 
 Session shutdown is covered by `test_mount_exit_safety.py` and
 `test_session_shutdown_native.py`. The native tests send query and cancellation

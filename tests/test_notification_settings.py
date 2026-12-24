@@ -24,6 +24,7 @@ from btclone.domain.models import (
 from btclone.domain.mounts import (
     MountObservation,
     MountProfile,
+    MountStage,
     MountState,
     WriteStatus,
 )
@@ -263,6 +264,37 @@ def test_rapid_mounts_notify_once_per_profile(mount_notifier, batch):
     ]
     notifications.report(replace(mounted[0], pid=44), "Renamed mount")
     assert balloon.call_count == 4
+
+
+@pytest.mark.parametrize(
+    "issue", [Issue.MOUNT_WRITES, Issue.MOUNT_SPACE, Issue.MOUNT_RECOVERY]
+)
+def test_brief_control_fault_neither_notifies_nor_silences_a_real_problem(
+    mount_notifier, issue
+):
+    notifications, owner, profile, clock = mount_notifier
+    owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    balloon = owner.desktop.tray.ShowBalloon
+    ready = MountObservation(profile.profile_id, MountState.MOUNTED, pid=42, ready=True)
+    notifications.report(ready, profile.name)
+    balloon.reset_mock()
+    pending = replace(
+        ready,
+        state=MountState.DEGRADED,
+        ready=False,
+        stage=MountStage.CONTROL,
+        issue=Issue.RC,
+        rc_grace_until=clock[0] + 10,
+    )
+    notifications.report(pending, profile.name)
+    clock[0] += 31
+    notifications.report(ready, profile.name)
+    notifications.report(replace(pending, rc_grace_until=clock[0] + 10), profile.name)
+    balloon.assert_not_called()
+    problem = replace(pending, issue=issue, state=MountState.NEEDS_ACTION)
+    notifications.report(problem, profile.name)
+    balloon.assert_called_once()
+    assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
 
 
 def test_mount_problems_do_not_silence_other_profiles(mount_notifier):

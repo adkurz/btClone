@@ -51,6 +51,9 @@ class MountNotifications:
         )
         issue = observation.attention_issue
         previous_issue = self._issues.pop(identity, Issue.NONE)
+        if observation.rc_grace_active:
+            # Leave the transition unconsumed until another sample confirms it.
+            return
         if issue != Issue.NONE:
             self._issues[identity] = issue
         if mounted_pid is not None:

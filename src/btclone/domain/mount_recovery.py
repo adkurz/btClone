@@ -4,9 +4,25 @@ import math
 from dataclasses import dataclass
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.mounts import MountObservation, MountState
 
 MAX_ATTEMPTS = 5
 MAX_DELAY = 300
+RC_GRACE_SECONDS = 10
+
+
+def rc_grace_deadline(
+    previous: MountObservation | None, pid: int | None, now: float
+) -> float | None:
+    """Start once after verified readiness. Only a fresh sample can end the wait."""
+    if previous is None or pid is None or previous.pid != pid:
+        return None
+    if previous.state == MountState.MOUNTED and previous.ready:
+        return now + RC_GRACE_SECONDS
+    deadline = previous.rc_grace_until
+    if previous.rc_grace_active and deadline is not None and now < deadline:
+        return deadline
+    return None
 
 
 @dataclass(frozen=True)

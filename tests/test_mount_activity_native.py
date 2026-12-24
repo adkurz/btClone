@@ -132,11 +132,18 @@ def test_background_faults_persist_once_without_recovery_loss(
             raise OperationError(Issue.RC)
 
         monkeypatch.setattr(process, "call", failed_call)
-        poll()
-        assert (
-            frame.mounts.observations[profile.profile_id].state == MountState.DEGRADED
-        )
-        assert [item.issue for item in activities()] == [Issue.RC]
+        with monkeypatch.context() as control:
+            control.setattr(
+                "btclone.application.mounts.time",
+                SimpleNamespace(monotonic=lambda: notification_clock[0]),
+            )
+            poll()
+            observed = frame.mounts.observations[profile.profile_id]
+            assert observed.state == MountState.DEGRADED
+            assert [item.issue for item in activities()] == [Issue.RC]
+            balloon.assert_not_called()
+            notification_clock[0] += 10
+            poll()
         balloon.assert_called_once()
         assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
         assert profile.name in balloon.call_args.args[1]

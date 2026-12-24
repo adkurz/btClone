@@ -114,6 +114,17 @@ v1/v2 runs, without a historical definition/token fingerprint requirement.
 Live RC/readiness faults receive bounded health retries when automatic recovery
 is enabled. Failed observations clear readiness/control/write-back claims while
 waiting. The existing process is never killed to repair network/RC trouble.
+
+After a verified mounted sample, the first failed local RC status read starts
+a ten-second monotonic grace period for that mount. Status and Activity report
+the fault immediately. Normal polls continue without charging an attempt or
+scheduling backoff. Only a fresh RC failure at or after the deadline can
+trigger a Windows warning and the usual retry policy. A successful sample
+ends the episode silently. A partial VFS failure with working `core/stats`
+still permits ongoing transfer measurements without consuming retries.
+The deadline lives only in consecutive observations of the same launch.
+Startup, other failures, process exit and unmount checks do not wait for it.
+
 Readiness correction (2026-10-20): successful RC reads with an unverified
 filesystem report the existing `MOUNT_START` issue, rather than an issue-free
 degraded state. They therefore enter the same bounded live-health policy. Stored

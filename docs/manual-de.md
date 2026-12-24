@@ -313,6 +313,13 @@ neue Prüfung. Dabei pausiert die automatische Wiederherstellung für diese
 Einbindung. Der Kontextmenüeintrag **Automatische Wiederherstellung
 aktivieren** schaltet sie bei Bedarf wieder ein.
 
+Liefert rclone bei einer laufenden Einbindung keine verwertbare Antwort
+auf eine Statusabfrage, zeigt btClone die Störung sofort im Status der
+Einbindung und auf der Registerkarte **Aktivitäten** an. Erst wenn eine
+weitere Abfrage nach mindestens zehn Sekunden immer noch fehlschlägt,
+kann eine Windows-Benachrichtigung erscheinen. Kurze Aussetzer
+verbrauchen keinen Versuch der automatischen Wiederherstellung.
+
 Der Befehl **Stoppen erzwingen** beendet rclone für die ausgewählte
 Einbindung. Auch mit erhaltenem Cache können offene und noch nicht
 hochgeladene Änderungen verloren gehen. Der Befehl eignet sich daher nur,
