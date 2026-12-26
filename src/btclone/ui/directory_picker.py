@@ -75,14 +75,28 @@ class DirectoryWorker:
         self.stopping = True
         self.session.cancel.set()
 
-    def close(self, done: Callable[[Issue], None] | None = None) -> None:
+    def close(
+        self, done: Callable[[Issue], None] | None = None, *, accept: bool = False
+    ) -> None:
         """Queue teardown after any in-flight call, even on forced frame shutdown."""
         self.disposed = done is None
         if self.closing:
             return
         self.closing = True
-        self.stop()
-        job = self.executor.submit(self.session.close)
+        if accept:
+            # A stopped navigation leaves the last successful listing selectable.
+            self.session.cancel.clear()
+        else:
+            self.stop()
+
+        def teardown() -> None:
+            try:
+                if accept:
+                    self.session.verify_selection()
+            finally:
+                self.session.close()
+
+        job = self.executor.submit(teardown)
 
         def finish(future: Future[None]) -> None:
             failure = future.exception()

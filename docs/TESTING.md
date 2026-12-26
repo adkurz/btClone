@@ -166,6 +166,12 @@ offer the same selection command. Check Ctrl+Enter in an empty directory
 and Escape during loading. Both selection and cancellation should return
 focus to the invoking path field. Include a German dialog at high DPI.
 
+`test_remote_browsing.py` redirects an alias through an independent rclone
+writer while the picker holds a live filesystem. Direct and nested targets
+must reject folder creation at both locations until the picker is reopened.
+`test_directory_picker_native.py` checks that accepting an already displayed
+row after such an edit leaves the invoking field unchanged.
+
 `test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
 and parent-directory disposal, preserves its readable stream, and checks the
 same-handle legacy fallback only for unsupported-operation errors. Retain

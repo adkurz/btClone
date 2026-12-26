@@ -19,7 +19,6 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.directory_controls import DirectoryList, failure_details, folder_prompt
 from btclone.ui.directory_picker import DirectoryWorker, Request
 from btclone.ui.live_region import LiveRegion
-from btclone.ui.messages import issue_text
 
 
 class DirectoryDialog(wx.Dialog):
@@ -220,6 +219,9 @@ class DirectoryDialog(wx.Dialog):
 
     def failure(self, request: Request, error: BaseException) -> None:
         _ = self._
+        if isinstance(error, OperationError) and error.issue == Issue.REMOTE_STALE:
+            self.finish(wx.ID_CANCEL, failure=error.issue)
+            return
         heading = _("Could not load the directory.")
         details = failure_details(error, _)
         if request.create:
@@ -292,7 +294,7 @@ class DirectoryDialog(wx.Dialog):
     def dismiss(self) -> None:
         self.finish(wx.ID_CANCEL)
 
-    def finish(self, code: int) -> None:
+    def finish(self, code: int, *, failure: Issue = Issue.NONE) -> None:
         if self.worker.closing:
             return
         if self.worker.active and self.worker.active.create:
@@ -302,16 +304,18 @@ class DirectoryDialog(wx.Dialog):
 
         def closed(issue: Issue) -> None:
             if self and self.IsModal():
+                if issue == Issue.NONE:
+                    issue = failure
                 if issue != Issue.NONE:
                     show_details(
                         self,
                         self._("Directory selection"),
-                        issue_text(issue, self._),
+                        failure_details(OperationError(issue), self._),
                         _=self._,
                     )
-                self.EndModal(code)
+                self.EndModal(code if issue == Issue.NONE else wx.ID_CANCEL)
 
-        self.worker.close(closed)
+        self.worker.close(closed, accept=code == wx.ID_OK)
         self.update_actions()
 
     def key(self, event: wx.KeyEvent) -> None:

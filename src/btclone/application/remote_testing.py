@@ -23,18 +23,20 @@ def check_listing(
     binding: ConfigBinding,
     definitions: dict[str, dict[str, str]],
     remote: Remote,
-) -> None:
-    """A listing can execute commands or send credentials through a wrapper."""
+) -> tuple[str, ...]:
+    """Return the checked chain, including wrappers that can forward credentials."""
     registry = service.registry(binding)
     providers = {provider.name: provider for provider in registry}
-    for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
+    lineage = RemoteGraph.build(definitions, registry, root=remote.name).lineage(
         remote.name
-    ):
+    )
+    for name in lineage:
         secure_options(
             providers[definitions[name]["type"]],
             definitions[name],
             allow_external_ssh=True,
         )
+    return lineage
 
 
 def directory_request(remote: Remote, path: str) -> dict[str, object]:

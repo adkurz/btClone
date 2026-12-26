@@ -34,7 +34,7 @@ def failure_details(error: BaseException, _: Callable[[str], str]) -> str:
         return _("The new folder did not appear in the directory listing.")
     if issue == Issue.REMOTE_STALE:
         return _(
-            "The remote or its configuration has changed. Close the picker, reload Remotes and select the remote again."
+            "The remote or its configuration has changed. The directory picker will close. Reload Remotes and select the remote again."
         )
     return issue_text(issue, _)
 

@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics
-from test_crypt_remotes_integration import ready, selected
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 from test_native import pump
 
 from btclone.application.remote_browsing import DirectorySession
@@ -167,11 +167,14 @@ def test_directory_picker_native(configs, monkeypatch):
             for operation, expected in (
                 ("cancel", "Öffnen/2026"),
                 ("current", "/"),
+                ("stopped", "/"),
                 ("marked", "Alpha"),
             ):
                 deadline = time.monotonic() + 16
+                stopped = False
 
                 def drive(operation=operation, deadline=deadline):
+                    nonlocal stopped
                     window = next(
                         w
                         for w in wx.GetTopLevelWindows()
@@ -187,7 +190,12 @@ def test_directory_picker_native(configs, monkeypatch):
                         wx.CallLater(20, drive)
                     elif operation == "cancel":
                         key(window, wx.WXK_ESCAPE)
-                    elif operation == "current":
+                    elif operation == "stopped" and not stopped:
+                        stopped = True
+                        window.open_child()
+                        window.interrupt()
+                        wx.CallLater(20, drive)
+                    elif operation in {"current", "stopped"}:
                         key(window, wx.WXK_RETURN, ctrl=True)
                     else:
                         window.accept(selected=True)
@@ -196,6 +204,44 @@ def test_directory_picker_native(configs, monkeypatch):
                 picker.choose(field, remote, "Choose", transfer=True, optional=True)
                 assert field.GetValue() == expected
                 assert not picker.worker and len(errors) == 1
+
+            # A row displayed before an independent edit must not reach the form.
+            replacement = root / "replacement"
+            replacement.mkdir()
+            change = None
+            deadline = time.monotonic() + 16
+
+            def retarget():
+                nonlocal change
+                window = next(
+                    w
+                    for w in wx.GetTopLevelWindows()
+                    if isinstance(w, DirectoryDialog) and w.IsModal()
+                )
+                if time.monotonic() > deadline:
+                    errors.append("timeout")
+                    window.dismiss()
+                    return
+                if window.select.IsEnabled():
+                    if change is None:
+                        change = executor.submit(
+                            external_remote_change,
+                            remotes,
+                            "update",
+                            "picker",
+                            {"remote": str(replacement)},
+                        )
+                    elif change.done():
+                        window.accept(selected=True)
+                        return
+                wx.CallLater(20, retarget)
+
+            field.ChangeValue("")
+            wx.CallLater(20, retarget)
+            picker.choose(field, remote, "Choose", transfer=True)
+            assert change is not None and change.result()
+            assert field.GetValue() == "" and not picker.worker
+            assert len(errors) == 2 and "timeout" not in errors
     finally:
         frame.Destroy()
         app.Yield()

@@ -1,12 +1,75 @@
 """Exercise the actual rclone picker without a mounted drive or cloud data."""
 
 import pytest
+from remote_servers import sftp
 from remote_workflow_servers import writable_webdav
-from test_crypt_remotes_integration import ready, selected
+from test_crypt_remotes_integration import external_remote_change, ready, selected
 
 from btclone.application.remote_browsing import DirectorySession
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+
+
+@pytest.mark.integration
+def test_sftp_shell_detection_does_not_invalidate_picker(configs, monkeypatch):
+    service, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    with sftp(root) as (fields, _known):
+        remotes.begin("sshbase", "sftp", fields)
+        (root / "server-content" / "visible").mkdir()
+        session = DirectorySession(remotes, selected(remotes, "sshbase"))
+        try:
+            assert session.read("").names == ("visible",)
+            assert service.definitions(service.verified_active())["sshbase"][
+                "shell_type"
+            ]
+            session.verify_selection()
+        finally:
+            session.close()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "mode,indirect",
+    [(ConfigProtectionMode.PLAINTEXT, False), (ConfigProtectionMode.ENCRYPTED, True)],
+)
+def test_picker_rejects_retargeted_filesystem(configs, monkeypatch, mode, indirect):
+    """A running rclone can reload config/dump but keep the old filesystem."""
+    _, remotes, root = ready(configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch)
+    old, new = root / "old", root / "new"
+    (old / "first").mkdir(parents=True)
+    (new / "second").mkdir(parents=True)
+    remotes.begin("base", "alias", {"remote": str(old)})
+    if indirect:
+        remotes.begin("wrapper", "alias", {"remote": "base:"})
+    name = "wrapper" if indirect else "base"
+    session = DirectorySession(remotes, selected(remotes, name))
+    try:
+        assert session.read("").names == ("first",)
+        external_remote_change(remotes, "update", "base", {"remote": str(new)})
+        with pytest.raises(OperationError) as error:
+            session.create("", "unexpected")
+        assert error.value.issue == Issue.REMOTE_STALE
+        assert not any((path / "unexpected").exists() for path in (old, new))
+        for refresh in (False, True):
+            with pytest.raises(OperationError) as error:
+                session.read("", refresh=refresh)
+            assert error.value.issue == Issue.REMOTE_STALE
+        assert not session.cache.entries
+    finally:
+        session.close()
+
+    reopened = DirectorySession(remotes, selected(remotes, name))
+    try:
+        assert reopened.read("").names == ("second",)
+        reopened.create("", "confirmed")
+        assert (new / "confirmed").is_dir() and not (old / "confirmed").exists()
+    finally:
+        reopened.close()
 
 
 @pytest.mark.integration

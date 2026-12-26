@@ -166,6 +166,16 @@ offering folder creation. Only a confirmed child name can issue
 `operations/mkdir`. Recheck the target before the write and verify the
 result with a fresh listing. A provider can refresh credentials while browsing.
 
+The worker keeps a session-keyed fingerprint of the original remote and its
+checked dependencies. A running rclone can reload its configuration while
+still using an older filesystem. Check for configuration changes before
+serving cached listings and after listing. Compare a fresh independent read
+against the opening fingerprint before creating a folder or returning a
+selection. A changed target ends the session and leaves the invoking field
+unchanged. Unrelated remote edits and SFTP shell detection are harmless.
+Changes to credentials in the selected chain require a new selection because
+the picker cannot establish that the account is unchanged.
+
 Keep one outstanding request and at most one newer navigation destination.
 Only the latest successful navigation updates history. Up to 50 listings
 share an 8 MiB in-memory cache for up to 60 seconds each. F5 bypasses the

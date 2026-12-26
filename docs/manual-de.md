@@ -243,6 +243,14 @@ Gerät angelegt wurde, lässt sich die Liste über die Schaltfläche
 **Aktualisieren** neu einlesen. Dauert das Laden zu lange, lässt es
 sich über die Schaltfläche **Laden abbrechen** beenden.
 
+Erkennt btClone während der Auswahl eine Änderung an der Verbindung
+oder an einer zugrunde liegenden Verbindung, schließt sich die
+Verzeichnisauswahl nach einem Hinweis. Der bisherige Eintrag im Pfadfeld
+bleibt erhalten. Das kann auch vorkommen, wenn der Anbieter die
+Zugangsdaten erneuert. Laden Sie die Verbindungen mit `F5` auf der
+Registerkarte **Verbindungen** neu und öffnen Sie die Verzeichnisauswahl
+erneut.
+
 Unterstützt der Speicherort leere Ordner, lässt sich über die
 Schaltfläche **Neuer Ordner...** (`Strg+Umschalt+N`) im geöffneten
 Verzeichnis ein Ordner anlegen. Nach dem Anlegen ist er in der Liste

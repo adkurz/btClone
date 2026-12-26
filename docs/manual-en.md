@@ -211,6 +211,12 @@ If you recently created a folder on another device, for example, use
 the **Refresh** button to update the list. If the directory takes too long to load,
 use the **Stop loading** button.
 
+If btClone detects a change to the selected remote or an underlying
+remote, it displays a message and closes the picker. The original path
+stays in the field. This can also happen when the provider refreshes your
+credentials. Press `F5` on the **Remotes** tab to reload the connections,
+then open the picker again.
+
 If the storage provider supports empty folders, the **New folder...**
 button (`Ctrl+Shift+N`) lets you create a folder in the open directory.
 The new folder is then selected in the list. **The folder stays on the
