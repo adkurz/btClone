@@ -3,6 +3,15 @@
 from btclone.domain.transfers import TransferKind, TransferRun
 
 
+def _backup_directory(root: str, run_id: str) -> str:
+    """Keep the per-run directory relative to the selected backup root."""
+    # A bare remote ends in a colon. On SFTP, adding a slash here would
+    # redirect the backup from the user's home to the server filesystem root.
+    if root.endswith(":"):
+        return root + run_id
+    return root.rstrip("/\\") + "/" + run_id
+
+
 def arguments(
     run: TransferRun,
     source: str,
@@ -48,7 +57,7 @@ def arguments(
         # A distinct directory for every actual run retains previous versions.
         result += [
             "--backup-dir2" if p.kind == TransferKind.BISYNC else "--backup-dir",
-            backup.rstrip("/\\") + "/" + run.run_id,
+            _backup_directory(backup, run.run_id),
         ]
     if p.includes and p.excludes:
         # Rclone groups --include and --exclude by flag type. Ordered rules
@@ -75,7 +84,7 @@ def _kind_arguments(run: TransferRun, source_backup: str) -> list[str]:
             if run.bisync_resync != "default":
                 result += ["--resync-mode", run.bisync_resync]
         if source_backup:
-            result += ["--backup-dir1", source_backup.rstrip("/\\") + "/" + run.run_id]
+            result += ["--backup-dir1", _backup_directory(source_backup, run.run_id)]
     elif run.preview:
         result += ["--combined", "-", "--retries", "1"]
     return result

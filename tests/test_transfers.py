@@ -305,6 +305,37 @@ def test_saved_checksum_setting_survives_future_upstream_default_changes(checksu
     assert ("--checksum=false" in args) is not checksum
 
 
+@pytest.mark.parametrize("kind", list(TransferKind))
+@pytest.mark.parametrize("preview", [False, True])
+def test_version_backups_keep_remote_roots_relative(kind, preview):
+    r = run(profile=replace(profile(), kind=kind), preview=preview)
+    bisync = kind == TransferKind.BISYNC
+    args = arguments(
+        r,
+        "first:src",
+        "second:dst",
+        "second:",
+        source_backup="first:" if bisync else "",
+    )
+    flag = "--backup-dir2" if bisync else "--backup-dir"
+    assert args[args.index(flag) + 1] == "second:" + r.run_id
+    if bisync:
+        assert args[args.index("--backup-dir1") + 1] == "first:" + r.run_id
+
+
+@pytest.mark.parametrize(
+    ("root", "prefix"),
+    [
+        ("remote:sub/versions/", "remote:sub/versions/"),
+        ("C:\\versions\\", "C:\\versions/"),
+    ],
+)
+def test_version_backups_keep_one_separator_below_root(root, prefix):
+    r = run()
+    args = arguments(r, "s", "d", root)
+    assert args[args.index("--backup-dir") + 1] == prefix + r.run_id
+
+
 def test_scoped_typed_arguments_and_unknown_metrics():
     r = run(
         profile=replace(

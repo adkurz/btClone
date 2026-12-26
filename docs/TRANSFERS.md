@@ -13,7 +13,11 @@ Remote paths are relative to the selected remote. In the editor, `/test` and
 its root. Stored paths remain relative. An empty backup directory disables
 version backups regardless of the backup location selection. Choosing the root
 of a remote for backups puts `/` in the field to distinguish it from disabled
-backups. The folder button opens the Windows picker for **Local folder** and
+backups. For example, selecting the root of an SFTP remote named `archive`
+stores each run's versions under `archive:<run-id>`, relative to the user's
+home directory. This also applies to both Bisync backup directories.
+
+The folder button opens the Windows picker for **Local folder** and
 the [remote directory picker](manual-en.md#choose-a-directory-on-a-remote)
 for an available remote. This includes temporary transfers and both Bisync
 backup directories. Changing the location or cancelling the picker preserves
