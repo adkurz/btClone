@@ -146,6 +146,28 @@ Shift+F10 and the Menu key open the same context menu. Reload stays available
 after a configuration load error while the selected rclone is ready and the
 application is idle.
 
+## Remote directory picker
+
+The [picker](manual-en.md#choose-a-directory-on-a-remote) opens on the
+path in the invoking field. A labelled path field, filter, single-selection
+native report list and polite status region share one resizable dialog.
+Enter opens a row, Ctrl+Enter accepts the open directory and the row's
+context menu selects that child directly. Cancelling leaves the original
+field unchanged. Selection and cancellation both return focus to that field.
+
+The serialized application worker holds one authenticated RC session for
+the dialog. It applies the connection test's remote dependency checks, reads
+one level with `operations/list` and checks `CanHaveEmptyDirectories` before
+offering folder creation. Only a confirmed child name can issue
+`operations/mkdir`. Recheck the target before the write and verify the
+result with a fresh listing. A provider can refresh credentials while browsing.
+
+Keep one outstanding request and at most one newer navigation destination.
+Only the latest successful navigation updates history. Up to 50 listings
+share an 8 MiB in-memory cache for up to 60 seconds each. F5 bypasses the
+cache. Closing drops it and stops the picker process on the worker. Directory
+entries stay out of Activity and persistent application state.
+
 ## Saved rclone selection at startup (2026-10-13)
 
 The saved executable is revalidated on the serialized worker at every launch.

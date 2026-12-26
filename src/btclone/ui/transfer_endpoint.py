@@ -6,6 +6,7 @@ import wx
 
 from btclone.domain.remotes import Remote
 from btclone.domain.transfers import Endpoint
+from btclone.ui.directory_picker import DirectoryPicker
 
 
 class TransferInputError(ValueError):
@@ -27,8 +28,10 @@ class TransferEndpoint:
         layout_changed: Callable[[], None],
         *,
         optional: bool,
+        picker: DirectoryPicker | None = None,
     ) -> None:
         self._, self.remotes = _, remotes
+        self.picker, self.optional = picker, optional
         label, path_label, browse_label = captions
         self.label = wx.StaticText(parent, label=label)
         self.location = wx.Choice(
@@ -63,22 +66,37 @@ class TransferEndpoint:
             section.Add(label_control, 0, wx.LEFT | wx.TOP, 10)
             section.Add(field, 0, wx.EXPAND | wx.ALL, 10)
         section.Add(self.button, 0, wx.ALL, 10)
-        self.button.Show(selected == 0)
+        self.button.Show(self.available())
         self.button.Bind(wx.EVT_BUTTON, self.browse)
 
         def changed(event: wx.CommandEvent) -> None:
-            self.button.Show(self.location.GetSelection() == 0)
+            self.button.Show(self.available())
             layout_changed()
 
         self.location.Bind(wx.EVT_CHOICE, changed)
 
+    def available(self) -> bool:
+        index = self.location.GetSelection()
+        return index == 0 or (
+            self.picker is not None and 1 <= index <= len(self.remotes)
+        )
+
     def show(self, visible: bool) -> None:
         for control in (self.label, self.location, self.path_label, self.path):
             control.Show(visible)
-        self.button.Show(visible and self.location.GetSelection() == 0)
+        self.button.Show(visible and self.available())
 
     def browse(self, event: wx.CommandEvent | None = None) -> None:
-        if self.location.GetSelection() != 0:
+        index = self.location.GetSelection()
+        if index != 0:
+            if self.picker and self.available():
+                self.picker.choose(
+                    self.path,
+                    self.remotes[index - 1],
+                    self.button.GetLabelText(),
+                    transfer=True,
+                    optional=self.optional,
+                )
             return
         dialog = wx.DirDialog(
             wx.GetTopLevelParent(self.path), self._("Choose a local directory")

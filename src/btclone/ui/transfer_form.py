@@ -17,6 +17,7 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.localization import Translation
 from btclone.ui.bisync_options import BisyncOptionError, BisyncOptionsPanel
 from btclone.ui.dialogs import show_error
+from btclone.ui.directory_picker import DirectoryPicker
 from btclone.ui.transfer_endpoint import TransferEndpoint, TransferInputError
 
 
@@ -32,6 +33,7 @@ class TransferForm(wx.Dialog):
         defaults: TransferDefaults,
         submit: Callable[[TransferProfile], None] | None = None,
         temporary: bool = False,
+        picker: DirectoryPicker | None = None,
     ) -> None:
         self._ = _ = translation.gettext
         self.temporary = temporary
@@ -111,6 +113,7 @@ class TransferForm(wx.Dialog):
                 captions,
                 self.update_advanced,
                 optional=key in {"backup", "source_backup"},
+                picker=picker,
             )
             self.endpoints[key] = endpoint
             self.fields[key] = endpoint.path

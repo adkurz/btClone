@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from btclone.application.remote_operations import verified_operation
 from btclone.application.remote_safety import secure_options
 from btclone.application.remotes import RemoteService
+from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.rclone_diagnostics import RcloneResponseError
 from btclone.domain.remote_graph import RemoteGraph
@@ -15,6 +16,40 @@ from btclone.domain.remotes import (
     Remote,
 )
 from btclone.infrastructure.remote_connection import ConnectionFailure
+
+
+def check_listing(
+    service: RemoteService,
+    binding: ConfigBinding,
+    definitions: dict[str, dict[str, str]],
+    remote: Remote,
+) -> None:
+    """A listing can execute commands or send credentials through a wrapper."""
+    registry = service.registry(binding)
+    providers = {provider.name: provider for provider in registry}
+    for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
+        remote.name
+    ):
+        secure_options(
+            providers[definitions[name]["type"]],
+            definitions[name],
+            allow_external_ssh=True,
+        )
+
+
+def directory_request(remote: Remote, path: str) -> dict[str, object]:
+    """Keep probes and browsing on the same single-level listing policy."""
+    return {
+        "fs": remote.name + ":" + path,
+        "remote": "",
+        "opt": {"dirsOnly": True, "recurse": False},
+        "_config": {
+            "Timeout": "8s",
+            "ConnectTimeout": "3s",
+            "Retries": 1,
+            "LowLevelRetries": 1,
+        },
+    }
 
 
 @verified_operation
@@ -36,35 +71,12 @@ def test_connection(
             raise OperationError(Issue.REMOTE_INPUT)
 
         stage = ConnectionStage.READ_BACKENDS
-        # A listing can execute backend commands or send credentials through a wrapper.
-        registry = service.registry(binding)
-        providers = {provider.name: provider for provider in registry}
-        for name in RemoteGraph.build(definitions, registry, root=remote.name).lineage(
-            remote.name
-        ):
-            secure_options(
-                providers[definitions[name]["type"]],
-                definitions[name],
-                allow_external_ssh=True,
-            )
+        check_listing(service, binding, definitions, remote)
 
         stage = ConnectionStage.START_CONTROL
         with service.controller(binding).running() as rc:
             stage = ConnectionStage.LIST_DIRECTORY
-            result = rc.call(
-                "operations/list",
-                {
-                    "fs": remote.name + ":" + path,
-                    "remote": "",
-                    "opt": {"dirsOnly": True, "recurse": False},
-                    "_config": {
-                        "Timeout": "8s",
-                        "ConnectTimeout": "3s",
-                        "Retries": 1,
-                        "LowLevelRetries": 1,
-                    },
-                },
-            )
+            result = rc.call("operations/list", directory_request(remote, path))
             if not isinstance(result.get("list"), list):
                 raise OperationError(Issue.RC)
         state = ConnectionState.SUCCESS

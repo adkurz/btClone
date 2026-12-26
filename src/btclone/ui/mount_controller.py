@@ -369,6 +369,7 @@ class MountController:
                 profile,
                 self.owner.frame.remotes.selected(),
                 default_parent=self.owner.service.settings.default_mount_parent,
+                picker=self.owner.directory_picker,
                 folder_blocked=folder_blocked,
                 vfs_defaults=defaults,
             )

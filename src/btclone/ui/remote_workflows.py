@@ -155,6 +155,7 @@ class RemoteWorkflows:
             editor,
             self._,
             metadata=self.view.translation.remote_metadata(editor.provider.name),
+            picker=self.owner.directory_picker,
             initial_name=initial_name,
             on_change_type=(
                 partial(change_type, catalog) if catalog is not None else None

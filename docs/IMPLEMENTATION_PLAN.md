@@ -233,6 +233,12 @@ Run catalog and locale checks for English and German. Check accessible labels th
 - Warn before reconfiguring an existing crypt remote's passwords or filename encryption: changing these values can make existing remote content inaccessible.
 - Distinguish **configuration encryption** (protects secrets in `rclone.conf`) from **crypt backend encryption** (encrypts cloud file content/names). `rclone obscure` is **not** secure encryption.
 - Offer a view of dependent remotes. Rename and delete follow rclone's configuration actions, with dependent definitions left as entered.
+- Offer a shared native [remote directory picker](UI_LAYOUT.md#remote-directory-picker)
+  for mount subdirectories, existing underlying Crypt targets, transfer endpoints
+  and version directories, including temporary transfers and both Bisync sides.
+  Keep manual entry and the native Windows picker for local folders. Support
+  single-level browsing and explicit creation of a child where supported.
+  No mount, recursive search or persistent directory index is required.
 
 **Mount management**
 

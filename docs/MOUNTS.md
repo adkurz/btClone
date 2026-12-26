@@ -56,7 +56,10 @@ changes still require stopped workloads, except for the recovery preference.
 
 Use **File > New > Mount** (`Ctrl+M`) or **Add mount** from the mount list
 context menu.
-Choose a name, remote, optional remote directory, and target. Automatic letters
+Choose a name, remote, optional remote directory, and target. Use **Choose
+remote folder...** to [browse the remote](manual-en.md#choose-a-directory-on-a-remote)
+before mounting it. This selection is independent of the local parent folder
+for a folder mount. Automatic letters
 are reserved from Z: down to D:. Explicit letters must be free. For a folder
 target, enter or choose the existing **Parent folder** on a local NTFS drive,
 then enter the **New folder name**. The parent must permit directory creation

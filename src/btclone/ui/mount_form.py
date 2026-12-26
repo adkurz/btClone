@@ -21,6 +21,7 @@ from btclone.domain.remotes import Remote
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.mount_targets import volume_label
 from btclone.ui.dialogs import show_error
+from btclone.ui.directory_picker import DirectoryPicker
 from btclone.ui.mount_drive_choice import MountDriveChoice
 
 
@@ -36,6 +37,7 @@ class MountForm(wx.Dialog):
         default_parent: str = "",
         folder_blocked: bool | None = False,
         vfs_defaults: VfsDefaults | None = None,
+        picker: DirectoryPicker | None = None,
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -87,6 +89,29 @@ class MountForm(wx.Dialog):
             _("Remote &directory (empty for root)"),
             profile.subpath if profile else "",
         )
+        if picker:
+            title = _("Choose remote folder...")
+            self.remote_browse = wx.Button(body, label=title)
+            layout.Add(self.remote_browse, 0, wx.LEFT | wx.BOTTOM, 10)
+
+            def availability(event: wx.Event | None = None) -> None:
+                self.remote_browse.Enable(
+                    0 <= self.remote.GetSelection() < len(remotes)
+                )
+                if event:
+                    event.Skip()
+
+            def browse_remote(event: wx.Event) -> None:
+                if self.remote_browse.IsEnabled():
+                    picker.choose(
+                        self.fields["subpath"],
+                        remotes[self.remote.GetSelection()],
+                        title,
+                    )
+
+            self.remote.Bind(wx.EVT_CHOICE, availability)
+            self.remote_browse.Bind(wx.EVT_BUTTON, browse_remote)
+            availability()
         layout.Add(wx.StaticText(body, label=_("Mount &target type")), 0, wx.ALL, 10)
         self.target_type = wx.Choice(
             body,

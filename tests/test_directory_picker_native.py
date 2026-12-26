@@ -1,0 +1,232 @@
+"""Native navigation with real directory listings in a disposable configuration."""
+
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+import wx
+from test_crypt_remotes_integration import ready, selected
+from test_native import pump
+
+from btclone.application.remote_browsing import DirectorySession
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import Language
+from btclone.infrastructure.localization import Translation
+from btclone.ui.directory_picker import DirectoryPicker, DirectoryWorker
+from btclone.ui.remote_directory_dialog import DirectoryDialog
+
+
+def key(dialog, code, *, ctrl=False, shift=False, alt=False):
+    event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    event.SetKeyCode(code)
+    event.SetControlDown(ctrl)
+    event.SetShiftDown(shift)
+    event.SetAltDown(alt)
+    dialog.ProcessWindowEvent(event)
+
+
+@pytest.mark.native
+@pytest.mark.integration
+def test_directory_picker_native(configs, monkeypatch):
+    _, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    location = root / "picker"
+    (location / "Alpha").mkdir(parents=True)
+    (location / "Öffnen" / "2026").mkdir(parents=True)
+    remotes.begin("picker", "alias", {"remote": str(location)})
+    remote = selected(remotes, "picker")
+    errors = []
+    monkeypatch.setattr(
+        "btclone.ui.remote_directory_dialog.show_details",
+        lambda *a, **kw: errors.append(a),
+    )
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    translation = Translation(Language.ENGLISH)
+    frame = wx.Frame(None)
+    frame.Show()
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            worker = DirectoryWorker(executor, DirectorySession(remotes, remote))
+            dialog = DirectoryDialog(
+                frame, translation, worker, "Choose", "", transfer=True
+            )
+
+            def wait():
+                pump(app, lambda: worker.active is None, timeout=16)
+
+            try:
+                dialog.Show()
+                wait()
+                assert not errors
+                assert dialog.table.rows == ("Alpha", "Öffnen")
+                assert dialog.table.GetItemText(1) == "Öffnen"
+                for field in (dialog.path, dialog.filter, dialog.table):
+                    label = field.GetPrevSibling()
+                    assert isinstance(label, wx.StaticText) and label.GetLabelText()
+                dialog.filter.SetValue("Öf")
+                assert dialog.table.rows == ("Öffnen",)
+                dialog.open_child()
+                wait()
+                assert dialog.path.GetValue() == "Öffnen"
+                dialog.open_child()
+                wait()
+                assert not dialog.table.rows and dialog.select.IsEnabled()
+                dialog.go_up()
+                wait()
+                dialog.go_up()
+                wait()
+                assert dialog.table.selected() == "Öffnen"
+                key(dialog, wx.WXK_LEFT, alt=True)
+                wait()
+                assert dialog.location() == "Öffnen"
+                key(dialog, wx.WXK_RIGHT, alt=True)
+                wait()
+                assert dialog.location() == ""
+                dialog.path.ChangeValue("not-found")
+                dialog.open_path()
+                wait()
+                assert len(errors) == 1 and dialog.location() == ""
+                assert dialog.table.selected() == "Öffnen"
+
+                def fill_name():
+                    prompt = next(
+                        w
+                        for w in wx.GetTopLevelWindows()
+                        if isinstance(w, wx.Dialog) and w.IsModal()
+                    )
+                    name = next(
+                        w
+                        for w in prompt.GetChildren()
+                        if isinstance(w, wx.TextCtrl) and w.IsEditable()
+                    )
+                    name.ChangeValue("New")
+                    prompt.ProcessWindowEvent(
+                        wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_OK)
+                    )
+
+                wx.CallAfter(fill_name)
+                key(dialog, ord("N"), ctrl=True, shift=True)
+                wait()
+                assert (location / "New").is_dir() and dialog.table.selected() == "New"
+                assert len(errors) == 1
+                dialog.root()
+                dialog.open_child()
+                key(dialog, wx.WXK_F5)
+                wait()
+                assert dialog.location() == ""
+                dialog.path.ChangeValue("Öffnen")
+                dialog.open_path()
+                dialog.interrupt()
+                wait()
+                assert dialog.location() == "" and not worker.stopping
+                assert dialog.select.IsEnabled()
+            finally:
+                worker.close()
+                dialog.Destroy()
+                app.Yield()
+
+            picker = DirectoryPicker(executor, remotes, translation)
+            field = wx.TextCtrl(frame, value="Öffnen/2026")
+            for operation, expected in (
+                ("cancel", "Öffnen/2026"),
+                ("current", "/"),
+                ("marked", "Alpha"),
+            ):
+                deadline = time.monotonic() + 16
+
+                def drive(operation=operation, deadline=deadline):
+                    window = next(
+                        w
+                        for w in wx.GetTopLevelWindows()
+                        if isinstance(w, DirectoryDialog) and w.IsModal()
+                    )
+                    if time.monotonic() > deadline:
+                        errors.append("timeout")
+                        window.dismiss()
+                    elif not window.select.IsEnabled():
+                        wx.CallLater(20, drive)
+                    elif window.location():
+                        key(window, wx.WXK_HOME, ctrl=True)
+                        wx.CallLater(20, drive)
+                    elif operation == "cancel":
+                        key(window, wx.WXK_ESCAPE)
+                    elif operation == "current":
+                        key(window, wx.WXK_RETURN, ctrl=True)
+                    else:
+                        window.accept(selected=True)
+
+                wx.CallLater(20, drive)
+                picker.choose(field, remote, "Choose", transfer=True, optional=True)
+                assert field.GetValue() == expected
+                assert not picker.worker and len(errors) == 1
+    finally:
+        frame.Destroy()
+        app.Yield()
+        app.Destroy()
+
+
+@pytest.mark.native
+def test_picker_routes_mount_crypt_and_bisync(rclone_defaults):
+    from unittest.mock import Mock
+    from uuid import uuid4
+
+    from btclone.domain.remotes import Provider, Remote, RemoteEditor
+    from btclone.domain.transfers import TransferKind
+    from btclone.ui.mount_form import MountForm
+    from btclone.ui.remote_form import RemoteForm
+    from btclone.ui.transfer_form import TransferForm
+
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    translation = Translation(Language.ENGLISH)
+    remote = Remote(str(uuid4()), str(uuid4()), "0" * 64, "storage", "local")
+    picker = Mock()
+    mount = MountForm(None, translation, (remote,), selected=remote, picker=picker)
+    editor = RemoteEditor(None, Provider("crypt", "Crypt", ()), {}, targets=(remote,))
+    crypt = RemoteForm(None, editor, translation.gettext, picker=picker)
+    transfer = TransferForm(
+        None,
+        translation,
+        remote.config_id,
+        (remote,),
+        defaults=rclone_defaults,
+        picker=picker,
+    )
+    try:
+        button = mount.remote_browse
+        button.ProcessWindowEvent(wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId()))
+        picker.choose.assert_called_once_with(
+            mount.fields["subpath"], remote, button.GetLabelText()
+        )
+        target = crypt.crypt_target
+        assert not target.button.IsEnabled()
+        target.remote.SetSelection(1)
+        target.update_button()
+        target.browse(None)
+        picker.choose.assert_called_with(
+            target.path, remote, target.button.GetLabelText()
+        )
+        transfer.kind.SetSelection(transfer.operations.index(TransferKind.BISYNC))
+        endpoint = transfer.endpoints["source_backup"]
+        endpoint.location.SetSelection(1)
+        endpoint.show(True)
+        assert endpoint.button.IsShown()
+        endpoint.browse()
+        picker.choose.assert_called_with(
+            endpoint.path,
+            remote,
+            endpoint.button.GetLabelText(),
+            transfer=True,
+            optional=True,
+        )
+    finally:
+        transfer.Destroy()
+        crypt.Destroy()
+        mount.Destroy()
+        app.Yield()
+        app.Destroy()

@@ -47,7 +47,11 @@ and other concealed values remain hidden.
 
 ## OAuth and Crypt
 
-Crypt setup uses an underlying remote or local path. Its settings explain the
+Crypt setup uses an underlying remote or local path. Select the underlying
+remote and choose **Choose underlying folder...** to
+[browse its directories](manual-en.md#choose-a-directory-on-a-remote).
+With **Local path**, the same button opens the Windows folder picker.
+The settings explain the
 risks of using a directory with existing data and changing keys or filename
 settings. Inspect references with the dependent remotes action. Rclone handles
 rename and deletion and retains references in other definitions as entered.

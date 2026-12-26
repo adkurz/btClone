@@ -444,6 +444,7 @@ class TransferController:
             profile,
             defaults=defaults,
             submit=None if temporary else submit,
+            picker=self.owner.directory_picker,
             temporary=temporary,
         )
         try:

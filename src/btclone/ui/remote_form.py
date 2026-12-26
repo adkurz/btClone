@@ -8,6 +8,7 @@ from btclone.domain.models import OperationError
 from btclone.domain.remotes import Option, RemoteEditor, remote_name
 from btclone.infrastructure.remote_metadata_text import RemoteMetadataText
 from btclone.ui.crypt_target import CryptTarget
+from btclone.ui.directory_picker import DirectoryPicker
 from btclone.ui.option_input import OptionInput
 
 
@@ -20,6 +21,7 @@ class RemoteForm(wx.Dialog):
         *,
         metadata: RemoteMetadataText | None = None,
         initial_name: str = "",
+        picker: DirectoryPicker | None = None,
         on_change_type: Callable[[RemoteForm], None] | None = None,
     ) -> None:
         super().__init__(
@@ -59,7 +61,7 @@ class RemoteForm(wx.Dialog):
         notice.Wrap(self.FromDIP(590))
         settings.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         self.crypt_target = (
-            CryptTarget(settings_page, editor, _)
+            CryptTarget(settings_page, editor, _, picker)
             if editor.provider.name == "crypt"
             else None
         )

@@ -164,8 +164,23 @@ def test_shutdown_never_runs_waiting_actions_and_releases_their_references(polli
     owner.timer = MagicMock()
     owner.desktop.tray = MagicMock()
     owner.desktop.shutdown = MagicMock()
+    owner.directory_picker = None
     owner.executor = MagicMock()
     Controller._dispose(owner)
     assert not owner.after_background
     owner.desktop.shutdown.close.assert_called_once_with()
     owner.executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+
+
+def test_shutdown_keeps_only_picker_cleanup_behind_a_listing(polling):
+    owner = polling.owner
+    owner.timer = MagicMock()
+    owner.desktop.tray = MagicMock()
+    owner.desktop.shutdown = MagicMock()
+    owner.directory_picker = MagicMock()
+    owner.executor = MagicMock()
+    owner._operation = MagicMock()
+    Controller._dispose(owner)
+    owner._operation.cancel.assert_called_once_with()
+    owner.directory_picker.shutdown.assert_called_once_with()
+    owner.executor.shutdown.assert_called_once_with(wait=False, cancel_futures=False)

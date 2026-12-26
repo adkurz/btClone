@@ -130,6 +130,13 @@ artifact-specific evidence.
 
 ## Mounts, Activity and transfers
 
+- The remote directory picker lists one level at a time. It rejects a response
+  over 16 MiB, more than 50,000 subdirectories, duplicate names or entries
+  that cannot be represented safely as individual path components. Enter a
+  known path directly to reach a smaller directory. The list excludes files,
+  so an empty list cannot establish that a directory is empty. Creating an
+  empty folder requires positive provider capability information and write
+  access. If creation cannot be confirmed, refresh before retrying.
 - Mounting requires unelevated Windows, usable external WinFsp and compatible
   rclone. Dependency presence does not prove filesystem readiness.
 - Enforced Windows RedirectionGuard blocks folder mounts. Recovery of an

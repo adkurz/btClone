@@ -11,10 +11,13 @@ and directory paths. The contents of the source directory are transferred.
 Remote paths are relative to the selected remote. In the editor, `/test` and
 `test` both select its `test` directory; `/` or an empty remote directory selects
 its root. Stored paths remain relative. An empty backup directory disables
-version backups regardless of the backup location selection. A local folder picker is
-shown only when the corresponding source, destination or backup location is
-**Local folder**. Selecting a remote hides that picker; switching back shows it
-again without changing the directory text. Profiles remain bound to their
+version backups regardless of the backup location selection. Choosing the root
+of a remote for backups puts `/` in the field to distinguish it from disabled
+backups. The folder button opens the Windows picker for **Local folder** and
+the [remote directory picker](manual-en.md#choose-a-directory-on-a-remote)
+for an available remote. This includes temporary transfers and both Bisync
+backup directories. Changing the location or cancelling the picker preserves
+the directory text. Profiles remain bound to their
 configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
 

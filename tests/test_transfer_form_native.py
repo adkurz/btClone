@@ -186,6 +186,8 @@ def test_transfer_operation_switch_preserves_but_ignores_inactive_deletion_draft
 def test_native_transfer_folder_picker_tracks_location(
     language, saved_remote, monkeypatch, rclone_defaults
 ):
+    from unittest.mock import Mock
+
     from test_transfers import profile
 
     app = wx.App(False)
@@ -205,6 +207,7 @@ def test_native_transfer_folder_picker_tracks_location(
                 for key in ("source", "destination", "backup")
             },
         )
+    picker = Mock()
     dialog = TransferForm(
         parent,
         Translation(language),
@@ -212,6 +215,7 @@ def test_native_transfer_folder_picker_tracks_location(
         remotes,
         p if saved_remote else None,
         defaults=rclone_defaults,
+        picker=picker,
     )
 
     def forbidden_picker(*args, **kwargs):
@@ -233,7 +237,7 @@ def test_native_transfer_folder_picker_tracks_location(
             button = dialog.endpoints[key].button
             location = dialog.endpoints[key].location
             field = dialog.fields[key]
-            assert button.IsShown() is not saved_remote
+            assert button.IsShown()
             field.ChangeValue(f"{key}/retained")
             for index in (1, 2, 0):
                 location.SetSelection(index)
@@ -242,10 +246,18 @@ def test_native_transfer_folder_picker_tracks_location(
                 location.SetFocus()
                 location.GetEventHandler().ProcessEvent(event)
                 app.Yield()
-                assert button.IsShown() == (index == 0)
+                assert button.IsShown()
                 assert field.GetValue() == f"{key}/retained"
                 if index:
                     dialog.endpoints[key].browse()
+                    picker.choose.assert_called_once_with(
+                        field,
+                        remotes[index - 1],
+                        button.GetLabelText(),
+                        transfer=True,
+                        optional=key == "backup",
+                    )
+                    picker.reset_mock()
                     assert location.GetSelection() == index
         dialog.fields["name"].ChangeValue("retained profile")
         for key in ("source", "destination", "backup"):

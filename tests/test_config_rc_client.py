@@ -159,6 +159,15 @@ def test_one_client_includes_readiness_without_cookie_or_auth_reuse(lifetime):
     assert lifetime.settings[0]["auth"] != lifetime.settings[1]["auth"]
 
 
+def test_picker_response_limit_does_not_change_other_requests(lifetime):
+    target = lifetime.controller()
+    with target.running():
+        with pytest.raises(OperationError) as error:
+            target.call("operations/list", {}, output_limit=1)
+        assert error.value.issue == Issue.OUTPUT_LIMIT
+        assert target.call("core/version", {}) == {"ok": True}
+
+
 @pytest.mark.parametrize(
     "route,values,read_timeout",
     [
@@ -168,6 +177,7 @@ def test_one_client_includes_readiness_without_cookie_or_auth_reuse(lifetime):
         ("config/delete", {}, 20),
         ("config/unset", {}, 20),
         ("operations/list", {}, 20),
+        ("operations/mkdir", {}, 20),
         ("config/update", {"_async": True}, 10),
         ("config/dump", {}, 10),
         ("job/status", {}, 10),

@@ -51,6 +51,7 @@ _RC_TIMEOUT = httpx.Timeout(10, connect=2)
 # SaveConfig reports failures after its own retries, which can outlast a normal
 # RC request on Windows. Leave time for the diagnostic before closing the child.
 _CONFIG_SAVE_TIMEOUT = httpx.Timeout(10, connect=2, read=20)
+_DIRECTORY_ROUTES = {"operations/list", "operations/mkdir"}
 
 
 class ConfigController:
@@ -197,7 +198,9 @@ class ConfigController:
             self.cancel.wait(0.02)
         raise OperationError(Issue.TIMEOUT)
 
-    def call(self, route: str, values: dict[str, Any]) -> dict[str, Any]:
+    def call(
+        self, route: str, values: dict[str, Any], *, output_limit: int = LIMIT
+    ) -> dict[str, Any]:
         """Only supported configuration routes; no arbitrary remote/job invocation."""
         if route not in {
             "core/version",
@@ -206,7 +209,7 @@ class ConfigController:
             "config/providers",
             "options/info",
             *_CONFIG_WRITE_ROUTES,
-            "operations/list",
+            *_DIRECTORY_ROUTES,
             "operations/fsinfo",
             "job/status",
             "config/oauthstatus",
@@ -222,7 +225,7 @@ class ConfigController:
             raise OperationError(Issue.RC)
         # A connection test can also save refreshed credentials or backend state.
         check_save = not values.get("_async") and (
-            route in _CONFIG_WRITE_ROUTES or route == "operations/list"
+            route in _CONFIG_WRITE_ROUTES or route in _DIRECTORY_ROUTES
         )
         try:
             payload = json.dumps(values, allow_nan=False).encode("utf-8")
@@ -249,11 +252,12 @@ class ConfigController:
                 timeout=_CONFIG_SAVE_TIMEOUT if check_save else _RC_TIMEOUT,
             ) as response:
                 buffer = bytearray()
+                limit = min(LIMIT, output_limit)
                 deadline = time.monotonic() + 15
                 for chunk in response.iter_bytes():
                     if self.cancel.is_set():
                         raise OperationError(Issue.CANCELLED)
-                    if time.monotonic() > deadline or len(buffer) + len(chunk) > LIMIT:
+                    if time.monotonic() > deadline or len(buffer) + len(chunk) > limit:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 self._check_response(route, response.status_code, buffer)
@@ -266,7 +270,7 @@ class ConfigController:
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             issue = (
                 Issue.TIMEOUT
-                if route == "operations/list"
+                if route in _DIRECTORY_ROUTES
                 and isinstance(exc, httpx.TimeoutException)
                 else Issue.RC
             )
@@ -277,7 +281,7 @@ class ConfigController:
     def _check_response(self, route: str, status: int, buffer: bytearray) -> None:
         """Keep provider/setup errors distinct without leaking raw responses."""
         if status != 200:
-            if route == "operations/list":
+            if route in _DIRECTORY_ROUTES:
                 from btclone.infrastructure.remote_connection import (
                     connection_error,
                 )
@@ -288,7 +292,13 @@ class ConfigController:
                     Issue.REMOTE_METADATA, rc_error_message(buffer)
                 )
             if (
-                route in {"job/status", "config/oauthstatus", "core/obscure"}
+                route
+                in {
+                    "job/status",
+                    "config/oauthstatus",
+                    "core/obscure",
+                    "operations/fsinfo",
+                }
                 and status == 404
             ):
                 raise OperationError(Issue.REMOTE_UNSUPPORTED)

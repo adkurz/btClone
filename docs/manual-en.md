@@ -174,10 +174,53 @@ location remain in place.
   remote settings. Without TLS, FTP sends credentials unencrypted along
   with the rest of the traffic.
 
+### Choose a directory on a remote
+
+When setting up a mount or transfer, you can enter the path directly
+or use the button next to the path field to choose a directory. This
+also works for folders where you keep earlier file versions. You can
+browse the remote without mounting it in File Explorer.
+
+For example, to transfer files to `Invoices/2026` in cloud storage,
+choose the destination remote and use the **Choose destination folder...**
+button. If the field already contains a path, btClone opens that directory.
+Otherwise, it starts at the root of the remote.
+
+In the **Directories** list, press Enter to open the selected folder.
+In this example, open **Invoices** and then **2026**. The **Select current
+directory** button (`Ctrl+Enter`) uses the open folder. You can select it
+even if the list is empty. The list shows only directories, so the
+folder may still contain files.
+
+To use a highlighted folder without opening it, choose **Select this
+directory** from the list's context menu. Press Escape to leave the
+original path field unchanged.
+
+| Shortcut | Action |
+| --- | --- |
+| Backspace in the list or `Alt+Up` | Open the parent directory. The folder you just left is selected again. |
+| `Alt+Left` or `Alt+Right` | Go back or forward through the directories you have visited. |
+| `Ctrl+Home` | Go to the root directory. |
+| `Alt+D` | Move to the **Current directory** field. Press Enter to open the path you entered. |
+| `Ctrl+F` | Filter the list by part of a folder name. Press Enter to return to the list. |
+| `F5` | Read the directory from the remote again. |
+
+When you go back, btClone may show a list that is up to a minute old.
+If you recently created a folder on another device, for example, press
+`F5` to refresh the list. If the directory takes too long to load,
+use the **Stop loading** button.
+
+If the storage provider supports empty folders, the **New folder...**
+button (`Ctrl+Shift+N`) lets you create a folder in the open directory.
+The new folder is then selected in the list. **The folder stays on the
+remote** even if you cancel the directory selection or the profile editor.
+
 ### Encrypt files with Crypt
 
 A **Crypt** remote needs an underlying storage location, preferably a
-dedicated empty folder. rclone encrypts files when writing through the
+dedicated empty folder. After selecting the underlying remote, use the
+**Choose underlying folder...** button to select the folder.
+rclone encrypts files when writing through the
 Crypt remote. Files already in the folder keep their existing format.
 You can read the encrypted files through the Crypt remote. To do so,
 you need its password and the second password if you set one. Keep both
@@ -188,7 +231,9 @@ in a safe place.
 ### Create and mount a profile
 
 1. Choose **File > New > Mount...** (`Ctrl+M`) to name the profile and
-   select the remote. Leave **Remote directory (empty for root)** blank
+   select the remote. Use the **Choose remote folder...** button to
+   [choose a directory](#choose-a-directory-on-a-remote).
+   Leave **Remote directory (empty for root)** blank
    to mount the root of the remote.
 2. The profile also determines where the mount appears in Windows. You
    can select a free **Drive letter** or have one assigned automatically.
@@ -297,7 +342,10 @@ For recurring tasks, choose **File > New > Transfer profile...**
 [temporary transfers](#temporary-transfers).
 
 The source and destination can each be a local folder or a directory
-on a remote. Specify remote directories relative to the root, for
+on a remote. The **Choose source folder...** and **Choose destination
+folder...** buttons open the Windows folder picker or let you
+[choose a directory on a remote](#choose-a-directory-on-a-remote),
+depending on the location. Specify remote directories relative to the root, for
 example `Invoices/2026`. Leave the field blank to use the root.
 rclone transfers the **contents** of the source folder. If
 `Invoices/2026` contains `Statement.pdf` and the destination is
@@ -327,7 +375,8 @@ files. For Copy, Move, and One-way sync, it must be on the destination
 filesystem. With Bisync, each side has its own backup folder on its
 respective filesystem. Backup folders must be separate from the
 source, the destination, and each other. Leave the backup directory
-blank to turn off version backups for that side.
+blank to turn off version backups for that side. When you select the
+root of a remote as the backup directory, the field shows `/`.
 
 For One-way sync, you can limit the number of deletions at the
 destination. `0` blocks deletions and `-1` removes the limit.

@@ -153,6 +153,13 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
+In the remote directory picker, verify the list, Alt+D and Ctrl+F with
+NVDA. Check that opening a child and returning selects that child, list
+updates do not move focus, and Shift+F10, the Menu key and right-click
+offer the same selection command. Check Ctrl+Enter in an empty directory
+and Escape during loading. Both selection and cancellation should return
+focus to the invoking path field. Include a German dialog at high DPI.
+
 `test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
 and parent-directory disposal, preserves its readable stream, and checks the
 same-handle legacy fallback only for unsupported-operation errors. Retain
@@ -317,6 +324,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Configuration work files | `test_config_work.py`, `test_config_work_integration.py`, `test_config_work_native.py`, `test_config_rc_client.py`, `test_rc_failures.py`, `test_configurations.py`, `test_config_recovery.py`, `test_remotes.py`, `test_remote_connections.py`, `test_remote_review_regressions.py`; cover large retained inventories, paging and removable filter, provenance, active owners/process exit, binding and backup references, stale review, identity/hash/link checks, unknown children, batch consent and partial results, selectable details |
 | Windows vault coordination, write confirmation and helper peers | `test_credential_lock.py`, `test_credential_readback.py`, `test_credential_concurrency.py`, `test_config_credentials.py`, `test_config_helpers.py` |
 | Remote CRUD, Crypt, OAuth and trust | `test_remotes.py`, `test_remote_connections.py`, `test_remote_safety.py`, `test_remote_test_trust.py`, `test_crypt_remotes_integration.py`, `test_remote_oauth.py`, `test_advanced_remotes_native.py` |
+| Remote directory selection and creation | `test_directory_navigation.py`, `test_remote_browsing.py`, `test_directory_picker_native.py`, `test_transfer_form_native.py`, `test_config_rc_client.py` |
 | Native rclone error details | `test_connection_results_native.py`; covers readable field heights and wrapping at the initial and minimum dialog sizes and after widening, as well as selection and copying |
 | Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_mount_recovery_integration.py` |
 | Mount problem actions and reuse of the retained cache | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_live_retry.py`, `test_mount_recovery_native.py`, `test_mount_workload_native.py` |

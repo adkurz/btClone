@@ -202,10 +202,58 @@ Die Dateien am Speicherort bleiben erhalten.
   den Verbindungseinstellungen aktiviert werden. Ohne TLS überträgt FTP
   auch Zugangsdaten unverschlüsselt.
 
+### Verzeichnis einer Verbindung auswählen
+
+Bei der Einrichtung einer Einbindung oder einer Übertragung lässt sich
+der Pfad direkt eingeben oder über die Schaltfläche beim jeweiligen
+Pfadfeld auswählen. Das gilt auch für die Sicherungsordner früherer
+Dateiversionen. Die Verbindung muss dafür nicht im Explorer eingebunden
+sein.
+
+Soll eine Übertragung beispielsweise im Ordner `Rechnungen/2026` auf
+einem Cloudspeicher ankommen, öffnet die Schaltfläche **Zielordner
+wählen...** die Verzeichnisauswahl für die gewählte Verbindung. Ist
+bereits ein Pfad eingetragen, öffnet btClone dieses Verzeichnis.
+Andernfalls beginnt die Auswahl im Stammverzeichnis.
+
+In der Liste **Verzeichnisse** öffnet die Eingabetaste den
+markierten Ordner, im Beispiel zuerst **Rechnungen** und dann **2026**.
+Die Schaltfläche **Aktuelles Verzeichnis auswählen** (`Strg+Eingabe`)
+übernimmt den geöffneten Ordner. Das ist auch möglich, wenn die Liste
+leer ist. Der Ordner kann trotzdem Dateien enthalten, da die Liste
+nur Verzeichnisse anzeigt.
+
+Um einen markierten Ordner direkt zu übernehmen, steht im Kontextmenü
+der Liste der Eintrag **Dieses Verzeichnis auswählen** zur Verfügung.
+Mit `Escape` bleibt der bisherige Eintrag im Pfadfeld erhalten.
+
+| Tastenkombination | Funktion |
+| --- | --- |
+| `Rücktaste` in der Liste oder `Alt+Pfeil nach oben` | Das übergeordnete Verzeichnis öffnen. Der soeben verlassene Ordner ist wieder markiert. |
+| `Alt+Pfeil nach links` oder `Alt+Pfeil nach rechts` | In den bereits besuchten Verzeichnissen zurück- oder vorwärtsgehen. |
+| `Strg+Pos1` | Zum Stammverzeichnis wechseln. |
+| `Alt+D` | Ins Feld **Aktuelles Verzeichnis** wechseln. Die Eingabetaste öffnet den eingegebenen Pfad. |
+| `Strg+F` | Die Liste nach einem Teil des Ordnernamens filtern. Die Eingabetaste führt zurück zur Liste. |
+| `F5` | Das Verzeichnis erneut vom Speicherort einlesen. |
+
+Beim Zurückgehen kann btClone eine bis zu einer Minute alte Liste
+anzeigen. Fehlt etwa ein Ordner, der inzwischen auf einem anderen
+Gerät angelegt wurde, aktualisiert `F5` die Anzeige. Dauert das Laden
+zu lange, lässt es sich über die Schaltfläche **Laden abbrechen** beenden.
+
+Unterstützt der Speicherort leere Ordner, lässt sich über die
+Schaltfläche **Neuer Ordner...** (`Strg+Umschalt+N`) im geöffneten
+Verzeichnis ein Ordner anlegen. Nach dem Anlegen ist er in der Liste
+markiert. **Der neue Ordner bleibt am Speicherort erhalten**, auch wenn
+die Verzeichnisauswahl oder die Bearbeitung des Profils anschließend
+abgebrochen wird.
+
 ### Dateien mit Crypt verschlüsseln
 
 Eine **Crypt**-Verbindung benötigt einen zugrunde liegenden Speicherort,
-am besten einen eigenen, leeren Ordner. rclone verschlüsselt Dateien
+am besten einen eigenen, leeren Ordner. Nach der Wahl der zugrunde
+liegenden Verbindung lässt sich dieser über die Schaltfläche
+**Zugrunde liegenden Ordner wählen...** auswählen. rclone verschlüsselt Dateien
 beim Schreiben über die Crypt-Verbindung. Bereits im Ordner vorhandene
 Dateien behalten ihr bisheriges Format. Die verschlüsselten Dateien
 lassen sich über die Crypt-Verbindung lesen. Dafür werden das Passwort
@@ -218,6 +266,8 @@ sicher aufbewahrt werden.
 
 1. Über den Menübefehl **Datei > Neu > Einbindung** (`Strg+M`) lassen
    sich ein Name für das Profil und die gewünschte Verbindung festlegen.
+   Über die Schaltfläche **Verbindungsverzeichnis wählen...** lässt sich
+   ein [Verzeichnis auswählen](#verzeichnis-einer-verbindung-auswählen).
    Bleibt das Feld **Verbindungsverzeichnis** leer, wird das
    Stammverzeichnis der Verbindung eingebunden.
 2. Das Profil bestimmt auch, wo die Einbindung in Windows erscheint. Ein
@@ -345,7 +395,10 @@ Für wiederkehrende Aufgaben steht der Menübefehl **Datei > Neu >
 es [temporäre Übertragungen](#temporäre-übertragungen).
 
 Quelle und Ziel können jeweils ein lokaler Ordner oder ein Verzeichnis
-einer Verbindung sein. Verzeichnisse einer Verbindung werden relativ zum
+einer Verbindung sein. Die Schaltflächen **Quellordner wählen...** und
+**Zielordner wählen...** öffnen je nach Speicherort die Ordnerauswahl
+von Windows oder die [Verzeichnisauswahl der Verbindung](#verzeichnis-einer-verbindung-auswählen).
+Verzeichnisse einer Verbindung werden relativ zum
 Stammverzeichnis angegeben, etwa `Rechnungen/2026`. Ein leeres Feld steht
 für das Stammverzeichnis. rclone überträgt den **Inhalt** des Quellordners.
 Liegt `Abrechnung.pdf` in `Rechnungen/2026` und lautet das Ziel `Archiv`,
@@ -376,7 +429,8 @@ Dateisystem des Ziels liegen. Bei Bisync gibt es je Seite einen
 Sicherungsordner auf dem jeweiligen Dateisystem. Die Sicherungsordner
 müssen von Quelle, Ziel und voneinander getrennt sein. Ein leeres
 Sicherungsverzeichnis schaltet die Versionssicherung für die betreffende
-Seite aus.
+Seite aus. Bei einer Verbindung kennzeichnet `/` im Sicherungsfeld
+das ausdrücklich ausgewählte Stammverzeichnis.
 
 Beim einseitigen Synchronisieren lässt sich die Anzahl der Löschungen am
 Ziel begrenzen. `0` blockiert Löschungen, `-1` hebt die Mengenbegrenzung auf.

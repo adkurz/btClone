@@ -4,7 +4,7 @@ import queue
 import threading
 from collections import deque
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import replace
 from logging import Logger
 from typing import TypeVar
@@ -37,6 +37,7 @@ from btclone.ui.dependency_text import (
 )
 from btclone.ui.desktop import DesktopIntegration
 from btclone.ui.dialogs import show_details, show_error
+from btclone.ui.directory_picker import DirectoryPicker
 from btclone.ui.frame import MainFrame
 from btclone.ui.messages import activity_text, issue_text, state_text
 from btclone.ui.mount_controller import MountController
@@ -80,6 +81,7 @@ class Controller:
         self.executor = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="application"
         )
+        self._operation: Future[None] | None = None
         self.results: queue.Queue[Callable[[], None]] = queue.Queue(maxsize=4)
         self.busy = False
         self.background = False
@@ -157,6 +159,11 @@ class Controller:
         if not self.remotes:
             frame.remotes.show_load_error()
             frame.GetMenuBar().Enable(frame.actions["remote_create"], False)
+        self.directory_picker = (
+            DirectoryPicker(self.executor, self.remotes.service, frame.translation)
+            if self.remotes
+            else None
+        )
         self.mounts = MountController(self, mounts) if mounts else None
         if not self.mounts:
             frame.GetMenuBar().Enable(frame.actions["mount_create"], False)
@@ -319,7 +326,7 @@ class Controller:
             self.operation_activity.flush_async()
 
         try:
-            self.executor.submit(run)
+            self._operation = self.executor.submit(run)
         except Exception:
             self.results.put(
                 lambda: self._operation_failed(
@@ -895,6 +902,16 @@ class Controller:
         if self.desktop.shutdown:
             self.desktop.shutdown.close()
         self.desktop.tray.dispose()
-        self.executor.shutdown(wait=False, cancel_futures=True)
+        browsing = (
+            self.directory_picker is not None
+            and self.directory_picker.worker is not None
+        )
+        # A forced close may find the one ordinary operation queued behind
+        # a listing. Cancel it explicitly so only picker cleanup can follow.
+        if browsing and self._operation is not None:
+            self._operation.cancel()
+        if self.directory_picker:
+            self.directory_picker.shutdown()
+        self.executor.shutdown(wait=False, cancel_futures=not browsing)
         self.operation_activity.close()
         self.frame.Destroy()

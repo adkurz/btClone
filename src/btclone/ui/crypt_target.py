@@ -6,16 +6,23 @@ import wx
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remotes import RemoteEditor
+from btclone.ui.directory_picker import DirectoryPicker
 
 
 class CryptTarget(wx.Panel):
     def __init__(
-        self, parent: wx.Window, editor: RemoteEditor, _: Callable[[str], str]
+        self,
+        parent: wx.Window,
+        editor: RemoteEditor,
+        _: Callable[[str], str],
+        picker: DirectoryPicker | None = None,
     ) -> None:
         super().__init__(parent)
         self.initial = editor.values.get("remote", "")
         self.preserve = "remote" in editor.present
-        self.names = tuple(r.name for r in editor.targets if r != editor.remote)
+        self.targets = tuple(r for r in editor.targets if r != editor.remote)
+        self.names = tuple(r.name for r in self.targets)
+        self.picker = picker
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(self, label=_("&Underlying remote")), 0, wx.ALL, 8)
         self.remote = wx.Choice(
@@ -42,6 +49,11 @@ class CryptTarget(wx.Panel):
         )
         self.path = wx.TextCtrl(self, value=self.initial_path)
         layout.Add(self.path, 0, wx.EXPAND | wx.ALL, 8)
+        self.button = wx.Button(self, label=_("Choose underlying folder..."))
+        layout.Add(self.button, 0, wx.LEFT | wx.BOTTOM, 8)
+        self.button.Bind(wx.EVT_BUTTON, self.browse)
+        self.remote.Bind(wx.EVT_CHOICE, self.update_button)
+        self.update_button()
         notice = wx.StaticText(
             self,
             label=_(
@@ -51,6 +63,25 @@ class CryptTarget(wx.Panel):
         notice.Wrap(self.FromDIP(590))
         layout.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(layout)
+
+    def update_button(self, event: wx.Event | None = None) -> None:
+        selected = self.remote.GetSelection()
+        self.button.Enable(
+            selected > 0 and (self.picker is not None or selected > len(self.names))
+        )
+        if event:
+            event.Skip()
+
+    def browse(self, event: wx.Event) -> None:
+        selected = self.remote.GetSelection()
+        title = self.button.GetLabelText()
+        if selected == len(self.names) + 1:
+            with wx.DirDialog(self, title) as dialog:
+                if dialog.ShowModal() == wx.ID_OK:
+                    self.path.ChangeValue(dialog.GetPath())
+            self.path.SetFocus()
+        elif self.picker and 1 <= selected <= len(self.names):
+            self.picker.choose(self.path, self.targets[selected - 1], title)
 
     def value(self) -> str:
         selected = self.remote.GetSelection()
