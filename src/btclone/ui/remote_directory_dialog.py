@@ -36,6 +36,8 @@ class DirectoryDialog(wx.Dialog):
         self.translation = translation
         self.worker, self.transfer = worker, transfer
         self.navigation = Navigation()
+        self._path_edited = False
+        self._filter_edited = False
         self.result = ""
         self.remote = worker.session.remote.name
         super().__init__(
@@ -77,7 +79,7 @@ class DirectoryDialog(wx.Dialog):
         box.Add(self.filter_label, 0, wx.LEFT, 8)
         self.filter = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
         box.Add(self.filter, 0, wx.EXPAND | wx.ALL, 6)
-        self.filter.Bind(wx.EVT_TEXT, lambda event: self.render(self.table.selected()))
+        self.filter.Bind(wx.EVT_TEXT, self.filter_edited)
         self.filter.Bind(wx.EVT_TEXT_ENTER, lambda event: self.table.SetFocus())
         box.Add(wx.StaticText(self, label=_("D&irectories")), 0, wx.LEFT, 8)
         self.table = DirectoryList(self, _)
@@ -101,9 +103,17 @@ class DirectoryDialog(wx.Dialog):
         self.SetSize(self.FromDIP((670, 510)))
         self.CentreOnParent()
         self.table.SetFocus()
-        self.path.Bind(wx.EVT_TEXT, lambda event: self.update_actions())
+        self.path.Bind(wx.EVT_TEXT, self.path_edited)
         self.update_actions()
         wx.CallAfter(self.open_path)
+
+    def path_edited(self, event: wx.CommandEvent) -> None:
+        self._path_edited = True
+        self.update_actions()
+
+    def filter_edited(self, event: wx.CommandEvent) -> None:
+        self._filter_edited = True
+        self.render(self.table.selected())
 
     def update_actions(self) -> None:
         current = self.navigation.current
@@ -179,6 +189,9 @@ class DirectoryDialog(wx.Dialog):
                 _=_,
             )
             return
+        # Only the latest submitted navigation gets a completion. ChangeValue
+        # does not emit EVT_TEXT, so later edits belong to the user.
+        self._path_edited = self._filter_edited = False
         self.worker.load(
             Request(path, request.direction, request.refresh, request.create),
             self.loaded,
@@ -200,7 +213,7 @@ class DirectoryDialog(wx.Dialog):
         _ = self._
         if self.worker.stopping:
             self.worker.stopping = False
-            if self.navigation.current:
+            if self.navigation.current and not self._path_edited:
                 self.path.ChangeValue(self.location())
             self.status.set_text(_("Loading stopped."))
         elif failure := job.exception():
@@ -211,8 +224,9 @@ class DirectoryDialog(wx.Dialog):
             focus = self.navigation.arrive(
                 directory, self.table.selected(), request.direction
             )
-            self.path.ChangeValue(directory.path)
-            if changed or request.create:
+            if not self._path_edited:
+                self.path.ChangeValue(directory.path)
+            if (changed or request.create) and not self._filter_edited:
                 self.filter.ChangeValue("")
             self.render(request.create or focus, created=bool(request.create))
         self.update_actions()
@@ -228,10 +242,11 @@ class DirectoryDialog(wx.Dialog):
             heading = _(
                 "Folder creation could not be confirmed. Refresh the directory before trying again."
             )
-        if self.navigation.current:
-            self.path.ChangeValue(self.location())
-        else:
-            self.path.ChangeValue(request.path)
+        if not self._path_edited:
+            self.path.ChangeValue(
+                self.location() if self.navigation.current else request.path
+            )
+        if not self.navigation.current:
             details += "\n" + _("Try the parent directory or the root directory.")
         self.status.set_text(heading)
         show_details(

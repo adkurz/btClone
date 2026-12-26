@@ -177,10 +177,14 @@ Changes to credentials in the selected chain require a new selection because
 the picker cannot establish that the account is unchanged.
 
 Keep one outstanding request and at most one newer navigation destination.
-Only the latest successful navigation updates history. Up to 50 listings
-share an 8 MiB in-memory cache for up to 60 seconds each. F5 bypasses the
-cache. Closing drops it and stops the picker process on the worker. Directory
-entries stay out of Activity and persistent application state.
+Only the latest successful navigation updates history. Preserve path and
+filter edits made after the latest request, including on failure or stop.
+Apply the current filter to the returned list. Selection and folder creation
+stay disabled while the entered path differs from the open directory.
+
+Up to 50 listings share an 8 MiB in-memory cache for up to 60 seconds each.
+F5 bypasses the cache. Closing drops it and stops the picker process on the
+worker. Directory entries stay out of Activity and persistent application state.
 
 ## Saved rclone selection at startup (2026-10-13)
 

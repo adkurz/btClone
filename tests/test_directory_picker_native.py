@@ -2,6 +2,7 @@
 
 import time
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import Mock
 
 import pytest
 import wx
@@ -11,9 +12,10 @@ from test_native import pump
 
 from btclone.application.remote_browsing import DirectorySession
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import Language
+from btclone.domain.models import Issue, Language, OperationError
+from btclone.domain.remote_directory import Directory
 from btclone.infrastructure.localization import Translation
-from btclone.ui.directory_picker import DirectoryPicker, DirectoryWorker
+from btclone.ui.directory_picker import DirectoryPicker, DirectoryWorker, Request
 from btclone.ui.remote_directory_dialog import DirectoryDialog
 
 
@@ -43,6 +45,89 @@ def key(dialog, code, *, ctrl=False, shift=False, alt=False):
     event.SetShiftDown(shift)
     event.SetAltDown(alt)
     dialog.ProcessWindowEvent(event)
+
+
+@pytest.mark.native
+def test_edits_during_directory_requests_survive_delivery(monkeypatch):
+    errors = Mock()
+    monkeypatch.setattr("btclone.ui.remote_directory_dialog.show_details", errors)
+    session = Mock(spec=DirectorySession)
+    session.remote = Mock()
+    session.remote.name = "picker"
+    session.cancel = Mock()
+
+    def read(path, *, refresh):
+        if path == "missing":
+            raise OperationError(Issue.REMOTE_CONNECTION)
+        return Directory(path, ("Alpha", "Beta"), True)
+
+    session.read.side_effect = read
+    session.create.return_value = Directory("Beta", ("Alpha", "Beta", "New"), True)
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            worker = DirectoryWorker(executor, session)
+            dialog = DirectoryDialog(
+                None, Translation(Language.ENGLISH), worker, "Choose", "", transfer=True
+            )
+
+            def wait():
+                pump(app, lambda: worker.active is None)
+
+            try:
+                dialog.Show()
+                wait()
+                # Worker completions reach the dialog only when we pump wx again.
+                dialog.open_child()
+                dialog.path.SetValue("Beta")
+                dialog.filter.SetValue("Al")
+                wait()
+                assert dialog.location() == "Alpha"
+                assert dialog.path.GetValue() == "Beta"
+                assert dialog.filter.GetValue() == "Al"
+                assert dialog.table.rows == ("Alpha",)
+                assert not dialog.select.IsEnabled() and not dialog.new.IsEnabled()
+                key(dialog, wx.WXK_RETURN, ctrl=True)
+                assert not worker.closing
+
+                dialog.open_path()
+                wait()
+                assert dialog.location() == "Beta" and dialog.select.IsEnabled()
+                assert not dialog.filter.GetValue() and dialog.new.IsEnabled()
+
+                for stop in (False, True):
+                    dialog.path.SetValue("missing")
+                    dialog.open_path()
+                    dialog.path.SetValue("Alpha")
+                    if stop:
+                        dialog.interrupt()
+                    wait()
+                    assert dialog.location() == "Beta"
+                    assert dialog.path.GetValue() == "Alpha"
+                    assert not dialog.select.IsEnabled() and not dialog.new.IsEnabled()
+                errors.assert_called_once()
+
+                dialog.path.SetValue("Beta")
+                dialog.load(Request("Beta", create="New"))
+                dialog.filter.SetValue("Al")
+                wait()
+                assert dialog.table.rows == ("Alpha",)
+                assert dialog.select.IsEnabled() and dialog.new.IsEnabled()
+
+                dialog.root()
+                dialog.path.SetValue("/Alpha/")
+                dialog.open_path()
+                dialog.filter.SetValue("Be")
+                wait()
+                assert dialog.path.GetValue() == dialog.location() == "Alpha"
+                assert dialog.table.rows == ("Beta",)
+            finally:
+                worker.close()
+                dialog.Destroy()
+                app.Yield()
+    finally:
+        app.Destroy()
 
 
 @pytest.mark.native
@@ -250,7 +335,6 @@ def test_directory_picker_native(configs, monkeypatch):
 
 @pytest.mark.native
 def test_picker_routes_mount_crypt_and_bisync(rclone_defaults):
-    from unittest.mock import Mock
     from uuid import uuid4
 
     from btclone.domain.remotes import Provider, Remote, RemoteEditor
