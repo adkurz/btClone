@@ -323,7 +323,6 @@ class DirectoryDialog(wx.Dialog):
             (wx.MOD_ALT, wx.WXK_UP): self.go_up,
             (wx.MOD_ALT, wx.WXK_LEFT): lambda: self.history(Direction.BACK),
             (wx.MOD_ALT, wx.WXK_RIGHT): lambda: self.history(Direction.FORWARD),
-            (wx.MOD_ALT, ord("D")): lambda: self.focus_text(self.path),
             (wx.MOD_CONTROL, ord("F")): lambda: self.focus_text(self.filter),
             (wx.MOD_CONTROL, wx.WXK_HOME): self.root,
             (wx.MOD_CONTROL, wx.WXK_RETURN): self.accept,

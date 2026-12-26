@@ -204,11 +204,11 @@ original path field unchanged.
 | `Alt+D` | Move to the **Current directory** field. Press Enter to open the path you entered. |
 | `Alt+I` | Move to the **Directories** list. |
 | `Alt+F` or `Ctrl+F` | Filter the list by part of a folder name. Press Enter to return to the list. |
-| `F5` | Read the directory from the remote again. |
+| `Alt+E` or `F5` | Read the directory from the remote again. |
 
 When you go back, btClone may show a list that is up to a minute old.
-If you recently created a folder on another device, for example, press
-`F5` to refresh the list. If the directory takes too long to load,
+If you recently created a folder on another device, for example, use
+the **Refresh** button to update the list. If the directory takes too long to load,
 use the **Stop loading** button.
 
 If the storage provider supports empty folders, the **New folder...**

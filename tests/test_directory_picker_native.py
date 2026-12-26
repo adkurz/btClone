@@ -86,6 +86,13 @@ def test_directory_picker_native(configs, monkeypatch):
                 assert dialog.table.rows == ("Alpha", "Öffnen")
                 assert dialog.table.GetItemText(1) == "Öffnen"
                 check_access_keys(access_labels(dialog))
+                # Leave localized path mnemonics to the native dialog in both languages.
+                for letter in ("A", "D"):
+                    event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+                    event.SetAltDown(True)
+                    event.SetKeyCode(ord(letter))
+                    dialog.key(event)
+                    assert event.GetSkipped()
                 for field in (dialog.path, dialog.filter, dialog.table):
                     label = field.GetPrevSibling()
                     assert isinstance(label, wx.StaticText) and label.GetLabelText()

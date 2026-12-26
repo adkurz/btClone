@@ -232,15 +232,16 @@ Mit `Escape` bleibt der bisherige Eintrag im Pfadfeld erhalten.
 | `Rücktaste` in der Liste oder `Alt+Pfeil nach oben` | Das übergeordnete Verzeichnis öffnen. Der soeben verlassene Ordner ist wieder markiert. |
 | `Alt+Pfeil nach links` oder `Alt+Pfeil nach rechts` | In den bereits besuchten Verzeichnissen zurück- oder vorwärtsgehen. |
 | `Strg+Pos1` | Zum Stammverzeichnis wechseln. |
-| `Alt+A` oder `Alt+D` | Ins Feld **Aktuelles Verzeichnis** wechseln. Die Eingabetaste öffnet den eingegebenen Pfad. |
+| `Alt+A` | Ins Feld **Aktuelles Verzeichnis** wechseln. Die Eingabetaste öffnet den eingegebenen Pfad. |
 | `Alt+V` | Zur Liste **Verzeichnisse** wechseln. |
 | `Alt+F` oder `Strg+F` | Die Liste nach einem Teil des Ordnernamens filtern. Die Eingabetaste führt zurück zur Liste. |
-| `F5` | Das Verzeichnis erneut vom Speicherort einlesen. |
+| `Alt+K` oder `F5` | Das Verzeichnis erneut vom Speicherort einlesen. |
 
 Beim Zurückgehen kann btClone eine bis zu einer Minute alte Liste
 anzeigen. Fehlt etwa ein Ordner, der inzwischen auf einem anderen
-Gerät angelegt wurde, aktualisiert `F5` die Anzeige. Dauert das Laden
-zu lange, lässt es sich über die Schaltfläche **Laden abbrechen** beenden.
+Gerät angelegt wurde, lässt sich die Liste über die Schaltfläche
+**Aktualisieren** neu einlesen. Dauert das Laden zu lange, lässt es
+sich über die Schaltfläche **Laden abbrechen** beenden.
 
 Unterstützt der Speicherort leere Ordner, lässt sich über die
 Schaltfläche **Neuer Ordner...** (`Strg+Umschalt+N`) im geöffneten
