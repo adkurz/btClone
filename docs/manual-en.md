@@ -253,6 +253,17 @@ Select **Mount automatically when btClone starts with Windows** to
 mount the profile at Windows sign-in. Automatic startup must also be
 enabled in Setup. You can enable it later by running Setup again.
 
+To use an existing profile as a starting point, choose **Duplicate...**
+from its context menu (`Ctrl+D`). You can do this even while the mount is
+running. The suggested profile name is already selected. You can change
+any of the settings before choosing **OK** to save the copy.
+
+The copy keeps the Windows sign-in and automatic recovery settings.
+If you selected **Automatic drive letter**, the copy also gets a free
+letter when mounted. If you chose a specific letter, btClone suggests
+another free one when possible. For a folder mount, btClone keeps the
+parent folder and suggests a new folder name. Each mount has its own cache.
+
 ### Understand the cache and uploads
 
 The VFS cache stores mount data locally. Writes can still be pending in
@@ -385,13 +396,25 @@ Bisync uses a separate percentage limit for deletions on each side.
 Leave the field blank to use the default of the selected rclone
 version.
 
+On the **Transfer profiles** tab, choose **Edit...** (`Ctrl+E`) from the
+selected profile's context menu to change its settings. To make a copy,
+choose **Duplicate...** (`Ctrl+D`) from the same menu.
+
+You can change the suggested name, folders, and other settings for the
+copy in the dialog. For example, you can reuse the same filters for a
+different source folder. The **OK** button saves the copy without starting
+a transfer. The original profile stays unchanged.
+
+If the profile has a schedule, the copy keeps its settings with the
+schedule disabled. Choose **Schedule...** from the context menu to
+review and enable it. The copy has its own transfer history. Initialize
+a copied Bisync profile separately before its first regular run.
+
 ### Preview, run, and review the result
 
 Select a saved profile on the **Transfer profiles** tab. Choose
 **Run now** from the context menu to start the run directly.
 **Review and start...** opens a preview of the expected changes.
-To change a saved profile's settings, choose **Edit...** from the
-context menu (`Ctrl+E` in the profile list).
 
 1. The **Summary** tab shows the selected folders and transfer type.
    Before starting, check that the run is set up as intended.

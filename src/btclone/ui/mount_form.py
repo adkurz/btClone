@@ -23,6 +23,7 @@ from btclone.infrastructure.mount_targets import volume_label
 from btclone.ui.dialogs import show_error
 from btclone.ui.directory_picker import DirectoryPicker
 from btclone.ui.mount_drive_choice import MountDriveChoice
+from btclone.ui.profile_copies import unused_folder
 
 
 class MountForm(wx.Dialog):
@@ -38,6 +39,7 @@ class MountForm(wx.Dialog):
         folder_blocked: bool | None = False,
         vfs_defaults: VfsDefaults | None = None,
         picker: DirectoryPicker | None = None,
+        copy_targets: tuple[str, ...] = (),
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -46,6 +48,7 @@ class MountForm(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self._, self.remotes, self.profile = _, remotes, profile
+        self.copy_targets = copy_targets
         self.result: MountProfile | None = None
         self.SetSize(self.FromDIP((620, 680)))
         self.SetMinSize(self.FromDIP((560, 420)))
@@ -160,7 +163,10 @@ class MountForm(wx.Dialog):
         self.drive = MountDriveChoice(
             body,
             translation,
-            profile.target if profile and len(profile.target) == 2 else "",
+            profile.target
+            if profile and len(profile.target) == 2 and not copy_targets
+            else "",
+            assigned=copy_targets,
         )
         layout.Add(self.drive, 0, wx.EXPAND | wx.ALL, 10)
         saved_folder = (
@@ -168,7 +174,7 @@ class MountForm(wx.Dialog):
             if profile and self.target_type.GetSelection() == 2
             else None
         )
-        self.suggest_folder_name = saved_folder is None
+        self.suggest_folder_name = saved_folder is None or bool(copy_targets)
         self.folder_target = folder = wx.Panel(body)
         folder_layout = wx.BoxSizer(wx.VERTICAL)
         folder.SetSizer(folder_layout)
@@ -341,6 +347,8 @@ class MountForm(wx.Dialog):
         self.advanced.Bind(wx.EVT_CHECKBOX, self.update_advanced)
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
         self.fields["name"].SetFocus()
+        if copy_targets:
+            self.fields["name"].SelectAll()
 
     def update_advanced(self, event: wx.CommandEvent | None = None) -> None:
         self.advanced_settings.Show(self.advanced.GetValue())
@@ -366,6 +374,10 @@ class MountForm(wx.Dialog):
             label = volume_label(self.fields["name"].GetValue(), network=False)
             if isreserved(label):
                 label = volume_label("_" + label, network=False)
+            if self.copy_targets:
+                label = unused_folder(
+                    self.fields["parent_folder"].GetValue(), label, self.copy_targets
+                )
             self.fields["folder_name"].ChangeValue(label)
 
     def folder_name_edited(self, event: wx.CommandEvent) -> None:

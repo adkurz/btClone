@@ -60,6 +60,43 @@ def configured(configs, monkeypatch, source, mode):
 @pytest.mark.integration
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_duplicate_is_validated_and_stays_disabled_after_restart(
+    configs, monkeypatch, source, mode
+):
+    scheduler, service, schedule, _, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    original = schedule.profile
+    before = scheduler.store.schedules()[0]
+    draft = replace(
+        original,
+        profile_id=str(uuid4()),
+        name="Separate backup",
+        destination=Endpoint(str(dst.parent / "another-target")),
+    )
+    cache = Endpoint(str(config.repository.directory / "mount-cache"))
+    for invalid in (
+        replace(draft, source=cache),
+        replace(draft, profile_id=original.profile_id),
+        replace(draft, config_id=str(uuid4())),
+    ):
+        with pytest.raises(OperationError):
+            service.save_duplicate(original, invalid)
+        assert service.profiles() == (original,)
+        assert scheduler.store.schedules() == (before,)
+    service.save_duplicate(original, draft)
+    restarted = Scheduler(TransferService(config))
+    assert set(restarted.transfers.profiles()) == {original, draft}
+    assert set(restarted.store.schedules()) == {
+        before,
+        replace(schedule, profile=draft, state=ScheduleState.DISABLED),
+    }
+    assert not restarted.store.history() and not restarted.transfers.history()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_real_daily_windows_time_and_restart(configs, monkeypatch, source, mode):
     scheduler, service, schedule, src, dst, config = configured(
         configs, monkeypatch, source, mode

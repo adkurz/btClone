@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 23:01+0100\n"
+"POT-Creation-Date: 2026-12-26 23:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:229 ui/controller.py:852 ui/transfer_form.py:422
+#: main.py:229 ui/controller.py:852 ui/transfer_form.py:426
 msgid "Error"
 msgstr ""
 
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:234 ui/config_location.py:82 ui/controller.py:865
-#: ui/mount_form.py:470 ui/mount_form.py:486 ui/transfer_form.py:425
+#: ui/mount_form.py:482 ui/mount_form.py:498 ui/transfer_form.py:429
 msgid "Details"
 msgstr ""
 
@@ -171,7 +171,7 @@ msgstr ""
 
 #: ui/bisync_options.py:168 ui/controller.py:645 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/frame.py:187
-#: ui/mount_controller.py:542 ui/mount_form.py:209 ui/mounts_panel.py:68
+#: ui/mount_controller.py:568 ui/mount_form.py:215 ui/mounts_panel.py:68
 #: ui/mounts_panel.py:104 ui/mounts_panel.py:119 ui/mounts_panel.py:156
 #: ui/mounts_panel.py:191 ui/preview_text.py:48 ui/transfer_metrics.py:23
 #: ui/transfer_preview.py:34 ui/transfer_preview.py:74
@@ -193,7 +193,7 @@ msgstr ""
 msgid "Initialize / resync Bisync"
 msgstr ""
 
-#: ui/bisync_options.py:176 ui/mount_form.py:269
+#: ui/bisync_options.py:176 ui/mount_form.py:275
 #, python-format
 msgid "rclone default (%(value)s)"
 msgstr ""
@@ -935,8 +935,8 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:853 ui/mount_form.py:468
-#: ui/mount_form.py:484 ui/rclone_diagnostics.py:108 ui/transfer_form.py:424
+#: ui/config_work.py:264 ui/controller.py:853 ui/mount_form.py:480
+#: ui/mount_form.py:496 ui/rclone_diagnostics.py:108 ui/transfer_form.py:428
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -998,7 +998,7 @@ msgid "Working..."
 msgstr ""
 
 #: ui/controller.py:499 ui/controller.py:529 ui/frame.py:165
-#: ui/transfer_form.py:251 ui/transfer_form.py:451
+#: ui/transfer_form.py:253 ui/transfer_form.py:455
 msgid "Ready"
 msgstr ""
 
@@ -2229,135 +2229,139 @@ msgstr ""
 msgid "Mount cache deleted."
 msgstr ""
 
-#: ui/mount_controller.py:64
+#: ui/mount_controller.py:65
 msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
-#: ui/mount_controller.py:65 ui/remote_controller.py:53
-#: ui/transfer_controller.py:85
+#: ui/mount_controller.py:66 ui/remote_controller.py:53
+#: ui/transfer_controller.py:86
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/mount_controller.py:66 ui/remote_controller.py:60
-#: ui/transfer_controller.py:86
+#: ui/mount_controller.py:67 ui/transfer_controller.py:87
+msgid "Du&plicate...\tCtrl+D"
+msgstr ""
+
+#: ui/mount_controller.py:68 ui/remote_controller.py:60
+#: ui/transfer_controller.py:88
 msgid "&Remove..."
 msgstr ""
 
-#: ui/mount_controller.py:67
+#: ui/mount_controller.py:69
 msgid "&Mount"
 msgstr ""
 
-#: ui/mount_controller.py:68
+#: ui/mount_controller.py:70
 msgid "&Unmount..."
 msgstr ""
 
-#: ui/mount_controller.py:69
+#: ui/mount_controller.py:71
 msgid "Mount a&gain..."
 msgstr ""
 
-#: ui/mount_controller.py:70
+#: ui/mount_controller.py:72
 msgid "Refresh root dire&ctory"
 msgstr ""
 
-#: ui/mount_controller.py:71
+#: ui/mount_controller.py:73
 msgid "VFS &queue and capabilities..."
 msgstr ""
 
-#: ui/mount_controller.py:72
+#: ui/mount_controller.py:74
 msgid "Forget d&irectory metadata..."
 msgstr ""
 
-#: ui/mount_controller.py:73
+#: ui/mount_controller.py:75
 msgid "De&lete cache..."
 msgstr ""
 
-#: ui/mount_controller.py:74
+#: ui/mount_controller.py:76
 msgid "Open in E&xplorer"
 msgstr ""
 
-#: ui/mount_controller.py:75
+#: ui/mount_controller.py:77
 msgid "Mount &details..."
 msgstr ""
 
-#: ui/mount_controller.py:76
-msgid "Resolve &problem..."
-msgstr ""
-
-#: ui/mount_controller.py:77
-msgid "&Force stop..."
-msgstr ""
-
 #: ui/mount_controller.py:78
-msgid "Cancel &start"
+msgid "Resolve pro&blem..."
 msgstr ""
 
 #: ui/mount_controller.py:79
-msgid "Ca&ncel unmount"
+msgid "&Force stop..."
 msgstr ""
 
 #: ui/mount_controller.py:80
-msgid "Enable automatic rec&overy..."
+msgid "Cancel &start"
 msgstr ""
 
 #: ui/mount_controller.py:81
+msgid "Ca&ncel unmount"
+msgstr ""
+
+#: ui/mount_controller.py:82
+msgid "Enable automatic rec&overy..."
+msgstr ""
+
+#: ui/mount_controller.py:83
 msgid "Disable au&tomatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:359
+#: ui/mount_controller.py:377
 msgid "Add mount"
 msgstr ""
 
-#: ui/mount_controller.py:361
+#: ui/mount_controller.py:379
 msgid ""
 "The active configuration has no remotes. Set up a remote on the Remotes "
 "tab before adding a mount."
 msgstr ""
 
-#: ui/mount_controller.py:415
+#: ui/mount_controller.py:441
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:417
+#: ui/mount_controller.py:443
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:449
+#: ui/mount_controller.py:475
 msgid "Enable automatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:451
+#: ui/mount_controller.py:477
 msgid ""
 "Enable automatic recovery for this profile? btClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
 "existing cache each time."
 msgstr ""
 
-#: ui/mount_controller.py:483 ui/mounts_panel.py:172
+#: ui/mount_controller.py:509 ui/mounts_panel.py:172
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:485 ui/mounts_panel.py:174
+#: ui/mount_controller.py:511 ui/mounts_panel.py:174
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:495
+#: ui/mount_controller.py:521
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:540
+#: ui/mount_controller.py:566
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:583
+#: ui/mount_controller.py:609
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:585
+#: ui/mount_controller.py:611
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2366,50 +2370,50 @@ msgid ""
 "you mount again. Unmount now?"
 msgstr ""
 
-#: ui/mount_controller.py:632
+#: ui/mount_controller.py:658
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
 msgstr ""
 
-#: ui/mount_controller.py:650
+#: ui/mount_controller.py:676
 msgid "Unmount cancelled. Review the current mount states."
 msgstr ""
 
-#: ui/mount_controller.py:690
+#: ui/mount_controller.py:716
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:694
+#: ui/mount_controller.py:720
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:702
+#: ui/mount_controller.py:728
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:719
+#: ui/mount_controller.py:745
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 
-#: ui/mount_controller.py:783
+#: ui/mount_controller.py:809
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:803
+#: ui/mount_controller.py:829
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:809
+#: ui/mount_controller.py:835
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:811
+#: ui/mount_controller.py:837
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2417,291 +2421,297 @@ msgid ""
 " writes are kept for recovery. Stop all mounts and exit?"
 msgstr ""
 
-#: ui/mount_controller.py:832
+#: ui/mount_controller.py:858
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_drive_choice.py:26
+#: ui/mount_drive_choice.py:32
 msgid "Free &drive letter (D: to Z:)"
 msgstr ""
 
-#: ui/mount_drive_choice.py:29
+#: ui/mount_drive_choice.py:35
 msgid "Refresh drive &letters"
 msgstr ""
 
-#: ui/mount_drive_choice.py:44
+#: ui/mount_drive_choice.py:50
 msgid "Checking free drive letters..."
 msgstr ""
 
-#: ui/mount_drive_choice.py:58
+#: ui/mount_drive_choice.py:64
 msgid "Drive letters could not be checked. Refresh to try again."
 msgstr ""
 
-#: ui/mount_drive_choice.py:62
+#: ui/mount_drive_choice.py:68
 msgid "No free drive letters are available. Refresh to check again."
 msgstr ""
 
-#: ui/mount_drive_choice.py:65
+#: ui/mount_drive_choice.py:71
 msgid "The previous drive letter is unavailable. Select a free letter."
 msgstr ""
 
-#: ui/mount_drive_choice.py:69
+#: ui/mount_drive_choice.py:75
 msgid ""
 "Only currently free letters are listed. Availability is checked again "
 "when mounting."
 msgstr ""
 
-#: ui/mount_form.py:45
+#: ui/mount_drive_choice.py:92
+msgid ""
+"All free letters are used by saved profiles. Choose a letter or use "
+"automatic selection."
+msgstr ""
+
+#: ui/mount_form.py:47
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:69 ui/transfer_form.py:79
+#: ui/mount_form.py:72 ui/transfer_form.py:81
 msgid "Profile &name"
 msgstr ""
 
-#: ui/mount_form.py:72
+#: ui/mount_form.py:75
 msgid "&Remote"
 msgstr ""
 
-#: ui/mount_form.py:84 ui/transfer_endpoint.py:51
+#: ui/mount_form.py:87 ui/transfer_endpoint.py:51
 msgid "(Remote unavailable)"
 msgstr ""
 
-#: ui/mount_form.py:89
+#: ui/mount_form.py:92
 msgid "Remote &directory (empty for root)"
 msgstr ""
 
-#: ui/mount_form.py:93
+#: ui/mount_form.py:96
 msgid "Choose remote folder..."
 msgstr ""
 
-#: ui/mount_form.py:115
+#: ui/mount_form.py:118
 msgid "Mount &target type"
 msgstr ""
 
-#: ui/mount_form.py:119
+#: ui/mount_form.py:122
 msgid "Automatic drive letter"
 msgstr ""
 
-#: ui/mount_form.py:120
+#: ui/mount_form.py:123
 msgid "Drive letter"
 msgstr ""
 
-#: ui/mount_form.py:121
+#: ui/mount_form.py:124
 msgid "Folder (must not exist)"
 msgstr ""
 
-#: ui/mount_form.py:136
+#: ui/mount_form.py:139
 msgid ""
 "Windows RedirectionGuard blocks folder mounts in this session. Choose "
 "Automatic drive letter or a free drive letter."
 msgstr ""
 
-#: ui/mount_form.py:140
+#: ui/mount_form.py:143
 msgid ""
 "Windows folder mount support could not be checked. It will be checked "
 "again when mounting."
 msgstr ""
 
-#: ui/mount_form.py:145
+#: ui/mount_form.py:148
 msgid "Folder mount status"
 msgstr ""
 
-#: ui/mount_form.py:178
+#: ui/mount_form.py:184
 msgid "&Parent folder"
 msgstr ""
 
-#: ui/mount_form.py:186 ui/preferences_dialog.py:67
+#: ui/mount_form.py:192 ui/preferences_dialog.py:67
 msgid "Choose parent &folder..."
 msgstr ""
 
-#: ui/mount_form.py:191
+#: ui/mount_form.py:197
 msgid "New f&older name"
 msgstr ""
 
-#: ui/mount_form.py:198
+#: ui/mount_form.py:204
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:199 ui/mounts_panel.py:290
+#: ui/mount_form.py:205 ui/mounts_panel.py:290
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:199 ui/mounts_panel.py:292
+#: ui/mount_form.py:205 ui/mounts_panel.py:292
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:203 ui/mounts_panel.py:296
+#: ui/mount_form.py:209 ui/mounts_panel.py:296
 msgid "Off"
 msgstr ""
 
-#: ui/mount_form.py:204
+#: ui/mount_form.py:210
 msgid "Minimal"
 msgstr ""
 
-#: ui/mount_form.py:205
+#: ui/mount_form.py:211
 msgid "Writes only"
 msgstr ""
 
-#: ui/mount_form.py:206
+#: ui/mount_form.py:212
 msgid "Full"
 msgstr ""
 
-#: ui/mount_form.py:211
+#: ui/mount_form.py:217
 msgid "VFS pre&set"
 msgstr ""
 
-#: ui/mount_form.py:215
+#: ui/mount_form.py:221
 msgid "General purpose"
 msgstr ""
 
-#: ui/mount_form.py:216
+#: ui/mount_form.py:222
 msgid "Conservative"
 msgstr ""
 
-#: ui/mount_form.py:217
+#: ui/mount_form.py:223
 msgid "Read-only"
 msgstr ""
 
-#: ui/mount_form.py:218
+#: ui/mount_form.py:224
 msgid "Custom"
 msgstr ""
 
-#: ui/mount_form.py:219
+#: ui/mount_form.py:225
 msgid "No cache (not recommended)"
 msgstr ""
 
-#: ui/mount_form.py:221
+#: ui/mount_form.py:227
 #, python-format
 msgid "rclone defaults (VFS cache mode: %(mode)s)"
 msgstr ""
 
-#: ui/mount_form.py:227
+#: ui/mount_form.py:233
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
-#: ui/mount_form.py:235
+#: ui/mount_form.py:241
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start."
 msgstr ""
 
-#: ui/mount_form.py:242
+#: ui/mount_form.py:248
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:251
+#: ui/mount_form.py:257
 msgid ""
 "Save automatic recovery for this profile. Each mount allows up to five "
 "recovery attempts with increasing delays. Rclone can resume pending "
 "uploads from the cache. Use the login setting for startup mounts."
 msgstr ""
 
-#: ui/mount_form.py:258 ui/transfer_form.py:164
+#: ui/mount_form.py:264 ui/transfer_form.py:166
 msgid "Show advanc&ed settings"
 msgstr ""
 
-#: ui/mount_form.py:264
+#: ui/mount_form.py:270
 msgid "VFS cac&he mode"
 msgstr ""
 
-#: ui/mount_form.py:273
+#: ui/mount_form.py:279
 msgid "Read-onl&y filesystem"
 msgstr ""
 
-#: ui/mount_form.py:277
+#: ui/mount_form.py:283
 msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:284
+#: ui/mount_form.py:290
 msgid "Clear a numeric field to restore its rclone default."
 msgstr ""
 
-#: ui/mount_form.py:294
+#: ui/mount_form.py:300
 msgid "Cache maximum size (MiB, -1 means unlimited)"
 msgstr ""
 
-#: ui/mount_form.py:295
+#: ui/mount_form.py:301
 msgid "Cache maximum age (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:296
+#: ui/mount_form.py:302
 msgid "Minimum free disk space (MiB, -1 means no reserve)"
 msgstr ""
 
-#: ui/mount_form.py:297
+#: ui/mount_form.py:303
 msgid "Cache cleanup interval (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:298
+#: ui/mount_form.py:304
 msgid "Write-back delay (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:299
+#: ui/mount_form.py:305
 msgid "Directory cache duration (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:300
+#: ui/mount_form.py:306
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr ""
 
-#: ui/mount_form.py:301
+#: ui/mount_form.py:307
 msgid "Buffer per open file (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:302
+#: ui/mount_form.py:308
 msgid "Read ahead (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:323
+#: ui/mount_form.py:329
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:378 ui/preferences_dialog.py:206
+#: ui/mount_form.py:390 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:396 ui/preferences_dialog.py:221
+#: ui/mount_form.py:408 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
-#: ui/mount_form.py:407
+#: ui/mount_form.py:419
 msgid "Enter a valid name for the new folder."
 msgstr ""
 
-#: ui/mount_form.py:466 ui/mount_form.py:482 ui/mount_form.py:500
-#: ui/mount_form.py:561
+#: ui/mount_form.py:478 ui/mount_form.py:494 ui/mount_form.py:512
+#: ui/mount_form.py:573
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:483
+#: ui/mount_form.py:495
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:498
+#: ui/mount_form.py:510
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:519
+#: ui/mount_form.py:531
 msgid "Enter a whole number for this setting."
 msgstr ""
 
-#: ui/mount_form.py:530
+#: ui/mount_form.py:542
 msgid "Review the numeric VFS settings and cache mode."
 msgstr ""
 
-#: ui/mount_form.py:537
+#: ui/mount_form.py:549
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 
-#: ui/mount_form.py:559
+#: ui/mount_form.py:571
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."
@@ -3542,6 +3552,11 @@ msgid ""
 "Relative path: %(path)s\n"
 "\n"
 "%(explanation)s"
+msgstr ""
+
+#: ui/profile_copies.py:19
+#, python-format
+msgid "Copy of %(name)s"
 msgstr ""
 
 #: ui/provider_picker.py:22
@@ -4587,7 +4602,7 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:70 ui/transfer_controller.py:162
+#: ui/schedule_dialog.py:70 ui/transfer_controller.py:172
 #: ui/transfer_history.py:106 ui/transfers_panel.py:160
 msgid "No recorded run"
 msgstr ""
@@ -4735,62 +4750,62 @@ msgstr ""
 msgid "Retry safe unmount"
 msgstr ""
 
-#: ui/transfer_controller.py:82
+#: ui/transfer_controller.py:83
 msgid "Review and &start..."
 msgstr ""
 
-#: ui/transfer_controller.py:83
+#: ui/transfer_controller.py:84
 msgid "&Initialize / resync Bisync..."
 msgstr ""
 
-#: ui/transfer_controller.py:84
+#: ui/transfer_controller.py:85
 msgid "&Add transfer..."
 msgstr ""
 
-#: ui/transfer_controller.py:87
+#: ui/transfer_controller.py:89
 msgid "R&un now"
 msgstr ""
 
-#: ui/transfer_controller.py:88 ui/transfer_progress.py:77
+#: ui/transfer_controller.py:90 ui/transfer_progress.py:77
 msgid "&Cancel transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:89
+#: ui/transfer_controller.py:91
 msgid "Transfer &details..."
 msgstr ""
 
-#: ui/transfer_controller.py:90
+#: ui/transfer_controller.py:92
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/transfer_controller.py:148
+#: ui/transfer_controller.py:158
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:164 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:174 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:474
+#: ui/transfer_controller.py:513
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:476
+#: ui/transfer_controller.py:515
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:630 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:669 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:692 ui/transfer_progress.py:76
+#: ui/transfer_controller.py:731 ui/transfer_progress.py:76
 #: ui/transfers_panel.py:182
 msgid "Run detai&ls..."
 msgstr ""
@@ -4834,187 +4849,187 @@ msgstr ""
 msgid "Exit application"
 msgstr ""
 
-#: ui/transfer_form.py:42 ui/transfer_form.py:373 ui/transfer_text.py:54
+#: ui/transfer_form.py:44 ui/transfer_form.py:377 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr ""
 
-#: ui/transfer_form.py:42
+#: ui/transfer_form.py:44
 msgid "Transfer profile"
 msgstr ""
 
-#: ui/transfer_form.py:80
+#: ui/transfer_form.py:82
 msgid "&Operation"
 msgstr ""
 
-#: ui/transfer_form.py:82 ui/transfer_text.py:87
+#: ui/transfer_form.py:84 ui/transfer_text.py:87
 msgid "Copy"
 msgstr ""
 
-#: ui/transfer_form.py:83
+#: ui/transfer_form.py:85
 msgid "Move (remove source files)"
 msgstr ""
 
-#: ui/transfer_form.py:84
+#: ui/transfer_form.py:86
 msgid "One-way sync (delete destination-only files)"
 msgstr ""
 
-#: ui/transfer_form.py:88
+#: ui/transfer_form.py:90
 msgid "Bisync (bidirectional synchronization)"
 msgstr ""
 
-#: ui/transfer_form.py:125
+#: ui/transfer_form.py:127
 msgid "&Source location"
 msgstr ""
 
-#: ui/transfer_form.py:126
+#: ui/transfer_form.py:128
 msgid "Source &directory"
 msgstr ""
 
-#: ui/transfer_form.py:127
+#: ui/transfer_form.py:129
 msgid "Choose source folder..."
 msgstr ""
 
-#: ui/transfer_form.py:134
+#: ui/transfer_form.py:136
 msgid "Destination &location"
 msgstr ""
 
-#: ui/transfer_form.py:135
+#: ui/transfer_form.py:137
 msgid "Destination d&irectory"
 msgstr ""
 
-#: ui/transfer_form.py:136
+#: ui/transfer_form.py:138
 msgid "Choose destination folder..."
 msgstr ""
 
-#: ui/transfer_form.py:142
+#: ui/transfer_form.py:144
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
 "the selected remote: /test means test, and / means its root. Manual "
 "starts require a preview and confirmation."
 msgstr ""
 
-#: ui/transfer_form.py:150
+#: ui/transfer_form.py:152
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
 msgstr ""
 
-#: ui/transfer_form.py:159
+#: ui/transfer_form.py:161
 msgid ""
 "Bisync changes both directories. Source is Path1 and destination is "
 "Path2. Use Initialize / resync separately for the first run or recovery. "
 "Schedules never initialize automatically."
 msgstr ""
 
-#: ui/transfer_form.py:178
+#: ui/transfer_form.py:180
 msgid "Path1 backup location (Bisync)"
 msgstr ""
 
-#: ui/transfer_form.py:179
+#: ui/transfer_form.py:181
 msgid "Path1 backup directory (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:180
+#: ui/transfer_form.py:182
 msgid "Choose Path1 backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:186
+#: ui/transfer_form.py:188
 msgid "Include patterns (one per line; empty includes all)"
 msgstr ""
 
-#: ui/transfer_form.py:191
+#: ui/transfer_form.py:193
 msgid "Exclude patterns (one per line, exclusions take precedence)"
 msgstr ""
 
-#: ui/transfer_form.py:196
+#: ui/transfer_form.py:198
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr ""
 
-#: ui/transfer_form.py:201
+#: ui/transfer_form.py:203
 msgid "Concurrent file transfers (positive integer)"
 msgstr ""
 
-#: ui/transfer_form.py:206
+#: ui/transfer_form.py:208
 msgid "Concurrent checks (positive integer)"
 msgstr ""
 
-#: ui/transfer_form.py:228
+#: ui/transfer_form.py:230
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr ""
 
-#: ui/transfer_form.py:234
+#: ui/transfer_form.py:236
 msgid "The selected rclone installation supplies the initial settings."
 msgstr ""
 
-#: ui/transfer_form.py:237
+#: ui/transfer_form.py:239
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
 msgstr ""
 
-#: ui/transfer_form.py:246
+#: ui/transfer_form.py:248
 msgid "Save status"
 msgstr ""
 
-#: ui/transfer_form.py:289
+#: ui/transfer_form.py:293
 msgid "Path2 &backup location (Bisync)"
 msgstr ""
 
-#: ui/transfer_form.py:291
+#: ui/transfer_form.py:295
 msgid "Destination &backup location"
 msgstr ""
 
-#: ui/transfer_form.py:294
+#: ui/transfer_form.py:298
 msgid "Path2 backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:296
+#: ui/transfer_form.py:300
 msgid "Backup director&y (empty disables version backups)"
 msgstr ""
 
-#: ui/transfer_form.py:300
+#: ui/transfer_form.py:304
 msgid "Choose Path2 backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:302
+#: ui/transfer_form.py:306
 msgid "Choose backup folder..."
 msgstr ""
 
-#: ui/transfer_form.py:305
+#: ui/transfer_form.py:309
 msgid "Use separate directories for Path1 and Path2 version backups."
 msgstr ""
 
-#: ui/transfer_form.py:307
+#: ui/transfer_form.py:311
 msgid "Use a separate backup directory on the destination filesystem."
 msgstr ""
 
-#: ui/transfer_form.py:329
+#: ui/transfer_form.py:333
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 
-#: ui/transfer_form.py:347
+#: ui/transfer_form.py:351
 msgid "The backup must use the same location as the destination."
 msgstr ""
 
-#: ui/transfer_form.py:365
+#: ui/transfer_form.py:369
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
 msgstr ""
 
-#: ui/transfer_form.py:413
+#: ui/transfer_form.py:417
 msgid ""
 "Review the directories, filters and numeric limits. Source and "
 "destination must differ."
 msgstr ""
 
-#: ui/transfer_form.py:417
+#: ui/transfer_form.py:421
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
 msgstr ""
 
-#: ui/transfer_form.py:448
+#: ui/transfer_form.py:452
 msgid ""
 "Saving transfer profile. Please wait; this dialog will close after the "
 "profile is saved."

@@ -66,14 +66,14 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
     monkeypatch.setattr(TransferForm, "ShowModal", cancel_editor)
     ctrl = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
 
-    def press(page, window, expected=None, modifiers=ctrl):
+    def press(page, window, expected=None, modifiers=ctrl, key="E"):
         frame.notebook.SetSelection(frame.notebook.FindPage(page))
         window.SetFocus()
         app.Yield()
         opened.clear()
         processed = threading.Event()
         with keyboard_modifiers(modifiers):
-            post_key(window, ord("E"))
+            post_key(window, ord(key))
             pending = after_native_messages(processed.set)
             try:
                 pump(app, processed.is_set)
@@ -88,20 +88,33 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
     assert transfers.availability()["edit"] and frame.transfers.selected() == transfer
     press(frame.mounts, frame.mounts.table, (MountForm, mount.name))
     press(frame.transfers, frame.transfers.table, (TransferForm, transfer.name))
+    press(frame.mounts, frame.mounts.table, (MountForm, "Copy of Mount"), key="D")
+    press(
+        frame.transfers,
+        frame.transfers.table,
+        (TransferForm, "Copy of Transfer"),
+        key="D",
+    )
+    press(frame.transfer_history, frame.transfer_history.table, key="D")
+    press(frame.activity, frame.activity_text, key="D")
     press(frame.transfer_history, frame.transfer_history.table)
     press(frame.activity, frame.activity_text)
     press(frame.transfers, frame.transfers.table, modifiers=())
     transfers.preparing = True
     press(frame.transfers, frame.transfers.table)
+    press(frame.transfers, frame.transfers.table, key="D")
     owner.mounts.view.observations[mount.profile_id] = MountObservation(
         mount.profile_id, MountState.MOUNTED, pid=123
     )
     press(frame.mounts, frame.mounts.table)
+    press(frame.mounts, frame.mounts.table, (MountForm, "Copy of Mount"), key="D")
     frame.mounts.table.Select(0, False)
     frame.transfers.table.Select(0, False)
     transfers.preparing = False
     press(frame.mounts, frame.mounts.table)
     press(frame.transfers, frame.transfers.table)
+    press(frame.mounts, frame.mounts.table, key="D")
+    press(frame.transfers, frame.transfers.table, key="D")
 
 
 @pytest.mark.native

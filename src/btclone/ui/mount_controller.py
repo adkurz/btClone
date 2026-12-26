@@ -36,6 +36,7 @@ from btclone.ui.mounts_panel import (
     state_text,
     write_text,
 )
+from btclone.ui.profile_copies import copy_draft
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -63,6 +64,7 @@ class MountController:
         self.captions = {
             "create": self._("&Add mount...\tCtrl+M"),
             "edit": self._("&Edit...\tCtrl+E"),
+            "duplicate": self._("Du&plicate...\tCtrl+D"),
             "delete": self._("&Remove..."),
             "start": self._("&Mount"),
             "stop": self._("&Unmount..."),
@@ -73,7 +75,7 @@ class MountController:
             "clear_cache": self._("De&lete cache..."),
             "open": self._("Open in E&xplorer"),
             "details": self._("Mount &details..."),
-            "resolve": self._("Resolve &problem..."),
+            "resolve": self._("Resolve pro&blem..."),
             "force": self._("&Force stop..."),
             "cancel": self._("Cancel &start"),
             "cancel_stop": self._("Ca&ncel unmount"),
@@ -83,6 +85,7 @@ class MountController:
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
+            "duplicate": self.duplicate,
             "delete": self.delete,
             "start": self.start,
             "stop": self.stop,
@@ -108,10 +111,17 @@ class MountController:
         self.view.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.details)
         self.view.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self._edit_id = wx.NewIdRef()
+        self._duplicate_id = wx.NewIdRef()
         self.view.table.SetAcceleratorTable(
-            wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("E"), int(self._edit_id))])
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_CTRL, ord("E"), int(self._edit_id)),
+                    (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
+                ]
+            )
         )
         self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
+        self.view.table.Bind(wx.EVT_MENU, self.duplicate, id=int(self._duplicate_id))
         self.view.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.enable()
 
@@ -182,6 +192,11 @@ class MountController:
             and (active or self._has_owned_process(profile))
             and (not self.owner.busy or self.owner.background),
         }
+        result["duplicate"] = result["create"] and bool(
+            profile
+            and self.owner.remotes
+            and profile.config_id == self.owner.remotes.config_id
+        )
         for key in self.handlers:
             if key in result:
                 continue
@@ -335,13 +350,16 @@ class MountController:
             failed=self.notifications.inspection_failed,
         )
 
-    def form(self, profile: MountProfile | None = None) -> None:
+    def form(
+        self, profile: MountProfile | None = None, *, duplicate: bool = False
+    ) -> None:
         previous_focus = wx.Window.FindFocus()
+        creating = profile is None or duplicate
 
         def load() -> tuple[tuple[Remote, ...], bool | None, VfsDefaults | None]:
             remotes = self.service.remotes.list()
             defaults = self.service.defaults() if remotes or profile else None
-            if profile is not None or not remotes:
+            if not creating or not remotes:
                 return remotes, False, defaults
             try:
                 return remotes, mount_targets.folder_mounts_blocked(), defaults
@@ -353,7 +371,7 @@ class MountController:
             folder_blocked: bool | None,
             defaults: VfsDefaults | None,
         ) -> None:
-            if not remotes and profile is None:
+            if not remotes and creating:
                 show_details(
                     self.owner.frame,
                     self._("Add mount"),
@@ -372,6 +390,9 @@ class MountController:
                 picker=self.owner.directory_picker,
                 folder_blocked=folder_blocked,
                 vfs_defaults=defaults,
+                copy_targets=tuple(p.target for p in self.view.rows)
+                if duplicate
+                else (),
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:
@@ -386,7 +407,7 @@ class MountController:
                 if previous_focus and not previous_focus.IsBeingDeleted():
                     previous_focus.SetFocus()
 
-        if profile is None:
+        if creating:
             self.owner.prepare_dialog(
                 "mount_create",
                 load,
@@ -408,6 +429,11 @@ class MountController:
     def edit(self, event: wx.Event | None = None) -> None:
         if profile := self.view.selected():
             self.form(profile)
+
+    def duplicate(self, event: wx.Event | None = None) -> None:
+        profile = self.view.selected()
+        if profile and self.availability(profile)["duplicate"]:
+            self.form(copy_draft(profile, self.view.rows, self._), duplicate=True)
 
     def delete(self, event: wx.Event | None = None) -> None:
         if (profile := self.view.selected()) and confirmation(

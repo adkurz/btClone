@@ -293,6 +293,19 @@ auch der automatische Start im Installationsprogramm aktiviert sein.
 Dieser lässt sich durch erneutes Ausführen des Installationsprogramms
 nachträglich einschalten.
 
+Mit dem Kontextmenübefehl **Duplizieren...** (`Strg+D`) lässt sich ein
+vorhandenes Profil als Vorlage verwenden, auch wenn es gerade eingehängt
+ist. Der vorgeschlagene Profilname ist bereits markiert. Bis zum Speichern
+mit **OK** lassen sich alle Einstellungen der Kopie ändern.
+
+Die Kopie übernimmt auch die Einstellungen für die Windows-Anmeldung und
+die automatische Wiederherstellung. War **Automatischer Laufwerksbuchstabe**
+gewählt, erhält die Kopie beim Einhängen ebenfalls einen freien Buchstaben.
+Bei einem fest gewählten Buchstaben schlägt btClone nach Möglichkeit einen
+anderen freien vor. Bei einem Ordnerziel bleibt der übergeordnete Ordner
+erhalten und btClone schlägt einen neuen Ordnernamen vor. Jede Einbindung
+verwendet einen eigenen Cache.
+
 ### Cache und Uploads verstehen
 
 Der VFS-Cache speichert Daten einer Einbindung lokal. Noch ausstehende
@@ -439,14 +452,29 @@ Ziel begrenzen. `0` blockiert Löschungen, `-1` hebt die Mengenbegrenzung auf.
 Bisync verwendet eine eigene prozentuale Löschgrenze je Seite. Ein leeres
 Feld übernimmt die Vorgabe der ausgewählten rclone-Version.
 
+Auf der Registerkarte **Übertragungsprofile** lassen sich die Einstellungen
+des ausgewählten Profils mit dem Kontextmenübefehl **Bearbeiten** (`Strg+E`)
+ändern. Soll das Profil hingegen dupliziert werden, steht im selben Menü
+der Befehl **Duplizieren...** (`Strg+D`) zur Verfügung.
+
+Der Dialog zeigt einen Namensvorschlag und die Einstellungen des ursprünglichen
+Profils. Für die Kopie lässt sich beispielsweise ein anderer Quellordner
+wählen, während die Filter unverändert bleiben. Die Schaltfläche **OK**
+speichert die Kopie, ohne eine Übertragung zu starten. Das ursprüngliche
+Profil bleibt unverändert.
+
+Ein vorhandener Zeitplan wird für die Kopie übernommen und ist zunächst
+deaktiviert. Er lässt sich über den Kontextmenübefehl **Zeitplan...**
+prüfen und aktivieren. Die Kopie hat einen eigenen Übertragungsverlauf.
+Ein kopiertes Bisync-Profil muss vor dem ersten regulären Lauf separat
+initialisiert werden.
+
 ### Vorschau, Ausführung und Ergebnis
 
 Ein gespeichertes Profil lässt sich auf der Registerkarte
 **Übertragungsprofile** auswählen. Im Kontextmenü startet der Eintrag
 **Jetzt ausführen** den Lauf direkt. Der Befehl **Prüfen und starten**
-öffnet eine Vorschau der erwarteten Änderungen. Die Einstellungen
-eines gespeicherten Profils lassen sich mit dem Kontextmenübefehl
-**Bearbeiten** (`Strg+E` in der Profilliste) ändern.
+öffnet eine Vorschau der erwarteten Änderungen.
 
 1. Die Registerkarte **Zusammenfassung** zeigt die gewählten Ordner und
    die Übertragungsart. Dort lässt sich vor dem Start prüfen, ob der Lauf

@@ -200,6 +200,8 @@ def test_mount_context_actions_follow_runtime_availability(
 ):
     ui, owner, profile, captured = menu_ui
     enabled = set(enabled)
+    if not busy:
+        enabled.add("duplicate")
     enabled.discard("resolve")
     enabled.add("details")
     if issue != Issue.NONE:

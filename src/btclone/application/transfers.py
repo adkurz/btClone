@@ -33,6 +33,7 @@ from btclone.infrastructure.bisync_runtime import BisyncPreview
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.schedule_store import ScheduleStore
 from btclone.infrastructure.transfer_defaults import parse_defaults
+from btclone.infrastructure.transfer_duplication import save_duplicate
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
 
@@ -213,6 +214,19 @@ class TransferService:
             # profile to its own database. A failed pause must block the edit.
             self.schedule_store.pause_changed_profile(profile)
         self.store.save(profile)
+        self.review = None
+
+    def save_duplicate(self, original: TransferProfile, draft: TransferProfile) -> None:
+        """Validate the edited copy as a new transfer, even for name-only changes."""
+        self.idle()
+        if (
+            original.profile_id == draft.profile_id
+            or original.config_id != draft.config_id
+        ):
+            raise OperationError(Issue.TRANSFER_INPUT)
+        binding = prepare(self.remotes, draft).context.binding
+        schedules = self.schedule_store or ScheduleStore(self.store.path.parent)
+        save_duplicate(self.store, schedules, binding, original, draft)
         self.review = None
 
     def delete(self, identity: str) -> None:

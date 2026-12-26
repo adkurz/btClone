@@ -67,6 +67,13 @@ starting the transfer. A partial unique index admits one active occurrence; the
 transfer service independently excludes manual overlap. Busy jobs defer time
 work. Event slots coalesce bursts rather than creating an unbounded queue.
 
+Profile duplication inserts a new UUID and its optional disabled schedule
+in one SQLite transaction. The worker attaches the verified transfer database
+to the schedule connection and checks the source profile against the editor's
+snapshot. The new schedule uses the validated binding and edited profile.
+Only trigger settings carry over. Approval, occurrence claims, deadlines,
+pending events and history remain scoped to the original UUID.
+
 The IMMEDIATE claim transaction first verifies the unchanged enabled schedule
 and excludes overlapping occurrences. It then records each new time claim with
 the active occurrence and next deadline. The exact UTC key survives history

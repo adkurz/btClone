@@ -21,6 +21,7 @@ from btclone.domain.transfers import (
 )
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.messages import issue_text
+from btclone.ui.profile_copies import copy_draft
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_exit import TransferExit
 from btclone.ui.transfer_form import TransferForm
@@ -83,6 +84,7 @@ class TransferController:
             "resync": self._("&Initialize / resync Bisync..."),
             "create": self._("&Add transfer..."),
             "edit": self._("&Edit...\tCtrl+E"),
+            "duplicate": self._("Du&plicate...\tCtrl+D"),
             "delete": self._("&Remove..."),
             "run": self._("R&un now"),
             "cancel": self._("&Cancel transfer"),
@@ -92,6 +94,7 @@ class TransferController:
         self.handlers = {
             "create": self.create,
             "edit": self.edit,
+            "duplicate": self.duplicate,
             "delete": self.delete,
             "start": self.start,
             "run": self.run,
@@ -124,10 +127,17 @@ class TransferController:
         self.progress.details.Bind(wx.EVT_BUTTON, self.progress_details)
         self.progress.cancel.Bind(wx.EVT_BUTTON, self.cancel_progress)
         self._edit_id = wx.NewIdRef()
+        self._duplicate_id = wx.NewIdRef()
         self.view.table.SetAcceleratorTable(
-            wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("E"), int(self._edit_id))])
+            wx.AcceleratorTable(
+                [
+                    (wx.ACCEL_CTRL, ord("E"), int(self._edit_id)),
+                    (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
+                ]
+            )
         )
         self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
+        self.view.table.Bind(wx.EVT_MENU, self.duplicate, id=int(self._duplicate_id))
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
@@ -219,6 +229,9 @@ class TransferController:
                 and not self.owner.frame.dialog_preparing("transfer_temporary")
             ),
             "edit": idle and ready and correct,
+            "duplicate": can_create
+            and correct
+            and not self.owner.frame.dialog_preparing("transfer_create"),
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.launch_paused,
             "run": idle and ready and correct and not self.scheduling.launch_paused,
@@ -369,8 +382,17 @@ class TransferController:
         if self.view.selected():
             self.form(self.view.selected())
 
+    def duplicate(self, event: wx.Event | None = None) -> None:
+        profile = self.view.selected()
+        if profile and self.availability()["duplicate"]:
+            self.form(profile, duplicate=True)
+
     def form(
-        self, profile: TransferProfile | None = None, *, temporary: bool = False
+        self,
+        profile: TransferProfile | None = None,
+        *,
+        temporary: bool = False,
+        duplicate: bool = False,
     ) -> None:
         if not self.owner.remotes or not self.owner.configuration:
             return
@@ -382,7 +404,7 @@ class TransferController:
 
         def load() -> TransferDefaults:
             # A scheduled transfer can start in the background before our turn.
-            if profile is None and self.service.active():
+            if (profile is None or duplicate) and self.service.active():
                 raise OperationError(Issue.TRANSFER_BUSY)
             return self.service.defaults(
                 binding.config_id, include_bisync=not temporary
@@ -390,10 +412,16 @@ class TransferController:
 
         def show(defaults: TransferDefaults) -> None:
             self.show_form(
-                binding.config_id, rows, profile, defaults, focus, temporary=temporary
+                binding.config_id,
+                rows,
+                profile,
+                defaults,
+                focus,
+                temporary=temporary,
+                duplicate=duplicate,
             )
 
-        if profile is not None:
+        if profile is not None and not duplicate:
             self.owner.prepare_dialog(
                 "transfer_edit", load, show, "transfer", failed=self.failed
             )
@@ -420,6 +448,7 @@ class TransferController:
         focus: wx.Window | None,
         *,
         temporary: bool = False,
+        duplicate: bool = False,
     ) -> None:
         """Build widgets only after the worker resolved the selected rclone defaults."""
 
@@ -429,8 +458,15 @@ class TransferController:
                 self.recovery.request(issue)
 
             self.review_id = ""
+
+            def save() -> None:
+                if duplicate and profile is not None:
+                    self.service.save_duplicate(profile, result)
+                else:
+                    self.service.save(result)
+
             self.owner.submit(
-                lambda: self.service.save(result),
+                save,
                 lambda _: dialog.saved(result),
                 "transfer",
                 failed=failed,
@@ -441,11 +477,14 @@ class TransferController:
             self.owner.frame.translation,
             config_id,
             rows,
-            profile,
+            copy_draft(profile, self.view.rows, self._)
+            if duplicate and profile
+            else profile,
             defaults=defaults,
             submit=None if temporary else submit,
             picker=self.owner.directory_picker,
             temporary=temporary,
+            duplicate=duplicate,
         )
         try:
             result = dialog.result if dialog.ShowModal() == wx.ID_OK else None

@@ -12,6 +12,14 @@ automatically.
 The profile editor shows **Mount automatically when btClone starts with Windows**
 and **Automatic recovery** above **Show advanced settings**.
 
+Choose **Duplicate...** (`Ctrl+D`) in the mount list to edit a new profile
+based on the selected one. This also works while the original is mounted.
+Both checkboxes and **Automatic drive letter** retain their saved values.
+For a manual letter the editor suggests a free letter unused by other saved
+profiles, if available. A folder target keeps its parent and gets a new
+suggested name. A custom cache root is shared, but each profile has its own
+cache directory. Saving the copy leaves it unmounted.
+
 Automatic recovery is saved **per profile**. Select **Automatic recovery** when
 adding/editing a stopped profile, or choose **Enable automatic recovery** in
 the profile's context menu. The menu shows one recovery action based on the

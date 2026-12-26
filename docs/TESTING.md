@@ -153,6 +153,10 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
+In Mounts and Transfer profiles, open **Duplicate** with Ctrl+D and from
+the context menu. Verify that the proposed name is selected for replacement,
+Cancel returns to the original row, and OK selects the saved copy.
+
 In the remote directory picker, use NVDA to check the path field and list
 mnemonics (Alt+D and Alt+I in English, Alt+A and Alt+V in German). Check
 Alt+F and Ctrl+F for the filter and each button mnemonic in the picker
@@ -344,6 +348,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Scheduling and Bisync | `test_scheduling.py`, `test_scheduling_integration.py`, `test_schedule_authority_integration.py`, `test_bisync.py`, `test_bisync_integration.py`, `test_scheduling_native.py` |
 | Re-enabling after selecting the same configuration file another way | `test_scheduler_service.py`, `test_scheduling_integration.py::test_schedule_reactivation_after_reselecting_same_file`, `test_schedule_authority_native.py::test_schedule_editor_uses_current_source_only_with_consent` |
 | Pausing after a transfer profile edit | `test_scheduler_service.py`, `test_scheduling_integration.py::test_profile_edit_pauses_schedule_until_reenabled`, `test_scheduling_integration.py::test_profile_edit_fails_if_schedule_pause_cannot_be_saved`, `test_scheduling_native.py::test_real_native_worker_schedule_copy_and_visible_status` |
+| Duplicating mount and transfer profiles | `test_profile_duplication.py`, `test_profile_duplication_native.py`, `test_transfer_save_native.py`, `test_mount_menu_native.py`, `test_transfers_native.py::test_native_transfer_context_actions_and_empty_space`, `test_scheduling_integration.py::test_duplicate_is_validated_and_stays_disabled_after_restart` |
 | Native controls and keyboard commands | Affected `*_native.py` files, `test_native_keyboard.py`, `test_ui_layout.py`; select source/protection cases according to the policy above |
 | Localization and formatting | `test_translation_catalogs.py`, `test_localization.py`, `test_remote_metadata_text.py` and affected localized formatting tests |
 | Packaging, dependencies and startup | `test_package.py`, `test_package_window_native.py`, `test_entrypoint.py`, `test_dependencies.py`, `test_frozen_runtime.py`, plus a fresh package smoke when applicable |

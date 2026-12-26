@@ -21,6 +21,13 @@ the directory text. Profiles remain bound to their
 configuration UUID and remote UUIDs across restart; selecting another config
 cannot redirect them.
 
+Choose **Duplicate...** (`Ctrl+D`) from the profile list to start with the
+selected profile's settings. The proposed name is selected for replacement.
+**OK** validates the edited copy as a new profile. Its history and Bisync
+comparison state start empty. Initialize Bisync separately for the copy.
+Any schedule keeps its trigger settings and starts disabled. The original
+profile and its schedule are unchanged.
+
 Rclone handles junctions, symbolic links and hardlinks. Its local backend
 skips source junctions and symbolic links by default. Configured link options
 can change that behavior. A transfer can copy the active rclone configuration if

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added: You can copy mount and transfer profiles using **Duplicate...** (`Ctrl+D`) in the context menu and adjust the settings before saving. Mount profiles keep their settings for mounting at Windows sign-in and automatic drive letter assignment. Copied schedules are disabled by default.
+
 - Added: When setting up mounts, transfers, or Crypt remotes, you can browse and select directories on a remote without mounting it in File Explorer. You can filter the list by folder name and create new folders where the storage provider supports empty directories.
 
 - Fixed: If rclone briefly stops responding to status checks on a running mount, btClone no longer shows a Windows notification or uses up an automatic recovery attempt. btClone warns you only if another check fails at least ten seconds later.

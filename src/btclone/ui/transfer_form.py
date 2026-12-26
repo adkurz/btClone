@@ -33,10 +33,12 @@ class TransferForm(wx.Dialog):
         defaults: TransferDefaults,
         submit: Callable[[TransferProfile], None] | None = None,
         temporary: bool = False,
+        duplicate: bool = False,
         picker: DirectoryPicker | None = None,
     ) -> None:
         self._ = _ = translation.gettext
         self.temporary = temporary
+        self.duplicate = duplicate
         super().__init__(
             parent,
             title=_("Temporary transfer") if temporary else _("Transfer profile"),
@@ -269,6 +271,8 @@ class TransferForm(wx.Dialog):
         self.update_kind()
         self.CentreOnParent()
         self.fields.get("name", self.kind).SetFocus()
+        if duplicate:
+            self.fields["name"].SelectAll()
 
     def operation(self) -> TransferKind:
         return self.operations[self.kind.GetSelection()]
@@ -394,7 +398,7 @@ class TransferForm(wx.Dialog):
         original = self.profile
         if (
             original is not None
-            and result.name != original.name
+            and (self.duplicate or result.name != original.name)
             and result == replace(original, name=result.name, **self.initial_limits)
         ):
             return replace(original, name=result.name)

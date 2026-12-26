@@ -13,11 +13,17 @@ class MountDriveChoice(wx.Panel):
     """Own one query at a time; deliver results only while the panel exists."""
 
     def __init__(
-        self, parent: wx.Window, translation: Translation, target: str = ""
+        self,
+        parent: wx.Window,
+        translation: Translation,
+        target: str = "",
+        *,
+        assigned: tuple[str, ...] = (),
     ) -> None:
         super().__init__(parent)
         self._ = _ = translation.gettext
         self.preferred = target
+        self.assigned = assigned
         self.worker = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="drive-choice"
         )
@@ -73,7 +79,18 @@ class MountDriveChoice(wx.Panel):
         if self.preferred in letters:
             self.choice.SetStringSelection(self.preferred)
         elif letters and not self.preferred:
-            self.choice.SetSelection(0)
+            # A stopped profile's drive may be free in Windows. Leave those
+            # letters available for explicit selection, but never suggest one.
+            suggested = next(
+                (letter for letter in letters if letter not in self.assigned), None
+            )
+            if suggested:
+                self.choice.SetStringSelection(suggested)
+            else:
+                self.choice.SetSelection(wx.NOT_FOUND)
+                message = self._(
+                    "All free letters are used by saved profiles. Choose a letter or use automatic selection."
+                )
         self.choice.Enable(bool(letters))
         self.status.SetLabel(message)
         self.status.Wrap(self.FromDIP(500))

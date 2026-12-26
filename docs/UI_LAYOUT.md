@@ -80,6 +80,10 @@ Remotes, Mounts and Transfer profiles are listed by name from A to Z. Case
 differences do not affect the alphabetical grouping, and accented letters sort
 with their base letters. Selection follows the entry when its position changes.
 
+In Mounts and Transfer profiles, **Duplicate...** (Ctrl+D) opens the editor
+with the proposed name selected. The shortcut belongs to the focused list.
+Saving selects the new row. Cancelling leaves the original selected.
+
 Transfer profiles shows the native list and status. Open profile actions from
 the list context menu using right-click, Shift+F10 or the
 Menu key. Create profiles through File > New > Transfer profile or Add

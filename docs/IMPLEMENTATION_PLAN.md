@@ -388,6 +388,12 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   show unavailable saved remotes in their native choices. Require an explicit
   replacement for each endpoint still in use before saving. Clearing an
   optional backup directory remains an explicit way to disable that backup.
+- **Duplicate profile:** Open the existing editor with a new UUID and a selected,
+  unique, editable name. Save only on OK. Keep mount login, recovery, automatic
+  letter selection and cache settings. Suggest a different free letter for
+  manual targets or a new leaf for folder targets. Transfer copies retain
+  settings and a disabled copy of any schedule. Never copy runtime state,
+  cache contents, history, preview authority or Bisync listings.
 - **Mounts list columns:** Name, Remote, Mountpoint, Mode, Status, Write-back summary, Upload progress, Autostart. Upload progress shows a byte-weighted percentage that includes successful uploads since the last observed empty queue. The same cell shows the current combined rate of active uploads when available, even if the percentage is **Unknown**. It shows **None** for unmounted profiles and when no uploads remain pending or active.
 - List actions use native context menus with keyboard alternatives. The Remotes view provides Add and Details buttons. In Mounts, open Details from the context menu or with Enter. Use native labelled controls in dialogs. See [native UI layout](UI_LAYOUT.md).
 - Standard **File**, **Tools**, and **Help** menus. **File > New** offers **Remote**, **Mount**, and **Transfer profile**. File also offers **Hide to notification area** and **Exit application**. Context-menu actions are accessible by keyboard.
@@ -404,6 +410,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 |---|---|
 | `Ctrl+N` | Create remote |
 | `Ctrl+E` | Edit the selected remote on the Remotes tab, or the selected profile in the focused Mounts or Transfer profiles list, when editing is available |
+| `Ctrl+D` | Duplicate the selected profile in the focused Mounts or Transfer profiles list |
 | `F2` | Rename the selected remote on the Remotes tab |
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
