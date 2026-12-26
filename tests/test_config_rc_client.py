@@ -9,7 +9,10 @@ import httpx
 import pytest
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remotes import RemoteSetupError, SetupFailureReason
+from btclone.infrastructure import config_diagnostics
 from btclone.infrastructure import config_rc as rc
+from btclone.infrastructure.remote_connection import ConnectionFailure
 
 
 @pytest.fixture
@@ -105,6 +108,7 @@ def lifetime(monkeypatch, tmp_path):
         lambda pid: SimpleNamespace(close=lambda: events.append("job closed")),
     )
     monkeypatch.setattr(rc.ConfigController, "_ready", ready)
+    monkeypatch.setattr(config_diagnostics, "read_diagnostics", lambda process: b"")
     monkeypatch.setattr(rc.httpx, "Client", client)
 
     def controller():
@@ -166,6 +170,77 @@ def test_picker_response_limit_does_not_change_other_requests(lifetime):
             target.call("operations/list", {}, output_limit=1)
         assert error.value.issue == Issue.OUTPUT_LIMIT
         assert target.call("core/version", {}) == {"ok": True}
+
+
+@pytest.mark.parametrize(
+    "route", ["operations/list", "operations/mkdir", "operations/fsinfo"]
+)
+def test_directory_errors_drain_stderr_without_masking_the_response(
+    lifetime, monkeypatch, route
+):
+    chunks = [b"private diagnostic\nERROR : Failed to save config after 10 attempts\n"]
+
+    def read(process):
+        return chunks.pop(0) if chunks else b""
+
+    target = lifetime.controller()
+    with target.running():
+        lifetime.state.status = 404
+        monkeypatch.setattr(config_diagnostics, "read_diagnostics", read)
+        with pytest.raises(OperationError) as failure:
+            target.call(route, {})
+        if route == "operations/fsinfo":
+            assert failure.value.issue == Issue.REMOTE_UNSUPPORTED
+        else:
+            assert isinstance(failure.value, ConnectionFailure)
+            assert failure.value.control_status == 404
+        assert not chunks
+        lifetime.state.status = 200
+        assert target.call(route, {}) == {"ok": True}
+
+
+@pytest.mark.parametrize("overflow", [False, True])
+def test_directory_diagnostics_drain_split_messages_even_past_limit(
+    monkeypatch, overflow
+):
+    drained = threading.Event()
+    chunks = iter(
+        (b"private diagnostic\nERROR : Failed to sa", b"ve config after 10 attempts\n")
+    )
+
+    def read(process):
+        chunk = next(chunks, b"")
+        if not chunk:
+            drained.set()
+        return chunk
+
+    if overflow:
+        monkeypatch.setattr(config_diagnostics, "DIAGNOSTIC_LIMIT", 4)
+    monkeypatch.setattr(config_diagnostics, "read_diagnostics", read)
+    with (
+        pytest.raises(OperationError) as failure,
+        config_diagnostics.directory_diagnostics(object()),
+    ):
+        assert drained.wait(2)
+    if overflow:
+        assert failure.value.issue == Issue.OUTPUT_LIMIT
+    else:
+        assert isinstance(failure.value, RemoteSetupError)
+        assert failure.value.reason == SetupFailureReason.CONFIG_SAVE
+        assert "private" not in failure.value.rclone_message
+
+
+def test_directory_pipe_failure_prevents_false_success(lifetime, monkeypatch):
+    def broken(process):
+        raise OSError("private diagnostic")
+
+    target = lifetime.controller()
+    with target.running():
+        monkeypatch.setattr(config_diagnostics, "read_diagnostics", broken)
+        with pytest.raises(OperationError) as failure:
+            target.call("operations/list", {})
+        assert failure.value.issue == Issue.RC
+        assert "private" not in str(failure.value)
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,33 @@ from test_crypt_remotes_integration import external_remote_change, ready, select
 from btclone.application.remote_browsing import DirectorySession
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.infrastructure.remote_connection import ConnectionFailure
+
+
+@pytest.mark.integration
+def test_picker_recovers_after_repeated_listing_errors(configs, monkeypatch):
+    """Repeated failures must not fill the controller's Windows stderr pipe."""
+    _, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    location = root / "picker"
+    (location / "visible").mkdir(parents=True)
+    remotes.begin("picker", "alias", {"remote": str(location)})
+    session = DirectorySession(remotes, selected(remotes, "picker"))
+    try:
+        assert session.read("").names == ("visible",)
+        controller = session.rc
+        for index in range(50):
+            with pytest.raises(ConnectionFailure):
+                session.read(f"missing-{index}")
+        (location / "later").mkdir()
+        assert session.read("", refresh=True).names == ("later", "visible")
+        assert session.rc is controller
+    finally:
+        session.close()
 
 
 @pytest.mark.integration

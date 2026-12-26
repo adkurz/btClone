@@ -52,6 +52,11 @@ including empty results and failed searches without changing the saved choice.
 Native relocation cases cover both an immediately available replacement and one
 that appears only on a later explicit search.
 
+`test_picker_recovers_after_repeated_listing_errors` in `test_remote_browsing.py`
+requests 50 missing directories from a disposable local alias, then refreshes a
+valid listing in the same rclone session. Each failed request must retain its
+connection error without blocking the next request on a full stderr pipe.
+
 ## Dependency upgrades
 
 Always upgrade wxPython alongside the other selected packages. For a full

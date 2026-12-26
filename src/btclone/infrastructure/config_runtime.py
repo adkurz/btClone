@@ -7,6 +7,7 @@ from pathlib import Path
 
 from btclone.domain.configuration import CredentialReference, LaunchContext
 from btclone.domain.models import Issue
+from btclone.infrastructure.config_diagnostics import check_config_save_log
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -60,7 +61,5 @@ def command(
             ("config", "encryption", "set"),
             ("config", "encryption", "remove"),
         }:
-            from btclone.infrastructure.config_rc import check_config_save_log
-
             check_config_save_log(output)
         return output

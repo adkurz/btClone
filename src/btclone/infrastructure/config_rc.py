@@ -11,7 +11,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
@@ -24,7 +24,13 @@ from btclone.domain.config_work import WorkKind
 from btclone.domain.configuration import LaunchContext, RemoteMetadata
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.rclone_diagnostics import RcloneResponseError
-from btclone.domain.remotes import RemoteSetupError, SetupFailureReason, safe_backend
+from btclone.domain.remotes import safe_backend
+from btclone.infrastructure.config_diagnostics import (
+    DIAGNOSTIC_LIMIT,
+    check_config_save_log,
+    directory_diagnostics,
+    read_diagnostics,
+)
 from btclone.infrastructure.config_environment import (
     config_arguments,
     operation_environment,
@@ -244,13 +250,19 @@ class ConfigController:
                 raise OperationError(Issue.RC)
             # Pool connections only; never replay response cookies as new state.
             client.cookies.clear()
-            with client.stream(
-                "POST",
-                self.url + "/" + route,
-                content=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=_CONFIG_SAVE_TIMEOUT if check_save else _RC_TIMEOUT,
-            ) as response:
+            monitor = route in _DIRECTORY_ROUTES or route == "operations/fsinfo"
+            with (
+                directory_diagnostics(self.process)
+                if monitor and self.process is not None
+                else nullcontext(),
+                client.stream(
+                    "POST",
+                    self.url + "/" + route,
+                    content=payload,
+                    headers={"Content-Type": "application/json"},
+                    timeout=_CONFIG_SAVE_TIMEOUT if check_save else _RC_TIMEOUT,
+                ) as response,
+            ):
                 buffer = bytearray()
                 limit = min(LIMIT, output_limit)
                 deadline = time.monotonic() + 15
@@ -261,7 +273,7 @@ class ConfigController:
                         raise OperationError(Issue.OUTPUT_LIMIT)
                     buffer.extend(chunk)
                 self._check_response(route, response.status_code, buffer)
-                if check_save and self.process is not None:
+                if check_save and not monitor and self.process is not None:
                     drain_diagnostics(self, 0)
                 result = json.loads(buffer)
                 if not isinstance(result, dict):
@@ -322,7 +334,7 @@ class ConfigController:
         if self.context.binding.credential is None or self.process is None:
             return False
         try:
-            diagnostic = _read_diagnostics(self.process)
+            diagnostic = read_diagnostics(self.process)
         except OSError, pywintypes.error:
             return False  # Preserve the original RC failure if stderr is unavailable.
         return (
@@ -333,42 +345,20 @@ class ConfigController:
         )
 
 
-def check_config_save_log(data: bytes) -> None:
-    """Rclone's save helper reports exhausted retries on stderr, including over RC."""
-    for line in data.splitlines():
-        _, marker, text = line.partition(b"ERROR : Failed to save config after ")
-        if marker:
-            raise RemoteSetupError(
-                SetupFailureReason.CONFIG_SAVE,
-                Issue.CONFIG_ACCESS,
-                rclone_message=(marker.removeprefix(b"ERROR : ") + text).decode(
-                    "utf-8", errors="replace"
-                ),
-            )
-
-
 def drain_diagnostics(rc: ConfigController, total: int) -> int:
     """Check rclone's config-save diagnostic and discard the remaining raw log."""
     process = rc.process
     if process is None:
         raise OperationError(Issue.RC)
     try:
-        data = _read_diagnostics(process)
+        data = read_diagnostics(process)
         check_config_save_log(data)
         total += len(data)
     except (OSError, pywintypes.error) as exc:
         raise OperationError(Issue.RC) from exc
-    if total > 1024 * 1024:
+    if total > DIAGNOSTIC_LIMIT:
         raise OperationError(Issue.OUTPUT_LIMIT)
     return total
-
-
-def _read_diagnostics(process: subprocess.Popen[bytes]) -> bytes:
-    if process.stderr is None:
-        raise OSError("Missing rclone diagnostics pipe")
-    fd = process.stderr.fileno()
-    _, available, _ = win32pipe.PeekNamedPipe(msvcrt.get_osfhandle(fd), 0)
-    return os.read(fd, min(available, 65536)) if available else b""
 
 
 def parse_definitions(raw: dict[str, Any]) -> dict[str, dict[str, str]]:
