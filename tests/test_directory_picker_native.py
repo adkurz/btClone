@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import wx
+from mnemonic_helpers import assert_unique_mnemonics
 from test_crypt_remotes_integration import ready, selected
 from test_native import pump
 
@@ -14,6 +15,25 @@ from btclone.domain.models import Language
 from btclone.infrastructure.localization import Translation
 from btclone.ui.directory_picker import DirectoryPicker, DirectoryWorker
 from btclone.ui.remote_directory_dialog import DirectoryDialog
+
+
+def access_labels(dialog):
+    """Collect buttons and the native labels immediately before each input."""
+    return [
+        control.GetLabel()
+        if isinstance(control, wx.Button)
+        else control.GetPrevSibling().GetLabel()
+        for control in dialog.GetChildren()
+        if isinstance(control, (wx.Button, wx.TextCtrl, wx.ListCtrl))
+    ]
+
+
+def check_access_keys(labels):
+    # Native controls use English. Check the matching catalog entries separately.
+    german = Translation(Language.GERMAN)
+    for captions in (labels, [german.gettext(label) for label in labels]):
+        assert captions and all("&" in label.replace("&&", "") for label in captions)
+        assert_unique_mnemonics(captions)
 
 
 def key(dialog, code, *, ctrl=False, shift=False, alt=False):
@@ -65,6 +85,7 @@ def test_directory_picker_native(configs, monkeypatch):
                 assert not errors
                 assert dialog.table.rows == ("Alpha", "Öffnen")
                 assert dialog.table.GetItemText(1) == "Öffnen"
+                check_access_keys(access_labels(dialog))
                 for field in (dialog.path, dialog.filter, dialog.table):
                     label = field.GetPrevSibling()
                     assert isinstance(label, wx.StaticText) and label.GetLabelText()
@@ -93,12 +114,15 @@ def test_directory_picker_native(configs, monkeypatch):
                 assert len(errors) == 1 and dialog.location() == ""
                 assert dialog.table.selected() == "Öffnen"
 
+                prompt_labels = []
+
                 def fill_name():
                     prompt = next(
                         w
                         for w in wx.GetTopLevelWindows()
                         if isinstance(w, wx.Dialog) and w.IsModal()
                     )
+                    prompt_labels.extend(access_labels(prompt))
                     name = next(
                         w
                         for w in prompt.GetChildren()
@@ -112,6 +136,7 @@ def test_directory_picker_native(configs, monkeypatch):
                 wx.CallAfter(fill_name)
                 key(dialog, ord("N"), ctrl=True, shift=True)
                 wait()
+                check_access_keys(prompt_labels)
                 assert (location / "New").is_dir() and dialog.table.selected() == "New"
                 assert len(errors) == 1
                 dialog.root()

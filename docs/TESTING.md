@@ -153,8 +153,10 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
-In the remote directory picker, verify the list, Alt+D and Ctrl+F with
-NVDA. Check that opening a child and returning selects that child, list
+In the remote directory picker, use NVDA to check the path field and list
+mnemonics (Alt+D and Alt+I in English, Alt+A and Alt+V in German). Check
+Alt+F and Ctrl+F for the filter and each button mnemonic in the picker
+and New folder dialog. Check that opening a child and returning selects that child, list
 updates do not move focus, and Shift+F10, the Menu key and right-click
 offer the same selection command. Check Ctrl+Enter in an empty directory
 and Escape during loading. Both selection and cancellation should return

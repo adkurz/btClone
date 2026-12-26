@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 22:54+0100\n"
+"POT-Creation-Date: 2026-12-26 23:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1248,11 +1248,11 @@ msgid "New folder"
 msgstr ""
 
 #: ui/directory_controls.py:116 ui/remote_directory_dialog.py:75
-msgid "Parent directory"
+msgid "&Parent directory"
 msgstr ""
 
 #: ui/directory_controls.py:123
-msgid "Folder name"
+msgid "&Folder name"
 msgstr ""
 
 #: ui/directory_controls.py:129
@@ -1261,11 +1261,15 @@ msgid ""
 " or the editor leaves it there."
 msgstr ""
 
-#: ui/directory_controls.py:135 ui/preview_text.py:18
-msgid "Create"
+#: ui/directory_controls.py:135
+msgid "&Create"
 msgstr ""
 
-#: ui/directory_controls.py:149
+#: ui/directory_controls.py:136 ui/remote_directory_dialog.py:97
+msgid "C&ancel"
+msgstr ""
+
+#: ui/directory_controls.py:150
 msgid ""
 "Enter a single folder name without slashes, a colon or control "
 "characters. The names . and .. are unavailable."
@@ -3459,6 +3463,10 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
+#: ui/preview_text.py:18
+msgid "Create"
+msgstr ""
+
 #: ui/preview_text.py:19
 msgid "Overwrite"
 msgstr ""
@@ -3811,47 +3819,43 @@ msgid "Current &directory"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:69
-msgid "Open"
+msgid "&Open"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:71
-msgid "Back"
+#: ui/remote_directory_dialog.py:71 ui/remote_form.py:113
+msgid "&Back"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:73
-msgid "Forward"
+msgid "For&ward"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:76
-msgid "Root directory"
+msgid "&Root directory"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:77
-msgid "Filter directories"
+msgid "&Filter directories"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:83
-msgid "Di&rectories"
+msgid "D&irectories"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:91
-msgid "New folder..."
+msgid "&New folder..."
 msgstr ""
 
 #: ui/remote_directory_dialog.py:92
-msgid "Refresh"
+msgid "R&efresh"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:93
-msgid "Stop loading"
+msgid "Stop &loading"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:96
-msgid "Select current directory"
-msgstr ""
-
-#: ui/remote_directory_dialog.py:97 ui/remote_trust.py:56
-msgid "Cancel"
+msgid "&Select current directory"
 msgstr ""
 
 #: ui/remote_directory_dialog.py:176
@@ -3963,10 +3967,6 @@ msgstr ""
 
 #: ui/remote_form.py:106 ui/remote_name_dialog.py:56
 msgid "Validation details"
-msgstr ""
-
-#: ui/remote_form.py:113
-msgid "&Back"
 msgstr ""
 
 #: ui/remote_form.py:114 ui/remote_form.py:230 ui/remote_name_dialog.py:37
@@ -4402,6 +4402,10 @@ msgstr ""
 
 #: ui/remote_trust.py:55
 msgid "&Trust permanently"
+msgstr ""
+
+#: ui/remote_trust.py:56
+msgid "Cancel"
 msgstr ""
 
 #: ui/remote_trust.py:111

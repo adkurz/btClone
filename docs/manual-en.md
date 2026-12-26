@@ -202,7 +202,8 @@ original path field unchanged.
 | `Alt+Left` or `Alt+Right` | Go back or forward through the directories you have visited. |
 | `Ctrl+Home` | Go to the root directory. |
 | `Alt+D` | Move to the **Current directory** field. Press Enter to open the path you entered. |
-| `Ctrl+F` | Filter the list by part of a folder name. Press Enter to return to the list. |
+| `Alt+I` | Move to the **Directories** list. |
+| `Alt+F` or `Ctrl+F` | Filter the list by part of a folder name. Press Enter to return to the list. |
 | `F5` | Read the directory from the remote again. |
 
 When you go back, btClone may show a list that is up to a minute old.

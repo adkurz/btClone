@@ -113,14 +113,14 @@ def folder_prompt(parent: wx.Window, path: str, _: Callable[[str], str]) -> str 
     try:
         box = wx.BoxSizer(wx.VERTICAL)
         dialog.SetSizer(box)
-        box.Add(wx.StaticText(dialog, label=_("Parent directory")), 0, wx.ALL, 8)
+        box.Add(wx.StaticText(dialog, label=_("&Parent directory")), 0, wx.ALL, 8)
         box.Add(
             wx.TextCtrl(dialog, value=path, style=wx.TE_READONLY),
             0,
             wx.EXPAND | wx.LEFT | wx.RIGHT,
             8,
         )
-        box.Add(wx.StaticText(dialog, label=_("Folder name")), 0, wx.ALL, 8)
+        box.Add(wx.StaticText(dialog, label=_("&Folder name")), 0, wx.ALL, 8)
         name = wx.TextCtrl(dialog)
         box.Add(name, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         notice = wx.StaticText(
@@ -132,7 +132,8 @@ def folder_prompt(parent: wx.Window, path: str, _: Callable[[str], str]) -> str 
         notice.Wrap(dialog.FromDIP(460))
         box.Add(notice, 0, wx.EXPAND | wx.ALL, 8)
         buttons = dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
-        dialog.FindWindow(wx.ID_OK).SetLabel(_("Create"))
+        dialog.FindWindow(wx.ID_OK).SetLabel(_("&Create"))
+        dialog.FindWindow(wx.ID_CANCEL).SetLabel(_("C&ancel"))
         box.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         box.SetSizeHints(dialog)
         dialog.Fit()

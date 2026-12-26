@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 22:54+0100\n"
+"POT-Creation-Date: 2026-12-26 23:01+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -1462,12 +1462,12 @@ msgid "New folder"
 msgstr "Neuer Ordner"
 
 #: ui/directory_controls.py:116 ui/remote_directory_dialog.py:75
-msgid "Parent directory"
-msgstr "Übergeordnetes Verzeichnis"
+msgid "&Parent directory"
+msgstr "&Übergeordnetes Verzeichnis"
 
 #: ui/directory_controls.py:123
-msgid "Folder name"
-msgstr "Ordnername"
+msgid "&Folder name"
+msgstr "&Ordnername"
 
 #: ui/directory_controls.py:129
 msgid ""
@@ -1477,11 +1477,15 @@ msgstr ""
 "Der Ordner wird sofort am Speicherort angelegt. Er bleibt auch dann "
 "erhalten, wenn Sie die Auswahl oder die Bearbeitung abbrechen."
 
-#: ui/directory_controls.py:135 ui/preview_text.py:18
-msgid "Create"
-msgstr "Anlegen"
+#: ui/directory_controls.py:135
+msgid "&Create"
+msgstr "&Anlegen"
 
-#: ui/directory_controls.py:149
+#: ui/directory_controls.py:136 ui/remote_directory_dialog.py:97
+msgid "C&ancel"
+msgstr "A&bbrechen"
+
+#: ui/directory_controls.py:150
 msgid ""
 "Enter a single folder name without slashes, a colon or control "
 "characters. The names . and .. are unavailable."
@@ -4171,6 +4175,10 @@ msgstr "Details zur geplanten Änderung"
 msgid "Size"
 msgstr "Größe"
 
+#: ui/preview_text.py:18
+msgid "Create"
+msgstr "Anlegen"
+
 #: ui/preview_text.py:19
 msgid "Overwrite"
 msgstr "Überschreiben"
@@ -4572,51 +4580,47 @@ msgstr "%(action)s – %(remote)s"
 
 #: ui/remote_directory_dialog.py:63
 msgid "Current &directory"
-msgstr "Aktuelles &Verzeichnis"
+msgstr "&Aktuelles Verzeichnis"
 
 #: ui/remote_directory_dialog.py:69
-msgid "Open"
-msgstr "Öffnen"
+msgid "&Open"
+msgstr "&Öffnen"
 
-#: ui/remote_directory_dialog.py:71
-msgid "Back"
-msgstr "Zurück"
+#: ui/remote_directory_dialog.py:71 ui/remote_form.py:113
+msgid "&Back"
+msgstr "&Zurück"
 
 #: ui/remote_directory_dialog.py:73
-msgid "Forward"
-msgstr "Vorwärts"
+msgid "For&ward"
+msgstr "Vor&wärts"
 
 #: ui/remote_directory_dialog.py:76
-msgid "Root directory"
-msgstr "Stammverzeichnis"
+msgid "&Root directory"
+msgstr "&Stammverzeichnis"
 
 #: ui/remote_directory_dialog.py:77
-msgid "Filter directories"
-msgstr "Verzeichnisse filtern"
+msgid "&Filter directories"
+msgstr "Verzeichnisse &filtern"
 
 #: ui/remote_directory_dialog.py:83
-msgid "Di&rectories"
-msgstr "Ve&rzeichnisse"
+msgid "D&irectories"
+msgstr "&Verzeichnisse"
 
 #: ui/remote_directory_dialog.py:91
-msgid "New folder..."
-msgstr "Neuer Ordner..."
+msgid "&New folder..."
+msgstr "&Neuer Ordner..."
 
 #: ui/remote_directory_dialog.py:92
-msgid "Refresh"
-msgstr "Aktualisieren"
+msgid "R&efresh"
+msgstr "A&ktualisieren"
 
 #: ui/remote_directory_dialog.py:93
-msgid "Stop loading"
-msgstr "Laden abbrechen"
+msgid "Stop &loading"
+msgstr "&Laden abbrechen"
 
 #: ui/remote_directory_dialog.py:96
-msgid "Select current directory"
-msgstr "Aktuelles Verzeichnis auswählen"
-
-#: ui/remote_directory_dialog.py:97 ui/remote_trust.py:56
-msgid "Cancel"
-msgstr "Abbrechen"
+msgid "&Select current directory"
+msgstr "Aktuelles Verzeichnis a&uswählen"
 
 #: ui/remote_directory_dialog.py:176
 msgid "Invalid directory"
@@ -4738,10 +4742,6 @@ msgstr "Verbindung prüfen"
 #: ui/remote_form.py:106 ui/remote_name_dialog.py:56
 msgid "Validation details"
 msgstr "Validierungsdetails"
-
-#: ui/remote_form.py:113
-msgid "&Back"
-msgstr "&Zurück"
 
 #: ui/remote_form.py:114 ui/remote_form.py:230 ui/remote_name_dialog.py:37
 #: ui/remote_setup.py:322
@@ -5262,6 +5262,10 @@ msgstr "Ich habe diesen Schlüssel geprüft und möchte ihm dauerhaft vertrauen.
 #: ui/remote_trust.py:55
 msgid "&Trust permanently"
 msgstr "Dauerhaft &vertrauen"
+
+#: ui/remote_trust.py:56
+msgid "Cancel"
+msgstr "Abbrechen"
 
 #: ui/remote_trust.py:111
 msgid "SSH host key saved"
