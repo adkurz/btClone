@@ -200,6 +200,8 @@ class MountForm(wx.Dialog):
         )
         self.update_folder_name()
         self.fields["name"].Bind(wx.EVT_TEXT, self.update_folder_name)
+        if copy_targets:
+            self.fields["parent_folder"].Bind(wx.EVT_TEXT, self.update_folder_name)
         self.fields["folder_name"].Bind(wx.EVT_TEXT, self.folder_name_edited)
         layout.Add(wx.StaticText(body, label=_("Mount &mode")), 0, wx.ALL, 10)
         self.mode = wx.Choice(body, choices=[_("Fixed disk"), _("Network drive")])
@@ -376,7 +378,9 @@ class MountForm(wx.Dialog):
                 label = volume_label("_" + label, network=False)
             if self.copy_targets:
                 label = unused_folder(
-                    self.fields["parent_folder"].GetValue(), label, self.copy_targets
+                    self.fields["parent_folder"].GetValue().strip(),
+                    label,
+                    self.copy_targets,
                 )
             self.fields["folder_name"].ChangeValue(label)
 
@@ -394,7 +398,7 @@ class MountForm(wx.Dialog):
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            parent.ChangeValue(dialog.GetPath())
+            parent.SetValue(dialog.GetPath())
         finally:
             dialog.Destroy()
         self.fields["folder_name"].SetFocus()

@@ -1,6 +1,7 @@
 """Duplicate saved profiles through native menus and the existing editors."""
 
 from dataclasses import replace
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -58,6 +59,46 @@ def test_duplicate_suggests_another_target(app, monkeypatch, target):
         wx.CallAfter(form.save, wx.CommandEvent())
         assert form.ShowModal() == wx.ID_OK
         assert form.result.target == expected
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize("browse", [False, True], ids=["typed", "picked"])
+def test_duplicate_folder_suggestion_tracks_parent_until_edited(
+    app, monkeypatch, browse
+):
+    remote = Remote(str(uuid4()), str(uuid4()), "a" * 64, "disk", "local")
+    draft = MountProfile(
+        str(uuid4()), remote.config_id, remote.remote_id, "New", target=r"C:\one\old"
+    )
+    form = MountForm(
+        None,
+        Translation(Language.ENGLISH),
+        (remote,),
+        draft,
+        copy_targets=(draft.target, r"C:\two\New", r"C:\two\New (2)"),
+    )
+    picker = Mock()
+    picker.ShowModal.return_value = wx.ID_OK
+    monkeypatch.setattr(wx, "DirDialog", Mock(return_value=picker))
+
+    def change_parent(path):
+        if browse:
+            picker.GetPath.return_value = path
+            form.browse(wx.CommandEvent())
+        else:
+            form.fields["parent_folder"].SetValue(path)
+
+    try:
+        assert form.folder_path() == r"C:\one\New"
+        change_parent(r"C:\two" if browse else " C:\\two ")
+        assert form.folder_path() == r"C:\two\New (3)"
+        change_parent(r"C:\one")
+        assert form.folder_path() == r"C:\one\New"
+        form.fields["folder_name"].SetValue("Chosen")
+        change_parent(r"C:\two")
+        assert form.folder_path() == r"C:\two\Chosen"
     finally:
         form.Destroy()
         app.Yield()

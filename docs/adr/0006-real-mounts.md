@@ -80,7 +80,9 @@ mountpoint is created or deleted by the manager.
 
 The editor splits a saved folder target into its parent and leaf and stores the
 joined absolute path in the existing profile field. The directory picker updates
-the parent only. A fresh leaf suggestion uses the fixed-volume label formatter.
+the parent only. When duplicating a profile, typing or picking a different
+parent recalculates the suggested leaf against saved targets until the user
+edits the leaf. A fresh leaf suggestion uses the fixed-volume label formatter.
 A leading underscore makes reserved Windows device names usable as folder names.
 
 RedirectionGuard revision (2026-11-07): query the calling process's

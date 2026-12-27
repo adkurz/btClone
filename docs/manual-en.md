@@ -268,7 +268,10 @@ The copy keeps the Windows sign-in and automatic recovery settings.
 If you selected **Automatic drive letter**, the copy also gets a free
 letter when mounted. If you chose a specific letter, btClone suggests
 another free one when possible. For a folder mount, btClone keeps the
-parent folder and suggests a new folder name. Each mount has its own cache.
+parent folder and suggests a new folder name. If you change the parent
+folder, btClone adds a number to the suggested name if another profile
+already uses that name there. If you entered your own folder name,
+btClone keeps it. Each mount has its own cache.
 
 ### Understand the cache and uploads
 

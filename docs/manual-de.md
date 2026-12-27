@@ -311,8 +311,11 @@ die automatische Wiederherstellung. War **Automatischer Laufwerksbuchstabe**
 gewählt, erhält die Kopie beim Einhängen ebenfalls einen freien Buchstaben.
 Bei einem fest gewählten Buchstaben schlägt btClone nach Möglichkeit einen
 anderen freien vor. Bei einem Ordnerziel bleibt der übergeordnete Ordner
-erhalten und btClone schlägt einen neuen Ordnernamen vor. Jede Einbindung
-verwendet einen eigenen Cache.
+erhalten und btClone schlägt einen neuen Ordnernamen vor. Wenn Sie den
+übergeordneten Ordner ändern, prüft btClone, ob ein anderes Profil dort
+bereits denselben Ordnernamen verwendet. In diesem Fall ergänzt btClone
+den Vorschlag um eine Nummer. Ein selbst eingegebener Ordnername bleibt
+erhalten. Jede Einbindung verwendet einen eigenen Cache.
 
 ### Cache und Uploads verstehen
 
