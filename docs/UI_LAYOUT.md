@@ -81,7 +81,8 @@ differences do not affect the alphabetical grouping, and accented letters sort
 with their base letters. Selection follows the entry when its position changes.
 
 In Mounts and Transfer profiles, **Duplicate...** (Ctrl+D) opens the editor
-with the proposed name selected. The shortcut belongs to the focused list.
+with the title **Duplicate mount profile** or **Duplicate transfer profile**
+and the proposed name selected. The shortcut belongs to the focused list.
 Saving selects the new row. Cancelling leaves the original selected.
 
 Transfer profiles shows the native list and status. Open profile actions from

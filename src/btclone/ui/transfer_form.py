@@ -39,9 +39,15 @@ class TransferForm(wx.Dialog):
         self._ = _ = translation.gettext
         self.temporary = temporary
         self.duplicate = duplicate
+        if temporary:
+            title = _("Temporary transfer")
+        elif duplicate:
+            title = _("Duplicate transfer profile")
+        else:
+            title = _("Transfer profile")
         super().__init__(
             parent,
-            title=_("Temporary transfer") if temporary else _("Transfer profile"),
+            title=title,
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.config_id = config_id

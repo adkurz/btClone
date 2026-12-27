@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 13:50+0100\n"
+"POT-Creation-Date: 2026-12-27 14:16+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:229 ui/controller.py:852 ui/transfer_form.py:426
+#: main.py:229 ui/controller.py:852 ui/transfer_form.py:440
 msgid "Error"
 msgstr "Fehler"
 
@@ -32,7 +32,7 @@ msgstr ""
 "wurden nicht verändert."
 
 #: main.py:234 ui/config_location.py:82 ui/controller.py:865
-#: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:429
+#: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:443
 msgid "Details"
 msgstr "Details"
 
@@ -1109,7 +1109,7 @@ msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
 #: ui/config_work.py:264 ui/controller.py:853 ui/mount_form.py:505
-#: ui/mount_form.py:534 ui/rclone_diagnostics.py:108 ui/transfer_form.py:428
+#: ui/mount_form.py:534 ui/rclone_diagnostics.py:108 ui/transfer_form.py:442
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr "Sicherer Diagnosecode: %(code)s"
@@ -1173,7 +1173,7 @@ msgid "Working..."
 msgstr "Vorgang läuft..."
 
 #: ui/controller.py:499 ui/controller.py:529 ui/frame.py:165
-#: ui/transfer_form.py:253 ui/transfer_form.py:455
+#: ui/transfer_form.py:259 ui/transfer_form.py:469
 msgid "Ready"
 msgstr "Bereit"
 
@@ -1457,19 +1457,19 @@ msgstr ""
 msgid "Name"
 msgstr "Name"
 
-#: ui/directory_controls.py:109
+#: ui/directory_controls.py:127
 msgid "New folder"
 msgstr "Neuer Ordner"
 
-#: ui/directory_controls.py:116 ui/remote_directory_dialog.py:76
+#: ui/directory_controls.py:134 ui/remote_directory_dialog.py:77
 msgid "&Parent directory"
 msgstr "&Übergeordnetes Verzeichnis"
 
-#: ui/directory_controls.py:123
+#: ui/directory_controls.py:141
 msgid "&Folder name"
 msgstr "&Ordnername"
 
-#: ui/directory_controls.py:129
+#: ui/directory_controls.py:147
 msgid ""
 "The folder is created on the remote immediately. Cancelling the selection"
 " or the editor leaves it there."
@@ -1477,15 +1477,15 @@ msgstr ""
 "Der Ordner wird sofort am Speicherort angelegt. Er bleibt auch dann "
 "erhalten, wenn Sie die Auswahl oder die Bearbeitung abbrechen."
 
-#: ui/directory_controls.py:135
+#: ui/directory_controls.py:153
 msgid "&Create"
 msgstr "&Anlegen"
 
-#: ui/directory_controls.py:136 ui/remote_directory_dialog.py:98
+#: ui/directory_controls.py:154 ui/remote_directory_dialog.py:99
 msgid "C&ancel"
 msgstr "A&bbrechen"
 
-#: ui/directory_controls.py:150
+#: ui/directory_controls.py:168
 msgid ""
 "Enter a single folder name without slashes, a colon or control "
 "characters. The names . and .. are unavailable."
@@ -3036,10 +3036,14 @@ msgstr ""
 "Wählen Sie einen Buchstaben oder lassen Sie ihn automatisch zuweisen."
 
 #: ui/mount_form.py:49
+msgid "Duplicate mount profile"
+msgstr "Einbindungsprofil duplizieren"
+
+#: ui/mount_form.py:49
 msgid "Mount profile"
 msgstr "Einbindungsprofil"
 
-#: ui/mount_form.py:77 ui/transfer_form.py:81
+#: ui/mount_form.py:77 ui/transfer_form.py:87
 msgid "Profile &name"
 msgstr "Profil&name"
 
@@ -3191,7 +3195,7 @@ msgstr ""
 "kann ausstehende Uploads aus dem Cache fortsetzen. Verwenden Sie für den "
 "Start bei der Windows-Anmeldung die Anmeldeoption."
 
-#: ui/mount_form.py:271 ui/transfer_form.py:166
+#: ui/mount_form.py:271 ui/transfer_form.py:172
 msgid "Show advanc&ed settings"
 msgstr "Erweiterte Einstell&ungen anzeigen"
 
@@ -3258,7 +3262,7 @@ msgstr ""
 "können sie überschreiten. Schließen Sie Anwendungen vor dem Aushängen. "
 "VFS-Caching ist keine Offline-Synchronisierung."
 
-#: ui/mount_form.py:351 ui/transfer_form.py:248
+#: ui/mount_form.py:351 ui/transfer_form.py:254
 msgid "Save status"
 msgstr "Speicherstatus"
 
@@ -4608,60 +4612,60 @@ msgstr ""
 msgid "Review SSH host key..."
 msgstr "SSH-Hostschlüssel prüfen..."
 
-#: ui/remote_directory_dialog.py:45
+#: ui/remote_directory_dialog.py:46
 #, python-format
 msgid "%(action)s – %(remote)s"
 msgstr "%(action)s – %(remote)s"
 
-#: ui/remote_directory_dialog.py:64
+#: ui/remote_directory_dialog.py:65
 msgid "Current &directory"
 msgstr "&Aktuelles Verzeichnis"
 
-#: ui/remote_directory_dialog.py:70
+#: ui/remote_directory_dialog.py:71
 msgid "&Open"
 msgstr "&Öffnen"
 
-#: ui/remote_directory_dialog.py:72 ui/remote_form.py:113
+#: ui/remote_directory_dialog.py:73 ui/remote_form.py:113
 msgid "&Back"
 msgstr "&Zurück"
 
-#: ui/remote_directory_dialog.py:74
+#: ui/remote_directory_dialog.py:75
 msgid "For&ward"
 msgstr "Vor&wärts"
 
-#: ui/remote_directory_dialog.py:77
+#: ui/remote_directory_dialog.py:78
 msgid "&Root directory"
 msgstr "&Stammverzeichnis"
 
-#: ui/remote_directory_dialog.py:78
+#: ui/remote_directory_dialog.py:79
 msgid "&Filter directories"
 msgstr "Verzeichnisse &filtern"
 
-#: ui/remote_directory_dialog.py:84
+#: ui/remote_directory_dialog.py:85
 msgid "D&irectories"
 msgstr "&Verzeichnisse"
 
-#: ui/remote_directory_dialog.py:92
+#: ui/remote_directory_dialog.py:93
 msgid "&New folder..."
 msgstr "&Neuer Ordner..."
 
-#: ui/remote_directory_dialog.py:93
+#: ui/remote_directory_dialog.py:94
 msgid "R&efresh"
 msgstr "A&ktualisieren"
 
-#: ui/remote_directory_dialog.py:94
+#: ui/remote_directory_dialog.py:95
 msgid "Stop &loading"
 msgstr "&Laden abbrechen"
 
-#: ui/remote_directory_dialog.py:97
+#: ui/remote_directory_dialog.py:98
 msgid "&Select current directory"
 msgstr "Aktuelles Verzeichnis a&uswählen"
 
-#: ui/remote_directory_dialog.py:185
+#: ui/remote_directory_dialog.py:187
 msgid "Invalid directory"
 msgstr "Ungültiges Verzeichnis"
 
-#: ui/remote_directory_dialog.py:187
+#: ui/remote_directory_dialog.py:189
 msgid ""
 "Use forward slashes between folder names. Enter a path without a remote "
 "name or parent references."
@@ -4670,27 +4674,27 @@ msgstr ""
 "ohne Verbindungsnamen und ohne Verweise auf übergeordnete Verzeichnisse "
 "(..) ein."
 
-#: ui/remote_directory_dialog.py:200
+#: ui/remote_directory_dialog.py:199
 msgid "Creating folder..."
 msgstr "Ordner wird angelegt..."
 
-#: ui/remote_directory_dialog.py:200
+#: ui/remote_directory_dialog.py:199
 msgid "Loading directory..."
 msgstr "Verzeichnis wird geladen..."
 
-#: ui/remote_directory_dialog.py:207
+#: ui/remote_directory_dialog.py:206
 msgid "Stopping..."
 msgstr "Ladevorgang wird abgebrochen..."
 
-#: ui/remote_directory_dialog.py:222
+#: ui/remote_directory_dialog.py:221
 msgid "Loading stopped."
 msgstr "Ladevorgang abgebrochen."
 
-#: ui/remote_directory_dialog.py:243
+#: ui/remote_directory_dialog.py:242
 msgid "Could not load the directory."
 msgstr "Das Verzeichnis konnte nicht geladen werden."
 
-#: ui/remote_directory_dialog.py:247
+#: ui/remote_directory_dialog.py:246
 msgid ""
 "Folder creation could not be confirmed. Refresh the directory before "
 "trying again."
@@ -4698,50 +4702,50 @@ msgstr ""
 "Es ließ sich nicht bestätigen, dass der Ordner angelegt wurde. "
 "Aktualisieren Sie das Verzeichnis vor einem erneuten Versuch."
 
-#: ui/remote_directory_dialog.py:254
+#: ui/remote_directory_dialog.py:255
 msgid "Try the parent directory or the root directory."
 msgstr ""
 "Versuchen Sie, das übergeordnete Verzeichnis oder das Stammverzeichnis zu"
 " öffnen."
 
-#: ui/remote_directory_dialog.py:277
+#: ui/remote_directory_dialog.py:278
 #, python-format
 msgid "%(count)d directory"
 msgid_plural "%(count)d directories"
 msgstr[0] "%(count)d Verzeichnis"
 msgstr[1] "%(count)d Verzeichnisse"
 
-#: ui/remote_directory_dialog.py:280
+#: ui/remote_directory_dialog.py:281
 msgid "No matching directories."
 msgstr "Keine passenden Verzeichnisse."
 
-#: ui/remote_directory_dialog.py:280
+#: ui/remote_directory_dialog.py:281
 msgid "No directories."
 msgstr "Keine Verzeichnisse vorhanden."
 
-#: ui/remote_directory_dialog.py:282
+#: ui/remote_directory_dialog.py:283
 #, python-format
 msgid "Folder created. %(summary)s"
 msgstr "Ordner angelegt. %(summary)s"
 
-#: ui/remote_directory_dialog.py:284
+#: ui/remote_directory_dialog.py:285
 #, python-format
 msgid "%(summary)s Creating empty folders is unavailable here."
 msgstr "%(summary)s Hier lassen sich keine leeren Ordner anlegen."
 
-#: ui/remote_directory_dialog.py:301
+#: ui/remote_directory_dialog.py:302
 msgid "Select this directory"
 msgstr "Dieses Verzeichnis auswählen"
 
-#: ui/remote_directory_dialog.py:320
+#: ui/remote_directory_dialog.py:321
 msgid "Wait for folder creation to finish."
 msgstr "Warten Sie, bis das Anlegen des Ordners abgeschlossen ist."
 
-#: ui/remote_directory_dialog.py:322
+#: ui/remote_directory_dialog.py:323
 msgid "Closing directory selection..."
 msgstr "Verzeichnisauswahl wird geschlossen..."
 
-#: ui/remote_directory_dialog.py:331
+#: ui/remote_directory_dialog.py:332
 msgid "Directory selection"
 msgstr "Verzeichnisauswahl"
 
@@ -5802,59 +5806,63 @@ msgstr "Soll die Übertragung abgebrochen werden?"
 msgid "Exit application"
 msgstr "Anwendung beenden"
 
-#: ui/transfer_form.py:44 ui/transfer_form.py:377 ui/transfer_text.py:54
+#: ui/transfer_form.py:43 ui/transfer_form.py:383 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr "Temporäre Übertragung"
 
-#: ui/transfer_form.py:44
+#: ui/transfer_form.py:45
+msgid "Duplicate transfer profile"
+msgstr "Übertragungsprofil duplizieren"
+
+#: ui/transfer_form.py:47
 msgid "Transfer profile"
 msgstr "Übertragungsprofil"
 
-#: ui/transfer_form.py:82
+#: ui/transfer_form.py:88
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:84 ui/transfer_text.py:87
+#: ui/transfer_form.py:90 ui/transfer_text.py:87
 msgid "Copy"
 msgstr "Kopieren"
 
-#: ui/transfer_form.py:85
+#: ui/transfer_form.py:91
 msgid "Move (remove source files)"
 msgstr "Verschieben (Quelldateien entfernen)"
 
-#: ui/transfer_form.py:86
+#: ui/transfer_form.py:92
 msgid "One-way sync (delete destination-only files)"
 msgstr "Einseitig synchronisieren (nur am Ziel vorhandene Dateien löschen)"
 
-#: ui/transfer_form.py:90
+#: ui/transfer_form.py:96
 msgid "Bisync (bidirectional synchronization)"
 msgstr "Bisync (bidirektionale Synchronisierung)"
 
-#: ui/transfer_form.py:127
+#: ui/transfer_form.py:133
 msgid "&Source location"
 msgstr "&Quellort"
 
-#: ui/transfer_form.py:128
+#: ui/transfer_form.py:134
 msgid "Source &directory"
 msgstr "Quell&verzeichnis"
 
-#: ui/transfer_form.py:129
+#: ui/transfer_form.py:135
 msgid "Choose source folder..."
 msgstr "Quellordner wählen..."
 
-#: ui/transfer_form.py:136
+#: ui/transfer_form.py:142
 msgid "Destination &location"
 msgstr "Zie&lort"
 
-#: ui/transfer_form.py:137
+#: ui/transfer_form.py:143
 msgid "Destination d&irectory"
 msgstr "Zielverzeichn&is"
 
-#: ui/transfer_form.py:138
+#: ui/transfer_form.py:144
 msgid "Choose destination folder..."
 msgstr "Zielordner wählen..."
 
-#: ui/transfer_form.py:144
+#: ui/transfer_form.py:150
 msgid ""
 "Directories transfer their contents. Remote directories are relative to "
 "the selected remote: /test means test, and / means its root. Manual "
@@ -5865,7 +5873,7 @@ msgstr ""
 "Stammverzeichnis. Ein manueller Start erfordert eine Vorschau und eine "
 "Bestätigung."
 
-#: ui/transfer_form.py:152
+#: ui/transfer_form.py:158
 msgid ""
 "Maximum destination deletions per sync (-1 is unlimited; 0 blocks "
 "deletions)"
@@ -5873,7 +5881,7 @@ msgstr ""
 "Maximale Löschungen am Ziel je Synchronisierung (-1 ist unbegrenzt; 0 "
 "verhindert Löschungen)"
 
-#: ui/transfer_form.py:161
+#: ui/transfer_form.py:167
 msgid ""
 "Bisync changes both directories. Source is Path1 and destination is "
 "Path2. Use Initialize / resync separately for the first run or recovery. "
@@ -5884,49 +5892,49 @@ msgstr ""
 "separat „Bisync initialisieren / Resync“. Zeitpläne initialisieren Bisync"
 " nie automatisch."
 
-#: ui/transfer_form.py:180
+#: ui/transfer_form.py:186
 msgid "Path1 backup location (Bisync)"
 msgstr "Sicherungsort für Pfad1 (Bisync)"
 
-#: ui/transfer_form.py:181
+#: ui/transfer_form.py:187
 msgid "Path1 backup directory (empty disables version backups)"
 msgstr "Sicherungsverzeichnis für Pfad1 (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:182
+#: ui/transfer_form.py:188
 msgid "Choose Path1 backup folder..."
 msgstr "Sicherungsordner für Pfad1 auswählen..."
 
-#: ui/transfer_form.py:188
+#: ui/transfer_form.py:194
 msgid "Include patterns (one per line; empty includes all)"
 msgstr "Einschlussmuster (eines pro Zeile; leer schließt alles ein)"
 
-#: ui/transfer_form.py:193
+#: ui/transfer_form.py:199
 msgid "Exclude patterns (one per line, exclusions take precedence)"
 msgstr "Ausschlussmuster (eines pro Zeile, Ausschlüsse haben Vorrang)"
 
-#: ui/transfer_form.py:198
+#: ui/transfer_form.py:204
 msgid "Bandwidth limit (bytes/second; 0 is unlimited)"
 msgstr "Bandbreitenlimit (Bytes/Sekunde; 0 ist unbegrenzt)"
 
-#: ui/transfer_form.py:203
+#: ui/transfer_form.py:209
 msgid "Concurrent file transfers (positive integer)"
 msgstr "Gleichzeitige Dateiübertragungen (positive ganze Zahl)"
 
-#: ui/transfer_form.py:208
+#: ui/transfer_form.py:214
 msgid "Concurrent checks (positive integer)"
 msgstr "Gleichzeitige Prüfungen (positive ganze Zahl)"
 
-#: ui/transfer_form.py:230
+#: ui/transfer_form.py:236
 msgid "Compare with &checksums where supported (otherwise size only)"
 msgstr "Mit &Prüfsummen vergleichen, sofern unterstützt (sonst nur Größe)"
 
-#: ui/transfer_form.py:236
+#: ui/transfer_form.py:242
 msgid "The selected rclone installation supplies the initial settings."
 msgstr ""
 "Die anfänglichen Einstellungen stammen aus der gewählten rclone-"
 "Installation."
 
-#: ui/transfer_form.py:239
+#: ui/transfer_form.py:245
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
@@ -5934,51 +5942,51 @@ msgstr ""
 "Neue Profile beginnen mit den aus der ausgewählten rclone-Installation "
 "gelesenen Standardwerten. Gespeicherte Profile behalten ihre Werte."
 
-#: ui/transfer_form.py:293
+#: ui/transfer_form.py:299
 msgid "Path2 &backup location (Bisync)"
 msgstr "Speicherort für die &Sicherung von Pfad2 (Bisync)"
 
-#: ui/transfer_form.py:295
+#: ui/transfer_form.py:301
 msgid "Destination &backup location"
 msgstr "Speicherort für die Ziel&sicherung"
 
-#: ui/transfer_form.py:298
+#: ui/transfer_form.py:304
 msgid "Path2 backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis für Pfad2 (leer: keine Versionssicherung)"
 
-#: ui/transfer_form.py:300
+#: ui/transfer_form.py:306
 msgid "Backup director&y (empty disables version backups)"
 msgstr "Sicherungsver&zeichnis (leer deaktiviert Versionssicherungen)"
 
-#: ui/transfer_form.py:304
+#: ui/transfer_form.py:310
 msgid "Choose Path2 backup folder..."
 msgstr "Sicherungsordner für Pfad2 wählen..."
 
-#: ui/transfer_form.py:306
+#: ui/transfer_form.py:312
 msgid "Choose backup folder..."
 msgstr "Sicherungsordner wählen..."
 
-#: ui/transfer_form.py:309
+#: ui/transfer_form.py:315
 msgid "Use separate directories for Path1 and Path2 version backups."
 msgstr ""
 "Verwenden Sie getrennte Verzeichnisse für die Versionssicherungen von "
 "Pfad1 und Pfad2."
 
-#: ui/transfer_form.py:311
+#: ui/transfer_form.py:317
 msgid "Use a separate backup directory on the destination filesystem."
 msgstr "Verwenden Sie ein separates Sicherungsverzeichnis auf dem Zieldateisystem."
 
-#: ui/transfer_form.py:333
+#: ui/transfer_form.py:339
 msgid "Enter a whole number within the range shown in the label."
 msgstr ""
 "Geben Sie eine ganze Zahl innerhalb des in der Beschriftung angegebenen "
 "Bereichs ein."
 
-#: ui/transfer_form.py:351
+#: ui/transfer_form.py:357
 msgid "The backup must use the same location as the destination."
 msgstr "Die Sicherung muss denselben Ort wie das Ziel verwenden."
 
-#: ui/transfer_form.py:369
+#: ui/transfer_form.py:375
 msgid ""
 "Review the Bisync options. The deletion percentage must be between 0 and "
 "100, or empty for the rclone default."
@@ -5986,7 +5994,7 @@ msgstr ""
 "Prüfen Sie die Bisync-Optionen. Der Löschanteil muss zwischen 0 und 100 "
 "liegen oder für den rclone-Standard leer bleiben."
 
-#: ui/transfer_form.py:417
+#: ui/transfer_form.py:431
 msgid ""
 "Review the directories, filters and numeric limits. Source and "
 "destination must differ."
@@ -5994,7 +6002,7 @@ msgstr ""
 "Prüfen Sie die Verzeichnisse, Filter und numerischen Grenzwerte. Quelle "
 "und Ziel müssen sich unterscheiden."
 
-#: ui/transfer_form.py:421
+#: ui/transfer_form.py:435
 msgid ""
 "Review the profile name, directories, filters and numeric limits. Source "
 "and destination must differ."
@@ -6002,7 +6010,7 @@ msgstr ""
 "Prüfen Sie den Profilnamen, die Verzeichnisse, Filter und numerischen "
 "Grenzwerte. Quelle und Ziel müssen sich unterscheiden."
 
-#: ui/transfer_form.py:452
+#: ui/transfer_form.py:466
 msgid ""
 "Saving transfer profile. Please wait; this dialog will close after the "
 "profile is saved."

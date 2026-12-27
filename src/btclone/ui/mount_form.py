@@ -46,7 +46,7 @@ class MountForm(wx.Dialog):
         _ = translation.gettext
         super().__init__(
             parent,
-            title=_("Mount profile"),
+            title=_("Duplicate mount profile") if copy_targets else _("Mount profile"),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self._, self.remotes, self.profile = _, remotes, profile
