@@ -110,6 +110,9 @@ def test_edits_during_directory_requests_survive_delivery(monkeypatch):
 
                 dialog.path.SetValue("Beta")
                 dialog.load(Request("Beta", create="New"))
+                assert not dialog.stop.IsEnabled()
+                key(dialog, wx.WXK_ESCAPE)
+                assert not worker.closing and not worker.stopping
                 dialog.filter.SetValue("Al")
                 wait()
                 assert dialog.table.rows == ("Alpha",)
@@ -128,6 +131,62 @@ def test_edits_during_directory_requests_survive_delivery(monkeypatch):
                 app.Yield()
     finally:
         app.Destroy()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+def test_escape_closes_picker_while_webdav_is_still_waiting(configs, monkeypatch):
+    from remote_workflow_servers import ListingPause, writable_webdav
+
+    _, remotes, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    pause = ListingPause()
+    pause.enabled.set()
+
+    errors = Mock()
+    monkeypatch.setattr("btclone.ui.remote_directory_dialog.show_details", errors)
+    with (
+        writable_webdav(root, pause=pause) as parameters,
+        ThreadPoolExecutor(max_workers=1) as executor,
+    ):
+        remotes.begin("web", "webdav", parameters)
+        session = DirectorySession(remotes, selected(remotes, "web"))
+        app = wx.App(False)
+        app.SetExitOnFrameDelete(False)
+        worker = DirectoryWorker(executor, session)
+        dialog = DirectoryDialog(
+            None, Translation(Language.ENGLISH), worker, "Choose", "", transfer=True
+        )
+        escaped = []
+
+        def dismiss(event):
+            if not pause.entered.is_set():
+                return
+            poll.Stop()
+            escaped.append(time.monotonic())
+            key(dialog, wx.WXK_ESCAPE)
+
+        poll = wx.Timer(dialog)
+        dialog.Bind(wx.EVT_TIMER, dismiss, poll)
+        timer = wx.CallLater(20000, dialog.EndModal, wx.ID_ABORT)
+        try:
+            poll.Start(20)
+            assert dialog.ShowModal() == wx.ID_CANCEL
+            assert escaped and time.monotonic() - escaped[0] < 2
+            assert session.rc is None
+            errors.assert_not_called()
+        finally:
+            poll.Stop()
+            timer.Stop()
+            pause.release.set()
+            worker.close()
+            dialog.Destroy()
+            app.Yield()
+            app.Destroy()
 
 
 @pytest.mark.native

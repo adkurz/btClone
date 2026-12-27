@@ -12,7 +12,7 @@ from typing import Any, Never
 
 from btclone.application.remote_testing import check_listing, directory_request
 from btclone.application.remotes import RemoteService
-from btclone.domain.configuration import ConfigBinding, Observation
+from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.remote_directory import Directory, checked_path, child
 from btclone.domain.remotes import Remote
@@ -90,17 +90,25 @@ class DirectorySession:
         self._lineage: tuple[str, ...] = ()
         self._key = secrets.token_bytes(32)
         self._target = b""
-        self._observed: Observation | None = None
+        self._binding: ConfigBinding | None = None
         self._closed = False
+        self._cleanup_failed = False
+
+    def _disconnect(self) -> None:
+        """Release the worker's controller without forgetting the original target."""
+        self.rc = None
+        self.cache = DirectoryCache()
+        self.stack.close()
 
     def close(self) -> None:
         self._closed = True
-        self.rc = None
         self._key = self._target = b""
         self._lineage = ()
-        self._observed = None
-        self.cache = DirectoryCache()
-        self.stack.close()
+        self._binding = None
+        self._disconnect()
+        if self._cleanup_failed:
+            self._cleanup_failed = False
+            raise OperationError(Issue.CLEANUP)
 
     def _check(self) -> None:
         if self._closed:
@@ -127,6 +135,13 @@ class DirectorySession:
         self._check()
         if self.rc is None:
             binding, definitions, _ = self.service.snapshot()
+            self._check()
+            # A stopped read can leave the previous listing selectable. Never
+            # establish a new baseline for that selection after reconnecting.
+            if self._binding is not None:
+                self._verify_binding(binding, self._binding)
+                if self._fingerprint(definitions) != self._target:
+                    self._invalidate()
             self.service.selected(self.remote, binding)
             self._lineage = check_listing(
                 self.service, binding, definitions, self.remote
@@ -139,7 +154,7 @@ class DirectorySession:
                 if rc.definitions() != definitions:
                     raise OperationError(Issue.REMOTE_STALE)
                 self._target = self._fingerprint(definitions)
-                self._observed = binding.observation
+                self._binding = binding
                 self.stack = opening.pop_all()
                 self.rc = rc
         return self.rc
@@ -170,7 +185,7 @@ class DirectorySession:
             self._invalidate()
         binding = self.service.service.observe_binding(active, check_default=False)
         self._verify_binding(binding, original)
-        if binding.observation != self._observed:
+        if binding != self._binding:
             self.verify_selection()
         self._check()
 
@@ -191,12 +206,34 @@ class DirectorySession:
             != binding
         ):
             self._invalidate()
-        self._observed = binding.observation
+        self._binding = binding
         self._check()
 
     def read(self, path: str, *, refresh: bool = False) -> Directory:
         """Read a single level and never publish partial or cancelled results."""
         self._check()
+        try:
+            return self._read(path, refresh=refresh, interrupt_read=True)
+        except OperationError as exc:
+            if exc.issue == Issue.CLEANUP:
+                self._closed = self._cleanup_failed = True
+                raise
+            if not self.cancel.is_set() or self._closed:
+                raise
+            # The interrupted socket can report EOF instead of cancellation.
+            # Finish teardown on this worker before reporting a stopped read.
+            try:
+                self._disconnect()
+            except Exception as failure:
+                # Escape may already have queued close and skipped GUI delivery
+                # of this read. Report the failure on that completion as well.
+                self._closed = self._cleanup_failed = True
+                raise OperationError(Issue.CLEANUP) from failure
+            raise OperationError(Issue.CANCELLED) from exc
+
+    def _read(
+        self, path: str, *, refresh: bool, interrupt_read: bool = False
+    ) -> Directory:
         path = checked_path(path, absolute=True)
         self._check_revision()
         if refresh:
@@ -206,13 +243,20 @@ class DirectorySession:
         rc = self._controller()
         request = directory_request(self.remote, path)
         names = directory_names(
-            rc.call("operations/list", request, output_limit=16 * 1024 * 1024), path
+            rc.call(
+                "operations/list",
+                request,
+                output_limit=16 * 1024 * 1024,
+                interrupt_read=interrupt_read,
+            ),
+            path,
         )
         self._check()
         try:
             features = rc.call(
                 "operations/fsinfo",
                 {"fs": request["fs"], "_config": request["_config"]},
+                interrupt_read=interrupt_read,
             ).get("Features")
         except OperationError as error:
             if error.issue != Issue.REMOTE_UNSUPPORTED:
@@ -234,7 +278,7 @@ class DirectorySession:
         """Recheck the live target, create one child and verify it by listing."""
         path = checked_path(path, absolute=True)
         new_path = child(path, name)
-        current = self.read(path, refresh=True)
+        current = self._read(path, refresh=True)
         if current.can_create is not True:
             raise OperationError(Issue.REMOTE_UNSUPPORTED)
         if name in current.names:
@@ -248,7 +292,7 @@ class DirectorySession:
             "operations/mkdir",
             {"fs": request["fs"], "remote": name, "_config": request["_config"]},
         )
-        updated = self.read(path, refresh=True)
+        updated = self._read(path, refresh=True)
         if name not in updated.names:
             raise OperationError(Issue.REMOTE_CONNECTION)
         return updated

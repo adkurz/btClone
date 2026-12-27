@@ -29,9 +29,23 @@ def server(handler):
         assert not thread.is_alive()
 
 
+class ListingPause:
+    """Keep PROPFIND unanswered until the test has observed client teardown."""
+
+    def __init__(self) -> None:
+        self.enabled = threading.Event()
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+
 @contextlib.contextmanager
 def writable_webdav(
-    root: Path, *, response_status=None, response_body=b"", put_started=None
+    root: Path,
+    *,
+    response_status=None,
+    response_body=b"",
+    put_started=None,
+    pause: ListingPause | None = None,
 ):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -88,6 +102,10 @@ def writable_webdav(
 
         def do_PROPFIND(self):
             if (path := self.local_path()) is None:
+                return
+            if pause is not None and pause.enabled.is_set():
+                pause.entered.set()
+                pause.release.wait(8)
                 return
             if not path.exists():
                 self.reply(404)

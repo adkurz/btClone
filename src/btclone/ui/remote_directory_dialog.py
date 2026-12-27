@@ -213,6 +213,10 @@ class DirectoryDialog(wx.Dialog):
         _ = self._
         if self.worker.stopping:
             self.worker.stopping = False
+            error = job.exception()
+            if isinstance(error, OperationError) and error.issue == Issue.CLEANUP:
+                self.finish(wx.ID_CANCEL, failure=error.issue)
+                return
             if self.navigation.current and not self._path_edited:
                 self.path.ChangeValue(self.location())
             self.status.set_text(_("Loading stopped."))

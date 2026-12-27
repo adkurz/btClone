@@ -1,14 +1,59 @@
 """Exercise the actual rclone picker without a mounted drive or cloud data."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from remote_servers import sftp
-from remote_workflow_servers import writable_webdav
+from remote_workflow_servers import ListingPause, writable_webdav
 from test_crypt_remotes_integration import external_remote_change, ready, selected
 
 from btclone.application.remote_browsing import DirectorySession
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.remote_connection import ConnectionFailure
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_stop_blocked_listing_releases_worker_before_webdav_responds(
+    configs, monkeypatch, mode
+):
+    _, remotes, root = ready(configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch)
+    location = root / "webdav"
+    (location / "visible").mkdir(parents=True)
+    pause = ListingPause()
+
+    with (
+        writable_webdav(location, pause=pause) as parameters,
+        ThreadPoolExecutor(max_workers=1) as worker,
+    ):
+        remotes.begin("web", "webdav", parameters)
+        session = DirectorySession(remotes, selected(remotes, "web"))
+        try:
+            assert worker.submit(session.read, "").result(16).names == ("visible",)
+            controller = session.rc
+            pause.enabled.set()
+            pending = worker.submit(session.read, "", refresh=True)
+            assert pause.entered.wait(5)
+            session.cancel.set()
+            with pytest.raises(OperationError) as failure:
+                pending.result(timeout=2)
+            assert failure.value.issue == Issue.CANCELLED
+            assert worker.submit(controller.process.poll).result(1) is not None
+            assert session.rc is None and not session.cache.entries
+            assert not list(controller.directory.glob("*.auth"))
+            pause.enabled.clear()
+            pause.release.set()
+            session.cancel.clear()
+            (location / "later").mkdir()
+            assert worker.submit(session.read, "").result(16).names == (
+                "later",
+                "visible",
+            )
+            worker.submit(session.verify_selection).result(16)
+        finally:
+            pause.release.set()
+            worker.submit(session.close).result(16)
 
 
 @pytest.mark.integration

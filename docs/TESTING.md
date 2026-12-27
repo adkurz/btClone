@@ -57,6 +57,13 @@ requests 50 missing directories from a disposable local alias, then refreshes a
 valid listing in the same rclone session. Each failed request must retain its
 connection error without blocking the next request on a full stderr pipe.
 
+The picker cancellation tests hold a local WebDAV response open. Stopping
+must release the application worker and the private controller before the
+server responds, with both plaintext and encrypted configurations. Retry
+must load a fresh listing. A changed target or binding must invalidate the
+old selection. The native Escape test checks the same blocked request
+during modal dismissal. Escape during folder creation must leave it running.
+
 ## Dependency upgrades
 
 Always upgrade wxPython alongside the other selected packages. For a full

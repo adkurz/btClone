@@ -58,6 +58,7 @@ _RC_TIMEOUT = httpx.Timeout(10, connect=2)
 # RC request on Windows. Leave time for the diagnostic before closing the child.
 _CONFIG_SAVE_TIMEOUT = httpx.Timeout(10, connect=2, read=20)
 _DIRECTORY_ROUTES = {"operations/list", "operations/mkdir"}
+_DIRECTORY_READS = {"operations/list", "operations/fsinfo"}
 
 
 class ConfigController:
@@ -205,7 +206,12 @@ class ConfigController:
         raise OperationError(Issue.TIMEOUT)
 
     def call(
-        self, route: str, values: dict[str, Any], *, output_limit: int = LIMIT
+        self,
+        route: str,
+        values: dict[str, Any],
+        *,
+        output_limit: int = LIMIT,
+        interrupt_read: bool = False,
     ) -> dict[str, Any]:
         """Only supported configuration routes; no arbitrary remote/job invocation."""
         if route not in {
@@ -251,8 +257,11 @@ class ConfigController:
             # Pool connections only; never replay response cookies as new state.
             client.cookies.clear()
             monitor = route in _DIRECTORY_ROUTES or route == "operations/fsinfo"
+            interrupt = (
+                self.cancel if interrupt_read and route in _DIRECTORY_READS else None
+            )
             with (
-                directory_diagnostics(self.process)
+                directory_diagnostics(self.process, interrupt=interrupt)
                 if monitor and self.process is not None
                 else nullcontext(),
                 client.stream(

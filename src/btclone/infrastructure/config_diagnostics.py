@@ -40,11 +40,15 @@ def read_diagnostics(process: subprocess.Popen[bytes]) -> bytes:
 
 
 @contextmanager
-def directory_diagnostics(process: subprocess.Popen[bytes]) -> Generator[None]:
+def directory_diagnostics(
+    process: subprocess.Popen[bytes], *, interrupt: threading.Event | None = None
+) -> Generator[None]:
     """Drain before rclone can block writing stderr ahead of its HTTP response.
 
     The controller serializes requests. Hand the pipe back before the next
     request, even on cancellation, an HTTP error or a response size failure.
+    Only picker reads opt into interruption. Ending their private child wakes
+    a blocked HTTP read. The worker still owns the job, wait and auth cleanup.
     """
     stop = threading.Event()
     data = bytearray()
@@ -57,6 +61,9 @@ def directory_diagnostics(process: subprocess.Popen[bytes]) -> Generator[None]:
                 # Take one final snapshot after the response, even if the
                 # request finished before this thread was first scheduled.
                 finished = stop.is_set()
+                if not finished and interrupt is not None and interrupt.is_set():
+                    process.kill()
+                    return
                 chunk = read_diagnostics(process)
                 if len(data) + len(chunk) > DIAGNOSTIC_LIMIT:
                     issue = Issue.OUTPUT_LIMIT

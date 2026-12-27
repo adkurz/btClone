@@ -150,11 +150,62 @@ def test_creation_requires_readback_and_matching_configuration(picker):
         session.create("", "new")
     assert error.value.issue == Issue.REMOTE_CONNECTION
     assert [a.args[0] for a in rc.call.call_args_list].count("operations/mkdir") == 1
+    assert not any(a.kwargs.get("interrupt_read") for a in rc.call.call_args_list)
     rc.call.side_effect = [{"list": []}, OperationError(Issue.CONFIG_LOCKED)]
     with pytest.raises(OperationError) as error:
         session.read("", refresh=True)
     assert error.value.issue == Issue.CONFIG_LOCKED
     assert not session.cache.entries
+
+
+@pytest.mark.parametrize("route", ["operations/list", "operations/fsinfo"])
+@pytest.mark.parametrize("change", ["target", "binding"])
+def test_stopped_read_cannot_rebind_previous_selection(picker, route, change):
+    session, service, rc = picker
+    session.read("")
+
+    def interrupt(operation, values, **kwargs):
+        assert kwargs["interrupt_read"]
+        if operation == route:
+            session.cancel.set()
+            raise OperationError(Issue.RC)
+        return {"list": []}
+
+    rc.call.side_effect = interrupt
+    with pytest.raises(OperationError) as error:
+        session.read("next")
+    assert error.value.issue == Issue.CANCELLED
+    assert not session.cache.entries and session.rc is None
+    session.cancel.clear()
+    binding, definitions, rows = service.snapshot.return_value
+    if change == "target":
+        definitions = {"test": {"type": "local", "encoding": "None"}}
+    else:
+        binding = replace(binding, config_id=str(uuid4()))
+    service.snapshot.return_value = binding, definitions, rows
+    service.controller.reset_mock()
+    with pytest.raises(OperationError) as error:
+        session.verify_selection()
+    assert error.value.issue == Issue.REMOTE_STALE
+    service.controller.assert_not_called()
+
+
+def test_stop_preserves_cleanup_failure_for_queued_close(picker):
+    session, _, rc = picker
+    session.read("")
+
+    def interrupt(*args, **kwargs):
+        session.cancel.set()
+        raise OperationError(Issue.RC)
+
+    rc.call.side_effect = interrupt
+    session.stack.callback(Mock(side_effect=OperationError(Issue.CLEANUP)))
+    with pytest.raises(OperationError) as error:
+        session.read("next")
+    assert error.value.issue == Issue.CLEANUP
+    with pytest.raises(OperationError) as error:
+        session.close()
+    assert error.value.issue == Issue.CLEANUP
 
 
 @pytest.mark.parametrize("action", ["cached", "refresh", "accept", "write"])

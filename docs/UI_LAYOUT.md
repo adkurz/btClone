@@ -159,8 +159,8 @@ Enter opens a row, Ctrl+Enter accepts the open directory and the row's
 context menu selects that child directly. Cancelling leaves the original
 field unchanged. Selection and cancellation both return focus to that field.
 
-The serialized application worker holds one authenticated RC session for
-the dialog. It applies the connection test's remote dependency checks, reads
+The serialized application worker holds one authenticated RC session at a
+time for the dialog. It applies the connection test's remote dependency checks, reads
 one level with `operations/list` and checks `CanHaveEmptyDirectories` before
 offering folder creation. Only a confirmed child name can issue
 `operations/mkdir`. Recheck the target before the write and verify the
@@ -181,6 +181,13 @@ Only the latest successful navigation updates history. Preserve path and
 filter edits made after the latest request, including on failure or stop.
 Apply the current filter to the returned list. Selection and folder creation
 stay disabled while the entered path differs from the open directory.
+
+Stop loading and Escape interrupt a blocked listing or capability request
+by ending the picker's own rclone process. The worker waits for cleanup
+before reporting completion. Stop keeps the last displayed directory.
+Before reconnecting, check the original binding and dependency fingerprint
+even when the user immediately accepts that directory. Folder creation and
+its verification cannot be interrupted by these actions.
 
 Up to 50 listings share an 8 MiB in-memory cache for up to 60 seconds each.
 F5 bypasses the cache. Closing drops it and stops the picker process on the
