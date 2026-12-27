@@ -180,8 +180,10 @@ Changes to credentials in the selected chain require a new selection because
 the picker cannot establish that the account is unchanged.
 
 Keep one outstanding request and at most one newer navigation destination.
-Only the latest successful navigation updates history. Preserve path and
-filter edits made after the latest request, including on failure or stop.
+Only the latest successful navigation updates history. If opening a path
+from the field fails, keep the exact input for correction and retain the
+last successful listing and selection. Preserve path and filter edits made
+after the latest request, including on failure or stop.
 Apply the current filter to the returned list. Selection and folder creation
 stay disabled while the entered path differs from the open directory.
 

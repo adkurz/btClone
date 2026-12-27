@@ -1,6 +1,7 @@
 """Keyboard-first, single-level selection on a named rclone remote."""
 
 from concurrent.futures import Future
+from dataclasses import replace
 
 import wx
 
@@ -141,10 +142,11 @@ class DirectoryDialog(wx.Dialog):
 
     def open_path(self) -> None:
         if self and not self.worker.closing:
-            self.load(Request(self.path.GetValue()))
+            self.load(Request(self.path.GetValue(), from_field=True))
 
     def go_up(self) -> None:
-        self.load(Request(parent(self.location())))
+        path = self.location()
+        self.load(Request(parent(path.rstrip("/") or path)))
 
     def root(self) -> None:
         self.load(
@@ -192,10 +194,7 @@ class DirectoryDialog(wx.Dialog):
         # Only the latest submitted navigation gets a completion. ChangeValue
         # does not emit EVT_TEXT, so later edits belong to the user.
         self._path_edited = self._filter_edited = False
-        self.worker.load(
-            Request(path, request.direction, request.refresh, request.create),
-            self.loaded,
-        )
+        self.worker.load(replace(request, path=path), self.loaded)
         self.status.set_text(
             _("Creating folder...") if request.create else _("Loading directory...")
         )
@@ -246,7 +245,9 @@ class DirectoryDialog(wx.Dialog):
             heading = _(
                 "Folder creation could not be confirmed. Refresh the directory before trying again."
             )
-        if not self._path_edited:
+        # A failed Open must leave the exact input available for correction,
+        # even when the worker received a normalized path.
+        if not request.from_field and not self._path_edited:
             self.path.ChangeValue(
                 self.location() if self.navigation.current else request.path
             )

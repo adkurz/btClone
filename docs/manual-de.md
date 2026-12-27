@@ -216,6 +216,12 @@ wählen...** die Verzeichnisauswahl für die gewählte Verbindung. Ist
 bereits ein Pfad eingetragen, öffnet btClone dieses Verzeichnis.
 Andernfalls beginnt die Auswahl im Stammverzeichnis.
 
+Lässt sich ein eingegebener Pfad nicht öffnen, bleibt er im Feld
+**Aktuelles Verzeichnis** stehen. Korrigieren Sie den Pfad und drücken
+Sie erneut die Eingabetaste. Die Liste zeigt weiterhin die Unterordner
+des zuletzt geöffneten Verzeichnisses. Solange der Pfad davon abweicht,
+können Sie keinen Ordner auswählen oder anlegen.
+
 In der Liste **Verzeichnisse** öffnet die Eingabetaste den
 markierten Ordner, im Beispiel zuerst **Rechnungen** und dann **2026**.
 Die Schaltfläche **Aktuelles Verzeichnis auswählen** (`Strg+Eingabe`)

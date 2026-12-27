@@ -20,6 +20,7 @@ class Request:
     direction: Direction = Direction.OPEN
     refresh: bool = False
     create: str = ""
+    from_field: bool = False
 
 
 class DirectoryWorker:

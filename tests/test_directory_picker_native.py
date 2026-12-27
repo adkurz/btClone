@@ -57,7 +57,7 @@ def test_edits_during_directory_requests_survive_delivery(monkeypatch):
     session.cancel = Mock()
 
     def read(path, *, refresh):
-        if path == "missing":
+        if path in {"missing", "Alpha/missing"}:
             raise OperationError(Issue.REMOTE_CONNECTION)
         return Directory(path, ("Alpha", "Beta"), True)
 
@@ -69,7 +69,12 @@ def test_edits_during_directory_requests_survive_delivery(monkeypatch):
         with ThreadPoolExecutor(max_workers=1) as executor:
             worker = DirectoryWorker(executor, session)
             dialog = DirectoryDialog(
-                None, Translation(Language.ENGLISH), worker, "Choose", "", transfer=True
+                None,
+                Translation(Language.ENGLISH),
+                worker,
+                "Choose",
+                "/Alpha/missing/",
+                transfer=True,
             )
 
             def wait():
@@ -77,6 +82,16 @@ def test_edits_during_directory_requests_survive_delivery(monkeypatch):
 
             try:
                 dialog.Show()
+                wait()
+                errors.assert_called_once()
+                assert dialog.path.GetValue() == "/Alpha/missing/"
+                assert dialog.navigation.current is None
+                assert not dialog.select.IsEnabled() and not dialog.new.IsEnabled()
+                errors.reset_mock()
+                dialog.go_up()
+                wait()
+                assert dialog.path.GetValue() == dialog.location() == "Alpha"
+                dialog.root()
                 wait()
                 # Worker completions reach the dialog only when we pump wx again.
                 dialog.open_child()
@@ -259,10 +274,24 @@ def test_directory_picker_native(configs, monkeypatch):
                 key(dialog, wx.WXK_RIGHT, alt=True)
                 wait()
                 assert dialog.location() == ""
-                dialog.path.ChangeValue("not-found")
+                dialog.path.SetValue("/Öffnen/2025/")
                 dialog.open_path()
                 wait()
                 assert len(errors) == 1 and dialog.location() == ""
+                assert dialog.path.GetValue() == "/Öffnen/2025/"
+                assert dialog.table.selected() == "Öffnen"
+                assert not dialog.select.IsEnabled() and not dialog.new.IsEnabled()
+                key(dialog, wx.WXK_RETURN, ctrl=True)
+                assert not worker.closing
+
+                dialog.path.SetValue("/Öffnen/2026/")
+                dialog.open_path()
+                wait()
+                assert dialog.path.GetValue() == dialog.location() == "Öffnen/2026"
+                assert dialog.select.IsEnabled() and dialog.new.IsEnabled()
+                key(dialog, wx.WXK_LEFT, alt=True)
+                wait()
+                assert dialog.path.GetValue() == dialog.location() == ""
                 assert dialog.table.selected() == "Öffnen"
 
                 prompt_labels = []

@@ -186,6 +186,11 @@ choose the destination remote and use the **Choose destination folder...**
 button. If the field already contains a path, btClone opens that directory.
 Otherwise, it starts at the root of the remote.
 
+If btClone cannot open the path you entered, it stays in the **Current
+directory** field. Correct the path and press Enter again. The list still
+shows the subdirectories of the last directory you opened. While the path
+differs from that directory, you cannot select or create a folder.
+
 In the **Directories** list, press Enter to open the selected folder.
 In this example, open **Invoices** and then **2026**. The **Select current
 directory** button (`Ctrl+Enter`) uses the open folder. You can select it
