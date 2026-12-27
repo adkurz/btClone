@@ -84,6 +84,24 @@ class DirectoryList(wx.ListCtrl):
         index = self.GetFirstSelected()
         return self.rows[index] if 0 <= index < len(self.rows) else ""
 
+    def target_context(self, event: wx.ContextMenuEvent) -> bool:
+        """Target the clicked row or the focused row of a nonempty selection."""
+        position = event.GetPosition()
+        selected = self.GetFirstSelected()
+        if position == wx.DefaultPosition:
+            # Windows can retain a focus rectangle after selection was cleared.
+            if selected == wx.NOT_FOUND:
+                return False
+            row = self.GetFocusedItem()
+        else:
+            row, _ = self.HitTest(self.ScreenToClient(position))
+        if not 0 <= row < len(self.rows):
+            if selected != wx.NOT_FOUND:
+                self.Select(selected, False)
+            return False
+        self.choose(row)
+        return True
+
     def render(self, names: tuple[str, ...], query: str, selected: str) -> None:
         self.prefix = ""
         query = query.casefold()

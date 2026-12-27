@@ -294,7 +294,7 @@ class DirectoryDialog(wx.Dialog):
                 self.load(Request(path, create=name))
 
     def context(self, event: wx.ContextMenuEvent) -> None:
-        if not self.select.IsEnabled() or not self.table.selected():
+        if not self.select.IsEnabled() or not self.table.target_context(event):
             return
         menu = wx.Menu()
         try:

@@ -156,8 +156,11 @@ The [picker](manual-en.md#choose-a-directory-on-a-remote) opens on the
 path in the invoking field. A labelled path field, filter, single-selection
 native report list and polite status region share one resizable dialog.
 Enter opens a row, Ctrl+Enter accepts the open directory and the row's
-context menu selects that child directly. Cancelling leaves the original
-field unchanged. Selection and cancellation both return focus to that field.
+context menu selects that child directly. Right-click targets the row under
+the pointer. Right-clicking empty space clears the selection and opens no
+menu. Shift+F10 and the Menu key target the focused row when a selection
+exists. Cancelling leaves the original field unchanged. Selection and
+cancellation both return focus to that field.
 
 The serialized application worker holds one authenticated RC session at a
 time for the dialog. It applies the connection test's remote dependency checks, reads
