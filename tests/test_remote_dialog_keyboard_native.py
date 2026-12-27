@@ -71,6 +71,7 @@ def test_ctrl_n_opens_and_escape_cancels_remote_setup(
         _=frame.translation.gettext,
         busy=False,
         closing=False,
+        directory_picker=None,
         prepare_dialog=lambda action, work, complete, code: submit(
             work, complete, code
         ),

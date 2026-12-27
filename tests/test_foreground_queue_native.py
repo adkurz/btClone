@@ -151,8 +151,9 @@ def test_dialog_preparation_acknowledges_once(
             load()
             return TransferDefaults(0, 4, 8, -1, False)
 
-        def show_form(*args, temporary):
+        def show_form(*args, temporary, duplicate):
             assert temporary == (action == "transfer_temporary")
+            assert not duplicate
             opened_dialog()
 
         owner.configuration = SimpleNamespace(

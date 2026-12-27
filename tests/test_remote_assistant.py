@@ -135,7 +135,12 @@ def test_change_type_preserves_name_and_discards_provider_inputs(app, monkeypatc
     translation = Translation(Language.ENGLISH)
     parent.translation = translation
     workflow = RemoteWorkflows(
-        SimpleNamespace(owner=None, service=None, view=parent, _=translation.gettext)
+        SimpleNamespace(
+            owner=SimpleNamespace(directory_picker=None),
+            service=None,
+            view=parent,
+            _=translation.gettext,
+        )
     )
     first = editor().provider
     second = Provider("sftp", "SFTP", (Option("pass", "Password", password=True),))

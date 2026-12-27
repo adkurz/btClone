@@ -256,6 +256,51 @@ def test_cancelled_status_check_keeps_mount_and_retained_cache(unit_configs):
     process.dispose.assert_not_called()
 
 
+def test_late_queue_entry_invalidates_idle_upload_counters(unit_configs):
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
+    process.uploads = MountUploads()
+    original = process.call.side_effect
+
+    def call(route, values=None):
+        if route == "vfs/queue":
+            # WinFsp closed the file after the last idle counter sample.
+            return {"queue": [{"name": "late.bin", "size": 20, "uploading": False}]}
+        return original(route, values)
+
+    process.call.side_effect = call
+    writes = service.inspect(item.profile_id).writes
+    assert not writes.clear
+    assert writes.queued is None and writes.uploading is None
+    assert writes.progress is not None and writes.progress.pending_files == 1
+
+    process.call.side_effect = original
+    settled = service.inspect(item.profile_id).writes
+    assert settled.clear and settled.progress is None
+
+
+@pytest.mark.parametrize("cancel_at", ["vfs/stats", "core/stats"])
+def test_cancelled_upload_inspection_preserves_last_observation(
+    unit_configs, cancel_at
+):
+    service, item, process = mount_service(unit_configs, cache_dirs=True)
+    process.uploads = MountUploads()
+    previous = service.inspect(item.profile_id)
+
+    def call(route, values=None):
+        if route == cancel_at:
+            raise OperationError(Issue.CANCELLED)
+        assert route == "vfs/stats"
+        raise OperationError(Issue.RC)
+
+    process.call.side_effect = call
+    with pytest.raises(OperationError) as error:
+        service.inspect(item.profile_id)
+    assert error.value.issue == Issue.CANCELLED
+    assert service.observations[item.profile_id] == previous
+    assert service.active()
+    process.dispose.assert_not_called()
+
+
 def test_vfs_stats_failure_preserves_only_fresh_upload_measurements(unit_configs):
     service, item, process = mount_service(unit_configs)
     process.uploads = MountUploads()

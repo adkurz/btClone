@@ -169,6 +169,18 @@ def test_live_upload_progress_survives_vfs_stats_timeout(configs, monkeypatch, m
             service.stop(identity, force=True)
 
 
+def wait_for_queued_files(process, names):
+    """Wait for delayed WinFsp closes without advancing btClone's idle baseline."""
+    deadline = time.monotonic() + 5
+    while True:
+        queue = process.call("vfs/queue")["queue"]
+        if len(queue) >= len(names):
+            assert sorted(item["name"] for item in queue) == sorted(names)
+            return {item["name"]: item["id"] for item in queue}
+        assert time.monotonic() < deadline, queue
+        time.sleep(0.05)
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, mode):
@@ -180,18 +192,19 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
         assert service.start(identity).ready
         process = service.processes[identity]
         mounted = Path(process.target + "\\")
-        sizes = (4000, 1000, 1000, 1000, 1000)
-        for index, size in enumerate(sizes):
-            (mounted / f"{index}.bin").write_bytes(b"x" * size)
+        sizes = {
+            f"{i}.bin": size for i, size in enumerate((4000, 1000, 1000, 1000, 1000))
+        }
+        for name, size in sizes.items():
+            (mounted / name).write_bytes(b"x" * size)
 
+        items = wait_for_queued_files(process, sizes.keys())
         progress = service.inspect(identity).writes.progress
         assert progress is not None
         assert (progress.files, progress.percent) == (5, 0)
         assert progress.bytes_per_second == 0
 
-        queue = process.call("vfs/queue")["queue"]
-        items = {item["name"]: item["id"] for item in queue}
-        for name in ("0.bin", "1.bin", "2.bin", "3.bin", "4.bin"):
+        for name, size in sizes.items():
             process.client.post(
                 process.url + "/vfs/queue-set-expiry",
                 json={"id": items[name], "expiry": -1},
@@ -202,7 +215,7 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
             ):
                 assert time.monotonic() < deadline
                 time.sleep(0.05)
-            assert (backend / name).stat().st_size == sizes[int(name[0])]
+            assert (backend / name).stat().st_size == size
             if name == "0.bin":
                 progress = service.inspect(identity).writes.progress
                 assert progress is not None
@@ -211,6 +224,7 @@ def test_upload_progress_counts_finished_files_and_resets(configs, monkeypatch, 
 
         assert idle(service, identity).writes.progress is None
         (mounted / "next.bin").write_bytes(b"next upload")
+        wait_for_queued_files(process, ("next.bin",))
         progress = service.inspect(identity).writes.progress
         assert progress is not None
         assert (progress.files, progress.percent) == (1, 0)
@@ -263,6 +277,7 @@ def test_upload_completed_during_idle_stats_is_excluded_from_next_period(
         assert call("core/stats")["transfers"] == 1
 
         (mounted / "next.bin").write_bytes(b"pending upload")
+        wait_for_queued_files(process, ("next.bin",))
         progress = service.inspect(identity).writes.progress
         assert progress is not None
         assert (progress.files, progress.percent) == (1, 0)

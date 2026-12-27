@@ -137,6 +137,42 @@ def test_failed_schedule_insert_rolls_back_copy(stores, schedule):
     assert schedules.schedules() == (schedule,)
 
 
+@pytest.mark.parametrize("full_store", ["profiles", "schedules"])
+def test_duplicate_at_capacity_preserves_both_stores(stores, schedule, full_store):
+    transfers, schedules, _, original, _ = stores
+    schedules.save(schedule)
+    for index in range(127):
+        profile = replace(original, profile_id=str(uuid4()), name=f"Profile {index}")
+        if full_store == "profiles":
+            transfers.save(profile)
+        else:
+            schedules.save(replace(schedule, profile=profile))
+
+    profiles_before = transfers.profiles()
+    schedules_before = schedules.schedules()
+    with pytest.raises(OperationError) as error:
+        save_duplicate(*stores)
+    assert error.value.issue == Issue.TRANSFER_BUSY
+    assert transfers.profiles() == profiles_before
+    assert schedules.schedules() == schedules_before
+
+
+def test_mismatched_source_schedule_rolls_back_copy(stores, schedule):
+    transfers, schedules, _, original, _ = stores
+    other = replace(original, profile_id=str(uuid4()))
+    schedules.save(replace(schedule, profile=other))
+    with schedules.connect() as db:
+        db.execute("UPDATE schedules SET id=?", (original.profile_id,))
+        before = db.execute("SELECT id, value FROM schedules").fetchall()
+
+    with pytest.raises(OperationError) as error:
+        save_duplicate(*stores)
+    assert error.value.issue == Issue.STATE_STORAGE
+    assert transfers.profiles() == (original,)
+    with schedules.connect() as db:
+        assert db.execute("SELECT id, value FROM schedules").fetchall() == before
+
+
 def test_stale_source_rejects_duplicate(stores):
     transfers, schedules, _, original, _ = stores
     changed = replace(original, name="changed")
