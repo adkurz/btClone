@@ -219,15 +219,18 @@ journal data and verifies that mount, transfer and schedule IDs are preserved.
 ## Save-result delivery
 
 Cover `test_operation_failure_delivery.py`, `test_operation_activity.py`,
-`test_transfer_save_native.py`, `test_operation_activity_native.py`,
-`test_foreground_queue_native.py` and the Activity-failure preferences case.
+`test_mount_save_native.py`, `test_transfer_save_native.py`,
+`test_operation_activity_native.py`, `test_foreground_queue_native.py` and
+the Activity-failure preferences case.
 Hold the real logging handler after commit: the profile dialog must close,
 another serialized service request must complete, and logging shutdown must
 return while the write remains held. Release only test-owned gates in cleanup.
 Exercise readback, render and action-enablement faults without duplicate saves
 or stale configuration readiness, plus real storage failure/correction/cancel.
 Verify that the save status and label start hidden in new/edit dialogs, appear
-while inputs are disabled, and hide again on failure. Await
+while inputs are disabled, and hide again on failure. For mount profiles,
+exercise Add, Edit and Duplicate with a failed write. Check that retry keeps
+the draft UUID and target settings and cancellation preserves the original. Await
 asynchronous logging status explicitly; an idle application worker does not
 prove persistence. Keep native cases in English and retain both
 protection modes and technical EN/DE catalog checks.

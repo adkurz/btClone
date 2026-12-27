@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 13:22+0100\n"
+"POT-Creation-Date: 2026-12-27 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 
 #: main.py:234 ui/config_location.py:82 ui/controller.py:865
-#: ui/mount_form.py:482 ui/mount_form.py:498 ui/transfer_form.py:429
+#: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:429
 msgid "Details"
 msgstr ""
 
@@ -171,7 +171,7 @@ msgstr ""
 
 #: ui/bisync_options.py:168 ui/controller.py:645 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/frame.py:187
-#: ui/mount_controller.py:568 ui/mount_form.py:215 ui/mounts_panel.py:68
+#: ui/mount_controller.py:581 ui/mount_form.py:222 ui/mounts_panel.py:68
 #: ui/mounts_panel.py:104 ui/mounts_panel.py:119 ui/mounts_panel.py:156
 #: ui/mounts_panel.py:191 ui/preview_text.py:48 ui/transfer_metrics.py:23
 #: ui/transfer_preview.py:34 ui/transfer_preview.py:74
@@ -193,7 +193,7 @@ msgstr ""
 msgid "Initialize / resync Bisync"
 msgstr ""
 
-#: ui/bisync_options.py:176 ui/mount_form.py:275
+#: ui/bisync_options.py:176 ui/mount_form.py:282
 #, python-format
 msgid "rclone default (%(value)s)"
 msgstr ""
@@ -935,8 +935,8 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:853 ui/mount_form.py:480
-#: ui/mount_form.py:496 ui/rclone_diagnostics.py:108 ui/transfer_form.py:428
+#: ui/config_work.py:264 ui/controller.py:853 ui/mount_form.py:505
+#: ui/mount_form.py:534 ui/rclone_diagnostics.py:108 ui/transfer_form.py:428
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
 msgstr ""
@@ -2323,51 +2323,51 @@ msgid ""
 "tab before adding a mount."
 msgstr ""
 
-#: ui/mount_controller.py:441
+#: ui/mount_controller.py:454
 msgid "Remove mount profile"
 msgstr ""
 
-#: ui/mount_controller.py:443
+#: ui/mount_controller.py:456
 msgid "Remove this profile? Cloud data and retained VFS caches are preserved."
 msgstr ""
 
-#: ui/mount_controller.py:475
+#: ui/mount_controller.py:488
 msgid "Enable automatic recovery"
 msgstr ""
 
-#: ui/mount_controller.py:477
+#: ui/mount_controller.py:490
 msgid ""
 "Enable automatic recovery for this profile? btClone can retry an exited "
 "mount up to five times. Rclone uses the selected configuration and the "
 "existing cache each time."
 msgstr ""
 
-#: ui/mount_controller.py:509 ui/mounts_panel.py:172
+#: ui/mount_controller.py:522 ui/mounts_panel.py:172
 msgid "Automatic recovery is saved as enabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:511 ui/mounts_panel.py:174
+#: ui/mount_controller.py:524 ui/mounts_panel.py:174
 msgid "Automatic recovery is saved as disabled for this profile."
 msgstr ""
 
-#: ui/mount_controller.py:521
+#: ui/mount_controller.py:534
 msgid ""
 "Starting mount; waiting for filesystem evidence. Cancel start retains any"
 " live process for safe stopping."
 msgstr ""
 
-#: ui/mount_controller.py:566
+#: ui/mount_controller.py:579
 #, python-format
 msgid ""
 "Last mount operation at %(time)s: %(state)s\n"
 "%(writes)s"
 msgstr ""
 
-#: ui/mount_controller.py:609
+#: ui/mount_controller.py:622
 msgid "Unmount safely"
 msgstr ""
 
-#: ui/mount_controller.py:611
+#: ui/mount_controller.py:624
 msgid ""
 "Save your changes and close all files and programs using this mount.\n"
 "\n"
@@ -2376,50 +2376,50 @@ msgid ""
 "you mount again. Unmount now?"
 msgstr ""
 
-#: ui/mount_controller.py:658
+#: ui/mount_controller.py:671
 msgid ""
 "Checking for running uploads. To cancel before the stop request, choose "
 "Cancel unmount in the mount list context menu."
 msgstr ""
 
-#: ui/mount_controller.py:676
+#: ui/mount_controller.py:689
 msgid "Unmount cancelled. Review the current mount states."
 msgstr ""
 
-#: ui/mount_controller.py:716
+#: ui/mount_controller.py:729
 #, python-format
 msgid ""
 "Force stop \"%(profile)s\"? Changes that have not been uploaded may be "
 "lost. Locally cached files are kept for recovery."
 msgstr ""
 
-#: ui/mount_controller.py:720
+#: ui/mount_controller.py:733
 msgid "Safe unmount could not complete."
 msgstr ""
 
-#: ui/mount_controller.py:728
+#: ui/mount_controller.py:741
 msgid "Force stop — risk of data loss"
 msgstr ""
 
-#: ui/mount_controller.py:745
+#: ui/mount_controller.py:758
 msgid "Could not terminate the owned mount process. Try Force stop again."
 msgstr ""
 
-#: ui/mount_controller.py:809
+#: ui/mount_controller.py:822
 msgid "Mount details"
 msgstr ""
 
-#: ui/mount_controller.py:829
+#: ui/mount_controller.py:842
 msgid ""
 "Wait for the current mount operation before exiting. The application "
 "remains open."
 msgstr ""
 
-#: ui/mount_controller.py:835
+#: ui/mount_controller.py:848
 msgid "Stop mounts and exit"
 msgstr ""
 
-#: ui/mount_controller.py:837
+#: ui/mount_controller.py:850
 msgid ""
 "Save your changes and close all files and programs using the mounts.\n"
 "\n"
@@ -2427,7 +2427,7 @@ msgid ""
 " writes are kept for recovery. Stop all mounts and exit?"
 msgstr ""
 
-#: ui/mount_controller.py:858
+#: ui/mount_controller.py:871
 msgid ""
 "Exit blocked: review write-back and mount details. The application "
 "remains open."
@@ -2469,255 +2469,263 @@ msgid ""
 "automatic selection."
 msgstr ""
 
-#: ui/mount_form.py:47
+#: ui/mount_form.py:49
 msgid "Mount profile"
 msgstr ""
 
-#: ui/mount_form.py:72 ui/transfer_form.py:81
+#: ui/mount_form.py:77 ui/transfer_form.py:81
 msgid "Profile &name"
 msgstr ""
 
-#: ui/mount_form.py:75
+#: ui/mount_form.py:80
 msgid "&Remote"
 msgstr ""
 
-#: ui/mount_form.py:87 ui/transfer_endpoint.py:51
+#: ui/mount_form.py:92 ui/transfer_endpoint.py:51
 msgid "(Remote unavailable)"
 msgstr ""
 
-#: ui/mount_form.py:92
+#: ui/mount_form.py:97
 msgid "Remote &directory (empty for root)"
 msgstr ""
 
-#: ui/mount_form.py:96
+#: ui/mount_form.py:101
 msgid "Choose remote folder..."
 msgstr ""
 
-#: ui/mount_form.py:118
+#: ui/mount_form.py:123
 msgid "Mount &target type"
 msgstr ""
 
-#: ui/mount_form.py:122
+#: ui/mount_form.py:127
 msgid "Automatic drive letter"
 msgstr ""
 
-#: ui/mount_form.py:123
+#: ui/mount_form.py:128
 msgid "Drive letter"
 msgstr ""
 
-#: ui/mount_form.py:124
+#: ui/mount_form.py:129
 msgid "Folder (must not exist)"
 msgstr ""
 
-#: ui/mount_form.py:139
+#: ui/mount_form.py:144
 msgid ""
 "Windows RedirectionGuard blocks folder mounts in this session. Choose "
 "Automatic drive letter or a free drive letter."
 msgstr ""
 
-#: ui/mount_form.py:143
+#: ui/mount_form.py:148
 msgid ""
 "Windows folder mount support could not be checked. It will be checked "
 "again when mounting."
 msgstr ""
 
-#: ui/mount_form.py:148
+#: ui/mount_form.py:153
 msgid "Folder mount status"
 msgstr ""
 
-#: ui/mount_form.py:184
+#: ui/mount_form.py:189
 msgid "&Parent folder"
 msgstr ""
 
-#: ui/mount_form.py:192 ui/preferences_dialog.py:67
+#: ui/mount_form.py:197 ui/preferences_dialog.py:67
 msgid "Choose parent &folder..."
 msgstr ""
 
-#: ui/mount_form.py:197
+#: ui/mount_form.py:202
 msgid "New f&older name"
 msgstr ""
 
-#: ui/mount_form.py:204
+#: ui/mount_form.py:211
 msgid "Mount &mode"
 msgstr ""
 
-#: ui/mount_form.py:205 ui/mounts_panel.py:290
+#: ui/mount_form.py:212 ui/mounts_panel.py:290
 msgid "Fixed disk"
 msgstr ""
 
-#: ui/mount_form.py:205 ui/mounts_panel.py:292
+#: ui/mount_form.py:212 ui/mounts_panel.py:292
 msgid "Network drive"
 msgstr ""
 
-#: ui/mount_form.py:209 ui/mounts_panel.py:296
+#: ui/mount_form.py:216 ui/mounts_panel.py:296
 msgid "Off"
 msgstr ""
 
-#: ui/mount_form.py:210
+#: ui/mount_form.py:217
 msgid "Minimal"
 msgstr ""
 
-#: ui/mount_form.py:211
+#: ui/mount_form.py:218
 msgid "Writes only"
 msgstr ""
 
-#: ui/mount_form.py:212
+#: ui/mount_form.py:219
 msgid "Full"
 msgstr ""
 
-#: ui/mount_form.py:217
+#: ui/mount_form.py:224
 msgid "VFS pre&set"
 msgstr ""
 
-#: ui/mount_form.py:221
+#: ui/mount_form.py:228
 msgid "General purpose"
 msgstr ""
 
-#: ui/mount_form.py:222
+#: ui/mount_form.py:229
 msgid "Conservative"
 msgstr ""
 
-#: ui/mount_form.py:223
+#: ui/mount_form.py:230
 msgid "Read-only"
 msgstr ""
 
-#: ui/mount_form.py:224
+#: ui/mount_form.py:231
 msgid "Custom"
 msgstr ""
 
-#: ui/mount_form.py:225
+#: ui/mount_form.py:232
 msgid "No cache (not recommended)"
 msgstr ""
 
-#: ui/mount_form.py:227
+#: ui/mount_form.py:234
 #, python-format
 msgid "rclone defaults (VFS cache mode: %(mode)s)"
 msgstr ""
 
-#: ui/mount_form.py:233
+#: ui/mount_form.py:240
 msgid "Mount &automatically when btClone starts with Windows"
 msgstr ""
 
-#: ui/mount_form.py:241
+#: ui/mount_form.py:248
 msgid ""
 "Enable automatic startup in btClone Setup as well. Only selected profiles"
 " for this configuration start."
 msgstr ""
 
-#: ui/mount_form.py:248
+#: ui/mount_form.py:255
 msgid "Automatic reco&very"
 msgstr ""
 
-#: ui/mount_form.py:257
+#: ui/mount_form.py:264
 msgid ""
 "Save automatic recovery for this profile. Each mount allows up to five "
 "recovery attempts with increasing delays. Rclone can resume pending "
 "uploads from the cache. Use the login setting for startup mounts."
 msgstr ""
 
-#: ui/mount_form.py:264 ui/transfer_form.py:166
+#: ui/mount_form.py:271 ui/transfer_form.py:166
 msgid "Show advanc&ed settings"
 msgstr ""
 
-#: ui/mount_form.py:270
+#: ui/mount_form.py:277
 msgid "VFS cac&he mode"
 msgstr ""
 
-#: ui/mount_form.py:279
+#: ui/mount_form.py:286
 msgid "Read-onl&y filesystem"
 msgstr ""
 
-#: ui/mount_form.py:283
+#: ui/mount_form.py:290
 msgid "Private cache d&irectory (empty for application default)"
 msgstr ""
 
-#: ui/mount_form.py:290
+#: ui/mount_form.py:297
 msgid "Clear a numeric field to restore its rclone default."
 msgstr ""
 
-#: ui/mount_form.py:300
+#: ui/mount_form.py:307
 msgid "Cache maximum size (MiB, -1 means unlimited)"
 msgstr ""
 
-#: ui/mount_form.py:301
+#: ui/mount_form.py:308
 msgid "Cache maximum age (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:302
+#: ui/mount_form.py:309
 msgid "Minimum free disk space (MiB, -1 means no reserve)"
 msgstr ""
 
-#: ui/mount_form.py:303
+#: ui/mount_form.py:310
 msgid "Cache cleanup interval (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:304
+#: ui/mount_form.py:311
 msgid "Write-back delay (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:305
+#: ui/mount_form.py:312
 msgid "Directory cache duration (seconds)"
 msgstr ""
 
-#: ui/mount_form.py:306
+#: ui/mount_form.py:313
 msgid "Remote polling interval (seconds; 0 disables)"
 msgstr ""
 
-#: ui/mount_form.py:307
+#: ui/mount_form.py:314
 msgid "Buffer per open file (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:308
+#: ui/mount_form.py:315
 msgid "Read ahead (MiB)"
 msgstr ""
 
-#: ui/mount_form.py:329
+#: ui/mount_form.py:336
 msgid ""
 "Mounts run in your current unelevated Windows session. Cache limits are "
 "soft limits; open or pending files may exceed them. Close applications "
 "before unmounting. VFS caching is not offline synchronization."
 msgstr ""
 
-#: ui/mount_form.py:390 ui/preferences_dialog.py:206
+#: ui/mount_form.py:351 ui/transfer_form.py:248
+msgid "Save status"
+msgstr ""
+
+#: ui/mount_form.py:356
+msgid "Saving mount profile. This dialog will close when the profile is saved."
+msgstr ""
+
+#: ui/mount_form.py:415 ui/preferences_dialog.py:206
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:408 ui/preferences_dialog.py:221
+#: ui/mount_form.py:433 ui/preferences_dialog.py:221
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
-#: ui/mount_form.py:419
+#: ui/mount_form.py:444
 msgid "Enter a valid name for the new folder."
 msgstr ""
 
-#: ui/mount_form.py:478 ui/mount_form.py:494 ui/mount_form.py:512
-#: ui/mount_form.py:573
+#: ui/mount_form.py:503 ui/mount_form.py:532 ui/mount_form.py:550
+#: ui/mount_form.py:611
 msgid "Invalid mount profile"
 msgstr ""
 
-#: ui/mount_form.py:495
+#: ui/mount_form.py:533
 msgid "The saved remote is unavailable. Choose an available remote."
 msgstr ""
 
-#: ui/mount_form.py:510
+#: ui/mount_form.py:548
 msgid ""
 "Select a free drive letter. Wait for the check to finish or refresh the "
 "list."
 msgstr ""
 
-#: ui/mount_form.py:531
+#: ui/mount_form.py:569
 msgid "Enter a whole number for this setting."
 msgstr ""
 
-#: ui/mount_form.py:542
+#: ui/mount_form.py:580
 msgid "Review the numeric VFS settings and cache mode."
 msgstr ""
 
-#: ui/mount_form.py:549
+#: ui/mount_form.py:587
 msgid "Enter an absolute cache directory or leave it empty."
 msgstr ""
 
-#: ui/mount_form.py:571
+#: ui/mount_form.py:609
 msgid ""
 "Review the profile name and mount target. Folder targets require fixed "
 "disk mode."
@@ -2790,7 +2798,7 @@ msgstr ""
 msgid "Exit code: %(exit)s"
 msgstr ""
 
-#: ui/mount_guidance.py:88
+#: ui/mount_guidance.py:91
 msgid ""
 "Choose Check status to read the current upload counters. If upload errors"
 " persist, choose Test in the remote's context menu. To repair "
@@ -2799,7 +2807,7 @@ msgid ""
 " uploads."
 msgstr ""
 
-#: ui/mount_guidance.py:92
+#: ui/mount_guidance.py:95
 msgid ""
 "Details shows the VFS cache directory. Free space on that disk using "
 "Windows storage settings or Explorer, without deleting retained cache "
@@ -2807,7 +2815,7 @@ msgid ""
 " are preserved."
 msgstr ""
 
-#: ui/mount_guidance.py:96
+#: ui/mount_guidance.py:99
 msgid ""
 "Close applications using the old mount and check that its original drive "
 "or folder is free. Keep the cache directory shown in Details. Choose "
@@ -2818,7 +2826,7 @@ msgid ""
 "profile and its cache. Unuploaded changes will be lost."
 msgstr ""
 
-#: ui/mount_guidance.py:100
+#: ui/mount_guidance.py:103
 msgid ""
 "Close files and safely unmount active profiles before changing their "
 "settings. For an inactive profile without retained writes, choose Edit in"
@@ -2828,11 +2836,11 @@ msgid ""
 "processes."
 msgstr ""
 
-#: ui/mount_guidance.py:106
+#: ui/mount_guidance.py:109
 msgid "Choose Check status to try to read the mount status again."
 msgstr ""
 
-#: ui/mount_guidance.py:118
+#: ui/mount_guidance.py:121
 msgid ""
 "Open Tools > Installations and review WinFsp and the saved rclone "
 "selection. Choose rclone.exe if you already have an executable elsewhere."
@@ -2840,7 +2848,7 @@ msgid ""
 "Search again. Then retry the mount."
 msgstr ""
 
-#: ui/mount_guidance.py:123
+#: ui/mount_guidance.py:126
 msgid ""
 "Check network access and the mount target in Explorer. Then choose "
 "Resolve problem in the mount profile's context menu and choose Recheck "
@@ -2848,14 +2856,14 @@ msgid ""
 " and Tools > Configuration. Unmount safely before changing settings."
 msgstr ""
 
-#: ui/mount_guidance.py:126
+#: ui/mount_guidance.py:129
 msgid ""
 "Check network access and whether the mount target is free. Review Tools >"
 " Installations and Tools > Configuration, then choose Mount in the "
 "profile's context menu."
 msgstr ""
 
-#: ui/mount_guidance.py:130
+#: ui/mount_guidance.py:133
 msgid ""
 "Check free space and Windows permissions for the btClone settings "
 "directory. Preserve the database files, backups and VFS cache; do not "
@@ -2864,30 +2872,30 @@ msgid ""
 "and closing btClone."
 msgstr ""
 
-#: ui/mount_guidance.py:140
+#: ui/mount_guidance.py:143
 msgid ""
 "On the Remotes tab, use Edit, Test or Authorize again for this remote. "
 "Mount or remount to use the current settings."
 msgstr ""
 
-#: ui/mount_guidance.py:143
+#: ui/mount_guidance.py:146
 msgid "No specific error was reported."
 msgstr ""
 
-#: ui/mount_guidance.py:149
+#: ui/mount_guidance.py:152
 msgid ""
 "Choose Check status and review Tools > Configuration and Tools > "
 "Installations. Preserve retained caches. Choose Mount in the profile's "
 "context menu to start or resume it."
 msgstr ""
 
-#: ui/mount_guidance.py:159
+#: ui/mount_guidance.py:162
 msgid ""
 "Rclone could not read the selected configuration. Check the file in Tools"
 " > Configuration. Use Remount to start with the current settings."
 msgstr ""
 
-#: ui/mount_guidance.py:163
+#: ui/mount_guidance.py:166
 msgid ""
 "Open Tools > Configuration, choose Reload and review the source path and "
 "protection. Check the connection in Remotes. If a change needs approval, "
@@ -2896,7 +2904,7 @@ msgid ""
 "its context menu."
 msgstr ""
 
-#: ui/mount_guidance.py:167
+#: ui/mount_guidance.py:170
 msgid ""
 "Open Tools > Configuration. Next to the locked status, choose Save "
 "existing password and enter the file's existing password. Then reload and"
@@ -2905,7 +2913,7 @@ msgid ""
 " repair an unlock failure."
 msgstr ""
 
-#: ui/mount_guidance.py:171
+#: ui/mount_guidance.py:174
 msgid ""
 "Open Tools > Configuration and reload the selected file. If it is locked,"
 " register its current password. If it is missing or damaged, open Backups"
@@ -2913,7 +2921,7 @@ msgid ""
 "the configuration."
 msgstr ""
 
-#: ui/mount_guidance.py:175
+#: ui/mount_guidance.py:178
 msgid ""
 "Open Tools > Configuration to review the selected path and reload it. For"
 " a missing or damaged file, open Backups, select a backup, and choose "
@@ -4971,10 +4979,6 @@ msgstr ""
 msgid ""
 "New profiles start with defaults read from the selected rclone "
 "installation. Saved profiles keep their values."
-msgstr ""
-
-#: ui/transfer_form.py:248
-msgid "Save status"
 msgstr ""
 
 #: ui/transfer_form.py:293

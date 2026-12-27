@@ -255,6 +255,11 @@ in a safe place.
 You can change an unmounted profile with **Edit...** in its context menu
 (`Ctrl+E` in the mount list) when the action is available.
 
+If btClone cannot save the profile, the dialog stays open with all your
+entries intact. After closing the error message, you can correct the
+settings and choose **OK** to try again. **Cancel** discards your unsaved
+changes.
+
 Select **Mount automatically when btClone starts with Windows** to
 mount the profile at Windows sign-in. Automatic startup must also be
 enabled in Setup. You can enable it later by running Setup again.

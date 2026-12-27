@@ -295,6 +295,11 @@ sicher aufbewahrt werden.
 Ein ausgehängtes Profil lässt sich mit dem Kontextmenübefehl **Bearbeiten**
 (`Strg+E` in der Einbindungsliste) ändern, sobald die Aktion verfügbar ist.
 
+Kann btClone das Profil nicht speichern, bleibt der Dialog mit allen
+Eingaben geöffnet. Nach dem Schließen der Fehlermeldung lassen sich die
+Angaben korrigieren und mit **OK** erneut speichern. **Abbrechen** verwirft
+die ungespeicherten Änderungen.
+
 Das Kontrollkästchen **Automatisch einhängen, wenn btClone mit Windows
 startet** richtet die Einbindung für die Windows-Anmeldung ein. Dazu muss
 auch der automatische Start im Installationsprogramm aktiviert sein.

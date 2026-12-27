@@ -1,5 +1,6 @@
 """Native labelled mount profile editor; every setting changes launch options."""
 
+from collections.abc import Callable
 from dataclasses import asdict
 from ntpath import isreserved
 from pathlib import Path
@@ -40,6 +41,7 @@ class MountForm(wx.Dialog):
         vfs_defaults: VfsDefaults | None = None,
         picker: DirectoryPicker | None = None,
         copy_targets: tuple[str, ...] = (),
+        submit: Callable[[MountProfile], None] | None = None,
     ) -> None:
         _ = translation.gettext
         super().__init__(
@@ -49,6 +51,9 @@ class MountForm(wx.Dialog):
         )
         self._, self.remotes, self.profile = _, remotes, profile
         self.copy_targets = copy_targets
+        self.profile_id = profile.profile_id if profile else str(uuid4())
+        self.submit = submit
+        self.pending = False
         self.result: MountProfile | None = None
         self.SetSize(self.FromDIP((620, 680)))
         self.SetMinSize(self.FromDIP((560, 420)))
@@ -343,11 +348,27 @@ class MountForm(wx.Dialog):
         body.SetupScrolling(scroll_x=False)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(body, 1, wx.EXPAND)
+        self.save_status_label = wx.StaticText(self, label=_("Save status"))
+        outer.Add(self.save_status_label, 0, wx.LEFT | wx.TOP, 10)
+        self.save_status = wx.TextCtrl(
+            self,
+            value=_(
+                "Saving mount profile. This dialog will close when the profile is saved."
+            ),
+            style=wx.TE_READONLY | wx.TE_MULTILINE,
+            size=self.FromDIP((-1, 52)),
+        )
+        outer.Add(self.save_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        self.save_status_label.Hide()
+        self.save_status.Hide()
         outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(outer)
         self.target_changed()
         self.advanced.Bind(wx.EVT_CHECKBOX, self.update_advanced)
         self.Bind(wx.EVT_BUTTON, self.save, id=wx.ID_OK)
+        self.Bind(wx.EVT_BUTTON, self.cancel, id=wx.ID_CANCEL)
+        self.Bind(wx.EVT_CLOSE, self.close)
+        self.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.fields["name"].SetFocus()
         if copy_targets:
             self.fields["name"].SelectAll()
@@ -491,6 +512,19 @@ class MountForm(wx.Dialog):
         control.SetFocus()
 
     def save(self, event: wx.Event) -> None:
+        if self.pending:
+            return
+        result = self.collect()
+        if result is None:
+            return
+        if self.submit is None:
+            self.saved(result)
+        else:
+            self.set_pending(True)
+            self.submit(result)
+
+    def collect(self) -> MountProfile | None:
+        """Validate the draft without publishing a successful dialog result."""
         remote_index = self.remote.GetSelection()
         if not 0 <= remote_index < len(self.remotes):
             show_error(
@@ -502,7 +536,7 @@ class MountForm(wx.Dialog):
                 self._("Details"),
             )
             self.remote.SetFocus()
-            return
+            return None
         kind = self.target_type.GetSelection()
         target = "auto"
         if kind == 1:
@@ -517,11 +551,11 @@ class MountForm(wx.Dialog):
                     wx.OK | wx.ICON_ERROR,
                     self,
                 )
-                return
+                return None
         if kind == 2:
             folder_path = self.folder_path()
             if folder_path is None:
-                return
+                return None
             target = folder_path
         values: dict[str, int] = {}
         for key in self.default_values:
@@ -534,7 +568,7 @@ class MountForm(wx.Dialog):
                 self.input_error(
                     self._("Enter a whole number for this setting."), control
                 )
-                return
+                return None
         try:
             settings = VfsSettings(
                 cache_mode=[*CacheMode, None][self.cache_mode.GetSelection()],
@@ -546,18 +580,18 @@ class MountForm(wx.Dialog):
                 self._("Review the numeric VFS settings and cache mode."),
                 self.cache_mode,
             )
-            return
+            return None
         cache_root = self.fields["cache_root"].GetValue()
         if cache_root and not Path(cache_root).is_absolute():
             self.input_error(
                 self._("Enter an absolute cache directory or leave it empty."),
                 self.fields["cache_root"],
             )
-            return
+            return None
         try:
             remote = self.remotes[remote_index]
-            self.result = MountProfile(
-                self.profile.profile_id if self.profile else str(uuid4()),
+            return MountProfile(
+                self.profile_id,
                 remote.config_id,
                 remote.remote_id,
                 self.fields["name"].GetValue(),
@@ -578,5 +612,40 @@ class MountForm(wx.Dialog):
                 wx.OK | wx.ICON_ERROR,
                 self,
             )
-            return
+            return None
+
+    def set_pending(self, pending: bool) -> None:
+        """Keep target-specific control states intact by disabling their parent."""
+        self.pending = pending
+        self.save_status_label.Show(pending)
+        self.save_status.Show(pending)
+        self.Layout()
+        if pending:
+            self.save_status.SetFocus()
+        self.body.Enable(not pending)
+        self.FindWindow(wx.ID_OK).Enable(not pending)
+        self.FindWindow(wx.ID_CANCEL).Enable(not pending)
+
+    def saved(self, result: MountProfile) -> None:
+        self.result = result
+        self.pending = False
         self.EndModal(wx.ID_OK)
+
+    def save_failed(self, issue: Issue) -> None:
+        self.set_pending(False)
+        control = self.remote if issue == Issue.REMOTE_STALE else self.fields["name"]
+        control.SetFocus()
+
+    def cancel(self, event: wx.CommandEvent) -> None:
+        if not self.pending:
+            self.EndModal(wx.ID_CANCEL)
+
+    def close(self, event: wx.CloseEvent) -> None:
+        if self.pending and event.CanVeto():
+            event.Veto()
+        else:
+            event.Skip()
+
+    def key(self, event: wx.KeyEvent) -> None:
+        if not (self.pending and event.GetKeyCode() == wx.WXK_ESCAPE):
+            event.Skip()

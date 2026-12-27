@@ -380,6 +380,23 @@ class MountController:
                     ),
                 )
                 return
+
+            def submit(result: MountProfile) -> None:
+                # Foreground work cannot queue behind another foreground action.
+                if self.owner.closing or (
+                    self.owner.busy and not self.owner.background
+                ):
+                    dialog.save_failed(Issue.MOUNT_BUSY)
+                    if not self.owner.closing:
+                        self.owner.error(Issue.MOUNT_BUSY)
+                    return
+                self.owner.submit(
+                    lambda: self.service.save(result),
+                    lambda _: dialog.saved(result),
+                    "mount",
+                    failed=dialog.save_failed,
+                )
+
             dialog = MountForm(
                 self.owner.frame,
                 self.owner.frame.translation,
@@ -393,15 +410,11 @@ class MountController:
                 copy_targets=tuple(p.target for p in self.view.rows)
                 if duplicate
                 else (),
+                submit=submit,
             )
             try:
                 if dialog.ShowModal() == wx.ID_OK and dialog.result:
-                    result = dialog.result
-                    self.owner.submit(
-                        lambda: self.service.save(result),
-                        lambda value: self.reload(select=result.profile_id),
-                        "mount",
-                    )
+                    self.reload(select=dialog.result.profile_id)
             finally:
                 dialog.Destroy()
                 if previous_focus and not previous_focus.IsBeingDeleted():

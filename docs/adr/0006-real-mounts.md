@@ -60,6 +60,14 @@ Active/retained profiles, foreground work and shutdown keep their edit guards.
 No configuration mutation, process stop or cache change is needed to edit an
 unrelated stopped profile.
 
+For Add, Edit and Duplicate, the mount editor owns one draft UUID until
+the user cancels or the worker confirms the write. Keep the pending state
+and labelled save status in the existing form so the native dialog owns
+dismissal and the target controls retain their individual enablement.
+Block repeated saves and dismissal while queued or saving. A failed save
+restores editing in place. Refresh and select the saved row only after
+success, so a failed refresh cannot trigger another write.
+
 Adding a mount requires a remote from a fresh, verified configuration read.
 When the read succeeds with no remotes, the native dialog directs the user to
 the Remotes tab. The current configuration remains ready for remote creation.
