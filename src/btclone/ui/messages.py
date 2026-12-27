@@ -191,6 +191,9 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
         Issue.CANCELLED: _(
             "The operation was cancelled. Existing installations and preferences were preserved."
         ),
+        Issue.COMMAND_TOO_LONG: _(
+            "The complete rclone command is too long for Windows. Shorten the paths or reduce the number of filter rules and try again."
+        ),
         Issue.OUTPUT_LIMIT: _(
             "The program produced too much output. Choose a valid rclone executable."
         ),

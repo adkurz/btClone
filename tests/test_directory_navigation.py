@@ -33,11 +33,10 @@ def test_relative_and_absolute_roots():
     assert parent(child("/", "folder")) == "/"
     assert parent(child("", "folder")) == ""
     assert child("É", "中") == "É/中"
-    for path in ("//other", "x:y", "a\\b", "a/../b", "x//y", ".", "\x01", "x" * 32769):
+    for path in ("//other", "x:y", "a\\b", "a/../b", "x//y", ".", "\x01"):
         with pytest.raises(OperationError):
             checked_path(path)
-    with pytest.raises(OperationError):
-        child("x" * 32768, "new")
+    assert child("x" * 32768, "new") == "x" * 32768 + "/new"
 
 
 def test_navigation_replaces_future_and_restores_selection():
@@ -56,6 +55,17 @@ def test_navigation_replaces_future_and_restores_selection():
     for i in range(110):
         nav.arrive(Directory(str(i), (), None), "", Direction.OPEN)
     assert len(nav.back) == 100
+
+
+def test_history_evicts_large_visits_without_rejecting_navigation(monkeypatch):
+    monkeypatch.setattr("btclone.domain.remote_directory._HISTORY_BYTES", 512)
+    nav = Navigation()
+    nav.arrive(Directory("first", (), None), "", Direction.OPEN)
+    large = Directory("x" * 1000, (), None)
+    nav.arrive(large, "", Direction.OPEN)
+    assert nav.current == large and nav.back
+    nav.arrive(Directory("last", (), None), "", Direction.OPEN)
+    assert not nav.back and nav.current.path == "last"
 
 
 def test_directory_cache_bounds_and_age(monkeypatch):
@@ -78,7 +88,7 @@ def test_directory_cache_bounds_and_age(monkeypatch):
 
 def test_ambiguous_or_malformed_listing_is_never_partial():
     good = {"IsDir": True, "Name": "ok", "Path": "ok"}
-    assert browsing.directory_names({"list": [good]}, "") == ("ok",)
+    assert browsing.directory_names({"list": [good]}) == ("ok",)
     for result in (
         {},
         {"list": [good, good]},
@@ -89,7 +99,7 @@ def test_ambiguous_or_malformed_listing_is_never_partial():
         {"list": [good] * 50001},
     ):
         with pytest.raises(OperationError):
-            browsing.directory_names(result, "")
+            browsing.directory_names(result)
 
 
 @pytest.fixture

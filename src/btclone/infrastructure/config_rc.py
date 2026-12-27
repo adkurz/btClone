@@ -40,6 +40,7 @@ from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.config_work import tracked
 from btclone.infrastructure.owned_files import dispose_leaf
 from btclone.infrastructure.paths import prepare_private_directory
+from btclone.infrastructure.process import checked_command
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.rclone_diagnostics import rc_error_message
 from btclone.infrastructure.remote_setup_errors import setup_response_error
@@ -100,21 +101,23 @@ class ConfigController:
         try:
             with verified_executable(self.context, self.cancel) as executable:
                 self.process = subprocess.Popen(  # noqa: S603 -- held validated executable
-                    [
-                        str(executable),
-                        "rcd",
-                        *config_arguments(
-                            Path(self.context.binding.path),
-                            self.context.binding.credential,
-                            directory=self.context.state_directory,
-                        ),
-                        "--rc-addr",
-                        "127.0.0.1:0",
-                        "--rc-htpasswd",
-                        str(auth),
-                        "--log-level",
-                        "NOTICE",
-                    ],
+                    checked_command(
+                        [
+                            str(executable),
+                            "rcd",
+                            *config_arguments(
+                                Path(self.context.binding.path),
+                                self.context.binding.credential,
+                                directory=self.context.state_directory,
+                            ),
+                            "--rc-addr",
+                            "127.0.0.1:0",
+                            "--rc-htpasswd",
+                            str(auth),
+                            "--log-level",
+                            "NOTICE",
+                        ]
+                    ),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,

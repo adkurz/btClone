@@ -20,11 +20,14 @@ def visible_value(value: str) -> bool:
     fragments may contain credentials; never sanitize a stored value because
     displaying a partial value could later overwrite the complete original.
     """
-    matches = re.finditer(r"[a-z][a-z0-9+.-]*://", value, re.I)
+    # Only scan the start of each potential scheme once, even on long roots.
+    matches = re.finditer(
+        r"(?<![a-z0-9+.-])[0-9+.-]*([a-z][a-z0-9+.-]*://)", value, re.I
+    )
     match = next(matches, None)
     if not match:
         return True
-    if match.start() or next(matches, None) or any(c.isspace() for c in value):
+    if match.start(1) or next(matches, None) or any(c.isspace() for c in value):
         return False
     try:
         parts = urlsplit(value)

@@ -380,7 +380,12 @@ class MountService:
                         clean=self.processes[identity].process is None
                         and previous is None,
                         state=MountState.FAILED,
-                        issue=Issue.MOUNT_START,
+                        issue=(
+                            Issue.COMMAND_TOO_LONG
+                            if isinstance(exc, OperationError)
+                            and exc.issue == Issue.COMMAND_TOO_LONG
+                            else Issue.MOUNT_START
+                        ),
                         stage=MountStage.START,
                     )
                 else:

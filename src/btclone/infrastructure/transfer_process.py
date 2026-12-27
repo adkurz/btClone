@@ -32,6 +32,7 @@ from btclone.infrastructure.config_environment import (
 from btclone.infrastructure.config_runtime import verified_executable
 from btclone.infrastructure.preview_catalog import PreviewCatalog
 from btclone.infrastructure.preview_report import directory_report, file_report
+from btclone.infrastructure.process import checked_command
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.transfer_arguments import arguments as arguments
 from btclone.infrastructure.transfer_diagnostics import (
@@ -144,15 +145,17 @@ class TransferProcess:
             if cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
             self.process = subprocess.Popen(  # noqa: S603 -- held executable, typed arguments
-                [
-                    str(executable),
-                    *options,
-                    *config_arguments(
-                        Path(self.context.binding.path),
-                        self.context.binding.credential,
-                        directory=self.context.state_directory,
-                    ),
-                ],
+                checked_command(
+                    [
+                        str(executable),
+                        *options,
+                        *config_arguments(
+                            Path(self.context.binding.path),
+                            self.context.binding.credential,
+                            directory=self.context.state_directory,
+                        ),
+                    ]
+                ),
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,

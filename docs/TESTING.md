@@ -184,10 +184,13 @@ must reject folder creation at both locations until the picker is reopened.
 `test_directory_picker_native.py` checks that accepting an already displayed
 row after such an edit leaves the invoking field unchanged.
 
-`test_remote_path_limits.py` checks the 32,768-character remote path boundary
-and reopens profiles, schedules, history and VFS identities. Its integration
-cases use an alias to a disposable local tree for long-path browsing,
-preview, transfer and a cached WinFsp mount.
+`test_remote_path_limits.py` reopens long paths in profiles, schedules and
+history, checks record budgets and verifies local VFS identities. It uses
+rclone's memory backend for a 70,000-character directory and an alias to a
+disposable local tree for browsing, preview, transfer and a cached WinFsp
+mount. Check rejection and cleanup of oversized mount and transfer commands.
+`test_process.py` covers the Windows command line boundary with quoted
+arguments, non-BMP characters and the terminating null.
 
 `test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
 and parent-directory disposal, preserves its readable stream, and checks the

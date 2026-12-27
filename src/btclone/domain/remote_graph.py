@@ -8,9 +8,9 @@ import re
 from dataclasses import dataclass
 
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_directory import MAX_REMOTE_PATH
 from btclone.domain.remotes import MAX_REMOTE_NAME, Provider
 
+MAX_LOCAL_TARGET = 32_768
 SINGLE_TARGET = frozenset({"crypt", "alias", "chunker"})
 RELATIONSHIPS = frozenset({"remote", "remotes", "upstream", "upstreams"})
 
@@ -51,18 +51,14 @@ def mentions_remote(
 
 def target(value: str, names: set[str]) -> str | None:
     """Resolve a configured remote or an unambiguous absolute local path."""
-    if (
-        not value
-        or len(value) > MAX_REMOTE_NAME + 1 + MAX_REMOTE_PATH
-        or any(ord(c) < 32 for c in value)
-    ):
+    if not value or any(ord(c) < 32 for c in value):
         raise OperationError(Issue.REMOTE_DEPENDENCY)
     if re.match(r"^[A-Za-z]:[\\/]", value) or value.startswith(("/", "\\\\")):
-        if len(value) > MAX_REMOTE_PATH:
+        if len(value) > MAX_LOCAL_TARGET:
             raise OperationError(Issue.REMOTE_DEPENDENCY)
         return None
-    name, separator, path = value.partition(":")
-    if not separator or name not in names or len(path) > MAX_REMOTE_PATH:
+    name, separator, _ = value.partition(":")
+    if not separator or len(name) > MAX_REMOTE_NAME or name not in names:
         raise OperationError(Issue.REMOTE_DEPENDENCY)
     return name
 

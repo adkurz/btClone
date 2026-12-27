@@ -8,7 +8,6 @@ from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.rclone_diagnostics import RcloneResponseError
-from btclone.domain.remote_directory import MAX_REMOTE_PATH
 from btclone.domain.remote_graph import RemoteGraph
 from btclone.domain.remotes import (
     ConnectionResult,
@@ -70,7 +69,7 @@ def test_connection(
         binding, definitions, remotes = service.snapshot()
         service.selected(remote, binding)
         remote = next(row for row in remotes if row.remote_id == remote.remote_id)
-        if len(path) > MAX_REMOTE_PATH or any(ord(c) < 32 for c in path):
+        if any(ord(c) < 32 for c in path):
             raise OperationError(Issue.REMOTE_INPUT)
 
         stage = ConnectionStage.READ_BACKENDS

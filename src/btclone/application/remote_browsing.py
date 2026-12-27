@@ -14,7 +14,7 @@ from btclone.application.remote_testing import check_listing, directory_request
 from btclone.application.remotes import RemoteService
 from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_directory import Directory, checked_path, child
+from btclone.domain.remote_directory import Directory, check_name, checked_path, child
 from btclone.domain.remotes import Remote
 from btclone.infrastructure.config_rc import ConfigController
 
@@ -58,7 +58,7 @@ class DirectoryCache:
         self.size += size
 
 
-def directory_names(result: dict[str, Any], path: str) -> tuple[str, ...]:
+def directory_names(result: dict[str, Any]) -> tuple[str, ...]:
     """Reject ambiguous, malformed or overly large results as a whole."""
     rows = result.get("list")
     if not isinstance(rows, list):
@@ -72,7 +72,7 @@ def directory_names(result: dict[str, Any], path: str) -> tuple[str, ...]:
         name = row.get("Name")
         if not isinstance(name, str) or name != row.get("Path") or name in names:
             raise OperationError(Issue.RC)
-        child(path, name)
+        check_name(name)
         names.add(name)
     return tuple(sorted(names, key=lambda name: (name.casefold(), name)))
 
@@ -249,7 +249,6 @@ class DirectorySession:
                 output_limit=16 * 1024 * 1024,
                 interrupt_read=interrupt_read,
             ),
-            path,
         )
         self._check()
         try:

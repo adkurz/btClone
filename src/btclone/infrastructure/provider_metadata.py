@@ -4,6 +4,7 @@ import re
 from typing import Any, cast
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remote_graph import SINGLE_TARGET
 from btclone.domain.remotes import Option, Provider, safe_backend
 
 _HIDE_CONFIGURATOR = 2
@@ -62,6 +63,7 @@ def option(raw: Any, *, backend: str = "") -> Option:
         bool(hide & _HIDE_CONFIGURATOR),
         # WebDAV accepts Authorization and Cookie here as ordinary CSV.
         private_input=backend == "webdav" and name == "headers",
+        wrapper_target=backend in SINGLE_TARGET and name == "remote",
     )
 
 

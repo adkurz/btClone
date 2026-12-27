@@ -42,6 +42,7 @@ from btclone.infrastructure.mount_uploads import (
     active_uploads,
 )
 from btclone.infrastructure.owned_files import dispose_leaf
+from btclone.infrastructure.process import checked_command
 from btclone.infrastructure.process_tree import ProcessTree
 from btclone.infrastructure.rclone_diagnostics import rc_error_message
 
@@ -223,7 +224,7 @@ class MountProcess:
             if self.force_requested:
                 raise OperationError(Issue.CANCELLED)
             process = self.process = subprocess.Popen(  # noqa: S603 -- validated executable and typed options
-                arguments,
+                checked_command(arguments),
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,

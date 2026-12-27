@@ -2,16 +2,14 @@
 
 from dataclasses import dataclass, field
 from enum import Enum, auto
+from sys import getsizeof
 
 from btclone.domain.models import Issue, OperationError
-
-# Count Unicode characters in the path alone, excluding the "remote:" prefix.
-MAX_REMOTE_PATH = 32_768
 
 
 def checked_path(value: str, *, absolute: bool = False) -> str:
     """Transfer roots are relative. Mount and Crypt paths may start at /."""
-    if len(value) > MAX_REMOTE_PATH or value.startswith("//"):
+    if value.startswith("//"):
         raise OperationError(Issue.REMOTE_INPUT)
     prefix = "/" if absolute and value.startswith("/") else ""
     parts = value.strip("/")
@@ -23,20 +21,15 @@ def checked_path(value: str, *, absolute: bool = False) -> str:
 
 def check_name(name: str) -> None:
     """Never let an untrusted child redirect a request to another path."""
-    if (
-        name in {"", ".", ".."}
-        or len(name) > MAX_REMOTE_PATH
-        or any(c in "/\\:" or ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in name)
+    if name in {"", ".", ".."} or any(
+        c in "/\\:" or ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in name
     ):
         raise OperationError(Issue.REMOTE_INPUT)
 
 
 def child(path: str, name: str) -> str:
     check_name(name)
-    result = (path + "/" if path not in {"", "/"} else path) + name
-    if len(result) > MAX_REMOTE_PATH:
-        raise OperationError(Issue.REMOTE_INPUT)
-    return result
+    return (path + "/" if path not in {"", "/"} else path) + name
 
 
 def parent(path: str) -> str:
@@ -62,6 +55,22 @@ class Visit:
     selection: str = ""
 
 
+_HISTORY_BYTES = 32 * 1024 * 1024
+
+
+def _remember(visits: list[Visit], origin: Visit) -> None:
+    """Keep the most recent contiguous history within a per-direction budget."""
+    visits.append(origin)
+    del visits[:-100]
+    remaining = _HISTORY_BYTES
+    for index in reversed(range(len(visits))):
+        item = visits[index]
+        remaining -= getsizeof(item.path) + getsizeof(item.selection)
+        if remaining < 0:
+            del visits[: index + 1]
+            break
+
+
 @dataclass
 class Navigation:
     """Commit a history step only after the requested location was loaded."""
@@ -79,10 +88,9 @@ class Navigation:
             return selected
         origin = Visit(previous.path, selected)
         if direction == Direction.BACK:
-            self.forward.append(origin)
+            _remember(self.forward, origin)
             return self.back.pop().selection
-        self.back.append(origin)
-        del self.back[:-100]
+        _remember(self.back, origin)
         if direction == Direction.FORWARD:
             return self.forward.pop().selection
         self.forward.clear()

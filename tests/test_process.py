@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -5,7 +6,23 @@ from pathlib import Path
 import pytest
 
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.process import probe_environment, run_probe
+from btclone.infrastructure.process import checked_command, probe_environment, run_probe
+
+
+def test_windows_command_limit_includes_quotes_surrogate_pairs_and_terminator():
+    args = [r"C:\Program Files\rclone.exe", "copy", 'remote:a "b" 🦉', "remote:dst"]
+    units = len(subprocess.list2cmdline(args).encode("utf-16-le")) // 2
+    args[-1] += "x" * (32_766 - units)
+    assert checked_command(args) == args
+    args[-1] += "x"
+    with pytest.raises(OperationError, match="command_too_long"):
+        checked_command(args)
+
+
+def test_probe_rejects_long_arguments_before_spawn(monkeypatch):
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: pytest.fail("spawned"))
+    with pytest.raises(OperationError, match="command_too_long"):
+        run_probe(Path(sys.executable), ("x" * 17_000, "y" * 17_000), threading.Event())
 
 
 def test_environment_has_no_inherited_secret_or_command(monkeypatch):

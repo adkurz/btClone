@@ -446,7 +446,7 @@ def test_picker_routes_mount_crypt_and_bisync(rclone_defaults):
             optional=True,
         )
         # A picker result must reach each native editor without truncation.
-        path = "🦉" * 32768
+        path = "🦉" * 70_000
         for field in (mount.fields["subpath"], target.path, endpoint.path):
             field.ChangeValue(path)
             assert field.GetValue() == path

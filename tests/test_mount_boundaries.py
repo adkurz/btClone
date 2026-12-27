@@ -57,7 +57,7 @@ def profile(**changes):
         {"name": " "},
         {"name": "x" * 129},
         {"name": "secret\n"},
-        {"subpath": "x" * 32769},
+        {"subpath": "x" * 32769 + "\n"},
         {"target": "x" * 261},
         {"cache_root": "relative"},
         {"cache_root": "C:\\" + "x" * 4096},

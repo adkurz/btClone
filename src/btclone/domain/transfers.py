@@ -14,8 +14,6 @@ from btclone.domain.rclone_diagnostics import (
     http_cause,
     valid_rclone_version,
 )
-from btclone.domain.remote_directory import MAX_REMOTE_PATH
-from btclone.domain.remotes import MAX_REMOTE_NAME
 
 MAX_DIAGNOSTICS = 12
 
@@ -95,10 +93,10 @@ def identity(value: str) -> None:
         raise ValueError("Invalid transfer identity")
 
 
-def text(value: str, limit: int = 4096, *, empty: bool = False) -> None:
+def text(value: str, limit: int | None = 4096, *, empty: bool = False) -> None:
     if (
         (not value and not empty)
-        or len(value) > limit
+        or (limit is not None and len(value) > limit)
         or any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in value)
     ):
         raise ValueError("Invalid transfer input")
@@ -113,7 +111,7 @@ class Endpoint:
 
     def __post_init__(self) -> None:
         if self.remote_id:
-            text(self.path, MAX_REMOTE_PATH, empty=True)
+            text(self.path, None, empty=True)
             identity(self.remote_id)
             if (
                 self.path.startswith(("/", "\\"))
@@ -319,10 +317,7 @@ class TransferRun:
             (self.source, self.profile.source),
             (self.destination, self.profile.destination),
         ):
-            limit = (
-                MAX_REMOTE_NAME + 1 + MAX_REMOTE_PATH if endpoint.remote_id else 8192
-            )
-            text(value, limit, empty=True)
+            text(value, None if endpoint.remote_id else 8192, empty=True)
         text(self.config_path, 8192, empty=True)
         if (
             type(self.state) is not TransferState

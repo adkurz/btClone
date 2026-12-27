@@ -16,6 +16,15 @@ from btclone.domain.models import Issue, OperationError
 from btclone.infrastructure.process_tree import ProcessTree
 
 
+def checked_command(arguments: list[str]) -> list[str]:
+    """Check the exact Windows Popen serialization without exposing arguments."""
+    # CreateProcessW includes the terminating NUL in its 32,767 UTF-16 units.
+    command = subprocess.list2cmdline(arguments)
+    if len(command.encode("utf-16-le", errors="surrogatepass")) // 2 + 1 > 32_767:
+        raise OperationError(Issue.COMMAND_TOO_LONG)
+    return arguments
+
+
 def probe_environment() -> dict[str, str]:
     """Version probes need no config context. Never forward passwords or commands.
 
@@ -46,7 +55,7 @@ def run_probe(
         raise OperationError(Issue.CANCELLED)
     try:
         process = subprocess.Popen(  # noqa: S603 -- validated absolute PE executable
-            [str(executable), *arguments],
+            checked_command([str(executable), *arguments]),
             shell=False,
             stdin=subprocess.PIPE if respond else subprocess.DEVNULL,
             stdout=subprocess.PIPE,

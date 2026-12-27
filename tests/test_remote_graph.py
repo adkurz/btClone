@@ -115,7 +115,7 @@ def test_connection_lineage_rejects_unknown_edge_and_unverified_provider():
 
 @pytest.mark.parametrize(
     "value",
-    ["", "a\0b", "x" * 32769, "unknown:"],
+    ["", "a\0b", "C:/" + "x" * 32769, "unknown:"],
     ids=["empty", "nul", "oversized", "unknown"],
 )
 def test_bad_targets(value):

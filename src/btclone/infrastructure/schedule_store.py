@@ -27,7 +27,7 @@ from btclone.infrastructure.paths import (
 )
 from btclone.infrastructure.schedule_migration import prepare_schema
 from btclone.infrastructure.transfer_store import (
-    MAX_PROFILE_PATH_CHARS,
+    PROFILE_EXTRA_BYTES,
     fits_payload,
     profile_from,
 )
@@ -51,7 +51,7 @@ def encode(value: Schedule | Occurrence) -> str:
 
 def schedule_from(value: str) -> Schedule:
     try:
-        if len(value) > 262144 + MAX_PROFILE_PATH_CHARS:
+        if len(value) > 262144 + PROFILE_EXTRA_BYTES:
             raise ValueError("Oversized schedule")
         raw: dict[str, Any] = json.loads(value)
         # Keep the entered HH:MM, discard the old zone/deadline. The next idle
@@ -76,7 +76,7 @@ def schedule_from(value: str) -> Schedule:
                 raise ValueError("Invalid legacy automation flag")
             authorized = False
         raw["profile"] = profile_from(raw["profile"])
-        if len(value) > 262144 and not fits_payload(value, raw["profile"], 262144):
+        if not fits_payload(value, raw["profile"], 262144):
             raise ValueError("Oversized schedule")
         raw["source"] = ConfigSourceMode(raw["source"])
         raw["trigger"] = Trigger(raw["trigger"])

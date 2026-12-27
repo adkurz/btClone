@@ -80,7 +80,10 @@ def action_text(o: MountObservation, _: Callable[[str], str]) -> str:
         return configuration
     match o.issue:
         case (
-            Issue.MOUNT_UPLOAD_ACTIVE | Issue.MOUNT_CACHE_REMOVAL | Issue.MOUNT_SESSION
+            Issue.COMMAND_TOO_LONG
+            | Issue.MOUNT_UPLOAD_ACTIVE
+            | Issue.MOUNT_CACHE_REMOVAL
+            | Issue.MOUNT_SESSION
         ):
             return issue_text(o.issue, _)
         case Issue.MOUNT_WRITES:

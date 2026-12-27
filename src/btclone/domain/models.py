@@ -80,6 +80,7 @@ class Issue(StrEnum):
     TIMEOUT = "timeout"
     CANCELLED = "cancelled"
     OUTPUT_LIMIT = "output_limit"
+    COMMAND_TOO_LONG = "command_too_long"
     CHANGED = "changed"
     CHECK_FAILED = "check_failed"
     STATE_STORAGE = "state_storage"

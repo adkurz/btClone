@@ -10,7 +10,6 @@ from typing import cast
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountMode, MountProfile, VfsSettings
-from btclone.domain.remote_directory import MAX_REMOTE_PATH
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -19,9 +18,9 @@ from btclone.infrastructure.paths import (
 
 _RETAINED = 1
 _REMOVING = 2
-# ASCII JSON may encode a single non-BMP character as two six-character escapes.
-_PROFILE_LIMIT = 32_768
-_MAX_PROFILE_JSON = _PROFILE_LIMIT + 12 * MAX_REMOTE_PATH
+# Retain the previous total ASCII JSON budget, including escaped Unicode.
+_PROFILE_LIMIT = 32 * 1024
+_MAX_PROFILE_JSON = 416 * 1024
 # Rclone appends the remote root to the Windows VFS data and metadata paths.
 MAX_VFS_PATH = 32_768
 _MAX_VFS_JSON = 2 * 12 * MAX_VFS_PATH + len('["", ""]')
@@ -29,9 +28,9 @@ _MAX_VFS_JSON = 2 * 12 * MAX_VFS_PATH + len('["", ""]')
 
 def _fits_profile(value: str, subpath: str) -> bool:
     # Preserve the original budget for all fields other than the remote path.
-    return (
-        len(value) <= _PROFILE_LIMIT
-        or len(value) - (len(json.dumps(subpath)) - 2) <= _PROFILE_LIMIT
+    return len(value) <= _PROFILE_LIMIT or (
+        len(value) <= _MAX_PROFILE_JSON
+        and len(value) - (len(json.dumps(subpath)) - 2) <= _PROFILE_LIMIT
     )
 
 

@@ -11,8 +11,6 @@ from typing import Any
 
 from btclone.domain.bisync import BisyncOptions
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_directory import MAX_REMOTE_PATH
-from btclone.domain.remotes import MAX_REMOTE_NAME
 from btclone.domain.transfers import (
     Endpoint,
     TransferDiagnostic,
@@ -35,12 +33,11 @@ from btclone.infrastructure.transfer_migration import (
     scrub_legacy_diagnostics,
 )
 
-# Four remote endpoints, plus two resolved "remote:path" arguments in history.
-# Before parsing, bound the JSON text including possible escaped quotes.
-MAX_PROFILE_PATH_CHARS = 4 * 2 * MAX_REMOTE_PATH
-_MAX_RUN_PATH_CHARS = MAX_PROFILE_PATH_CHARS + 2 * 2 * (
-    MAX_REMOTE_NAME + 1 + MAX_REMOTE_PATH
-)
+# Shared space for all encoded remote paths, including previously allowed
+# four-endpoint profiles. History also stores resolved source and destination.
+PROFILE_EXTRA_BYTES = 512 * 1024
+# Leave enough room to repeat even a near-full profile in resolved arguments.
+_RUN_EXTRA_BYTES = 2 * (128 * 1024 + PROFILE_EXTRA_BYTES)
 
 # Each saved profile performs one indexed reverse-rowid seek, independent of
 # global pagination and timestamps. Updates to an old run never make it newest.
@@ -62,7 +59,10 @@ _PRUNE_HISTORY = (
 
 def fits_payload(data: str, value: TransferProfile | TransferRun, limit: int) -> bool:
     """Keep the original UTF-8 budget for everything except remote paths."""
+    extra = _RUN_EXTRA_BYTES if isinstance(value, TransferRun) else PROFILE_EXTRA_BYTES
     size = len(data.encode("utf-8"))
+    if size > limit + extra:
+        return False
     if size <= limit:
         return True
     profile = value.profile if isinstance(value, TransferRun) else value
@@ -128,14 +128,12 @@ def profile_from(raw: dict[str, Any]) -> TransferProfile:
 
 def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
     try:
-        if len(value) > 262144 + (
-            _MAX_RUN_PATH_CHARS if run else MAX_PROFILE_PATH_CHARS
-        ):
+        if len(value) > 262144 + (_RUN_EXTRA_BYTES if run else PROFILE_EXTRA_BYTES):
             raise ValueError
         raw = json.loads(value)
         if not run:
             profile = profile_from(raw)
-            if len(value) > 262144 and not fits_payload(value, profile, 262144):
+            if not fits_payload(value, profile, 262144):
                 raise ValueError
             return profile
         raw["profile"] = profile_from(raw["profile"])
@@ -149,7 +147,7 @@ def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
                 raise ValueError("Invalid transfer diagnostics")
             raw["diagnostics"] = tuple(map(_diagnostic_from, raw["diagnostics"]))
         result = TransferRun(**raw)
-        if len(value) > 262144 and not fits_payload(value, result, 262144):
+        if not fits_payload(value, result, 262144):
             raise ValueError
         return result
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as exc:

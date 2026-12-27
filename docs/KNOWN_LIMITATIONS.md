@@ -130,12 +130,13 @@ artifact-specific evidence.
 
 ## Mounts, Activity and transfers
 
-- The picker and profiles accept up to 32,768 Unicode characters per remote
-  path, excluding the remote name and colon. Providers and local filesystems
-  can impose lower limits. Windows limits the [entire process command line](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)
-  to 32,767 UTF-16 code units including the terminating null. A path that
-  works in the picker over RC can therefore be too long to launch a mount
-  or transfer with all its arguments.
+- Remote paths have no fixed character limit in btClone. Provider limits,
+  local filesystem constraints and the size of complete requests and saved
+  records still apply. The picker sends paths over RC. Mounts and transfers
+  pass paths as command arguments. Before launch, btClone checks the
+  [Windows command line limit](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)
+  of 32,767 UTF-16 code units including the terminating null. If the combined
+  command is too long, shorten the paths or reduce the filter rules.
 - The remote directory picker lists one level at a time. It rejects a response
   over 16 MiB, more than 50,000 subdirectories, duplicate names or entries
   that cannot be represented safely as individual path components. Enter a
@@ -143,6 +144,8 @@ artifact-specific evidence.
   so an empty list cannot establish that a directory is empty. Creating an
   empty folder requires positive provider capability information and write
   access. If creation cannot be confirmed, refresh before retrying.
+  Back and Forward each retain up to 100 visits within a 32 MiB budget
+  for paths and selections. Older entries expire first.
 - Mounting requires unelevated Windows, usable external WinFsp and compatible
   rclone. Dependency presence does not prove filesystem readiness.
 - Enforced Windows RedirectionGuard blocks folder mounts. Recovery of an

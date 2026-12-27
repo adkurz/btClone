@@ -93,6 +93,7 @@ class Option:
     hidden: bool = False
     # Conceal private answers without changing rclone's password encoding flag.
     private_input: bool = False
+    wrapper_target: bool = False
 
     @property
     def secret(self) -> bool:
@@ -114,8 +115,18 @@ class Option:
             )
         )
 
+    def _check_size(self, value: str) -> None:
+        # Named wrapper targets use the controller's request budget. Keep
+        # ordinary options and local paths subject to their existing limits.
+        if len(value) > 65536:
+            prefix, separator, _ = value[: MAX_REMOTE_NAME + 1].partition(":")
+            if not self.wrapper_target or self.secret or not separator:
+                raise OperationError(Issue.REMOTE_INPUT)
+            remote_name(prefix)
+
     def validate(self, value: str) -> str:
-        if len(value) > 65536 or "\0" in value or (self.required and not value):
+        self._check_size(value)
+        if "\0" in value or (self.required and not value):
             raise OperationError(Issue.REMOTE_INPUT)
         if self.exclusive and value and value not in {v for v, _ in self.examples}:
             raise OperationError(Issue.REMOTE_INPUT)

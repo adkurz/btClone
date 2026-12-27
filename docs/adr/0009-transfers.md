@@ -419,12 +419,15 @@ Startup recovery also applies the rule to existing histories. Both keep the
 newest 200 rows and the last run of each saved profile (2026-10-26 correction).
 Startup recovery reads the newest page and the last run of each saved profile,
 at most 328 distinct records, so retained reviews lose their session authority.
-Profile payloads have a 128 KiB UTF-8 budget and runs and schedules have
-256 KiB each. Remote paths are accounted for separately at their actual
-encoded size, including resolved source and destination arguments in history.
-Each endpoint allows 32,768 Unicode characters before adding the remote name
-and colon. Reads bound JSON size before parsing. Writes preserve room for
-run metadata and reject oversized Unicode filters and unpaired surrogates.
+Saved profiles, schedules and runs have total UTF-8 JSON budgets of
+640 KiB, 768 KiB and 1,536 KiB respectively. The budgets cover all endpoints
+together, with extra space in history for resolved arguments. Data outside
+the remote paths retains a 128 KiB budget for profiles and 256 KiB for
+schedules and runs. Reads bound JSON size before parsing. Writes reject
+oversized Unicode filters and unpaired surrogates. No remote endpoint has
+a fixed character limit. Before spawning a process, check the full Windows
+command including quoting, executable, paths, filters and configuration
+arguments. Record only the issue code for an oversized command.
 It stores profile snapshots, safe endpoint/config paths, timestamps, counters and
 safe result codes.
 
