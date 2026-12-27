@@ -445,6 +445,16 @@ def test_picker_routes_mount_crypt_and_bisync(rclone_defaults):
             transfer=True,
             optional=True,
         )
+        # A picker result must reach each native editor without truncation.
+        path = "🦉" * 32768
+        for field in (mount.fields["subpath"], target.path, endpoint.path):
+            field.ChangeValue(path)
+            assert field.GetValue() == path
+        assert target.value() == "storage:" + path
+        assert endpoint.collect().path == path
+        wx.CallAfter(mount.save, wx.CommandEvent())
+        assert mount.ShowModal() == wx.ID_OK
+        assert mount.result.subpath == path
     finally:
         transfer.Destroy()
         crypt.Destroy()

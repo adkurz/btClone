@@ -419,10 +419,12 @@ Startup recovery also applies the rule to existing histories. Both keep the
 newest 200 rows and the last run of each saved profile (2026-10-26 correction).
 Startup recovery reads the newest page and the last run of each saved profile,
 at most 328 distinct records, so retained reviews lose their session authority.
-Profile payloads
-are limited to 128 KiB and run payloads to 256 KiB in UTF-8. Encoding
-limits are enforced before writes, with run headroom; oversized Unicode filters
-cannot poison otherwise readable state. Unpaired surrogates are rejected.
+Profile payloads have a 128 KiB UTF-8 budget and runs and schedules have
+256 KiB each. Remote paths are accounted for separately at their actual
+encoded size, including resolved source and destination arguments in history.
+Each endpoint allows 32,768 Unicode characters before adding the remote name
+and colon. Reads bound JSON size before parsing. Writes preserve room for
+run metadata and reject oversized Unicode filters and unpaired surrogates.
 It stores profile snapshots, safe endpoint/config paths, timestamps, counters and
 safe result codes.
 

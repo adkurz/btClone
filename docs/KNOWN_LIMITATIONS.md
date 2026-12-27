@@ -130,6 +130,12 @@ artifact-specific evidence.
 
 ## Mounts, Activity and transfers
 
+- The picker and profiles accept up to 32,768 Unicode characters per remote
+  path, excluding the remote name and colon. Providers and local filesystems
+  can impose lower limits. Windows limits the [entire process command line](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)
+  to 32,767 UTF-16 code units including the terminating null. A path that
+  works in the picker over RC can therefore be too long to launch a mount
+  or transfer with all its arguments.
 - The remote directory picker lists one level at a time. It rejects a response
   over 16 MiB, more than 50,000 subdirectories, duplicate names or entries
   that cannot be represented safely as individual path components. Enter a

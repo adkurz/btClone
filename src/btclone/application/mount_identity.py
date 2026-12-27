@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.mount_store import MountStore
+from btclone.infrastructure.mount_store import MAX_VFS_PATH, MountStore
 
 
 def cache_paths(stats: dict[str, Any], cache: Path) -> tuple[str, str]:
@@ -20,7 +20,7 @@ def cache_paths(stats: dict[str, Any], cache: Path) -> tuple[str, str]:
         if (
             not isinstance(value, str)
             or not value
-            or len(value) > 4096
+            or len(value) > MAX_VFS_PATH
             or "\0" in value
         ):
             raise OperationError(Issue.MOUNT_IDENTITY)

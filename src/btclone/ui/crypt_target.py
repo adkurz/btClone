@@ -5,6 +5,7 @@ from collections.abc import Callable
 import wx
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remote_directory import MAX_REMOTE_PATH
 from btclone.domain.remotes import RemoteEditor
 from btclone.ui.directory_picker import DirectoryPicker
 
@@ -90,7 +91,7 @@ class CryptTarget(wx.Panel):
                 return self.initial
             raise OperationError(Issue.REMOTE_INPUT)
         path = self.path.GetValue()
-        if len(path) > 32768 or any(ord(c) < 32 for c in path):
+        if len(path) > MAX_REMOTE_PATH or any(ord(c) < 32 for c in path):
             raise OperationError(Issue.REMOTE_INPUT)
         if selected == len(self.names) + 1:
             if not path:

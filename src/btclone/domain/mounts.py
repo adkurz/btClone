@@ -9,6 +9,7 @@ from uuid import UUID
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.rclone_diagnostics import RcloneFailure
+from btclone.domain.remote_directory import MAX_REMOTE_PATH
 
 
 class MountMode(StrEnum):
@@ -137,7 +138,7 @@ class MountProfile:
                 ord(c) < 32
                 for c in self.name + self.subpath + self.target + self.cache_root
             )
-            or len(self.subpath) > 4096
+            or len(self.subpath) > MAX_REMOTE_PATH
             or len(self.target) > 260
             or len(self.cache_root) > 4096
             or type(self.mode) is not MountMode

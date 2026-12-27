@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 
 SetupFailureReason = RcloneCause
+MAX_REMOTE_NAME = 256
 
 
 class RemoteSetupError(RcloneResponseError):
@@ -49,7 +50,7 @@ def remote_name(value: str) -> str:
     """Use rclone's Unicode name rules; reject Windows drive ambiguity."""
     if (
         not value
-        or len(value) > 256
+        or len(value) > MAX_REMOTE_NAME
         or value.startswith(("-", " "))
         or value.endswith(" ")
         or len(value) == 1

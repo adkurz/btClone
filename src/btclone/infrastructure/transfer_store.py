@@ -11,6 +11,8 @@ from typing import Any
 
 from btclone.domain.bisync import BisyncOptions
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.remote_directory import MAX_REMOTE_PATH
+from btclone.domain.remotes import MAX_REMOTE_NAME
 from btclone.domain.transfers import (
     Endpoint,
     TransferDiagnostic,
@@ -33,6 +35,13 @@ from btclone.infrastructure.transfer_migration import (
     scrub_legacy_diagnostics,
 )
 
+# Four remote endpoints, plus two resolved "remote:path" arguments in history.
+# Before parsing, bound the JSON text including possible escaped quotes.
+MAX_PROFILE_PATH_CHARS = 4 * 2 * MAX_REMOTE_PATH
+_MAX_RUN_PATH_CHARS = MAX_PROFILE_PATH_CHARS + 2 * 2 * (
+    MAX_REMOTE_NAME + 1 + MAX_REMOTE_PATH
+)
+
 # Each saved profile performs one indexed reverse-rowid seek, independent of
 # global pagination and timestamps. Updates to an old run never make it newest.
 _LATEST = (
@@ -51,10 +60,37 @@ _PRUNE_HISTORY = (
 )
 
 
+def fits_payload(data: str, value: TransferProfile | TransferRun, limit: int) -> bool:
+    """Keep the original UTF-8 budget for everything except remote paths."""
+    size = len(data.encode("utf-8"))
+    if size <= limit:
+        return True
+    profile = value.profile if isinstance(value, TransferRun) else value
+    paths = [
+        endpoint.path
+        for endpoint in (
+            profile.source,
+            profile.destination,
+            profile.backup,
+            profile.source_backup,
+        )
+        if endpoint and endpoint.remote_id
+    ]
+    if isinstance(value, TransferRun):
+        if profile.source.remote_id:
+            paths.append(value.source)
+        if profile.destination.remote_id:
+            paths.append(value.destination)
+    path_bytes = sum(
+        len(json.dumps(path, ensure_ascii=False).encode("utf-8")) - 2 for path in paths
+    )
+    return size - path_bytes <= limit
+
+
 def encode(value: TransferProfile | TransferRun, limit: int) -> str:
     """Reject oversized UTF-8 before persistence, leaving ample run headroom."""
     result = json.dumps(asdict(value), ensure_ascii=False, allow_nan=False)
-    if len(result.encode("utf-8")) > limit:
+    if not fits_payload(result, value, limit):
         raise OperationError(Issue.TRANSFER_INPUT)
     return result
 
@@ -92,11 +128,16 @@ def profile_from(raw: dict[str, Any]) -> TransferProfile:
 
 def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
     try:
-        if len(value) > 262144:
+        if len(value) > 262144 + (
+            _MAX_RUN_PATH_CHARS if run else MAX_PROFILE_PATH_CHARS
+        ):
             raise ValueError
         raw = json.loads(value)
         if not run:
-            return profile_from(raw)
+            profile = profile_from(raw)
+            if len(value) > 262144 and not fits_payload(value, profile, 262144):
+                raise ValueError
+            return profile
         raw["profile"] = profile_from(raw["profile"])
         raw["state"] = TransferState(raw["state"])
         raw["metrics"] = TransferMetrics(**raw["metrics"])
@@ -107,8 +148,11 @@ def decode(value: str, *, run: bool = False) -> TransferProfile | TransferRun:
             if not isinstance(raw["diagnostics"], list):
                 raise ValueError("Invalid transfer diagnostics")
             raw["diagnostics"] = tuple(map(_diagnostic_from, raw["diagnostics"]))
-        return TransferRun(**raw)
-    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        result = TransferRun(**raw)
+        if len(value) > 262144 and not fits_payload(value, result, 262144):
+            raise ValueError
+        return result
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
 
 

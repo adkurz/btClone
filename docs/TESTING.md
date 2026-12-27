@@ -184,6 +184,11 @@ must reject folder creation at both locations until the picker is reopened.
 `test_directory_picker_native.py` checks that accepting an already displayed
 row after such an edit leaves the invoking field unchanged.
 
+`test_remote_path_limits.py` checks the 32,768-character remote path boundary
+and reopens profiles, schedules, history and VFS identities. Its integration
+cases use an alias to a disposable local tree for long-path browsing,
+preview, transfer and a cached WinFsp mount.
+
 `test_owned_files.py` keeps a real delete-sharing reader open beyond owned-file
 and parent-directory disposal, preserves its readable stream, and checks the
 same-handle legacy fallback only for unsupported-operation errors. Retain

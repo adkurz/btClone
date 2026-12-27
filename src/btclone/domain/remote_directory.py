@@ -5,10 +5,13 @@ from enum import Enum, auto
 
 from btclone.domain.models import Issue, OperationError
 
+# Count Unicode characters in the path alone, excluding the "remote:" prefix.
+MAX_REMOTE_PATH = 32_768
+
 
 def checked_path(value: str, *, absolute: bool = False) -> str:
     """Transfer roots are relative. Mount and Crypt paths may start at /."""
-    if len(value) > 32768 or value.startswith("//"):
+    if len(value) > MAX_REMOTE_PATH or value.startswith("//"):
         raise OperationError(Issue.REMOTE_INPUT)
     prefix = "/" if absolute and value.startswith("/") else ""
     parts = value.strip("/")
@@ -22,7 +25,7 @@ def check_name(name: str) -> None:
     """Never let an untrusted child redirect a request to another path."""
     if (
         name in {"", ".", ".."}
-        or len(name) > 32768
+        or len(name) > MAX_REMOTE_PATH
         or any(c in "/\\:" or ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in name)
     ):
         raise OperationError(Issue.REMOTE_INPUT)
@@ -31,7 +34,7 @@ def check_name(name: str) -> None:
 def child(path: str, name: str) -> str:
     check_name(name)
     result = (path + "/" if path not in {"", "/"} else path) + name
-    if len(result) > 32768:
+    if len(result) > MAX_REMOTE_PATH:
         raise OperationError(Issue.REMOTE_INPUT)
     return result
 

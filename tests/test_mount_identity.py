@@ -9,7 +9,7 @@ from btclone.application.mount_identity import (
     require_recovery,
 )
 from btclone.domain.models import Issue, OperationError
-from btclone.infrastructure.mount_store import MountStore
+from btclone.infrastructure.mount_store import _MAX_VFS_JSON, MountStore
 from btclone.infrastructure.paths import prepare_directory
 
 
@@ -21,7 +21,7 @@ from btclone.infrastructure.paths import prepare_directory
         "",
         "relative",
         "C:\\outside",
-        "x" * 4097,
+        "x" * 32769,
         "C:\\bad\0path",
         "traversal",
         "duplicate",
@@ -144,10 +144,10 @@ def test_cache_observations_preserve_first_namespace(workspace):
         '["one"]',
         "[1, 2]",
         '"text"',
-        '"' + "x" * 65537 + '"',
+        '"' + "x" * _MAX_VFS_JSON + '"',
         b"[]",
         "[" * 2000 + "]" * 2000,
-        '["' + "x" * 4097 + '", "meta"]',
+        '["' + "x" * 32769 + '", "meta"]',
     ],
     ids=[
         "malformed",

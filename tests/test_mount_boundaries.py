@@ -31,7 +31,7 @@ from btclone.infrastructure.mount_process import (
     MountProcess,
     write_status,
 )
-from btclone.infrastructure.mount_store import MountStore, decode
+from btclone.infrastructure.mount_store import _MAX_PROFILE_JSON, MountStore, decode
 from btclone.infrastructure.mount_targets import (
     MountVolume,
     ready,
@@ -57,7 +57,7 @@ def profile(**changes):
         {"name": " "},
         {"name": "x" * 129},
         {"name": "secret\n"},
-        {"subpath": "x" * 4097},
+        {"subpath": "x" * 32769},
         {"target": "x" * 261},
         {"cache_root": "relative"},
         {"cache_root": "C:\\" + "x" * 4096},
@@ -97,7 +97,7 @@ def test_uuid_and_locale_independent_arguments():
 
 @pytest.mark.parametrize(
     "raw",
-    ["[]", "{}", '"str"', "{", "x" * 32769],
+    ["[]", "{}", '"str"', "{", "x" * (_MAX_PROFILE_JSON + 1)],
     ids=["list", "empty", "string", "broken", "oversized"],
 )
 def test_corrupt_profile_not_replaced(raw):
@@ -109,7 +109,7 @@ def test_store_retains_uncertain_cache_and_rejects_mutation(workspace):
     prepare_directory(workspace)
     store = MountStore(workspace)
     with pytest.raises(OperationError, match="mount_input"):
-        store.save(profile(subpath="ä" * 4096, cache_root="C:\\" + "ä" * 4000))
+        store.save(profile(subpath="ä" * 32768, cache_root="C:\\" + "🦉" * 4000))
     assert store.profiles() == ()
     with store.connect() as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1

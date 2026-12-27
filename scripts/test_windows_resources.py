@@ -69,6 +69,7 @@ DRIVE_POOL_MODULES = {
     "tests/test_vfs_maintenance_integration.py",
 }
 DRIVE_POOL_FUNCTIONS = {
+    "tests/test_remote_path_limits.py": {"test_mount_long_remote_path_and_verify_vfs"},
     "tests/test_mounts.py": {
         "test_real_pooled_automatic_drive_round_trip",
         "test_webdav_and_crypt_mount_content",
@@ -233,6 +234,9 @@ RESOURCE_TESTS = {
         ),
     },
     DRIVES: {
+        "tests/test_remote_path_limits.py": (
+            "test_mount_long_remote_path_and_verify_vfs",
+        ),
         "tests/test_mounts.py": (
             "test_real_automatic_drive_round_trip",
             "test_real_pooled_automatic_drive_round_trip",

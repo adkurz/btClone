@@ -26,7 +26,11 @@ from btclone.infrastructure.paths import (
     verify_leaf,
 )
 from btclone.infrastructure.schedule_migration import prepare_schema
-from btclone.infrastructure.transfer_store import profile_from
+from btclone.infrastructure.transfer_store import (
+    MAX_PROFILE_PATH_CHARS,
+    fits_payload,
+    profile_from,
+)
 
 
 def encode(value: Schedule | Occurrence) -> str:
@@ -37,14 +41,17 @@ def encode(value: Schedule | Occurrence) -> str:
         if not value.deferred_login:
             del payload["deferred_login"]
     result = json.dumps(payload, ensure_ascii=False, allow_nan=False)
-    if len(result.encode("utf-8")) > 262144:
+    if isinstance(value, Schedule):
+        if not fits_payload(result, value.profile, 262144):
+            raise OperationError(Issue.STATE_STORAGE)
+    elif len(result.encode("utf-8")) > 262144:
         raise OperationError(Issue.STATE_STORAGE)
     return result
 
 
 def schedule_from(value: str) -> Schedule:
     try:
-        if len(value) > 262144:
+        if len(value) > 262144 + MAX_PROFILE_PATH_CHARS:
             raise ValueError("Oversized schedule")
         raw: dict[str, Any] = json.loads(value)
         # Keep the entered HH:MM, discard the old zone/deadline. The next idle
@@ -69,6 +76,8 @@ def schedule_from(value: str) -> Schedule:
                 raise ValueError("Invalid legacy automation flag")
             authorized = False
         raw["profile"] = profile_from(raw["profile"])
+        if len(value) > 262144 and not fits_payload(value, raw["profile"], 262144):
+            raise ValueError("Oversized schedule")
         raw["source"] = ConfigSourceMode(raw["source"])
         raw["trigger"] = Trigger(raw["trigger"])
         raw["state"] = ScheduleState(raw["state"])
@@ -83,6 +92,7 @@ def schedule_from(value: str) -> Schedule:
         TypeError,
         KeyError,
         AttributeError,
+        RecursionError,
         ZoneInfoNotFoundError,
     ) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc

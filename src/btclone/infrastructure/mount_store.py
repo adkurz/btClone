@@ -10,6 +10,7 @@ from typing import cast
 
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.mounts import CacheMode, MountMode, MountProfile, VfsSettings
+from btclone.domain.remote_directory import MAX_REMOTE_PATH
 from btclone.infrastructure.paths import (
     create_state_file,
     prepare_directory,
@@ -18,19 +19,50 @@ from btclone.infrastructure.paths import (
 
 _RETAINED = 1
 _REMOVING = 2
+# ASCII JSON may encode a single non-BMP character as two six-character escapes.
+_PROFILE_LIMIT = 32_768
+_MAX_PROFILE_JSON = _PROFILE_LIMIT + 12 * MAX_REMOTE_PATH
+# Rclone appends the remote root to the Windows VFS data and metadata paths.
+MAX_VFS_PATH = 32_768
+_MAX_VFS_JSON = 2 * 12 * MAX_VFS_PATH + len('["", ""]')
+
+
+def _fits_profile(value: str, subpath: str) -> bool:
+    # Preserve the original budget for all fields other than the remote path.
+    return (
+        len(value) <= _PROFILE_LIMIT
+        or len(value) - (len(json.dumps(subpath)) - 2) <= _PROFILE_LIMIT
+    )
+
+
+def _encode(profile: MountProfile) -> str:
+    value = json.dumps(asdict(profile))
+    if not _fits_profile(value, profile.subpath):
+        raise OperationError(Issue.MOUNT_INPUT)
+    return value
 
 
 def decode(value: str) -> MountProfile:
     try:
-        if len(value) > 32768:
+        if len(value) > _MAX_PROFILE_JSON:
             raise ValueError
         raw = json.loads(value)
         settings = raw.pop("vfs")
         if settings.get("cache_mode") is not None:
             settings["cache_mode"] = CacheMode(settings["cache_mode"])
         raw["mode"] = MountMode(raw["mode"])
-        return MountProfile(**raw, vfs=VfsSettings(**settings))
-    except (ValueError, TypeError, KeyError, AttributeError, OperationError) as exc:
+        profile = MountProfile(**raw, vfs=VfsSettings(**settings))
+        if not _fits_profile(value, profile.subpath):
+            raise ValueError
+        return profile
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        OperationError,
+        RecursionError,
+    ) as exc:
         raise OperationError(Issue.STATE_STORAGE) from exc
 
 
@@ -105,9 +137,7 @@ class MountStore:
         return result
 
     def save(self, profile: MountProfile) -> None:
-        value = json.dumps(asdict(profile))
-        if len(value) > 32768:
-            raise OperationError(Issue.MOUNT_INPUT)
+        value = _encode(profile)
         with self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             count = connection.execute(
@@ -144,9 +174,7 @@ class MountStore:
             profile = decode(row[0])
             if profile.profile_id != identity:
                 raise OperationError(Issue.STATE_STORAGE)
-            value = json.dumps(asdict(replace(profile, automatic_recovery=enabled)))
-            if len(value) > 32768:
-                raise OperationError(Issue.MOUNT_INPUT)
+            value = _encode(replace(profile, automatic_recovery=enabled))
             connection.execute(
                 "UPDATE profiles SET value=? WHERE id=?", (value, identity)
             )
@@ -273,14 +301,14 @@ class MountStore:
         if row is None or row[0] == "":
             return None
         try:
-            if not isinstance(row[0], str) or len(row[0]) > 65536:
+            if not isinstance(row[0], str) or len(row[0]) > _MAX_VFS_JSON:
                 raise ValueError
             raw: object = json.loads(row[0])
             if not isinstance(raw, list):
                 raise ValueError
             paths = cast(list[object], raw)
             if len(paths) != 2 or any(
-                not isinstance(p, str) or not p or len(p) > 4096 for p in paths
+                not isinstance(p, str) or not p or len(p) > MAX_VFS_PATH for p in paths
             ):
                 raise ValueError
             return cast(str, paths[0]), cast(str, paths[1])

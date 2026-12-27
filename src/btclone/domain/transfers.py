@@ -14,6 +14,8 @@ from btclone.domain.rclone_diagnostics import (
     http_cause,
     valid_rclone_version,
 )
+from btclone.domain.remote_directory import MAX_REMOTE_PATH
+from btclone.domain.remotes import MAX_REMOTE_NAME
 
 MAX_DIAGNOSTICS = 12
 
@@ -110,8 +112,8 @@ class Endpoint:
     remote_id: str = ""
 
     def __post_init__(self) -> None:
-        text(self.path, empty=bool(self.remote_id))
         if self.remote_id:
+            text(self.path, MAX_REMOTE_PATH, empty=True)
             identity(self.remote_id)
             if (
                 self.path.startswith(("/", "\\"))
@@ -121,6 +123,7 @@ class Endpoint:
             ):
                 raise ValueError("Invalid remote directory")
         else:
+            text(self.path)
             path = Path(self.path)
             if (
                 not path.is_absolute()
@@ -312,8 +315,15 @@ class TransferRun:
             )
         ):
             raise ValueError("Invalid transfer diagnostics")
-        for value in (self.source, self.destination, self.config_path):
-            text(value, 8192, empty=True)
+        for value, endpoint in (
+            (self.source, self.profile.source),
+            (self.destination, self.profile.destination),
+        ):
+            limit = (
+                MAX_REMOTE_NAME + 1 + MAX_REMOTE_PATH if endpoint.remote_id else 8192
+            )
+            text(value, limit, empty=True)
+        text(self.config_path, 8192, empty=True)
         if (
             type(self.state) is not TransferState
             or type(self.issue) is not Issue

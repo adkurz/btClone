@@ -109,6 +109,10 @@ Held cache ancestors prevent replacement during that process lifetime. Imported
 remote names pass the existing rclone-name validator before any CLI launch;
 option-like names never become process arguments. Profile JSON has matching
 encode/decode size limits, transactional schema creation and foreign-key checks.
+The remote subpath allows 32,768 Unicode characters. Its escaped JSON size
+is separate from the 32 KiB budget for other profile data. Rclone includes
+the remote root in its VFS paths, so the two observed cache paths each allow
+up to 32,768 characters while retaining the same containment and identity checks.
 Settings serialize into validated
 rclone flags, with explicit presets and no arbitrary command input. Polling is off
 by default; a nonzero interval requires `operations/fsinfo` to establish actual
