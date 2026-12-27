@@ -419,6 +419,11 @@ copy in the dialog. For example, you can reuse the same filters for a
 different source folder. The **OK** button saves the copy without starting
 a transfer. The original profile stays unchanged.
 
+If the original profile uses an rclone default for a limit, the copy keeps
+using that default. For example, changing the destination folder leaves
+the number of concurrent file transfers up to rclone. Changing the number
+itself sets a fixed value for the copy.
+
 If the profile has a schedule, the copy keeps its settings with the
 schedule disabled. Choose **Schedule...** from the context menu to
 review and enable it. The copy has its own transfer history. Initialize

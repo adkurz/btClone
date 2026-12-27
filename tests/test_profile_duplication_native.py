@@ -23,6 +23,7 @@ from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.localization import Translation
 from btclone.ui.mount_form import MountForm
 from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_endpoint import TransferInputError
 from btclone.ui.transfer_form import TransferForm
 
 pytestmark = pytest.mark.native
@@ -123,6 +124,56 @@ def test_manual_copy_requires_choice_if_only_saved_letter_is_free(app, monkeypat
             form.drive.value()
         form.drive.choice.SetSelection(0)
         assert form.drive.value() == "D:"
+    finally:
+        form.Destroy()
+        app.Yield()
+
+
+@pytest.mark.parametrize("limits", [{}, {"bandwidth": 1024, "max_delete": 7}])
+def test_edited_duplicate_preserves_each_inherited_limit(app, rclone_defaults, limits):
+    # Explicit values can be identical to the defaults shown for inherited limits.
+    draft = TransferProfile(
+        str(uuid4()),
+        str(uuid4()),
+        "Copy",
+        Endpoint(r"C:\source"),
+        Endpoint(r"C:\destination"),
+        kind=TransferKind.SYNC,
+        **limits,
+    )
+    defaults = replace(rclone_defaults, bandwidth=1024, max_delete=7)
+    form = TransferForm(
+        None,
+        Translation(Language.ENGLISH),
+        draft.config_id,
+        (),
+        draft,
+        defaults=defaults,
+        duplicate=True,
+    )
+    try:
+        form.fields["destination"].ChangeValue(r"C:\other")
+        edited = replace(draft, destination=Endpoint(r"C:\other"))
+        assert form.collect() == edited
+        for key, value in (
+            ("bandwidth", 0),
+            ("transfers", 2),
+            ("checkers", 6),
+            ("max_delete", -1),
+        ):
+            field = form.fields[key]
+            field.ChangeValue("")
+            with pytest.raises(TransferInputError) as error:
+                form.collect()
+            assert error.value.control == field
+            field.ChangeValue(str(value))
+            assert form.collect() == replace(edited, **{key: value})
+            field.ChangeValue(str(getattr(defaults, key)))
+            assert form.collect() == edited
+
+        form.kind.SetSelection(form.operations.index(TransferKind.COPY))
+        form.update_kind()
+        assert form.collect() == replace(edited, kind=TransferKind.COPY)
     finally:
         form.Destroy()
         app.Yield()

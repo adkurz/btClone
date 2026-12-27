@@ -204,8 +204,10 @@ is no hardcoded 4/8 fallback or default cache. Later rclone changes therefore ap
 to newly created profiles. Save stores the shown values, so existing profiles,
 including former 2/4 settings, retain their values across restart and rclone updates.
 Numeric inputs cannot be left empty. Bandwidth is bytes per second (zero is
-unlimited). Old unset fields are filled from live defaults when editing and become
-explicit only on Save; old history stays unchanged. New profiles leave filters
+unlimited). The editor displays live defaults for unset limits in older profiles.
+Renaming alone preserves inheritance. When duplicating, only a change to the
+limit itself makes an inherited value explicit. Other edits to the original
+profile save the displayed values. History stays unchanged. New profiles leave filters
 and backup empty, matching rclone's default behavior. If metadata is unavailable
 or outside supported numeric ranges, or if rclone supplies an unrepresentable
 bandwidth timetable, the editor reports the problem instead of guessing values.

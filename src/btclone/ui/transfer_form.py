@@ -393,12 +393,20 @@ class TransferForm(wx.Dialog):
             bisync,
             source_backup,
         )
+        original = self.profile
+        if self.duplicate and original is not None:
+            # Editing another field must not pin a displayed rclone default.
+            inherited = {
+                key: None
+                for key, initial in self.initial_limits.items()
+                if getattr(original, key) is None and getattr(result, key) == initial
+            }
+            return replace(result, **inherited)
         # A rename alone must retain inherited limits even though the controls
         # show concrete rclone defaults for them.
-        original = self.profile
         if (
             original is not None
-            and (self.duplicate or result.name != original.name)
+            and result.name != original.name
             and result == replace(original, name=result.name, **self.initial_limits)
         ):
             return replace(original, name=result.name)

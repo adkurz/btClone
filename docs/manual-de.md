@@ -479,6 +479,11 @@ wählen, während die Filter unverändert bleiben. Die Schaltfläche **OK**
 speichert die Kopie, ohne eine Übertragung zu starten. Das ursprüngliche
 Profil bleibt unverändert.
 
+Übernimmt das ursprüngliche Profil einen Grenzwert von rclone, gilt das
+auch für die Kopie. Wer zum Beispiel nur den Zielordner ändert, verwendet
+weiterhin die Vorgabe von rclone für die Anzahl gleichzeitiger
+Dateiübertragungen. Erst eine Änderung dieser Zahl legt sie für die Kopie fest.
+
 Ein vorhandener Zeitplan wird für die Kopie übernommen und ist zunächst
 deaktiviert. Er lässt sich über den Kontextmenübefehl **Zeitplan...**
 prüfen und aktivieren. Die Kopie hat einen eigenen Übertragungsverlauf.

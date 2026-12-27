@@ -375,7 +375,10 @@ zero. Unsupported nonempty timetables or out-of-range defaults fail visibly,
 without application replacement values. Saved settings remain authoritative;
 upstream changes affect subsequent new profiles. Nullable profile fields remain
 supported for earlier records. A name-only edit preserves inherited values.
-Other saves fill unset values from the live defaults. Explicit zero, minus one
+When duplicating a profile, compare each validated limit with its initial
+displayed value. An unchanged limit retains its original inheritance or
+explicit value even when other settings change. Other saves fill unset
+values from the live defaults. Explicit zero, minus one
 and legacy 2/4 concurrency values retain their meaning.
 No low-level retry, timeout or backlog override is supplied. Saved checksum false
 is explicit (`--checksum=false`) so future upstream changes cannot alter an
