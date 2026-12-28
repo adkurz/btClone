@@ -48,6 +48,59 @@ def key(dialog, code, *, ctrl=False, shift=False, alt=False):
 
 
 @pytest.mark.native
+def test_directory_load_announces_progress_without_the_count(monkeypatch):
+    announcements = []
+    monkeypatch.setattr(
+        "btclone.infrastructure.live_region.announce_text",
+        lambda hwnd, text: announcements.append(text),
+    )
+    session = Mock(spec=DirectorySession)
+    session.remote = Mock()
+    session.remote.name = "picker"
+    session.cancel = Mock()
+    session.read.side_effect = [
+        Directory("", ("Alpha", "Beta"), True),
+        Directory("", ("Alpha",), False),
+        Directory("Alpha", (), True),
+    ]
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            worker = DirectoryWorker(executor, session)
+            dialog = DirectoryDialog(
+                None, Translation(Language.ENGLISH), worker, "Choose", "", transfer=True
+            )
+            try:
+                dialog.Show()
+                pump(app, lambda: worker.active is None)
+                assert announcements == ["Loading directory..."]
+                assert dialog.count.IsShownOnScreen() and "2" in dialog.count.text
+
+                dialog.filter.SetValue("Al")
+                assert "1" in announcements[-1]
+                announcements.clear()
+                dialog.refresh()
+                pump(app, lambda: worker.active is None)
+                assert len(announcements) == 2
+                assert announcements[0] == "Loading directory..."
+                assert "1" in dialog.count.text and "1" not in announcements[1]
+                assert not dialog.new.IsEnabled()
+
+                announcements.clear()
+                dialog.open_child()
+                pump(app, lambda: worker.active is None)
+                assert not dialog.count.IsShown()
+                assert announcements == ["Loading directory...", "No directories."]
+            finally:
+                worker.close()
+                dialog.Destroy()
+                app.Yield()
+    finally:
+        app.Destroy()
+
+
+@pytest.mark.native
 def test_edits_during_directory_requests_survive_delivery(monkeypatch):
     errors = Mock()
     monkeypatch.setattr("btclone.ui.remote_directory_dialog.show_details", errors)

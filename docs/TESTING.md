@@ -172,7 +172,10 @@ Cancel returns to the original row, and OK selects the saved copy.
 In the remote directory picker, use NVDA to check the path field and list
 mnemonics (Alt+D and Alt+I in English, Alt+A and Alt+V in German). Check
 Alt+F and Ctrl+F for the filter and each button mnemonic in the picker
-and New folder dialog. Check that opening a child and returning selects that child, list
+and New folder dialog. When opening or refreshing a directory, verify that
+NVDA announces loading and the visible directory count stays silent. Check
+that filtering still announces the result count and empty directories are
+announced. Check that opening a child and returning selects that child, list
 updates do not move focus, and Shift+F10, the Menu key and right-click
 offer the same selection command. In a filtered list, right-click another
 row and verify that the command selects that directory. Right-click below

@@ -20,6 +20,7 @@ from btclone.ui.dialogs import show_details
 from btclone.ui.directory_controls import DirectoryList, failure_details, folder_prompt
 from btclone.ui.directory_picker import DirectoryWorker, Request
 from btclone.ui.live_region import LiveRegion
+from btclone.ui.summary import Summary
 
 
 class DirectoryDialog(wx.Dialog):
@@ -87,6 +88,9 @@ class DirectoryDialog(wx.Dialog):
         box.Add(self.table, 1, wx.EXPAND | wx.ALL, 6)
         self.table.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda event: self.open_child())
         self.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
+        # Keep the loaded count available for review outside the live region.
+        self.count = Summary(self)
+        box.Add(self.count, 0, wx.EXPAND | wx.ALL, 6)
         self.status = LiveRegion(self)
         box.Add(self.status, 0, wx.EXPAND | wx.ALL, 6)
         line = row()
@@ -114,7 +118,8 @@ class DirectoryDialog(wx.Dialog):
 
     def filter_edited(self, event: wx.CommandEvent) -> None:
         self._filter_edited = True
-        self.render(self.table.selected())
+        self.count.set_text("")
+        self.render(self.table.selected(), filtering=True)
 
     def update_actions(self) -> None:
         current = self.navigation.current
@@ -195,6 +200,7 @@ class DirectoryDialog(wx.Dialog):
         # does not emit EVT_TEXT, so later edits belong to the user.
         self._path_edited = self._filter_edited = False
         self.worker.load(replace(request, path=path), self.loaded)
+        self.count.set_text("")
         self.status.set_text(
             _("Creating folder...") if request.create else _("Loading directory...")
         )
@@ -264,7 +270,9 @@ class DirectoryDialog(wx.Dialog):
             _=_,
         )
 
-    def render(self, selection: str, *, created: bool = False) -> None:
+    def render(
+        self, selection: str, *, created: bool = False, filtering: bool = False
+    ) -> None:
         _ = self._
         current = self.navigation.current
         if current is None:
@@ -273,19 +281,25 @@ class DirectoryDialog(wx.Dialog):
         self.table.render(current.names, query, selection)
         if self.worker.active:
             return
-        count = len(self.table.rows)
-        summary = self.translation.catalog.ngettext(
-            "%(count)d directory", "%(count)d directories", count
-        ) % {"count": count}
-        if not count:
-            summary = _("No matching directories.") if query else _("No directories.")
+        messages = []
         if created:
-            summary = _("Folder created. %(summary)s") % {"summary": summary}
+            messages.append(_("Folder created."))
+        count = len(self.table.rows)
+        if count:
+            summary = self.translation.catalog.ngettext(
+                "%(count)d directory", "%(count)d directories", count
+            ) % {"count": count}
+            if filtering:
+                messages.append(summary)
+            else:
+                self.count.set_text(summary)
+        else:
+            messages.append(
+                _("No matching directories.") if query else _("No directories.")
+            )
         if not current.can_create:
-            summary = _("%(summary)s Creating empty folders is unavailable here.") % {
-                "summary": summary
-            }
-        self.status.set_text(summary)
+            messages.append(_("Creating empty folders is unavailable here."))
+        self.status.set_text(" ".join(messages))
 
     def new_folder(self) -> None:
         if self.new.IsEnabled():

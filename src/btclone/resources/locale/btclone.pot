@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 14:16+0100\n"
+"POT-Creation-Date: 2026-12-28 15:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1247,7 +1247,7 @@ msgstr ""
 msgid "New folder"
 msgstr ""
 
-#: ui/directory_controls.py:134 ui/remote_directory_dialog.py:77
+#: ui/directory_controls.py:134 ui/remote_directory_dialog.py:78
 msgid "&Parent directory"
 msgstr ""
 
@@ -1265,7 +1265,7 @@ msgstr ""
 msgid "&Create"
 msgstr ""
 
-#: ui/directory_controls.py:154 ui/remote_directory_dialog.py:99
+#: ui/directory_controls.py:154 ui/remote_directory_dialog.py:103
 msgid "C&ancel"
 msgstr ""
 
@@ -3842,133 +3842,131 @@ msgstr ""
 msgid "Review SSH host key..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:46
+#: ui/remote_directory_dialog.py:47
 #, python-format
 msgid "%(action)s – %(remote)s"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:65
+#: ui/remote_directory_dialog.py:66
 msgid "Current &directory"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:71
+#: ui/remote_directory_dialog.py:72
 msgid "&Open"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:73 ui/remote_form.py:113
+#: ui/remote_directory_dialog.py:74 ui/remote_form.py:113
 msgid "&Back"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:75
+#: ui/remote_directory_dialog.py:76
 msgid "For&ward"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:78
+#: ui/remote_directory_dialog.py:79
 msgid "&Root directory"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:79
+#: ui/remote_directory_dialog.py:80
 msgid "&Filter directories"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:85
+#: ui/remote_directory_dialog.py:86
 msgid "D&irectories"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:93
+#: ui/remote_directory_dialog.py:97
 msgid "&New folder..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:94
+#: ui/remote_directory_dialog.py:98
 msgid "R&efresh"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:95
+#: ui/remote_directory_dialog.py:99
 msgid "Stop &loading"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:98
+#: ui/remote_directory_dialog.py:102
 msgid "&Select current directory"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:187
+#: ui/remote_directory_dialog.py:192
 msgid "Invalid directory"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:189
+#: ui/remote_directory_dialog.py:194
 msgid ""
 "Use forward slashes between folder names. Enter a path without a remote "
 "name or parent references."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:199
+#: ui/remote_directory_dialog.py:205
 msgid "Creating folder..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:199
+#: ui/remote_directory_dialog.py:205
 msgid "Loading directory..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:206
+#: ui/remote_directory_dialog.py:212
 msgid "Stopping..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:221
+#: ui/remote_directory_dialog.py:227
 msgid "Loading stopped."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:242
+#: ui/remote_directory_dialog.py:248
 msgid "Could not load the directory."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:246
+#: ui/remote_directory_dialog.py:252
 msgid ""
 "Folder creation could not be confirmed. Refresh the directory before "
 "trying again."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:255
+#: ui/remote_directory_dialog.py:261
 msgid "Try the parent directory or the root directory."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:278
+#: ui/remote_directory_dialog.py:286
+msgid "Folder created."
+msgstr ""
+
+#: ui/remote_directory_dialog.py:290
 #, python-format
 msgid "%(count)d directory"
 msgid_plural "%(count)d directories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/remote_directory_dialog.py:281
+#: ui/remote_directory_dialog.py:298
 msgid "No matching directories."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:281
+#: ui/remote_directory_dialog.py:298
 msgid "No directories."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:283
-#, python-format
-msgid "Folder created. %(summary)s"
+#: ui/remote_directory_dialog.py:301
+msgid "Creating empty folders is unavailable here."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:285
-#, python-format
-msgid "%(summary)s Creating empty folders is unavailable here."
-msgstr ""
-
-#: ui/remote_directory_dialog.py:302
+#: ui/remote_directory_dialog.py:316
 msgid "Select this directory"
 msgstr ""
 
-#: ui/remote_directory_dialog.py:321
+#: ui/remote_directory_dialog.py:335
 msgid "Wait for folder creation to finish."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:323
+#: ui/remote_directory_dialog.py:337
 msgid "Closing directory selection..."
 msgstr ""
 
-#: ui/remote_directory_dialog.py:332
+#: ui/remote_directory_dialog.py:346
 msgid "Directory selection"
 msgstr ""
 
