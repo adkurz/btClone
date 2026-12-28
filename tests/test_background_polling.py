@@ -70,6 +70,9 @@ def polling(monkeypatch):
 
     transfer = SimpleNamespace(
         owner=owner,
+        queue=SimpleNamespace(
+            pending=False, view=SimpleNamespace(snapshot=SimpleNamespace(entries=()))
+        ),
         loaded=True,
         next_poll=0.0,
         service=SimpleNamespace(

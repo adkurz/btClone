@@ -19,6 +19,7 @@ file in place.
   remotes or between two remotes.
 - Synchronize changes in both directions with [Bisync](docs/BISYNC.md).
 - Preview changes before a transfer and review past runs in the transfer history.
+- Queue transfer profiles and temporary jobs, reorder them and resume the queue after restarting btClone.
 - [Schedule transfers](docs/SCHEDULING.md) at regular intervals, once a day,
   at sign-in, or after another transfer succeeds.
 - Use btClone in English or German and choose a light or dark theme or

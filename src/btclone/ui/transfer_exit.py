@@ -24,7 +24,7 @@ class TransferExit:
         scheduling = transfers.scheduling
         if not (scheduling.pause_for_exit() or transfers.blocks_exit()):
             # Keep dispatch paused through the caller's mount and close checks.
-            return True
+            return self._pending_queue()
         accepted = False
         try:
             accepted = self.confirm_stop(shutdown=False)
@@ -32,6 +32,61 @@ class TransferExit:
             self.waiting = accepted
             if not accepted:
                 self.release()
+        return False
+
+    def _pending_queue(self) -> bool:
+        """A pending queue edit must settle before offering to discard jobs."""
+        transfers = self.transfers
+        queue = transfers.queue
+        if queue.pending:
+            self.waiting = True
+            return False
+        if not queue.view.snapshot.entries:
+            return True
+        owner = transfers.owner
+        _ = owner._
+        self.prompting = True
+        try:
+            dialog = wx.MessageDialog(
+                owner.frame,
+                _(
+                    "The queue still contains jobs. Keep them for the next start of btClone?"
+                ),
+                _("Exit application"),
+                wx.YES_NO | wx.CANCEL | wx.YES_DEFAULT | wx.ICON_QUESTION,
+            )
+            try:
+                dialog.SetYesNoCancelLabels(
+                    _("Keep queue and exit"), _("Discard queue and exit"), _("Cancel")
+                )
+                answer = dialog.ShowModal()
+            finally:
+                dialog.Destroy()
+        finally:
+            self.prompting = False
+        if answer == wx.ID_YES:
+            return True
+        if answer != wx.ID_NO:
+            self.release()
+            return False
+
+        self.prompting = True
+
+        def done(snapshot):
+            self.prompting = False
+            queue.render(snapshot)
+            self.waiting = True
+
+        def failed(issue):
+            self.prompting = False
+            self.release()
+
+        owner.submit(
+            lambda: transfers.service.queue.change("clear"),
+            done,
+            "transfer",
+            failed=failed,
+        )
         return False
 
     def release(self) -> None:

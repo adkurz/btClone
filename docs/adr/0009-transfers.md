@@ -1,9 +1,30 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Persistent manual queue
+
+The worker owns the queue snapshot. Additive tables in `transfers.sqlite3`
+store up to 128 validated profile payloads, ordering, state, policy flags and a
+location fingerprint over the approved configuration ID, source, path, working
+directory and location context. File revisions, credentials and preview rows
+are excluded. Queue edits use a transactional revision check and publish only
+after commit. No existing profile or history format changes.
+
+A saved-profile command can authorize a queued run while another process is
+active. A temporary transfer can instead persist as a non-executable draft.
+Only explicit approval of its matching complete review grants launch authority.
+The scheduler retains its own claims and dispatch. Both paths use the same
+worker, exit gate, live configuration, preflight and child supervisor. Claim
+the job durably before launch, using its UUID as the execution ID. Only the
+matching terminal result retires the claim. On restart, reconcile terminal
+history or pause with an interrupted entry that cannot be released. A preflight
+failure before child ownership can be released explicitly. Active processes
+and transfers with uncertain outcomes never re-enter the waiting list.
+
 ### Temporary transfers
 
 File > New > Temporary transfer opens the same settings without a profile
-name. OK opens the normal dry-run and review. Refresh reuses the unsaved
+name. OK opens the normal dry-run and review unless saving a draft for
+later review in Queue. Refresh reuses the unsaved
 settings. Start consumes the matching review and revalidates the live
 configuration and endpoints. The same history and process ownership apply.
 The settings are retained as part of the run record and do not create a

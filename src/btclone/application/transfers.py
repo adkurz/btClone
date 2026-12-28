@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remotes import RemoteService
+from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfer_safety import (
     PreparedTransfer,
     prepare,
@@ -16,6 +17,7 @@ from btclone.application.transfer_safety import (
 from btclone.domain.configuration import ConfigState, ConfigView
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
+from btclone.domain.transfer_queue import QueueEntry
 from btclone.domain.transfers import (
     TransferDefaults,
     TransferFailureStage,
@@ -66,6 +68,7 @@ class TransferService:
         self.store = TransferStore(configurations.repository.directory)
         self.schedule_store: ScheduleStore | None = None
         self.store.recover()
+        self.queue = TransferQueue(self)
         PreviewCatalog.cleanup(configurations.repository.directory)
         cleanup_previews(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | BisyncPreview | None = None
@@ -91,7 +94,10 @@ class TransferService:
                 for e in (p.source, p.destination, p.backup, p.source_backup)
                 if e
             }
-            for p in self.profiles()
+            for p in (
+                *self.profiles(),
+                *(e.profile for e in self.queue.snapshot.entries),
+            )
         )
 
     def active(self) -> bool:
@@ -270,6 +276,19 @@ class TransferService:
             bisync_resync=bisync_resync,
         )
 
+    def start_queued(self, entry: QueueEntry) -> TransferRun:
+        """Only a durably claimed job can use its stored authorization."""
+        if self.queue.snapshot.running != entry:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        return self._start(
+            entry.profile,
+            preview=False,
+            reset_cancel=False,
+            bisync_resync="",
+            temporary=entry.temporary,
+            queued=entry,
+        )
+
     def _start(
         self,
         identity: str | TransferProfile,
@@ -278,6 +297,7 @@ class TransferService:
         reset_cancel: bool,
         bisync_resync: str,
         temporary: bool = False,
+        queued: QueueEntry | None = None,
     ) -> TransferRun:
         self._require_launch_ready()
         self.discard_preview()
@@ -289,6 +309,8 @@ class TransferService:
             profile = self.profile(identity) if isinstance(identity, str) else identity
             try:
                 prepared = prepare(self.remotes, profile, self.cancel)
+                if queued:
+                    queued.require_source(prepared.context.binding)
             except Exception as exc:
                 self._record_failure(profile, preview, exc, temporary=temporary)
                 raise
@@ -298,6 +320,7 @@ class TransferService:
                 preview=preview,
                 bisync_resync=bisync_resync,
                 temporary=temporary,
+                run_id=queued.entry_id if queued else "",
             )
         finally:
             self.launching = False
@@ -364,11 +387,12 @@ class TransferService:
         preview: bool,
         bisync_resync: str = "",
         temporary: bool = False,
+        run_id: str = "",
     ) -> TransferRun:
         if self.cancel.is_set() or self.configurations.cancel.is_set():
             raise OperationError(Issue.CANCELLED)
         run = TransferRun(
-            str(uuid4()),
+            run_id or str(uuid4()),
             profile,
             TransferState.PREVIEWING if preview else TransferState.RUNNING,
             datetime.now(UTC).isoformat(),

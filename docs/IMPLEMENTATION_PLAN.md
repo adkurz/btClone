@@ -304,8 +304,9 @@ Run catalog and locale checks for English and German. Check accessible labels th
   A bar is indeterminate until rclone provides a usable byte total.
 - Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
 - File > New > Temporary transfer opens the settings for a single Copy, Move
-  or one-way Sync job. OK starts a dry-run. Refresh and Start use that same
-  draft, with explicit Start required. Once an execution is recorded, its
+  or one-way Sync job. OK starts a dry-run or saves a draft for later review.
+  Refresh, Start and queue approval use the same draft. Explicit approval
+  is required for immediate or deferred execution. Once an execution is recorded, its
   ready or expired previews are hidden from history. Runs appear without creating
   a profile. After explicit Start, a native area below the main-window tabs
   shows a native progress bar during preparation and execution. Its
@@ -357,7 +358,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   page controls. Leaving the shortcut page cancels recording. Validation errors
   reveal the shortcut page and field. Save status stays visible on every page.
 - **Tabs or equivalent native navigation:** add `Remotes`, `Mounts`,
-  `Transfer profiles`, `Transfer history`, and `Activity` only when their
+  `Transfer profiles`, `Queue`, `Transfer history`, and `Activity` only when their
   corresponding workflows are implemented.
 - **Preferences dialog (2026-10-21 refinement):** use a separate resizable native dialog through `Tools > Preferences...` and `Ctrl+,`, also available from the notification-area menu. Remove the main-window preferences tab. Follow the btText OK/Cancel/Apply pattern: persist on the serialized worker, close on OK only after success, retain the dialog and draft on failure, and discard only changes since the last successful Apply on Cancel/Escape/window close. Focus starts on the language choice and returns to the invoking control. Keep saved preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
@@ -415,8 +416,10 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
 | `Ctrl+Shift+T` | Create temporary transfer |
+| `Ctrl+Shift+Q` | Add the selected transfer profile to the manual queue |
+| `Alt+Up/Down`, `Alt+Home/End` | Reorder the selected pending job in Queue |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
-| `Delete` | Delete selected remote or mount profile, with an explicit confirmation |
+| `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending job in Queue |
 | `Enter` | Open details / default action, never silently delete or unmount |
 | `Shift+F10` / Menu key | Selection context menu |
 | `Ctrl+L` | Open sanitized logs/activity. The Activity tab label shows the shortcut. |
@@ -943,7 +946,14 @@ shutdown, tray and pending-write safety.
   the draft/focus on failure.
   Activity I/O cannot delay that result. Readback/presentation errors are
   reported separately without replaying the write or retaining stale readiness.
-- **Transfer navigation:** Use adjacent native Transfer profiles and Transfer
+- **Manual queue:** Offer a persistent, ordered queue of up to 128 saved-profile
+  snapshots and temporary jobs. Adding a saved job authorizes direct execution.
+  A temporary draft must pass a complete preview and receive explicit approval
+  before dispatch. Support holding, releasing, reordering and removing pending
+  entries, pausing dispatch, clearing pending jobs and optionally pausing on
+  failure. Restore paused by default. Never replay an interrupted launch.
+  Keep the existing single process and independent scheduling rules.
+- **Transfer navigation:** Use adjacent native Transfer profiles, Queue and Transfer
   history tabs in the main window. The Transfer profiles tab shows the profile
   list and status. Profile commands are available from the list context menu.
   **Cancel transfer** is available during an active transfer or preparation

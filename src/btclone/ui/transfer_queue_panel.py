@@ -1,0 +1,151 @@
+"""Accessible manual queue with stable selection and measured transfer progress."""
+
+import wx
+from babel.dates import format_timedelta
+
+from btclone.domain.models import SizeUnit
+from btclone.domain.transfer_queue import QueueEntry, QueueSnapshot, QueueState
+from btclone.domain.transfers import TransferRun, TransferState
+from btclone.infrastructure.localization import Translation
+from btclone.ui.summary import Summary
+from btclone.ui.transfer_metrics import byte_size, percentage_text, transfer_percentage
+from btclone.ui.transfer_text import operation_text, run_state_text
+from btclone.ui.transfers_panel import _render_rows
+
+
+class TransferQueuePanel(wx.Panel):
+    def __init__(self, parent: wx.Window, translation: Translation) -> None:
+        super().__init__(parent)
+        self.translation = translation
+        self._ = _ = translation.gettext
+        self.snapshot = QueueSnapshot()
+        self.run: TransferRun | None = None
+        self.size_unit = SizeUnit.AUTOMATIC
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(
+            wx.StaticText(self, label=_("Manual transfer jobs")), 0, wx.LEFT | wx.TOP, 8
+        )
+        self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
+        for i, (label, width) in enumerate(
+            (
+                (_("Position"), 70),
+                (_("Job"), 170),
+                (_("Operation"), 140),
+                (_("State"), 175),
+                (_("Progress"), 95),
+                (_("Speed"), 110),
+                (_("Remaining time"), 140),
+            )
+        ):
+            self.table.InsertColumn(i, label, width=self.FromDIP(width))
+        layout.Add(self.table, 1, wx.EXPAND | wx.ALL, 8)
+        self.status = Summary(self)
+        layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        controls = wx.BoxSizer(wx.HORIZONTAL)
+        self.pause = wx.Button(self, label=_("Pause queue"))
+        self.clear = wx.Button(self, label=_("Clear queue..."))
+        self.details = wx.Button(self, label=_("Job details..."))
+        for button in (self.pause, self.clear, self.details):
+            controls.Add(button, 0, wx.ALL, 6)
+        layout.Add(controls, 0, wx.EXPAND)
+        self.on_error = wx.CheckBox(self, label=_("Pause the queue if a job fails"))
+        self.resume = wx.CheckBox(
+            self, label=_("Automatically resume a running queue when btClone starts")
+        )
+        for control in (self.on_error, self.resume):
+            layout.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        self.SetSizer(layout)
+        self.Enable(False)
+
+    def selected(self) -> QueueEntry | None:
+        index = self.table.GetFirstSelected()
+        return (
+            self.snapshot.entries[index]
+            if 0 <= index < len(self.snapshot.entries)
+            else None
+        )
+
+    def render(
+        self, snapshot: QueueSnapshot, run: TransferRun | None, unit: SizeUnit
+    ) -> None:
+        previous, self.snapshot = self.snapshot, snapshot
+        self.run, self.size_unit = run, unit
+        if previous.paused != snapshot.paused:
+            self.pause.SetLabel(
+                self._("Resume queue") if snapshot.paused else self._("Pause queue")
+            )
+        if self.on_error.GetValue() != snapshot.pause_on_error:
+            self.on_error.SetValue(snapshot.pause_on_error)
+        if self.resume.GetValue() != snapshot.auto_resume:
+            self.resume.SetValue(snapshot.auto_resume)
+        rows = snapshot.entries
+        selected = self.table.GetFirstSelected()
+        positions = {e.entry_id: i for i, e in enumerate(rows, 1)}
+        _render_rows(
+            self.table,
+            previous.entries,
+            rows,
+            lambda e: e.entry_id,
+            lambda e: self.cells(e, positions[e.entry_id]),
+        )
+        if rows and selected >= 0 and self.selected() is None:
+            index = min(selected, len(rows) - 1)
+            self.table.Select(index)
+            self.table.Focus(index)
+        if self.selected() and self.table.HasFocus():
+            self.table.EnsureVisible(self.table.GetFirstSelected())
+        waiting = sum(e.state == QueueState.WAITING for e in rows)
+        active = int(snapshot.running is not None)
+        text = self._(
+            "%(state)s · Active: %(active)d · Waiting: %(waiting)d · On hold or requiring action: %(held)d"
+        ) % {
+            "state": self._("Queue paused")
+            if snapshot.paused
+            else self._("Queue enabled"),
+            "active": active,
+            "waiting": waiting,
+            "held": len(rows) - active - waiting,
+        }
+        if self.status.text != text:
+            self.status.set_text(text)
+        self.Layout()
+
+    def state_text(self, entry: QueueEntry) -> str:
+        _ = self._
+        return {
+            QueueState.WAITING: _("Waiting"),
+            QueueState.HELD: _("On hold"),
+            QueueState.REVIEW: _("Review required"),
+            QueueState.BLOCKED: _("Action required"),
+            QueueState.RUNNING: _("Preparing transfer"),
+            QueueState.INTERRUPTED: _("Interrupted – check both directories"),
+        }[entry.state]
+
+    def cells(self, entry: QueueEntry, position: int) -> tuple[str, ...]:
+        _ = self._
+        state = self.state_text(entry)
+        progress = speed = eta = ""
+        run = self.run
+        if run and run.run_id == entry.entry_id and run.state.active:
+            state = run_state_text(run, _)
+            progress = percentage_text(transfer_percentage(run), self.translation)
+            speed = eta = _("Unknown")
+            language = self.translation.language
+            if run.state == TransferState.RUNNING:
+                if run.metrics.speed is not None:
+                    speed = _("%(size)s/s") % {
+                        "size": byte_size(run.metrics.speed, language, self.size_unit)
+                    }
+                if run.metrics.eta is not None:
+                    eta = format_timedelta(
+                        int(run.metrics.eta), format="short", locale=language
+                    )
+        return (
+            str(position),
+            _("Temporary transfer") if entry.temporary else entry.profile.name,
+            operation_text(entry.profile.kind, _),
+            state,
+            progress,
+            speed,
+            eta,
+        )

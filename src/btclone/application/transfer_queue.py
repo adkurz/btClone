@@ -1,0 +1,198 @@
+"""Worker-only manual queue. TransferService remains the sole process owner."""
+
+from dataclasses import replace
+from typing import TYPE_CHECKING
+from uuid import uuid4
+
+from btclone.domain.configuration import ConfigBinding
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_queue import (
+    MAX_ENTRIES,
+    QueueEntry,
+    QueueSnapshot,
+    QueueState,
+    source_key,
+)
+from btclone.domain.transfers import TransferProfile, TransferRun, TransferState
+from btclone.infrastructure.transfer_queue_store import TransferQueueStore
+
+if TYPE_CHECKING:
+    from btclone.application.transfers import TransferService
+
+
+class TransferQueue:
+    def __init__(self, service: TransferService) -> None:
+        self.service = service
+        self.store = TransferQueueStore(service.store)
+        self.snapshot = self.store.load()
+        current = self.snapshot.running
+        if current:
+            # Even a crash after the claim but before recording a run must
+            # never turn a possibly destructive job back into a waiting job.
+            completed = next(
+                (r for r in service.history() if r.run_id == current.entry_id), None
+            )
+            if completed and completed.state in {
+                TransferState.SUCCEEDED,
+                TransferState.FAILED,
+                TransferState.CANCELLED,
+            }:
+                self.finish(completed)
+            else:
+                stopped = replace(current, state=QueueState.INTERRUPTED)
+                self._save(replace(self.snapshot.update(current, stopped), paused=True))
+        if (
+            self.snapshot.entries
+            and not self.snapshot.auto_resume
+            and not self.snapshot.paused
+        ):
+            self._save(replace(self.snapshot, paused=True))
+
+    def _save(self, updated: QueueSnapshot) -> QueueSnapshot:
+        self.snapshot = self.store.save(self.snapshot, updated)
+        return self.snapshot
+
+    def add(
+        self, profile: TransferProfile, binding: ConfigBinding, *, draft: bool = False
+    ) -> QueueSnapshot:
+        """A temporary draft has no launch authority until its dry-run is reviewed."""
+        if binding.config_id != profile.config_id:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        if not draft and self.service.profile(profile.profile_id) != profile:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        entry = QueueEntry(
+            str(uuid4()),
+            profile,
+            source_key(binding),
+            draft,
+            QueueState.REVIEW if draft else QueueState.WAITING,
+        )
+        return self._append(entry)
+
+    def _append(self, entry: QueueEntry) -> QueueSnapshot:
+        if len(self.snapshot.entries) >= MAX_ENTRIES:
+            raise OperationError(Issue.QUEUE_FULL)
+        return self._save(
+            replace(self.snapshot, entries=(*self.snapshot.entries, entry))
+        )
+
+    def approve(self, run_id: str, draft: QueueEntry | None = None) -> QueueSnapshot:
+        """Consume exactly one complete, explicitly accepted temporary preview."""
+        service = self.service
+        review = service.review
+        try:
+            catalog = service.preview_catalog
+            if (
+                not review
+                or review[0].run_id != run_id
+                or not review[0].temporary
+                or not catalog
+                or catalog.run_id != run_id
+                or not catalog.complete
+                or catalog.closed
+            ):
+                raise OperationError(Issue.TRANSFER_REVIEW)
+            run, prepared, _ = review
+            run.require_review()
+            binding = prepared.context.binding
+            if draft is None:
+                return self._append(
+                    QueueEntry(str(uuid4()), run.profile, source_key(binding), True)
+                )
+            if draft.state != QueueState.REVIEW or draft.profile != run.profile:
+                raise OperationError(Issue.QUEUE_CHANGED)
+            draft.require_source(binding)
+            return self._save(
+                self.snapshot.update(draft, replace(draft, state=QueueState.WAITING))
+            )
+        finally:
+            service.revoke_review(run_id)
+
+    def change(
+        self, action: str, entry: QueueEntry | None = None, *, enabled: bool = False
+    ) -> QueueSnapshot:
+        """Apply controls to pending items only, even when a launch raced the menu."""
+        queue = self.snapshot
+        if action == "pause":
+            return self._save(replace(queue, paused=enabled))
+        if action == "error":
+            return self._save(replace(queue, pause_on_error=enabled))
+        if action == "resume":
+            return self._save(replace(queue, auto_resume=enabled))
+        if action == "clear":
+            return self._save(
+                replace(queue, entries=(queue.running,) if queue.running else ())
+            )
+        if not entry or entry not in queue.entries or entry.state == QueueState.RUNNING:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        if action == "remove":
+            return self._save(queue.update(entry, None))
+        if action == "hold" and entry.state == QueueState.WAITING:
+            return self._save(
+                queue.update(entry, replace(entry, state=QueueState.HELD))
+            )
+        if action == "release" and entry.state in {QueueState.HELD, QueueState.BLOCKED}:
+            return self._save(
+                queue.update(
+                    entry, replace(entry, state=QueueState.WAITING, issue=Issue.NONE)
+                )
+            )
+        index = queue.entries.index(entry)
+        first, last = int(queue.running is not None), len(queue.entries) - 1
+        targets = {"up": index - 1, "down": index + 1, "first": first, "last": last}
+        if action not in targets or not first <= targets[action] <= last:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        return self._save(queue.update(entry, entry, targets[action]))
+
+    def dispatch(self) -> TransferRun | None:
+        """Claim before any launch. Caller holds the same exit gate as the scheduler."""
+        service = self.service
+        entry = self.snapshot.next_entry
+        if (
+            not entry
+            or service.active()
+            or service.review
+            or service.completed
+            or service.cancel.is_set()
+        ):
+            return None
+        active = replace(entry, state=QueueState.RUNNING)
+        self._save(self.snapshot.update(entry, active, 0))
+        try:
+            return service.start_queued(active)
+        except Exception as exc:
+            if not service.active():
+                issue = (
+                    exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
+                )
+                # A recorded child failure belongs in history. A preflight
+                # failure keeps the original settings for explicit release.
+                run = next(
+                    (r for r in service.history() if r.run_id == active.entry_id), None
+                )
+                if run and not run.state.active:
+                    self.finish(run)
+                else:
+                    blocked = (
+                        replace(active, state=QueueState.INTERRUPTED)
+                        if run
+                        else replace(active, state=QueueState.BLOCKED, issue=issue)
+                    )
+                    self._save(
+                        replace(
+                            self.snapshot.update(active, blocked),
+                            paused=self.snapshot.pause_on_error
+                            or run is not None
+                            or issue == Issue.STATE_STORAGE,
+                        )
+                    )
+            raise
+
+    def finish(self, run: TransferRun) -> None:
+        """Ignore previews, scheduled runs, delayed events and active children."""
+        active = self.snapshot.running
+        if active and active.entry_id == run.run_id and not run.state.active:
+            pause = self.snapshot.paused or (
+                self.snapshot.pause_on_error and run.state == TransferState.FAILED
+            )
+            self._save(replace(self.snapshot.update(active, None), paused=pause))

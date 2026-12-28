@@ -71,7 +71,7 @@ involved. See [Testing](TESTING.md) for native and package verification.
 
 ## Main-window navigation
 
-The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
+The main notebook contains Remotes, Mounts, Transfer profiles, Queue, Transfer history,
 Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
 has an Installation details button. The menu bar contains File, Tools and Help.
 File offers New, Hide to notification area and Exit application (Ctrl+Q).
@@ -91,6 +91,13 @@ Menu key. Create profiles through File > New > Transfer profile or Add
 transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
+
+Ctrl+Shift+Q adds the selected transfer profile to the manual queue after
+confirmation. The Queue tab uses a native report list. Enter opens selectable
+job details. Alt+Up/Down and Alt+Home/End reorder pending jobs, Delete removes
+one, and the context menu exposes these actions plus hold, release, draft
+review and active cancellation as applicable. Pause and resume share a button.
+The two checkboxes control pause on failure and automatic resumption at startup.
 
 ## Preferences dialog
 

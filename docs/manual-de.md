@@ -547,10 +547,12 @@ Dort lassen sich Quelle und Ziel sowie **Kopieren**, **Verschieben** oder
 wie Filter und Bandbreitenbegrenzung stehen zur Verfügung. Für Bisync ist
 ein gespeichertes Übertragungsprofil erforderlich.
 
-**OK** startet zunächst einen Probelauf. In der Vorschau lassen sich
+Standardmäßig startet **OK** einen Probelauf. In der Vorschau lassen sich
 **Zusammenfassung** und **Geplante Änderungen** prüfen. **Vorschau
 aktualisieren** wiederholt den Probelauf mit denselben Einstellungen.
-Erst **Diese Übertragung starten** führt den Lauf aus.
+Mit **Diese Übertragung starten** beginnt der Lauf sofort. Alternativ lässt
+er sich nach der Prüfung mit **Zur Warteschlange hinzufügen** für die
+automatische Ausführung freigeben.
 
 Nach dem Start erscheint in einem eigenen Bereich (getrennt von  den Registerkarten und deren Bedienelementen) der Bereich
 **Temporäre Übertragung**. Er zeigt bereits die Vorbereitung an und
@@ -583,6 +585,64 @@ Sobald der Lauf beendet ist, zeigt der Bereich das Ergebnis an. Mit
 **Bereich ausblenden** lässt er sich dann schließen. Die Angaben zum Lauf
 sind weiterhin im **Übertragungsverlauf** verfügbar. Für den Lauf wird
 kein Übertragungsprofil gespeichert.
+
+### Übertragungen in die Warteschlange stellen
+
+Wenn Sie beispielsweise erst Ihre Dokumente und anschließend Ihre Fotos
+sichern möchten, können Sie beide Aufträge nacheinander einreihen. Wählen
+Sie auf der Registerkarte **Übertragungsprofile** das jeweilige Profil
+und im Kontextmenü **Zur Warteschlange hinzufügen** (`Strg+Umschalt+Q`).
+Mit der Bestätigung erlauben Sie die Ausführung, sobald der Auftrag an
+der Reihe ist. Bei freier Warteschlange kann das sofort sein. Wenn Sie
+erst mehrere Aufträge zusammenstellen möchten, wählen Sie vorher auf der
+Registerkarte **Warteschlange** die Schaltfläche **Warteschlange anhalten**.
+
+Jeder Auftrag behält die beim Einreihen gewählten Verzeichnisse und
+Einstellungen. Auch wenn Sie das Profil später ändern oder löschen, bleibt
+der Auftrag erhalten. Beim Start verwendet rclone die aktuellen Dateien
+und Verbindungseinstellungen. Das Ergebnis kann daher von einer früheren
+Vorschau abweichen. Je nach Übertragungsart können Dateien überschrieben,
+verschoben oder gelöscht werden.
+
+Für eine temporäre Übertragung können Sie im Einstellungsdialog das
+Kontrollkästchen **Zur späteren Prüfung in der Warteschlange speichern**
+aktivieren. Während einer laufenden Übertragung ist diese Option bereits
+vorgegeben. Ein solcher Entwurf wird erst ausgeführt, wenn Sie bei freiem
+Übertragungsplatz im Kontextmenü **Prüfen und einreihen** wählen und ihn
+nach dem Probelauf mit **Für die Warteschlange freigeben** bestätigen.
+
+Auf der Registerkarte **Warteschlange** zeigt die Liste bis zu 128
+Aufträge in ihrer Reihenfolge an. Mit der Eingabetaste öffnen Sie die
+**Auftragsdetails**. Das Kontextmenü bietet unter anderem folgende Aktionen an.
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Nach oben verschieben** und **Nach unten verschieben** | Mit `Alt+Pfeil nach oben` oder `Alt+Pfeil nach unten` verschieben Sie den Auftrag um eine Position. |
+| **An den Anfang verschieben** und **An das Ende verschieben** | Mit `Alt+Pos1` oder `Alt+Ende` legen Sie den ersten oder letzten Platz unter den wartenden Aufträgen fest. |
+| **Zurückstellen** und **Auftrag freigeben** | btClone überspringt einen zurückgestellten Auftrag, bis Sie ihn wieder freigeben. |
+| **Aus Warteschlange entfernen** | `Entf` entfernt den Auftrag. Das Profil und die Dateien bleiben erhalten. |
+| **Übertragung abbrechen** | Fordert den Abbruch des laufenden Auftrags an. Bereits ausgeführte Änderungen bleiben bestehen. |
+
+**Warteschlange anhalten** lässt die laufende Übertragung zu Ende laufen.
+**Warteschlange fortsetzen** gibt die wartenden Aufträge wieder frei.
+**Warteschlange leeren** entfernt nach Rückfrage alle noch ausstehenden
+Einträge. Zeitpläne laufen unabhängig davon weiter. btClone führt immer
+nur eine Übertragung gleichzeitig aus.
+
+Abgeschlossene Läufe finden Sie im **Übertragungsverlauf**. Nach einem
+Fehler fährt btClone normalerweise mit dem nächsten Auftrag fort. Mit dem
+Kontrollkästchen **Warteschlange bei einem Fehler anhalten** können Sie
+das verhindern. Konnte ein Auftrag etwa wegen einer fehlenden Verbindung
+nicht starten, finden Sie den Grund in den **Auftragsdetails**. Nach der
+Korrektur können Sie den Auftrag erneut freigeben.
+
+Beim Beenden können Sie die Warteschlange behalten oder verwerfen.
+Standardmäßig bleibt sie nach einem Neustart angehalten. Das Kontrollkästchen
+**Laufende Warteschlange beim Start von btClone automatisch fortsetzen**
+gilt nur für eine zuvor aktive Warteschlange. Bei einem unterbrochenen
+Auftrag mit unklarem Ergebnis hält btClone die Warteschlange an. Prüfen
+Sie beide Verzeichnisse, entfernen Sie den unterbrochenen Eintrag und
+legen Sie bei Bedarf einen neuen Auftrag an.
 
 ### Bisync initialisieren und bei Bedarf neu abgleichen
 

@@ -1,5 +1,25 @@
 # Transfers
 
+## Manual queue
+
+Use **Add to queue** on a saved profile to authorize one direct run with a
+snapshot of its settings. Edits and profile removal leave those jobs intact.
+Temporary transfers can be queued from a completed review or saved for later
+review. A draft cannot launch. While another transfer is active, only the draft
+option is available for a new temporary transfer. Review a draft from **Queue**
+when the transfer slot is free. Approval releases the same entry in place.
+Bisync requires a profile and never implicitly selects resync.
+
+Pause prevents the next manual dispatch. Hold skips an individual entry.
+Removing or clearing pending jobs preserves the active process. By default
+jobs continue after a failure and reopen paused after restart. Both policies
+are selectable on the Queue tab. A failed preflight retains the job for
+explicit release. Completed executions go to Transfer history. Direct commands
+and schedules remain independent and share the one process slot. The queue
+does not run while the application is closed.
+
+## Transfer profiles and direct runs
+
 For initialization, two-way deletion/conflict rules, recovery and defaults, see
 the [Bisync safety and usage guide](BISYNC.md).
 

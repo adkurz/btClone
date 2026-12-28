@@ -579,6 +579,8 @@ def test_native_transfer_context_actions_and_empty_space(
             enabled.add("create")
         if state in {"ready", "background"}:
             enabled.add("duplicate")
+        if state in {"ready", "background", "active", "unobserved"}:
+            enabled.add("enqueue")
         if state == "ready" and kind == TransferKind.BISYNC:
             enabled.add("resync")
         can_cancel = state in {"active", "preparing"}

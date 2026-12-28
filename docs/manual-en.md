@@ -477,10 +477,10 @@ and transfer type (**Copy**, **Move**, or **One-way sync**). Advanced
 settings such as filters and bandwidth limits are also available.
 Bisync requires a saved transfer profile.
 
-**OK** starts a dry run. In the preview, you can review **Summary**
+By default, **OK** starts a dry run. In the preview, you can review **Summary**
 and **Planned changes**. **Refresh preview** repeats the dry run with
-the same settings. Choose **Start this transfer** to carry out the
-transfer.
+the same settings. Choose **Start this transfer** to run it immediately
+or **Add to queue** to authorize automatic execution when its turn comes.
 
 After you start the transfer, a dedicated **Temporary transfer** area
 appears separately from the tabs and their controls. It displays the
@@ -511,6 +511,55 @@ Check the source and destination before starting again.
 When the run ends, the area shows the result. Use **Hide area** to
 close it. The run details remain available in **Transfer history**.
 The run does not create a transfer profile.
+
+### Queue transfers
+
+To back up your documents first and then your photos, for example, select
+each profile in turn on the **Transfer profiles** tab and choose **Add to
+queue** (`Ctrl+Shift+Q`) from the context menu. Confirming allows the job to
+start as soon as it reaches the front of the queue. This can be immediately.
+To arrange several jobs before starting, choose **Pause queue** on the
+**Queue** tab first.
+
+Each job keeps the folders and settings you chose when adding it. Editing
+or deleting the original profile leaves the job in the queue. At launch,
+rclone uses the current files and remote settings. The result can differ
+from an earlier preview. Depending on the operation, files can be
+overwritten, moved or deleted.
+
+To prepare a temporary transfer for later, select the **Save in the queue
+for later review** checkbox in its settings. This option is already selected
+and required during an active transfer. When no transfer is running, choose
+**Review and queue** from the draft's context menu. Review the dry run and
+choose **Release for queue** to authorize execution.
+
+The **Queue** tab lists up to 128 jobs in order. Press Enter to open
+**Job details**. The context menu includes the following actions.
+
+| Action | Effect |
+| --- | --- |
+| **Move up** and **Move down** | Press `Alt+Up` or `Alt+Down` to move the job by one place. |
+| **Move to top** and **Move to bottom** | Press `Alt+Home` or `Alt+End` to put it first or last among pending jobs. |
+| **Put on hold** and **Release job** | btClone skips a job on hold until you release it. |
+| **Remove from queue** | Delete removes the job and leaves the profile and files intact. |
+| **Cancel transfer** | Requests cancellation of the running job. Changes already made remain in effect. |
+
+**Pause queue** lets the current transfer finish. **Resume queue** allows
+waiting jobs to start again. **Clear queue** asks for confirmation before
+removing all pending entries. Schedules continue independently. btClone
+runs one transfer at a time.
+
+Completed runs appear in **Transfer history**. By default, btClone moves
+on to the next job after a failure. Select **Pause the queue if a job
+fails** to stop instead. If a job could not start, for example because a
+remote is missing, open **Job details** to find out why. You can release
+the job again after correcting the problem.
+
+When exiting, you can keep or discard the queue. By default, the queue
+reopens paused. **Automatically resume a running queue when btClone starts**
+applies only if the queue was enabled. An interrupted job with an uncertain
+outcome pauses the queue. Check both directories, remove the interrupted
+entry and add a new job if necessary.
 
 ### Initialize Bisync and resync when needed
 

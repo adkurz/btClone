@@ -153,6 +153,7 @@ def test_transfer_completion_notifies_when_dispatch_starts_another_transfer(
             size_unit=SizeUnit.AUTOMATIC,
         ),
         history_view=MagicMock(),
+        queue=MagicMock(),
         progress=SimpleNamespace(run=None, set_run=MagicMock()),
         loaded=True,
         saved_profile_id="",

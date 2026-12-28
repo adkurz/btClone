@@ -1,0 +1,200 @@
+"""Durable manual transfer admission, failure policy, ownership and restart."""
+
+from dataclasses import replace
+from threading import Event
+from types import SimpleNamespace
+from unittest.mock import Mock
+from uuid import uuid4
+
+import pytest
+from test_transfers import profile, run
+
+from btclone.application.transfer_queue import TransferQueue
+from btclone.application.transfers import TransferService
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_queue import MAX_ENTRIES, QueueState
+from btclone.domain.transfers import TransferState
+from btclone.infrastructure.transfer_store import TransferStore
+
+
+@pytest.fixture
+def queue(workspace):
+    p = profile()
+    binding = SimpleNamespace(
+        config_id=p.config_id,
+        path=r"C:\test.conf",
+        source="explicit",
+        cwd="C:\\",
+        location_context=(),
+    )
+    store = TransferStore(workspace)
+    service = SimpleNamespace(
+        store=store,
+        profile=lambda _: p,
+        active=lambda: False,
+        history=store.history,
+        review=None,
+        completed=None,
+        cancel=Event(),
+        start_queued=Mock(),
+    )
+    q = service.queue = TransferQueue(service)
+    return q, p, binding
+
+
+def test_order_holds_and_manual_resume_after_restart(queue):
+    q, p, b = queue
+    a, beta, c = [q.add(p, b).entries[-1] for _ in range(3)]
+    assert q.change("first", c).entries == (c, a, beta)
+    assert q.change("up", beta).entries == (c, beta, a)
+    assert q.change("down", beta).entries == (c, a, beta)
+    assert q.change("last", c).entries == (a, beta, c)
+    held = q.change("hold", a).entries[0]
+    assert q.snapshot.next_entry == beta
+    q.change("pause", enabled=True)
+    assert q.dispatch() is None
+    q.change("pause", enabled=False)
+    restored = TransferQueue(q.service)
+    assert restored.snapshot.paused
+    assert restored.snapshot.entries == (held, beta, c)
+    restored.change("pause", enabled=False)
+    assert restored.change("release", held).next_entry == a
+    assert restored.change("remove", a).next_entry == beta
+    assert restored.change("clear").entries == ()
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        q.change("clear")
+
+
+def test_running_claim_survives_clear_and_crash(queue):
+    q, p, b = queue
+    q.change("resume", enabled=True)
+    a = q.add(p, b).entries[0]
+    beta = q.add(p, b).entries[1]
+    q = TransferQueue(q.service)
+    q.dispatch()
+    assert q.snapshot.running.entry_id == a.entry_id
+    assert q.dispatch() is None
+    q.service.start_queued.assert_called_once_with(q.snapshot.running)
+    q.finish(run(state=TransferState.SUCCEEDED))
+    for action, entry in (("remove", a), ("hold", q.snapshot.running), ("up", beta)):
+        with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+            q.change(action, entry)
+    assert q.change("clear").entries == (q.snapshot.running,)
+    restored = TransferQueue(q.service)
+    (stopped,) = restored.snapshot.entries
+    assert restored.snapshot.paused and stopped.state == QueueState.INTERRUPTED
+    restored.change("pause", enabled=False)
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        restored.change("release", stopped)
+    assert restored.dispatch() is None
+    restored.change("remove", stopped)
+
+
+@pytest.mark.parametrize("pause", [True, False])
+@pytest.mark.parametrize("at_start", [True, False])
+def test_failure_policy_and_recovery_of_durable_result(queue, pause, at_start):
+    q, p, b = queue
+    q.change("resume", enabled=True)
+    q.change("error", enabled=pause)
+    a, beta = q.add(p, b).entries[0], q.add(p, b).entries[1]
+
+    def fail(active):
+        q.service.store.record(
+            run(profile=p, run_id=a.entry_id, state=TransferState.FAILED, preview=False)
+        )
+        if at_start:
+            raise OperationError(Issue.TRANSFER_FAILED)
+
+    q.service.start_queued.side_effect = fail
+    if at_start:
+        with pytest.raises(OperationError, match=Issue.TRANSFER_FAILED):
+            q.dispatch()
+    else:
+        q.dispatch()
+        q = TransferQueue(q.service)
+    assert q.snapshot.entries == (beta,)
+    assert q.snapshot.paused is pause
+
+
+def test_preparation_failure_needs_explicit_release(queue):
+    q, p, b = queue
+    a, beta = q.add(p, b).entries[0], q.add(p, b).entries[1]
+    q.service.start_queued.side_effect = OperationError(Issue.CONFIG_CONFLICT)
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        q.dispatch()
+    blocked = q.snapshot.entries[0]
+    assert blocked.issue == Issue.CONFIG_CONFLICT and q.snapshot.next_entry == beta
+    assert q.change("release", blocked).next_entry == a
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        q.snapshot.update(blocked, None)
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        q.add(p, SimpleNamespace(config_id="different"))
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        q.add(replace(p, name="stale"), b)
+    b.path += ".changed"
+    with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
+        a.require_source(b)
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        TransferService.start_queued(q.service, a)
+
+
+def test_draft_requires_exact_complete_review(queue):
+    q, p, b = queue
+    (draft,) = q.add(p, b, draft=True).entries
+    assert not q.snapshot.next_entry
+    review = run(profile=p, temporary=True, state=TransferState.REVIEW)
+    service = q.service
+    service.revoke_review = Mock()
+    service.preview_catalog = SimpleNamespace(
+        run_id=review.run_id, complete=True, closed=False
+    )
+    service.review = review, SimpleNamespace(context=SimpleNamespace(binding=b)), 0
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        q.approve(str(uuid4()))
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        q.approve(review.run_id, replace(draft, profile=profile()))
+    service.preview_catalog.complete = False
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        q.approve(review.run_id, draft)
+    service.preview_catalog.complete = True
+    assert q.approve(review.run_id, draft).next_entry.temporary
+    assert q.approve(review.run_id).entries[1].temporary
+    service.revoke_review.assert_called_with(review.run_id)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "UPDATE manual_queue SET position=2",
+        "UPDATE manual_queue SET source_key='bogus'",
+        "UPDATE manual_queue SET temporary=2",
+        "UPDATE manual_queue SET state='review'",
+        "UPDATE manual_queue SET state='running'",
+        "UPDATE queue_settings SET revision=-1",
+        "DELETE FROM queue_settings",
+    ],
+)
+def test_invalid_persistent_state_never_grants_execution(queue, sql):
+    q, p, b = queue
+    q.add(p, b)
+    q.add(p, b)
+    with q.service.store.connect() as db:
+        db.execute(sql)
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        TransferQueue(q.service)
+    q.service.start_queued.assert_not_called()
+
+
+def test_bounded_and_transactional(queue):
+    q, p, b = queue
+    for _ in range(MAX_ENTRIES):
+        q.add(p, b)
+    with pytest.raises(OperationError, match=Issue.QUEUE_FULL):
+        q.add(p, b)
+    original = q.snapshot
+    with q.service.store.connect() as db:
+        db.execute("DELETE FROM manual_queue WHERE position=0")
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        q.dispatch()
+    assert q.snapshot == original
+    q.service.start_queued.assert_not_called()

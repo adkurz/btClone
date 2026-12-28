@@ -67,6 +67,8 @@ class Issue(StrEnum):
     TRANSFER_INPUT = "transfer_input"
     TRANSFER_DEFAULTS = "transfer_defaults"
     TRANSFER_BUSY = "transfer_busy"
+    QUEUE_CHANGED = "queue_changed"
+    QUEUE_FULL = "queue_full"
     TRANSFER_MOUNTS = "transfer_mounts"
     TRANSFER_REVIEW = "transfer_review"
     TRANSFER_FAILED = "transfer_failed"

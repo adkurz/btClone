@@ -21,6 +21,7 @@ from btclone.ui.mounts_panel import MountsPanel
 from btclone.ui.preferences_dialog import PreferencesDialog
 from btclone.ui.remotes_panel import RemotesPanel
 from btclone.ui.transfer_progress import TransferProgressPanel
+from btclone.ui.transfer_queue_panel import TransferQueuePanel
 from btclone.ui.transfers_panel import TransferHistoryPanel, TransferProfilesPanel
 
 
@@ -73,8 +74,10 @@ class MainFrame(wx.Frame):
         self.notebook.InsertPage(1, self.mounts, _("Mounts"))
         self.transfers = TransferProfilesPanel(self.notebook, translation)
         self.notebook.InsertPage(2, self.transfers, _("Transfer profiles"))
+        self.transfer_queue = TransferQueuePanel(self.notebook, translation)
+        self.notebook.InsertPage(3, self.transfer_queue, _("Queue"))
         self.transfer_history = TransferHistoryPanel(self.notebook, translation)
-        self.notebook.InsertPage(3, self.transfer_history, _("Transfer history"))
+        self.notebook.InsertPage(4, self.transfer_history, _("Transfer history"))
         self.transfer_progress = TransferProgressPanel(
             content, translation, return_focus=self.notebook
         )

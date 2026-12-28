@@ -295,6 +295,16 @@ follow-up and verifies that the follow-up copies the exact payload.
 
 ## Workflow selections
 
+For manual queue changes run `test_transfer_queue.py`,
+`test_transfer_queue_integration.py`, `test_transfer_queue_native.py` and
+`test_active_queue_native.py`.
+The integration matrix covers all source/protection combinations, changed
+profiles, approved temporary transfers and restart. Native cases exercise
+draft review, list ordering, holding and releasing jobs, exit decisions,
+and clearing pending jobs during a running copy before cancelling it by ID.
+Manually check Enter, Delete, Alt+Up/Down, Alt+Home/End, Shift+F10 and the
+Menu key on Queue, including selection after a running row disappears.
+
 `test_vfs_maintenance_integration.py` verifies that queued writes block forgetting
 directory metadata on a real mount in all six source/protection pairs. After the
 rejection, it releases the specific test upload through the mount's authenticated

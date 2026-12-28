@@ -12,6 +12,7 @@ from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, NotificationMode, OperationError
 from btclone.domain.remotes import Remote
 from btclone.domain.scheduling import Schedule
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.domain.transfers import (
     TransferDefaults,
     TransferKind,
@@ -27,6 +28,7 @@ from btclone.ui.transfer_exit import TransferExit
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_history import TransferHistory
 from btclone.ui.transfer_preview import TransferPreviewDialog
+from btclone.ui.transfer_queue import QueueController
 from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import (
     confirm_transfer,
@@ -50,6 +52,7 @@ class TransferReadback:
     schedules: tuple[Schedule, ...] = ()
     run: TransferRun | None = None
     completed: TransferRun | None = None
+    queue: QueueSnapshot = QueueSnapshot()
 
 
 class TransferController:
@@ -79,6 +82,7 @@ class TransferController:
         self.poll_issue = Issue.NONE
         self.exit = TransferExit(self)
         self.scheduling = SchedulingController(self, scheduler)
+        self.queue = QueueController(self)
         self.captions = {
             "start": self._("Review and &start..."),
             "resync": self._("&Initialize / resync Bisync..."),
@@ -87,6 +91,7 @@ class TransferController:
             "duplicate": self._("Du&plicate...\tCtrl+D"),
             "delete": self._("&Remove..."),
             "run": self._("R&un now"),
+            "enqueue": self._("Add to &queue...\tCtrl+Shift+Q"),
             "cancel": self._("&Cancel transfer"),
             "details": self._("Transfer &details..."),
             "schedule": self._("Sc&hedule..."),
@@ -98,6 +103,7 @@ class TransferController:
             "delete": self.delete,
             "start": self.start,
             "run": self.run,
+            "enqueue": self.queue.add_profile,
             "resync": self.resync,
             "cancel": self.cancel_from_menu,
             "details": self.details,
@@ -128,16 +134,21 @@ class TransferController:
         self.progress.cancel.Bind(wx.EVT_BUTTON, self.cancel_progress)
         self._edit_id = wx.NewIdRef()
         self._duplicate_id = wx.NewIdRef()
+        self._queue_id = wx.NewIdRef()
         self.view.table.SetAcceleratorTable(
             wx.AcceleratorTable(
                 [
                     (wx.ACCEL_CTRL, ord("E"), int(self._edit_id)),
                     (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
+                    (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("Q"), int(self._queue_id)),
                 ]
             )
         )
         self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
         self.view.table.Bind(wx.EVT_MENU, self.duplicate, id=int(self._duplicate_id))
+        self.view.table.Bind(
+            wx.EVT_MENU, self.queue.add_profile, id=int(self._queue_id)
+        )
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
 
@@ -184,6 +195,7 @@ class TransferController:
         menu.Enable(frame.actions["transfer_temporary"], availability["temporary"])
         self.history_selection_changed()
         self.history.enable()
+        self.queue.enable()
         if run := self.progress.run:
             active = (
                 self.preparing and self.progress.launch_issue == Issue.NONE
@@ -220,11 +232,19 @@ class TransferController:
             and self.owner.remotes
             and selected.config_id == self.owner.remotes.config_id
         )
+        can_queue = (
+            self.loaded
+            and ready
+            and self.queue.available()
+            and not self.preparing
+            and self.preview_dialog is None
+        )
         return {
+            "enqueue": can_queue and correct,
             "create": can_create
             and not self.owner.frame.dialog_preparing("transfer_create"),
             "temporary": (
-                can_create
+                can_queue
                 and not self.scheduling.launch_paused
                 and not self.owner.frame.dialog_preparing("transfer_temporary")
             ),
@@ -261,8 +281,8 @@ class TransferController:
         if not self.loaded or self.service.active():
             self.next_poll = time.monotonic() + 1
             self.reload()
-        else:
-            self.scheduling.poll()
+        elif not self.scheduling.poll():
+            self.queue.poll()
 
     def reload(self) -> None:
         before = self.history.before
@@ -275,6 +295,8 @@ class TransferController:
             run = self.service.poll()
             completed = run if run is not None and not run.state.active else None
             try:
+                if completed:
+                    self.service.queue.finish(completed)
                 if scheduler is not None:
                     with self.scheduling.dispatch(allow_schedule) as dispatch:
                         run = scheduler.advance(run, allow_launch=dispatch)
@@ -290,6 +312,7 @@ class TransferController:
                     schedules=scheduler.store.schedules() if scheduler else (),
                     run=run,
                     completed=completed,
+                    queue=self.service.queue.snapshot,
                 )
             except Exception:
                 # Retry delivery even if only some dependent schedules saved
@@ -345,8 +368,20 @@ class TransferController:
                     self.preview_dialog.finish()
         else:
             self.selection_changed()
+        claimed = self.queue.view.snapshot.running
+        self.queue.render(result.queue)
         self.enable()
-        if result.completed is not None:
+        if (
+            result.completed
+            and claimed
+            and claimed.entry_id == result.completed.run_id
+            and result.completed.state == TransferState.FAILED
+            and not result.queue.paused
+        ):
+            self.owner.frame.SetStatusText(
+                self._("A queued transfer failed. See Transfer history for details.")
+            )
+        elif result.completed is not None:
             self.history.notify(result.completed)
 
     def failed(self, issue: Issue) -> None:
@@ -401,10 +436,17 @@ class TransferController:
             return
         rows = self.owner.frame.remotes.rows
         focus = wx.Window.FindFocus()
+        # A visible active transfer allows a draft for later review. Never
+        # silently switch an ordinary request to draft mode during admission.
+        draft_only = temporary and self.service.active()
 
         def load() -> TransferDefaults:
             # A scheduled transfer can start in the background before our turn.
-            if (profile is None or duplicate) and self.service.active():
+            if (
+                not draft_only
+                and (profile is None or duplicate)
+                and self.service.active()
+            ):
                 raise OperationError(Issue.TRANSFER_BUSY)
             return self.service.defaults(
                 binding.config_id, include_bisync=not temporary
@@ -486,8 +528,12 @@ class TransferController:
             temporary=temporary,
             duplicate=duplicate,
         )
+        if temporary and self.service.active():
+            dialog.defer.SetValue(True)
+            dialog.defer.Disable()
         try:
             result = dialog.result if dialog.ShowModal() == wx.ID_OK else None
+            defer = temporary and dialog.defer.GetValue()
         finally:
             dialog.Destroy()
         if result and not temporary:
@@ -504,16 +550,29 @@ class TransferController:
             and focus.IsEnabled()
         ):
             focus.SetFocus()
-        if result and temporary:
+        if result and defer:
+            self.queue.add(result, draft=True)
+        elif result and temporary:
             self.start(draft=result)
 
     def delete(self, event=None) -> None:
-        if (profile := self.view.selected()) and confirmation(
+        profile = self.view.selected()
+        if not profile:
+            return
+        message = self._(
+            "Remove this transfer profile? Run history and all local and remote content are preserved."
+        )
+        if any(
+            e.profile.profile_id == profile.profile_id
+            for e in self.queue.view.snapshot.entries
+        ):
+            message += "\n\n" + self._(
+                "Jobs already in the queue will still run with their saved settings. Remove them separately if they are no longer needed."
+            )
+        if confirmation(
             self.owner.frame,
             self._("Remove transfer profile"),
-            self._(
-                "Remove this transfer profile? Run history and all local and remote content are preserved."
-            ),
+            message,
         ):
             self.review_id = ""
 

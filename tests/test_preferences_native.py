@@ -390,7 +390,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
-    assert owner.frame.notebook.GetPageCount() == 6
+    assert owner.frame.notebook.GetPageCount() == 7
     assert owner.frame.notebook.FindPage(view) == wx.NOT_FOUND
     menu_bar = owner.frame.GetMenuBar()
     tools = next(
