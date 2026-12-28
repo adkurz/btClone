@@ -514,14 +514,15 @@ The run does not create a transfer profile.
 
 ### Queue transfers
 
-To back up your documents first and then your photos, for example, select
-each profile in turn on the **Transfer profiles** tab and choose **Add to
-queue** (`Ctrl+Shift+Q`) from the context menu. Confirming allows the job to
-start as soon as it reaches the front of the queue. This can be immediately.
-To arrange several jobs before starting, choose **Pause queue** on the
-**Queue** tab first.
+Select one or more profiles on the **Transfer profiles** tab and choose
+**Add to queue** (`Ctrl+Shift+Q`) from the context menu. Hold Shift and use
+the arrow keys to extend the selection. btClone adds the profiles in list
+order. To back up your documents first and then your photos, for example,
+you can change their order before starting. Choose **Pause queue** on the
+**Queue** tab before adding them. Otherwise the first job may start as
+soon as you confirm.
 
-Each job keeps the folders and settings you chose when adding it. Editing
+Each manual job keeps the folders and settings you chose when adding it. Editing
 or deleting the original profile leaves the job in the queue. At launch,
 rclone uses the current files and remote settings. The result can differ
 from an earlier preview. Depending on the operation, files can be
@@ -533,7 +534,9 @@ and required during an active transfer. When no transfer is running, choose
 **Review and queue** from the draft's context menu. Review the dry run and
 choose **Release for queue** to authorize execution.
 
-The **Queue** tab lists up to 128 jobs in order. Press Enter to open
+The **Queue** tab lists up to 128 manual jobs plus scheduled jobs when
+they become due. The **Trigger** column shows how each job entered
+the queue. Press Enter to open
 **Job details**. The context menu includes the following actions.
 
 | Action | Effect |
@@ -544,22 +547,38 @@ The **Queue** tab lists up to 128 jobs in order. Press Enter to open
 | **Remove from queue** | Delete removes the job and leaves the profile and files intact. |
 | **Cancel transfer** | Requests cancellation of the running job. Changes already made remain in effect. |
 
-**Pause queue** lets the current transfer finish. **Resume queue** allows
-waiting jobs to start again. **Clear queue** asks for confirmation before
-removing all pending entries. Schedules continue independently. btClone
-runs one transfer at a time.
+btClone runs one transfer at a time. You can show, pause and resume the
+queue from the notification area. **Pause queue** lets the current transfer
+finish. Scheduled jobs also wait until you choose **Resume queue**. If
+several deadlines pass during a pause, each schedule catches up only once.
 
-Completed runs appear in **Transfer history**. By default, btClone moves
-on to the next job after a failure. Select **Pause the queue if a job
-fails** to stop instead. If a job could not start, for example because a
-remote is missing, open **Job details** to find out why. You can release
-the job again after correcting the problem.
+Holding and removing jobs applies to manual jobs. **Clear queue** asks for
+confirmation before removing pending manual jobs. To withdraw a waiting
+automatic job, disable its **Schedule** from the transfer profile's context
+menu. A manually added copy stays in the queue.
 
-When exiting, you can keep or discard the queue. By default, the queue
-reopens paused. **Automatically resume a running queue when btClone starts**
-applies only if the queue was enabled. An interrupted job with an uncertain
-outcome pauses the queue. Check both directories, remove the interrupted
-entry and add a new job if necessary.
+In **Transfer history**, choose **Add to queue again** to repeat a completed,
+cancelled or failed transfer. The original configuration and unchanged profile
+must be available. Check both directories first after a cancellation or
+failure. A temporary transfer becomes a fresh draft that requires a new
+review and approval. Previews and one-time Bisync initializations cannot be
+repeated this way.
+
+When no more jobs can run, btClone summarizes the results in the status bar
+and, depending on your notification settings, in a Windows notification.
+By default, btClone moves on to the next job after a failure. Select **Pause
+the queue if a job fails** to stop instead. If a manual job could not start,
+for example because a remote is missing, open **Job details** to find out why.
+You can release the job after correcting the problem. A schedule paused
+after a failure must be re-enabled in **Schedule**.
+
+When exiting, you can keep or discard manual jobs. After a restart, saved
+manual jobs normally wait for **Resume queue**. Enabled schedules continue
+during this wait. Choose **Pause all jobs** to pause schedules too. An
+explicit pause remains in effect for all jobs. **Automatically resume a
+running queue when btClone starts** applies only if the queue was enabled.
+An interrupted manual job with an uncertain outcome pauses the queue. Check
+both directories and remove the interrupted entry before adding another job.
 
 ### Initialize Bisync and resync when needed
 

@@ -1,12 +1,16 @@
 """Serial queue execution against real disposable rclone sources."""
 
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from test_crypt_remotes_integration import ready
+from test_scheduling import NOW
+from test_scheduling_integration import configured
 from test_transfers_integration import wait
 
+from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
@@ -103,3 +107,45 @@ def test_changed_local_path_blocks_only_that_job_until_released(configs, monkeyp
     queue.finish(wait(service))
     assert not queue.snapshot.entries
     assert (first / "file").read_bytes() == b"test"
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_paused_due_job_restart_and_manual_repeat(configs, source, mode, monkeypatch):
+    scheduler, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    due = NOW + timedelta(hours=5)
+    queue = service.queue
+    queue.change("pause", enabled=True)
+    assert scheduler.tick(due) is None
+    assert len(queue.snapshot.entries) == 1
+    assert not queue.store.load().entries
+    assert not (dst / "new.txt").exists()
+    assert not scheduler.store.history()
+
+    service = TransferService(config)
+    scheduler = Scheduler(service)
+    queue = service.queue
+    assert scheduler.tick(due) is None
+    assert queue.snapshot.entries[0].trigger == schedule.trigger
+    queue.change("pause", enabled=False)
+    started = scheduler.tick(due)
+    assert queue.snapshot.running.entry_id == started.run_id
+    assert queue.dispatch() is None
+    completed = wait(service)
+    scheduler.advance(completed)
+    assert completed.state == TransferState.SUCCEEDED
+    assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
+    assert not queue.snapshot.entries
+    assert scheduler.tick(due) is None
+
+    (src / "new.txt").write_bytes(b"fresh payload")
+    repeated = queue.repeat(completed, config.verified_active()).next_entry
+    assert repeated.entry_id != started.run_id and not repeated.trigger
+    assert queue.dispatch().run_id == repeated.entry_id
+    queue.finish(wait(service))
+    assert (dst / "new.txt").read_bytes() == b"fresh payload"
+    assert len(scheduler.store.history()) == 1
+    assert not queue.snapshot.entries

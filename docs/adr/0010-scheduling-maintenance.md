@@ -1,5 +1,17 @@
 # 0010: Durable schedules, VFS diagnostics and portable upgrades
 
+### Scheduled jobs in the transfer queue
+
+Represent each due trigger with one transient row. Reconcile against current
+schedule state before dispatch. Preserve the order of existing rows and append
+new due jobs. Filter these rows out of manual persistence so a withdrawn
+schedule cannot survive as a separately authorized manual copy. At launch,
+link the real run ID to its occurrence and queue row. Keep cancellation and
+completion bound to that ID. On restart recover claims before deriving rows.
+Manual jobs retain their relative order. The schedule store determines
+whether a trigger still applies, including the existing login, event and
+clock-recovery rules.
+
 ### Scheduled execution
 
 Enabling a schedule authorizes direct execution when due using the current

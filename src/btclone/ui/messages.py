@@ -11,7 +11,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "The job or profile has changed. Check the current selection and try again."
         ),
         Issue.QUEUE_FULL: _(
-            "The transfer queue already contains 128 jobs. Remove a job or wait for one to finish."
+            "The queue can hold up to 128 manual jobs. Select fewer profiles, remove pending jobs or wait for a job to finish."
         ),
         Issue.WORK_QUEUE_FULL: _(
             "Too many actions are waiting. This action was not queued. Wait for the pending actions to finish, then try again. Previously queued actions are preserved."

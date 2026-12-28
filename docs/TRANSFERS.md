@@ -1,6 +1,6 @@
 # Transfers
 
-## Manual queue
+## Transfer queue
 
 Use **Add to queue** on a saved profile to authorize one direct run with a
 snapshot of its settings. Edits and profile removal leave those jobs intact.
@@ -10,13 +10,25 @@ option is available for a new temporary transfer. Review a draft from **Queue**
 when the transfer slot is free. Approval releases the same entry in place.
 Bisync requires a profile and never implicitly selects resync.
 
-Pause prevents the next manual dispatch. Hold skips an individual entry.
-Removing or clearing pending jobs preserves the active process. By default
-jobs continue after a failure and reopen paused after restart. Both policies
-are selectable on the Queue tab. A failed preflight retains the job for
-explicit release. Completed executions go to Transfer history. Direct commands
-and schedules remain independent and share the one process slot. The queue
-does not run while the application is closed.
+Select several profiles to add one atomic batch in display order. A stale
+profile, a different configuration or insufficient space rejects the entire
+batch. **Add to queue again** rechecks the exact retained history row and
+the saved profile before admission. Repeating a temporary transfer creates
+a new draft ID and requires another review. Exclude previews, active transfers,
+legacy additions-only executions and one-time Bisync resync operations.
+
+Due [schedules](SCHEDULING.md) join the queue in their own slots. Explicit
+pause prevents both kinds of dispatch. The default restart pause applies
+only to restored manual jobs unless a launch outcome is uncertain.
+Hold, release, removal, clear and the exit prompt concern manual jobs.
+Moving a scheduled row affects its position in this session. Disable the
+schedule to withdraw automatic work. A queued manual copy is independent.
+
+By default jobs continue after a failure. A failed manual preflight retains
+the job for explicit release. The pause-on-error policy can stop dispatch
+for the whole queue. A failed schedule also requires its own reactivation.
+Direct commands still use the same single transfer slot. Closing the
+application ends supervision and scheduling.
 
 ## Transfer profiles and direct runs
 

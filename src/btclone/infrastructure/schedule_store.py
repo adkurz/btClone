@@ -184,6 +184,19 @@ class ScheduleStore:
             raise OperationError(Issue.STATE_STORAGE)
         return result
 
+    def claimed_logins(self, login_key: str) -> set[str]:
+        """Omit previously consumed logon triggers from the waiting list."""
+        if not login_key:
+            return set()
+        with self.connect() as db:
+            return {
+                row[0]
+                for row in db.execute(
+                    "SELECT id FROM schedules WHERE EXISTS (SELECT 1 FROM occurrences WHERE schedule=schedules.id AND key=?) LIMIT 128",
+                    ("login:" + login_key,),
+                )
+            }
+
     def save(self, schedule: Schedule) -> None:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")

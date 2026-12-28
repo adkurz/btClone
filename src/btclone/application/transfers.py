@@ -278,7 +278,7 @@ class TransferService:
 
     def start_queued(self, entry: QueueEntry) -> TransferRun:
         """Only a durably claimed job can use its stored authorization."""
-        if self.queue.snapshot.running != entry:
+        if entry.trigger is not None or self.queue.snapshot.running != entry:
             raise OperationError(Issue.QUEUE_CHANGED)
         return self._start(
             entry.profile,

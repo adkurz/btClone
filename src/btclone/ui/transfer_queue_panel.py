@@ -1,9 +1,10 @@
-"""Accessible manual queue with stable selection and measured transfer progress."""
+"""Accessible transfer queue with stable selection and measured transfer progress."""
 
 import wx
 from babel.dates import format_timedelta
 
 from btclone.domain.models import SizeUnit
+from btclone.domain.scheduling import Trigger
 from btclone.domain.transfer_queue import QueueEntry, QueueSnapshot, QueueState
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.infrastructure.localization import Translation
@@ -23,7 +24,7 @@ class TransferQueuePanel(wx.Panel):
         self.size_unit = SizeUnit.AUTOMATIC
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(
-            wx.StaticText(self, label=_("Manual transfer jobs")), 0, wx.LEFT | wx.TOP, 8
+            wx.StaticText(self, label=_("Transfer jobs")), 0, wx.LEFT | wx.TOP, 8
         )
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         for i, (label, width) in enumerate(
@@ -35,6 +36,7 @@ class TransferQueuePanel(wx.Panel):
                 (_("Progress"), 95),
                 (_("Speed"), 110),
                 (_("Remaining time"), 140),
+                (_("Trigger"), 165),
             )
         ):
             self.table.InsertColumn(i, label, width=self.FromDIP(width))
@@ -43,9 +45,11 @@ class TransferQueuePanel(wx.Panel):
         layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         controls = wx.BoxSizer(wx.HORIZONTAL)
         self.pause = wx.Button(self, label=_("Pause queue"))
+        self.pause_all = wx.Button(self, label=_("Pause all jobs"))
+        self.pause_all.Hide()
         self.clear = wx.Button(self, label=_("Clear queue..."))
         self.details = wx.Button(self, label=_("Job details..."))
-        for button in (self.pause, self.clear, self.details):
+        for button in (self.pause, self.pause_all, self.clear, self.details):
             controls.Add(button, 0, wx.ALL, 6)
         layout.Add(controls, 0, wx.EXPAND)
         self.on_error = wx.CheckBox(self, label=_("Pause the queue if a job fails"))
@@ -70,6 +74,8 @@ class TransferQueuePanel(wx.Panel):
     ) -> None:
         previous, self.snapshot = self.snapshot, snapshot
         self.run, self.size_unit = run, unit
+        if previous.restored != snapshot.restored:
+            self.pause_all.Show(snapshot.restored)
         if previous.paused != snapshot.paused:
             self.pause.SetLabel(
                 self._("Resume queue") if snapshot.paused else self._("Pause queue")
@@ -99,7 +105,9 @@ class TransferQueuePanel(wx.Panel):
         text = self._(
             "%(state)s · Active: %(active)d · Waiting: %(waiting)d · On hold or requiring action: %(held)d"
         ) % {
-            "state": self._("Queue paused")
+            "state": self._("Manual jobs paused after restart")
+            if snapshot.restored
+            else self._("Queue paused")
             if snapshot.paused
             else self._("Queue enabled"),
             "active": active,
@@ -120,6 +128,17 @@ class TransferQueuePanel(wx.Panel):
             QueueState.RUNNING: _("Preparing transfer"),
             QueueState.INTERRUPTED: _("Interrupted – check both directories"),
         }[entry.state]
+
+    def trigger_text(self, entry: QueueEntry) -> str:
+        _ = self._
+        if entry.trigger:
+            return {
+                Trigger.INTERVAL: _("Interval"),
+                Trigger.DAILY: _("Daily"),
+                Trigger.LOGIN: _("Windows login"),
+                Trigger.SUCCESS: _("After successful transfer"),
+            }[entry.trigger]
+        return _("Temporary transfer") if entry.temporary else _("Manual")
 
     def cells(self, entry: QueueEntry, position: int) -> tuple[str, ...]:
         _ = self._
@@ -148,4 +167,5 @@ class TransferQueuePanel(wx.Panel):
             progress,
             speed,
             eta,
+            self.trigger_text(entry),
         )

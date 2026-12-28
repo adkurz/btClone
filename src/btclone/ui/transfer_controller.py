@@ -37,6 +37,7 @@ from btclone.ui.transfer_review import (
     review_and_start,
 )
 from btclone.ui.transfer_text import run_state_text, run_status_text
+from btclone.ui.transfers_panel import selected_rows
 
 if TYPE_CHECKING:
     from btclone.ui.controller import Controller
@@ -162,9 +163,20 @@ class TransferController:
         if self.service.active() or self.preparing:
             return
         profile = self.view.selected()
-        if not self.owner.remotes or not self.owner.remotes.ready:
+        if (
+            self.view.table.GetSelectedItemCount() > 1
+            and self.owner.remotes
+            and self.owner.remotes.ready
+            and self.queue.matches(self.view.selection())
+        ):
+            message = self._(
+                "Profiles selected: %(count)d. Use Add to queue to schedule them together."
+            ) % {"count": self.view.table.GetSelectedItemCount()}
+        elif not self.owner.remotes or not self.owner.remotes.ready:
             message = self.recovery.blocked_text()
-        elif profile and profile.config_id != self.owner.remotes.config_id:
+        elif any(
+            p.config_id != self.owner.remotes.config_id for p in self.view.selection()
+        ):
             message = self._(
                 "This profile belongs to another configuration. Select its original configuration through Tools > Configuration. It will not follow a same-named remote in this configuration."
             )
@@ -240,7 +252,7 @@ class TransferController:
             and self.preview_dialog is None
         )
         return {
-            "enqueue": can_queue and correct,
+            "enqueue": can_queue and self.queue.matches(self.view.selection()),
             "create": can_create
             and not self.owner.frame.dialog_preparing("transfer_create"),
             "temporary": (
@@ -295,12 +307,14 @@ class TransferController:
             run = self.service.poll()
             completed = run if run is not None and not run.state.active else None
             try:
-                if completed:
-                    self.service.queue.finish(completed)
                 if scheduler is not None:
                     with self.scheduling.dispatch(allow_schedule) as dispatch:
                         run = scheduler.advance(run, allow_launch=dispatch)
-                    if completed is not None:
+                    if completed is None:
+                        scheduler.tick(dispatch=False)
+                if completed:
+                    self.service.queue.finish(completed)
+                    if scheduler is not None:
                         run = (
                             self.scheduling.tick(completed, allowed=allow_schedule)
                             or run
@@ -371,18 +385,12 @@ class TransferController:
         claimed = self.queue.view.snapshot.running
         self.queue.render(result.queue)
         self.enable()
-        if (
-            result.completed
-            and claimed
-            and claimed.entry_id == result.completed.run_id
-            and result.completed.state == TransferState.FAILED
-            and not result.queue.paused
-        ):
-            self.owner.frame.SetStatusText(
-                self._("A queued transfer failed. See Transfer history for details.")
-            )
+        if result.completed and claimed and claimed.entry_id == result.completed.run_id:
+            self.history.notify_queue(result.completed, result.queue)
         elif result.completed is not None:
             self.history.notify(result.completed)
+        else:
+            self.history.finish_batch(result.queue)
 
     def failed(self, issue: Issue) -> None:
         self.recovery.request(issue)
@@ -564,7 +572,7 @@ class TransferController:
         )
         if any(
             e.profile.profile_id == profile.profile_id
-            for e in self.queue.view.snapshot.entries
+            for e in self.queue.view.snapshot.manual
         ):
             message += "\n\n" + self._(
                 "Jobs already in the queue will still run with their saved settings. Remove them separately if they are no longer needed."
@@ -772,32 +780,30 @@ class TransferController:
     def context(self, event) -> None:
         table = event.GetEventObject()
         position = event.GetPosition()
-        previous = table.GetFirstSelected()
-        if position == wx.DefaultPosition:
-            row = table.GetFocusedItem() if previous >= 0 else -1
-        else:
+        if position != wx.DefaultPosition:
             row = table.HitTest(table.ScreenToClient(position))[0]
-        if previous >= 0:
-            table.Select(previous, False)
-        if row >= 0:
-            table.Select(row)
-            table.Focus(row)
+            if row < 0 or not table.IsSelected(row):
+                for previous in selected_rows(table):
+                    table.Select(previous, False)
+                if row >= 0:
+                    table.Select(row)
+            if row >= 0:
+                table.Focus(row)
         table.SetFocus()
         menu = wx.Menu()
         try:
             if table == self.history_view.table:
-                if self.history_view.selected_run() is not None:
-                    item = menu.Append(wx.ID_ANY, self._("Run detai&ls..."))
-                    menu.Bind(wx.EVT_MENU, self.history.details, id=item.GetId())
-                    table.PopupMenu(menu)
+                self.history.context(menu)
                 return
             availability = self.availability()
             selected = self.view.selected()
             current, preparing = self.current, self.preparing
             for key, caption in self.captions.items():
                 # Cancellation applies to the current operation, regardless of selection.
-                without_selection = key == "create" or (
-                    key == "cancel" and availability[key]
+                without_selection = (
+                    key == "create"
+                    or (key == "enqueue" and table.GetSelectedItemCount())
+                    or (key == "cancel" and availability[key])
                 )
                 if selected is None and not without_selection:
                     continue

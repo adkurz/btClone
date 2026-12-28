@@ -1,4 +1,4 @@
-"""Manual queue commands and serialized dispatch on the application worker."""
+"""Transfer queue commands and serialized dispatch on the application worker."""
 
 from collections.abc import Callable
 from dataclasses import replace
@@ -60,6 +60,9 @@ class QueueController:
             wx.EVT_BUTTON,
             lambda event: self.change("pause", enabled=not view.snapshot.paused),
         )
+        view.pause_all.Bind(
+            wx.EVT_BUTTON, lambda event: self.change("pause", enabled=True)
+        )
         view.clear.Bind(wx.EVT_BUTTON, self.clear)
         view.details.Bind(wx.EVT_BUTTON, self.details)
         view.on_error.Bind(
@@ -83,8 +86,9 @@ class QueueController:
         view = self.view
         ready = self.available()
         view.pause.Enable(ready)
+        view.pause_all.Enable(ready)
         view.clear.Enable(
-            ready and any(e.state != QueueState.RUNNING for e in view.snapshot.entries)
+            ready and any(e.state != QueueState.RUNNING for e in view.snapshot.manual)
         )
         view.details.Enable(view.selected() is not None)
         view.on_error.Enable(ready)
@@ -95,7 +99,7 @@ class QueueController:
         if self.storage_error:
             # A failed durable claim cannot save its own pause. Require an
             # explicit Resume even if another edit succeeds in the meantime.
-            snapshot = replace(snapshot, paused=True)
+            snapshot = replace(snapshot, paused=True, restored=False)
         self.view.render(snapshot, self.parent.current, self.parent.view.size_unit)
         self.enable()
 
@@ -117,12 +121,12 @@ class QueueController:
                 self.parent.preparing = False
             self.pending = False
             self.render(snapshot)
+            self.parent.history.finish_batch(snapshot)
             self.parent.next_poll = 0
+            self.parent.scheduling.next_poll = 0
             self.parent.enable()
             if added:
-                self.owner.frame.SetStatusText(
-                    self._("Job added to the transfer queue.")
-                )
+                self.owner.frame.SetStatusText(self._("Added to the transfer queue."))
 
         def failed(issue: Issue) -> None:
             if review:
@@ -133,10 +137,34 @@ class QueueController:
 
         self.owner.submit(work, done, "transfer", failed=failed)
 
+    def matches(self, profiles: tuple[TransferProfile, ...]) -> bool:
+        remotes = self.owner.remotes
+        return bool(
+            profiles
+            and remotes
+            and all(p.config_id == remotes.config_id for p in profiles)
+        )
+
     def add_profile(self, event=None) -> None:
-        profile = self.parent.view.selected()
-        if profile and self.parent.availability()["enqueue"]:
-            self.add(profile)
+        profiles = self.parent.view.selection()
+        if not profiles or not self.parent.availability()["enqueue"]:
+            return
+        if len(profiles) == 1:
+            self.add(profiles[0])
+            return
+        binding = self.owner.configuration.current.binding
+        if binding and confirmation(
+            self.owner.frame,
+            self._("Add to queue"),
+            self._(
+                "Add %(count)d selected profiles in list order? Each job starts automatically when its turn comes. Files and connection settings may change. Jobs can overwrite, move or delete files."
+            )
+            % {"count": len(profiles)},
+        ):
+            self.submit(
+                lambda: self.parent.service.queue.add_profiles(profiles, binding),
+                added=True,
+            )
 
     def add(self, profile: TransferProfile, *, draft: bool = False) -> None:
         binding = self.owner.configuration.current.binding
@@ -190,7 +218,7 @@ class QueueController:
             self.owner.frame,
             self._("Clear queue"),
             self._(
-                "Remove all jobs that have not started? A running transfer will continue."
+                "Remove all pending manual jobs? Running transfers and scheduled jobs are unaffected."
             ),
         ):
             self.change("clear")
@@ -204,6 +232,11 @@ class QueueController:
             self.parent.history.show(current)
             return
         text = self.view.state_text(entry)
+        if entry.trigger:
+            text += "\n" + self.view.trigger_text(entry)
+            text += "\n" + self._(
+                "Disable the schedule in Transfer profiles to withdraw this automatic job."
+            )
         if entry.issue != Issue.NONE:
             text += "\n" + issue_text(entry.issue, self._)
         if entry.state == QueueState.REVIEW:
@@ -239,7 +272,7 @@ class QueueController:
             QueueState.BLOCKED: "release",
             QueueState.REVIEW: "review",
         }.get(entry.state)
-        if command:
+        if command and not entry.trigger:
             actions.append(command)
         queue = self.view.snapshot
         index = queue.entries.index(entry)
@@ -247,7 +280,7 @@ class QueueController:
             actions.extend(("up", "first"))
         if index < len(queue.entries) - 1:
             actions.extend(("down", "last"))
-        return [*actions, "remove"]
+        return actions if entry.trigger else [*actions, "remove"]
 
     def invoke(self, action: str, entry: QueueEntry) -> None:
         if action == "details":
@@ -316,6 +349,7 @@ class QueueController:
         parent = self.parent
         if (
             not self.view.snapshot.next_entry
+            or self.view.snapshot.next_entry.trigger
             or self.storage_error
             or not self.available()
             or parent.preparing

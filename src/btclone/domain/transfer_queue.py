@@ -1,4 +1,4 @@
-"""Immutable manual queue snapshots shared by the worker and native view."""
+"""Immutable transfer queue snapshots shared by the worker and native view."""
 
 import hashlib
 import json
@@ -7,15 +7,18 @@ from enum import StrEnum
 
 from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.scheduling import Schedule, Trigger
 from btclone.domain.transfers import TransferKind, TransferProfile, identity
 
 MAX_ENTRIES = 128
 
 
-def source_key(binding: ConfigBinding) -> str:
+def source_key(binding: ConfigBinding | Schedule) -> str:
     """Bind the approved location, never a password, token or file revision."""
     location = (
-        binding.config_id,
+        binding.profile.config_id
+        if isinstance(binding, Schedule)
+        else binding.config_id,
         binding.source,
         binding.path,
         binding.cwd,
@@ -41,6 +44,7 @@ class QueueEntry:
     temporary: bool
     state: QueueState = QueueState.WAITING
     issue: Issue = Issue.NONE
+    trigger: Trigger | None = None
 
     def __post_init__(self) -> None:
         identity(self.entry_id)
@@ -67,6 +71,12 @@ class QueueSnapshot:
     pause_on_error: bool = False
     auto_resume: bool = False
     revision: int = 0
+    restored: bool = False
+
+    @property
+    def manual(self) -> tuple[QueueEntry, ...]:
+        """Only explicit user jobs belong in the durable manual queue."""
+        return tuple(e for e in self.entries if e.trigger is None)
 
     @property
     def running(self) -> QueueEntry | None:
@@ -74,9 +84,17 @@ class QueueSnapshot:
 
     @property
     def next_entry(self) -> QueueEntry | None:
-        if self.paused or self.running:
+        if (self.paused and not self.restored) or self.running:
             return None
-        return next((e for e in self.entries if e.state == QueueState.WAITING), None)
+        return next(
+            (
+                e
+                for e in self.entries
+                if e.state == QueueState.WAITING
+                and (not self.restored or e.trigger is not None)
+            ),
+            None,
+        )
 
     def update(
         self,

@@ -416,10 +416,10 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
 | `Ctrl+Shift+T` | Create temporary transfer |
-| `Ctrl+Shift+Q` | Add the selected transfer profile to the manual queue |
+| `Ctrl+Shift+Q` | Add selected transfer profiles to the queue in display order |
 | `Alt+Up/Down`, `Alt+Home/End` | Reorder the selected pending job in Queue |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
-| `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending job in Queue |
+| `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending manual job in Queue |
 | `Enter` | Open details / default action, never silently delete or unmount |
 | `Shift+F10` / Menu key | Selection context menu |
 | `Ctrl+L` | Open sanitized logs/activity. The Activity tab label shows the shortcut. |
@@ -946,13 +946,17 @@ shutdown, tray and pending-write safety.
   the draft/focus on failure.
   Activity I/O cannot delay that result. Readback/presentation errors are
   reported separately without replaying the write or retaining stale readiness.
-- **Manual queue:** Offer a persistent, ordered queue of up to 128 saved-profile
+- **Transfer queue:** Offer a persistent, ordered queue of up to 128 saved-profile
   snapshots and temporary jobs. Adding a saved job authorizes direct execution.
   A temporary draft must pass a complete preview and receive explicit approval
   before dispatch. Support holding, releasing, reordering and removing pending
   entries, pausing dispatch, clearing pending jobs and optionally pausing on
   failure. Restore paused by default. Never replay an interrupted launch.
-  Keep the existing single process and independent scheduling rules.
+  Due schedules share the list and the single transfer slot. Keep claims
+  exclusively in the scheduler. Explicit pause includes schedules. Default
+  restart deferral affects manual jobs only. Support atomic profile batches,
+  repeat from eligible history rows, notification-area controls and batch
+  results respecting notification preferences.
 - **Transfer navigation:** Use adjacent native Transfer profiles, Queue and Transfer
   history tabs in the main window. The Transfer profiles tab shows the profile
   list and status. Profile commands are available from the list context menu.

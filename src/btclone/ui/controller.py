@@ -204,8 +204,10 @@ class Controller:
 
     def _page(self, page: wx.Window) -> None:
         self.frame.notebook.SetSelection(self.frame.notebook.FindPage(page))
-        self.frame.activity_text.SetFocus()
-        if page == self.frame.activity:
+        if page == self.frame.transfer_queue:
+            self.frame.transfer_queue.table.SetFocus()
+        elif page == self.frame.activity:
+            self.frame.activity_text.SetFocus()
             self.desktop.reload_activity()
 
     def prepare_dialog(

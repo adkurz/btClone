@@ -276,6 +276,19 @@ class TransferStore:
             raise OperationError(Issue.STATE_STORAGE)
         return tuple(r for r in result if isinstance(r, TransferRun))
 
+    def history_run(self, run_id: str) -> TransferRun | None:
+        """Recheck the exact selected history row after a menu or confirmation."""
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT value FROM history WHERE id=?", (run_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        run = decode(row[0], run=True)
+        if not isinstance(run, TransferRun) or run.run_id != run_id:
+            raise OperationError(Issue.STATE_STORAGE)
+        return run
+
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         """Read a page without reviews superseded by a temporary transfer."""
         return self._history(before, include_consumed_previews=False)

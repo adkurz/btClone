@@ -102,6 +102,23 @@ in the editor are shown in local Windows time.
 Disabling preserves the last saved rules and ignores edited trigger fields, so
 invalid draft input or a missing predecessor cannot prevent revoking automation.
 
+## Shared transfer queue
+
+The Trigger column identifies each due schedule. Waiting rows are derived
+from enabled schedules, including while another transfer owns the process.
+Neither observation nor reordering consumes a deadline. An explicit queue
+pause keeps triggers pending under the usual coalescing rules. The scheduler
+checks the current clock, profile, configuration and durable claim at dispatch.
+Disabling a schedule or changing its profile revokes its waiting row.
+Clearing manual jobs does not revoke schedules. An ordinary manual restart
+pause leaves authorized schedules enabled.
+
+**Show queue**, **Pause queue** and **Resume queue** are also available
+from the notification area. The tooltip reports counts without file or
+profile names. Queued runs share one summary when the runnable batch ends.
+Quiet mode suppresses balloons and automatic dialogs. Errors-only mode
+omits successful summaries. Results remain in transfer history.
+
 ## VFS diagnosis
 
 For a live mount, **VFS queue and capabilities** in the profile's context menu

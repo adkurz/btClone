@@ -84,14 +84,14 @@ class TransferQueueStore:
 
     def save(self, previous: QueueSnapshot, updated: QueueSnapshot) -> QueueSnapshot:
         """Commit intent before launch. Only write payloads for newly added IDs."""
-        existing = {e.entry_id: (i, e) for i, e in enumerate(previous.entries)}
+        existing = {e.entry_id: (i, e) for i, e in enumerate(previous.manual)}
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             if (
                 db.execute(
                     "UPDATE queue_settings SET revision=revision+1,paused=?,on_error=?,resume=? WHERE id=1 AND revision=?",
                     (
-                        updated.paused,
+                        updated.paused and not updated.restored,
                         updated.pause_on_error,
                         updated.auto_resume,
                         previous.revision,
@@ -100,7 +100,7 @@ class TransferQueueStore:
                 != 1
             ):
                 raise OperationError(Issue.STATE_STORAGE)
-            for i, entry in enumerate(updated.entries):
+            for i, entry in enumerate(updated.manual):
                 old = existing.pop(entry.entry_id, None)
                 if old is None:
                     db.execute(

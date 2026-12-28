@@ -41,7 +41,7 @@ class TransferExit:
         if queue.pending:
             self.waiting = True
             return False
-        if not queue.view.snapshot.entries:
+        if not queue.view.snapshot.manual:
             return True
         owner = transfers.owner
         _ = owner._
@@ -50,7 +50,7 @@ class TransferExit:
             dialog = wx.MessageDialog(
                 owner.frame,
                 _(
-                    "The queue still contains jobs. Keep them for the next start of btClone?"
+                    "The queue still contains manual jobs. Keep them for the next start of btClone?"
                 ),
                 _("Exit application"),
                 wx.YES_NO | wx.CANCEL | wx.YES_DEFAULT | wx.ICON_QUESTION,

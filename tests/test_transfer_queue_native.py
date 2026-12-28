@@ -1,6 +1,8 @@
 """Native manual queue commands and reviewed temporary transfers with real rclone."""
 
 import time
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import wx
@@ -10,7 +12,9 @@ from native_mount_helpers import native_mount as native_mount
 from native_setup_helpers import click
 from test_native import pump
 
+from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
+from btclone.domain.scheduling import Schedule, ScheduleState
 from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
@@ -132,4 +136,103 @@ def test_queue_review_and_serial_execution(
     pump(app, lambda: not owner.busy and not view.snapshot.entries)
     assert not state.read_on_worker(service.queue.store.load).entries
     ui.exit.release()
+    assert not state.errors
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_queue_tray_batch_and_history(
+    native_mount, monkeypatch, source, mode, language
+):
+    state = native_mount
+    owner, app = state.owner, state.app
+    frame = owner.frame
+
+    def setup():
+        service = TransferService(state.config)
+        binding = state.config.verified_active()
+        (state.backend / "data.txt").write_bytes(b"batch copy")
+        for name in ("Zulu", "Alpha"):
+            profile = TransferProfile.new(
+                binding.config_id,
+                name,
+                Endpoint(str(state.backend)),
+                Endpoint(str(state.root / name)),
+            )
+            service.save(profile)
+        scheduler = Scheduler(service)
+        schedule = Schedule(
+            profile,
+            binding.source,
+            binding.path,
+            binding.cwd,
+            binding.location_context,
+            state=ScheduleState.ENABLED,
+        )
+        scheduler.save(schedule, datetime.now(UTC) - timedelta(hours=2))
+        service.queue.change("pause", enabled=True)
+        return service, scheduler, schedule
+
+    service, scheduler, schedule = state.read_on_worker(setup)
+    owner.transfers = ui = TransferController(owner, service, scheduler)
+    view = frame.transfer_queue
+    tray = owner.desktop.tray
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy and len(view.snapshot.entries) == 1)
+    assert view.snapshot.paused and not (state.root / "Alpha").exists()
+    assert view.table.GetItemText(0, 7) == view.trigger_text(
+        view.selected() or view.snapshot.entries[0]
+    )
+    assert schedule.profile.name not in tray._tooltip_text()
+    assert owner._("Queue paused") in tray._tooltip_text()
+
+    def invoke(label):
+        menu = tray.CreatePopupMenu()
+        try:
+            item = next(i for i in menu.GetMenuItems() if i.GetItemLabel() == label)
+            assert item.IsEnabled()
+            assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+        finally:
+            menu.Destroy()
+        app.Yield()
+
+    invoke(owner._("Show &queue"))
+    assert frame.notebook.GetCurrentPage() == view
+    frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
+    table = ui.view.table
+    table.Select(1)
+    table.Select(0)
+    table.Focus(0)
+    assert ui.availability()["enqueue"] and not ui.availability()["delete"]
+    assert ui.view.selected() is None
+    ui.reload()
+    pump(app, lambda: not owner.busy)
+    assert table.GetSelectedItemCount() == 2
+    monkeypatch.setattr("btclone.ui.transfer_queue.confirmation", lambda *args: True)
+    context_command(monkeypatch, table, ui.captions["enqueue"])
+    pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 3)
+    assert [job.profile.name for job in view.snapshot.manual] == ["Alpha", "Zulu"]
+    assert not service.active()
+    state.read_on_worker(
+        lambda: scheduler.save(replace(schedule, state=ScheduleState.DISABLED))
+    )
+    ui.reload()
+    pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 2)
+    invoke(owner._("Resume queue"))
+    pump(app, lambda: not owner.busy and not view.snapshot.entries, timeout=45)
+    for name in ("Alpha", "Zulu"):
+        assert (state.root / name / "data.txt").read_bytes() == b"batch copy"
+    assert not state.read_on_worker(scheduler.store.history)
+    invoke(owner._("Pause queue"))
+    pump(app, lambda: not owner.busy and view.snapshot.paused)
+    history = ui.history_view
+    frame.notebook.SetSelection(frame.notebook.FindPage(history))
+    history.table.Select(1)
+    history.table.Focus(1)
+    chosen = history.selected_run()
+    context_command(monkeypatch, history.table, owner._("Add to &queue again..."))
+    pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 1)
+    assert view.snapshot.entries[0].profile == chosen.profile
+    assert view.snapshot.entries[0].entry_id != chosen.run_id
     assert not state.errors

@@ -13,15 +13,19 @@ from test_scheduling import schedule as schedule
 from test_transfers import run
 
 from btclone.application.scheduling import Scheduler
+from btclone.application.transfer_queue import TransferQueue
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.schedule_store import encode
+from btclone.infrastructure.transfer_store import TransferStore
 
 
 @pytest.fixture
 def scheduler(workspace, schedule):
     transfers = MagicMock()
+    transfers.store = TransferStore(workspace)
+    transfers.queue = TransferQueue(transfers)
     transfers.configurations.repository.directory = workspace
     transfers.configurations.verified_active.return_value = SimpleNamespace(
         config_id=schedule.profile.config_id,

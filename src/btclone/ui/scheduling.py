@@ -95,6 +95,8 @@ class SchedulingController:
             service is None
             or self.opened
             or self.launch_paused
+            or parent.queue.pending
+            or parent.owner.startup_discovery
             or not parent.loaded
             or parent.preparing
             or parent.preview_dialog
@@ -108,9 +110,21 @@ class SchedulingController:
             return False
         self.next_poll = time.monotonic() + 5
 
+        allow_launch = not parent.queue.storage_error
+
+        def work():
+            run = self.tick(allowed=allow_launch)
+            return run, parent.service.queue.snapshot
+
+        def done(result):
+            run, snapshot = result
+            self.started(run)
+            parent.queue.render(snapshot)
+            parent.history.finish_batch(snapshot)
+
         parent.owner.submit(
-            self.tick,
-            self.started,
+            work,
+            done,
             "transfer",
             background=True,
             failed=parent.failed,

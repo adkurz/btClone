@@ -1,4 +1,4 @@
-"""Worker-only manual queue. TransferService remains the sole process owner."""
+"""Worker-only transfer queue. TransferService remains the sole process owner."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -46,9 +46,12 @@ class TransferQueue:
             and not self.snapshot.auto_resume
             and not self.snapshot.paused
         ):
-            self._save(replace(self.snapshot, paused=True))
+            # Only an explicit pause (or an uncertain launch) stops schedules.
+            self.snapshot = replace(self.snapshot, paused=True, restored=True)
 
     def _save(self, updated: QueueSnapshot) -> QueueSnapshot:
+        if updated.restored and not updated.manual:
+            updated = replace(updated, paused=False, restored=False)
         self.snapshot = self.store.save(self.snapshot, updated)
         return self.snapshot
 
@@ -69,8 +72,36 @@ class TransferQueue:
         )
         return self._append(entry)
 
+    def add_profiles(
+        self, profiles: tuple[TransferProfile, ...], binding: ConfigBinding
+    ) -> QueueSnapshot:
+        """Validate one selection, then commit all snapshots in display order."""
+        if not profiles or len(self.snapshot.manual) + len(profiles) > MAX_ENTRIES:
+            raise OperationError(Issue.QUEUE_FULL)
+        saved = {p.profile_id: p for p in self.service.profiles()}
+        if any(p.config_id != binding.config_id for p in profiles):
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        if any(saved.get(p.profile_id) != p for p in profiles):
+            raise OperationError(Issue.QUEUE_CHANGED)
+        location = source_key(binding)
+        entries = tuple(QueueEntry(str(uuid4()), p, location, False) for p in profiles)
+        return self._save(
+            replace(self.snapshot, entries=self.snapshot.entries + entries)
+        )
+
+    def repeat(self, run: TransferRun, binding: ConfigBinding) -> QueueSnapshot:
+        """Never inherit preview consent, schedule authority or one-off flags."""
+        if not repeatable(run) or self.service.store.history_run(run.run_id) != run:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        if run.config_path and run.config_path != binding.path:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        profile = run.profile
+        if run.temporary:
+            profile = replace(profile, profile_id=str(uuid4()))
+        return self.add(profile, binding, draft=run.temporary)
+
     def _append(self, entry: QueueEntry) -> QueueSnapshot:
-        if len(self.snapshot.entries) >= MAX_ENTRIES:
+        if len(self.snapshot.manual) >= MAX_ENTRIES:
             raise OperationError(Issue.QUEUE_FULL)
         return self._save(
             replace(self.snapshot, entries=(*self.snapshot.entries, entry))
@@ -114,16 +145,25 @@ class TransferQueue:
         """Apply controls to pending items only, even when a launch raced the menu."""
         queue = self.snapshot
         if action == "pause":
-            return self._save(replace(queue, paused=enabled))
+            return self._save(replace(queue, paused=enabled, restored=False))
         if action == "error":
             return self._save(replace(queue, pause_on_error=enabled))
         if action == "resume":
             return self._save(replace(queue, auto_resume=enabled))
         if action == "clear":
             return self._save(
-                replace(queue, entries=(queue.running,) if queue.running else ())
+                replace(
+                    queue,
+                    entries=tuple(
+                        e
+                        for e in queue.entries
+                        if e.trigger or e.state == QueueState.RUNNING
+                    ),
+                )
             )
         if not entry or entry not in queue.entries or entry.state == QueueState.RUNNING:
+            raise OperationError(Issue.QUEUE_CHANGED)
+        if entry.trigger and action in {"remove", "hold", "release"}:
             raise OperationError(Issue.QUEUE_CHANGED)
         if action == "remove":
             return self._save(queue.update(entry, None))
@@ -150,6 +190,7 @@ class TransferQueue:
         entry = self.snapshot.next_entry
         if (
             not entry
+            or entry.trigger is not None
             or service.active()
             or service.review
             or service.completed
@@ -189,10 +230,27 @@ class TransferQueue:
             raise
 
     def finish(self, run: TransferRun) -> None:
-        """Ignore previews, scheduled runs, delayed events and active children."""
+        """Retire only a matching terminal result, including scheduled runs."""
         active = self.snapshot.running
         if active and active.entry_id == run.run_id and not run.state.active:
             pause = self.snapshot.paused or (
                 self.snapshot.pause_on_error and run.state == TransferState.FAILED
             )
-            self._save(replace(self.snapshot.update(active, None), paused=pause))
+            updated = self.snapshot.update(active, None)
+            if active.trigger and not (
+                self.snapshot.pause_on_error and run.state == TransferState.FAILED
+            ):
+                self.snapshot = updated
+            else:
+                self._save(replace(updated, paused=pause, restored=False))
+
+
+def repeatable(run: TransferRun) -> bool:
+    """Legacy additions-only jobs and Bisync initializations require a new decision."""
+    return not (
+        run.preview
+        or run.state.active
+        or run.state == TransferState.REVIEW
+        or run.bisync_resync
+        or run.additions_only
+    )
