@@ -248,7 +248,10 @@ class Scheduler:
                 schedule = self.validate(schedule)
                 if queue.limits.slots > 1:
                     run = self.transfers.start(
-                        schedule.profile, reset_cancel=reset_cancel, scheduled=True
+                        schedule.profile,
+                        reset_cancel=reset_cancel,
+                        scheduled=True,
+                        predecessors=queue.predecessors(entry),
                     )
                 else:
                     run = self.transfers.start(

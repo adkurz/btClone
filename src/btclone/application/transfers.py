@@ -318,17 +318,21 @@ class TransferService:
         bisync_resync: str = "",
         scheduled: bool = False,
         launch_cancel: threading.Event | None = None,
+        predecessors: tuple[TransferProfile, ...] = (),
     ) -> TransferRun:
         return self._start(
             identity,
             scheduled=scheduled,
+            predecessors=predecessors,
             launch_cancel=launch_cancel,
             preview=False,
             reset_cancel=reset_cancel,
             bisync_resync=bisync_resync,
         )
 
-    def start_queued(self, entry: QueueEntry) -> TransferRun:
+    def start_queued(
+        self, entry: QueueEntry, *, predecessors: tuple[TransferProfile, ...] = ()
+    ) -> TransferRun:
         """Only a durably claimed job can use its stored authorization."""
         if entry.trigger is not None or entry not in self.queue.snapshot.active_entries:
             raise OperationError(Issue.QUEUE_CHANGED)
@@ -339,6 +343,7 @@ class TransferService:
             bisync_resync="",
             temporary=entry.temporary,
             queued=entry,
+            predecessors=predecessors,
         )
 
     def _start(
@@ -352,6 +357,7 @@ class TransferService:
         queued: QueueEntry | None = None,
         scheduled: bool = False,
         launch_cancel: threading.Event | None = None,
+        predecessors: tuple[TransferProfile, ...] = (),
     ) -> TransferRun:
         joining = self.active()
         if joining:
@@ -369,7 +375,7 @@ class TransferService:
         try:
             profile = self.profile(identity) if isinstance(identity, str) else identity
             try:
-                prepared = prepare(self.remotes, profile, cancel)
+                prepared = prepare(self.remotes, profile, cancel, predecessors)
                 if queued:
                     queued.require_source(prepared.context.binding)
             except Exception as exc:

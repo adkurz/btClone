@@ -21,7 +21,15 @@ paths before and after resolution, trace supported wrappers and use conservative
 namespaces for opaque remotes. Reserve the entire upstream when a wrapper
 transforms paths. If resolution is ambiguous or the root count exceeds the
 comparison budget, defer until idle. Reserve the roots of skipped jobs for
-the remainder of the scan so a later job cannot overtake its producer. Preserve the existing mount-cache checks.
+the remainder of the scan so a later job cannot overtake its producer.
+Before claiming a job that would pass earlier eligible jobs, repeat selection
+once with a fresh snapshot and no cached blockers. This leaves newly conflicting
+jobs waiting without consuming a scheduled occurrence. After the claim, resolve
+the skipped profiles again with the selected job's launch snapshot. A conflict
+at this point follows the existing preflight failure path without starting a
+child or replaying the claim. Restore a blocked manual job to its original
+position so that releasing it preserves the order. Preserve the existing
+mount-cache checks.
 
 Settings schema 9 backs up older versions before adding the slot and bandwidth
 limits and both queue preferences. Fixed allocations avoid running an additional

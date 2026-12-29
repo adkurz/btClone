@@ -78,7 +78,7 @@ def test_running_claim_survives_clear_and_crash(queue, workspace):
     q.dispatch()
     assert q.snapshot.running.entry_id == a.entry_id
     assert q.dispatch() is None
-    q.service.start_queued.assert_called_once_with(q.snapshot.running)
+    q.service.start_queued.assert_called_once_with(q.snapshot.running, predecessors=())
     q.finish(run(state=TransferState.SUCCEEDED))
     for action, entry in (("remove", a), ("hold", q.snapshot.running), ("up", beta)):
         with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
@@ -102,7 +102,8 @@ def test_failure_policy_and_recovery_of_durable_result(queue, pause, at_start):
     q.configure(q.limits, policy)
     a, beta = q.add(p, b).entries[0], q.add(p, b).entries[1]
 
-    def fail(active):
+    def fail(active, *, predecessors):
+        assert not predecessors
         q.service.store.record(
             run(profile=p, run_id=a.entry_id, state=TransferState.FAILED, preview=False)
         )

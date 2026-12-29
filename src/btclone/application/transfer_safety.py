@@ -281,6 +281,7 @@ def prepare(
     remotes: RemoteService,
     profile: TransferProfile,
     cancel: threading.Event | None = None,
+    predecessors: tuple[TransferProfile, ...] = (),
 ) -> PreparedTransfer:
     """Resolve selected endpoints before a dry-run or transfer."""
     binding, definitions, rows = remotes.snapshot()
@@ -290,6 +291,16 @@ def prepare(
     resolver = _EndpointResolver(remotes, binding, definitions, rows, cancel)
 
     source, destination, backup, source_backup, access = resolver.resolve(profile)
+    # A claim can race another alias edit. Resolve skipped jobs from the very
+    # same configuration as the launch arguments, never from the earlier scan.
+    for earlier in predecessors:
+        if cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
+        other = _EndpointResolver(remotes, binding, definitions, rows, cancel)
+        if earlier.profile_id == profile.profile_id or access.conflicts(
+            other.resolve(earlier)[-1]
+        ):
+            raise OperationError(Issue.TRANSFER_BUSY)
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
     protect_mount_caches(remotes.repository.directory, local_roots, cancel)
     return PreparedTransfer(

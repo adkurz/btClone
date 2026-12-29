@@ -302,6 +302,10 @@ For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_parallel_queue_integration.py` and `test_preferences_native.py` for
 concurrency, bandwidth, migration and restart coverage. Check overlapping
 writers, shared reads, two active schedules and active-row cancellation.
+Retarget an alias between selection and claim so that a later reader needs a
+waiting writer's output. Check that manual and scheduled readers wait for the
+new bytes without consuming a claim. Repeat the change immediately after the
+claim and verify that preflight stops the reader before process creation.
 Verify that direct and reviewed transfers appear once. Check that **Run
 directly**, **Add to queue** and **Show preview** retain their positions at
 capacity, on conflict and for multiple profiles. Ctrl+Enter starts a single

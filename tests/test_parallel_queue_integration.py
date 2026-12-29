@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -13,7 +14,149 @@ from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError, TransferLimits
 from btclone.domain.scheduling import OccurrenceState
+from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferState
+
+
+@pytest.fixture(params=["manual", "scheduled"])
+def alias_queue(configs, monkeypatch, request):
+    """Keep one slot occupied and a writer waiting for that slot's output."""
+    scheduler, service, schedule, src, dst, config = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
+    root = src.parent
+    produced, other, archive = root / "produced", root / "other", root / "archive"
+    produced.mkdir()
+    other.mkdir()
+    (produced / "new.txt").write_bytes(b"old")
+    remotes = service.remotes
+    remotes.begin("readsource", "alias", {"remote": str(other)})
+    remote = next(r for r in remotes.list() if r.name == "readsource")
+    writer = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        name="Writer",
+        source=Endpoint(str(dst)),
+        destination=Endpoint(str(produced)),
+    )
+    reader = replace(
+        schedule.profile,
+        name="Reader",
+        source=Endpoint("", remote.remote_id),
+        destination=Endpoint(str(archive)),
+    )
+    active = replace(schedule.profile, profile_id=str(uuid4()), name="Active")
+    for profile in (active, writer, reader):
+        service.save(profile)
+    queue = service.queue
+    queue.configure(TransferLimits(2))
+    binding = config.verified_active()
+    queue.add(writer, binding)
+    due = NOW + timedelta(hours=2)
+    if request.param == "scheduled":
+        scheduler.save(replace(schedule, profile=reader), NOW)
+        scheduler.tick(due, dispatch=False)
+    else:
+        queue.add(reader, binding)
+    path = Path(binding.path)
+
+    def retarget():
+        data = path.read_bytes()
+        assert data.count(str(other).encode()) == 1
+        path.write_bytes(data.replace(str(other).encode(), str(produced).encode()))
+
+    try:
+        running = service.start(active.profile_id)
+        yield scheduler, due, running, archive, retarget
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)
+
+
+@pytest.mark.integration
+def test_alias_change_cannot_bypass_a_waiting_writer(alias_queue, monkeypatch):
+    scheduler, due, running, archive, retarget = alias_queue
+    service = scheduler.transfers
+    queue = service.queue
+    pending = queue.snapshot
+    writer, reader = pending.entries
+    schedules = scheduler.store.schedules()
+    snapshot = service.remotes.snapshot
+
+    def retarget_after_scan():
+        result = snapshot()
+        monkeypatch.setattr(service.remotes, "snapshot", snapshot)
+        retarget()
+        return result
+
+    monkeypatch.setattr(service.remotes, "snapshot", retarget_after_scan)
+    assert scheduler.tick(due, include_manual=True) is None
+    assert queue.snapshot.entries == pending.entries
+    assert queue.snapshot.revision == pending.revision
+    assert queue.snapshot.blockers == tuple(
+        (entry.entry_id, running.run_id) for entry in pending.entries
+    )
+    assert scheduler.store.schedules() == schedules and not scheduler.store.history()
+    assert not archive.exists() and len(service.history()) == 1
+    assert wait(service).state == TransferState.SUCCEEDED
+    assert scheduler.tick(due, include_manual=True).profile == writer.profile
+    assert scheduler.tick(due, include_manual=True) is None
+    written = wait(service)
+    assert written.state == TransferState.SUCCEEDED
+    queue.finish(written)
+    assert scheduler.tick(due, include_manual=True).profile == reader.profile
+    done = wait(service)
+    scheduler.advance(done)
+    queue.finish(done)
+    assert done.state == TransferState.SUCCEEDED
+    src = Path(running.profile.source.path)
+    assert (archive / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+    assert not queue.snapshot.entries
+    assert len(scheduler.store.history()) == int(reader.trigger is not None)
+
+
+@pytest.mark.integration
+def test_alias_change_after_claim_stops_launch(alias_queue, monkeypatch):
+    scheduler, due, running, archive, retarget = alias_queue
+    service = scheduler.transfers
+    queue = service.queue
+    writer, reader = queue.snapshot.entries
+    store, method = (
+        (scheduler.store, "claim") if reader.trigger else (queue.store, "save")
+    )
+    claim = getattr(store, method)
+
+    def retarget_after_claim(*args, **kwargs):
+        result = claim(*args, **kwargs)
+        monkeypatch.setattr(store, method, claim)
+        retarget()
+        return result
+
+    monkeypatch.setattr(store, method, retarget_after_claim)
+    with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+        scheduler.tick(due, include_manual=True)
+    assert not queue.snapshot.active_entries and not scheduler.claims
+    assert writer in queue.snapshot.entries
+    if reader.trigger:
+        (failed,) = scheduler.store.history()
+        assert (
+            failed.state == OccurrenceState.FAILED
+            and failed.issue == Issue.TRANSFER_BUSY
+        )
+    else:
+        blocked = next(
+            e for e in queue.snapshot.entries if e.entry_id == reader.entry_id
+        )
+        assert (
+            blocked.state == QueueState.BLOCKED and blocked.issue == Issue.TRANSFER_BUSY
+        )
+        assert queue.change("release", blocked).entries == (writer, reader)
+    assert wait(service).run_id == running.run_id
+    assert not service.active() and not archive.exists()
 
 
 @pytest.mark.integration

@@ -96,8 +96,17 @@ class TransferQueue:
         if not candidates or not self.service.active():
             return next(iter(candidates), None)
         entry, blockers = self.service.choose_job(candidates, self.snapshot.blockers)
+        if entry and blockers:
+            # Reconsider the entire order before spending a manual or scheduled
+            # claim. Either the reader or an earlier writer may have moved.
+            entry, blockers = self.service.choose_job(candidates, ())
         self.snapshot = replace(self.snapshot, blockers=blockers)
         return entry
+
+    def predecessors(self, entry: QueueEntry) -> tuple[TransferProfile, ...]:
+        """Capture earlier eligible jobs before a claim moves the selected row."""
+        eligible = self.snapshot.eligible
+        return tuple(e.profile for e in eligible[: eligible.index(entry)])
 
     def _save(self, updated: QueueSnapshot) -> QueueSnapshot:
         if updated.restored and not updated.manual:
@@ -250,12 +259,14 @@ class TransferQueue:
             or service.cancel.is_set()
         ):
             return None
+        predecessors = self.predecessors(entry)
+        position = self.snapshot.entries.index(entry)
         active = replace(entry, state=QueueState.RUNNING)
         self._save(
             self.snapshot.update(entry, active, len(self.snapshot.active_entries))
         )
         try:
-            return service.start_queued(active)
+            return service.start_queued(active, predecessors=predecessors)
         except Exception as exc:
             if not service.active() or not service.owns(active.entry_id):
                 issue = (
@@ -272,11 +283,11 @@ class TransferQueue:
                         if run
                         else replace(active, state=QueueState.BLOCKED, issue=issue)
                     )
+                    # A later release must not move this job ahead of a writer
+                    # it was waiting for before the claim.
                     self._save(
                         replace(
-                            self.snapshot.update(
-                                active, blocked, len(self.snapshot.active_entries) - 1
-                            ),
+                            self.snapshot.update(active, blocked, position),
                             paused=self.preferences.pause_on_error
                             or run is not None
                             or issue == Issue.STATE_STORAGE,
