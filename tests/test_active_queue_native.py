@@ -18,6 +18,7 @@ from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
 
 @pytest.mark.native
@@ -64,6 +65,9 @@ def test_direct_profile_menu_and_live_queue_rows(
             }
             actions = ("run_now", "enqueue", "start")
             assert list(items)[:3] == [ui.captions[k] for k in actions]
+            preview = items[ui.captions["start"]].GetAccel()
+            assert preview.GetFlags() == wx.ACCEL_CTRL | wx.ACCEL_SHIFT
+            assert preview.GetKeyCode() == wx.WXK_RETURN
             assert popup.GetMenuItems()[3].IsSeparator()
             captured.append({k for k in actions if items[ui.captions[k]].IsEnabled()})
             if command:
@@ -79,8 +83,51 @@ def test_direct_profile_menu_and_live_queue_rows(
             pump(app, lambda: bool(captured), timeout=15)
         return captured[0]
 
+    reviews = []
+
+    def cancel_preview(dialog):
+        reviews.append(dialog.run)
+        return wx.ID_CANCEL
+
+    def preview_shortcut():
+        processed = []
+        with keyboard_modifiers(
+            (
+                win32con.VK_CONTROL,
+                win32con.VK_LCONTROL,
+                win32con.VK_SHIFT,
+                win32con.VK_LSHIFT,
+            )
+        ):
+            post_key(table, win32con.VK_RETURN)
+            after_native_messages(lambda: processed.append(True))
+            # The worker can become idle while the modal dry-run is still open.
+            pump(
+                app,
+                lambda: (
+                    bool(processed)
+                    and ui.preview_dialog is None
+                    and not ui.preparing
+                    and not owner.busy
+                ),
+                timeout=30,
+            )
+
     try:
         assert menu(first) == {"enqueue", "start", "run_now"}
+        with monkeypatch.context() as patch:
+            patch.setattr(TransferReviewDialog, "ShowModal", cancel_preview)
+            table.Select(1)
+            assert ui.view.selected() is None
+            preview_shortcut()
+            assert not reviews and not ui.queue.pending and not view.snapshot.entries
+            table.Select(1, False)
+            preview_shortcut()
+            assert (
+                len(reviews) == 1 and reviews[0].preview and reviews[0].profile == first
+            )
+            assert not service.active() and not view.snapshot.entries
+            assert not (state.root / "one" / "data.bin").exists()
         assert not view.snapshot.paused
         processed = []
         with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):

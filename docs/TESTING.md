@@ -307,7 +307,8 @@ directly**, **Add to queue** and **Show preview** retain their positions at
 capacity, on conflict and for multiple profiles. Ctrl+Enter starts a single
 compatible profile with a free slot, including during a pause. It must
 never create a waiting job or change the pause state. Check that
-Shift+Enter queues the selection in display order, Enter opens details
+Shift+Enter queues the selection in display order and Ctrl+Shift+Enter
+opens a preview only for a single selected profile. Enter opens details
 and Ctrl+Shift+Q has no effect. Verify that adding profiles, repeating a
 run and releasing a reviewed draft need no extra prompt. Decline cancellation
 from the profile menu, queue and temporary transfer area, then confirm that

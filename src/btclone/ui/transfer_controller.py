@@ -93,7 +93,7 @@ class TransferController:
         self.captions = {
             "run_now": self._("R&un directly\tCtrl+Enter"),
             "enqueue": self._("Add to &queue\tShift+Enter"),
-            "start": self._("&Show preview..."),
+            "start": self._("&Show preview...\tCtrl+Shift+Enter"),
             "resync": self._("&Initialize / resync Bisync..."),
             "create": self._("&Add transfer..."),
             "edit": self._("&Edit...\tCtrl+E"),
@@ -143,6 +143,7 @@ class TransferController:
         self._duplicate_id = wx.NewIdRef()
         self._direct_id = wx.NewIdRef()
         self._queue_id = wx.NewIdRef()
+        self._preview_id = wx.NewIdRef()
         self.view.table.SetAcceleratorTable(
             wx.AcceleratorTable(
                 [
@@ -150,6 +151,11 @@ class TransferController:
                     (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
                     (wx.ACCEL_CTRL, wx.WXK_RETURN, int(self._direct_id)),
                     (wx.ACCEL_SHIFT, wx.WXK_RETURN, int(self._queue_id)),
+                    (
+                        wx.ACCEL_CTRL | wx.ACCEL_SHIFT,
+                        wx.WXK_RETURN,
+                        int(self._preview_id),
+                    ),
                 ]
             )
         )
@@ -158,6 +164,9 @@ class TransferController:
         self.view.table.Bind(wx.EVT_MENU, self.run_now, id=int(self._direct_id))
         self.view.table.Bind(
             wx.EVT_MENU, self.queue.add_profile, id=int(self._queue_id)
+        )
+        self.view.table.Bind(
+            wx.EVT_MENU, self._preview_shortcut, id=int(self._preview_id)
         )
         self.view.table.Bind(wx.EVT_KEY_DOWN, self.key)
         self.enable()
@@ -1002,6 +1011,10 @@ class TransferController:
     def _edit_shortcut(self, event: wx.CommandEvent) -> None:
         if self.availability()["edit"]:
             self.edit()
+
+    def _preview_shortcut(self, event: wx.CommandEvent) -> None:
+        if self.availability()["start"]:
+            self.start()
 
     def key(self, event) -> None:
         if event.GetKeyCode() == wx.WXK_DELETE and self.availability()["delete"]:

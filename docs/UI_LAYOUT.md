@@ -93,7 +93,8 @@ prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
 
 For any profile selection the context menu starts with **Run directly**
-(Ctrl+Enter), **Add to queue** (Shift+Enter) and **Show preview...**.
+(Ctrl+Enter), **Add to queue** (Shift+Enter) and **Show preview...**
+(Ctrl+Shift+Enter).
 Keep the shortcuts local to the list. Enter alone opens details.
 Direct execution needs a compatible free slot and leaves the queue state
 unchanged. Multiple selection preserves the focused row and allows queuing

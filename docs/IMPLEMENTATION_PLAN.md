@@ -419,6 +419,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+Shift+T` | Create temporary transfer |
 | `Ctrl+Enter` | In the focused Transfer profiles list, run one selected profile directly |
 | `Shift+Enter` | In the focused Transfer profiles list, queue the selected profiles in display order |
+| `Ctrl+Shift+Enter` | In the focused Transfer profiles list, show a preview for one selected profile |
 | `Alt+Up/Down`, `Alt+Home/End` | Reorder the selected pending job in Queue |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending manual job in Queue |

@@ -505,7 +505,8 @@ oder besteht ein Konflikt mit einer laufenden Übertragung, können Sie den
 Auftrag mit **Zur Warteschlange hinzufügen** oder `Umschalt+Enter` einreihen.
 
 Wenn Sie die erwarteten Änderungen zuerst prüfen möchten, wählen Sie im
-Kontextmenü **Vorschau anzeigen**. Der Probelauf überträgt keine Dateien.
+Kontextmenü **Vorschau anzeigen** oder drücken Sie `Strg+Umschalt+Enter`.
+Der Probelauf überträgt keine Dateien.
 
 1. Die Registerkarte **Zusammenfassung** zeigt die gewählten Ordner und
    die Übertragungsart. Dort lässt sich vor dem Start prüfen, ob der Lauf

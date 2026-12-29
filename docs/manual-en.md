@@ -443,7 +443,7 @@ conflicts with a running transfer, you can choose **Add to queue** or
 press `Shift+Enter` to queue the job.
 
 To check the expected changes first, choose **Show preview...** from the
-context menu. The dry run transfers no files.
+context menu or press `Ctrl+Shift+Enter`. The dry run transfers no files.
 
 1. The **Summary** tab shows the selected folders and transfer type.
    Before starting, check that the run is set up as intended.

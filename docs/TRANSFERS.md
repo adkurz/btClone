@@ -158,7 +158,7 @@ or **Add to queue** to save a job with the profile's settings. Both use the
 current configuration at launch.
 
 To preview the changes first, choose **Show preview** in the profile's
-context menu. This runs a fresh rclone `--dry-run` and shows a
+context menu or press Ctrl+Shift+Enter. This runs a fresh rclone `--dry-run` and shows a
 native progress dialog with observed comparison counts. The total comparison
 work is unknown, so the indicator is indeterminate. Cancel, Escape and window
 close request cancellation and keep the dialog open until completion is observed.
