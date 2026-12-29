@@ -19,8 +19,8 @@ comparison budget, defer until idle. Reserve the roots of skipped jobs for
 the remainder of the scan so a later job cannot overtake its producer. Preserve the existing mount-cache checks.
 
 Settings schema 9 backs up older versions before adding the slot and bandwidth
-limits. Fixed allocations avoid running an additional control endpoint on
-transfer children. Unused shares remain reserved. A change drains existing
+limits and both queue preferences. Fixed allocations avoid running an additional
+control endpoint on transfer children. Unused shares remain reserved. A change drains existing
 allocations before applying the new limits. TransferService and TransferController
 retain their existing module-size exceptions for launch, review and delivery
 ownership. Pool management and access comparison remain separate.
@@ -28,18 +28,18 @@ ownership. Pool management and access comparison remain separate.
 ### Persistent transfer queue
 
 The worker owns the queue snapshot. Additive tables in `transfers.sqlite3`
-store up to 128 validated profile payloads, ordering, state, policy flags and a
+store up to 128 validated profile payloads, ordering, the pause state and a
 location fingerprint over the approved configuration ID, source, path, working
 directory and location context. File revisions, credentials and preview rows
 are excluded. Queue edits use a transactional revision check and publish only
 after commit. No existing profile or history format changes.
 
-Preferences > Transfers edits both queue flags as part of the dialog draft.
-When either changes, attach the existing transfer database to the settings
-connection and check both revisions in one transaction. Use the worker's
-current queue revision at save time so jobs can progress during editing.
-Publish the updated flags after commit, keeping the current pause state,
-manual entries and schedule projections intact.
+Preferences > Transfers saves pause on failure and automatic resumption in
+`settings.sqlite3` with the other preferences. Both default to off. Supply
+them before queue recovery so an unprocessed failure can pause dispatch
+and an explicit pause survives even with automatic resumption enabled.
+Apply saved changes on the worker without advancing the queue revision.
+Changing automatic resumption only affects the next start.
 
 A saved-profile command can authorize a queued run while another process is
 active. A temporary transfer can instead persist as a non-executable draft.

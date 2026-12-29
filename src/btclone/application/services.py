@@ -11,7 +11,7 @@ from btclone.domain.models import (
     Issue,
     NotificationMode,
     OperationError,
-    QueueSettingsUpdate,
+    QueuePreferences,
     Settings,
     SettingsRepository,
     SizeUnit,
@@ -76,7 +76,7 @@ class PreferencesService:
         *,
         default_mount_parent: str | None = None,
         transfer_limits: TransferLimits | None = None,
-        queue: QueueSettingsUpdate | None = None,
+        queue_preferences: QueuePreferences | None = None,
     ) -> Settings:
         """Save the desktop preferences on the serialized worker."""
         original = self.settings
@@ -104,8 +104,7 @@ class PreferencesService:
             if default_mount_parent is not None
             else original.default_mount_parent,
             transfer_limits=transfer_limits or original.transfer_limits,
+            queue_preferences=queue_preferences or original.queue_preferences,
         )
-        self.settings = (
-            self.store.save(draft, queue=queue) if queue else self.store.save(draft)
-        )
+        self.settings = self.store.save(draft)
         return self.settings

@@ -13,7 +13,7 @@ from btclone.domain.models import (
     Issue,
     NotificationMode,
     OperationError,
-    QueueSettingsUpdate,
+    QueuePreferences,
     Settings,
     SizeUnit,
     State,
@@ -23,7 +23,7 @@ from btclone.domain.models import (
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
 from btclone.infrastructure.settings_migration import (
     SCHEMA_VERSION,
-    add_transfer_limits,
+    add_transfer_settings,
     migrate,
 )
 
@@ -77,7 +77,7 @@ class SqliteSettings:
                     connection.execute(
                         "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
-                    add_transfer_limits(connection)
+                    add_transfer_settings(connection)
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
                     connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
                 elif app_id != APPLICATION_ID or not 1 <= version <= SCHEMA_VERSION:
@@ -98,7 +98,8 @@ class SqliteSettings:
             with self._connect() as connection:
                 row = connection.execute(
                     "SELECT language, selected, revision, close_to_tray, toggle_window_hotkey, "
-                    "size_unit, notifications, appearance, default_mount_parent, transfer_jobs, transfer_bandwidth FROM settings WHERE id=1"
+                    "size_unit, notifications, appearance, default_mount_parent, transfer_jobs, transfer_bandwidth, "
+                    "queue_pause_on_error, queue_auto_resume FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -114,10 +115,9 @@ class SqliteSettings:
                     )
                     if not Path(selected.path).is_absolute():
                         raise OperationError(Issue.STATE_STORAGE)
-                if (
-                    type(row[3]) is not int
-                    or row[3] not in {0, 1}
-                    or not isinstance(row[8], str)
+                if not isinstance(row[8], str) or any(
+                    type(flag) is not int or flag not in (0, 1)
+                    for flag in (row[3], row[11], row[12])
                 ):
                     raise OperationError(Issue.STATE_STORAGE)
                 return Settings(
@@ -131,6 +131,7 @@ class SqliteSettings:
                     Appearance(row[7]),
                     row[8],
                     TransferLimits(row[9], row[10]),
+                    QueuePreferences(bool(row[11]), bool(row[12])),
                 )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -138,9 +139,7 @@ class SqliteSettings:
             if connection is not None:
                 connection.close()
 
-    def save(
-        self, settings: Settings, *, queue: QueueSettingsUpdate | None = None
-    ) -> Settings:
+    def save(self, settings: Settings) -> Settings:
         connection: sqlite3.Connection | None = None
         try:
             hotkey = str(Hotkey.parse(settings.toggle_window_hotkey))
@@ -151,17 +150,17 @@ class SqliteSettings:
                 or type(settings.appearance) is not Appearance
                 or not isinstance(settings.default_mount_parent, str)
                 or not isinstance(settings.transfer_limits, TransferLimits)
+                or not isinstance(settings.queue_preferences, QueuePreferences)
             ):
                 raise OperationError(Issue.STATE_STORAGE)
             selected = (
                 json.dumps(asdict(settings.selected)) if settings.selected else None
             )
             with self._connect() as connection:
-                if queue is not None:
-                    self._update_queue(connection, queue)
                 cursor = connection.execute(
                     "UPDATE settings SET language=?, selected=?, close_to_tray=?, toggle_window_hotkey=?, "
-                    "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, transfer_jobs=?, transfer_bandwidth=?, revision=revision+1 "
+                    "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, transfer_jobs=?, transfer_bandwidth=?, "
+                    "queue_pause_on_error=?, queue_auto_resume=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
                         language_preference(settings.language),
@@ -174,6 +173,8 @@ class SqliteSettings:
                         settings.default_mount_parent,
                         settings.transfer_limits.jobs,
                         settings.transfer_limits.bandwidth,
+                        settings.queue_preferences.pause_on_error,
+                        settings.queue_preferences.auto_resume,
                         settings.revision,
                     ),
                 )
@@ -187,25 +188,3 @@ class SqliteSettings:
         finally:
             if connection is not None:
                 connection.close()
-
-    def _update_queue(
-        self, connection: sqlite3.Connection, update: QueueSettingsUpdate
-    ) -> None:
-        """Use one transaction for both revisions without rewriting jobs or pause state."""
-        path = self.path.with_name("transfers.sqlite3")
-        verify_leaf(path)
-        if (
-            not path.is_file()
-            or type(update.pause_on_error) is not bool
-            or type(update.auto_resume) is not bool
-        ):
-            raise OperationError(Issue.STATE_STORAGE)
-        connection.execute("ATTACH DATABASE ? AS transfers", (str(path),))
-        connection.execute("BEGIN IMMEDIATE")
-        cursor = connection.execute(
-            "UPDATE transfers.queue_settings SET on_error=?, resume=?, revision=revision+1 "
-            "WHERE id=1 AND revision=?",
-            (update.pause_on_error, update.auto_resume, update.revision),
-        )
-        if cursor.rowcount != 1:
-            raise OperationError(Issue.STATE_STORAGE)

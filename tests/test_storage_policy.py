@@ -180,6 +180,8 @@ def test_sensitive_directory_link_is_refused_at_sensitive_operation(tmp_path):
             (
                 "ALTER TABLE settings DROP COLUMN transfer_jobs",
                 "ALTER TABLE settings DROP COLUMN transfer_bandwidth",
+                "ALTER TABLE settings DROP COLUMN queue_pause_on_error",
+                "ALTER TABLE settings DROP COLUMN queue_auto_resume",
                 "ALTER TABLE settings DROP COLUMN default_mount_parent",
                 "ALTER TABLE settings ADD COLUMN login_startup INTEGER NOT NULL DEFAULT 0 CHECK(login_startup IN (0,1))",
                 "PRAGMA user_version=6",

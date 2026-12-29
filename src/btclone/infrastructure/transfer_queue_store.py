@@ -26,14 +26,14 @@ class TransferQueueStore:
                 "SELECT 1 FROM sqlite_master WHERE name IN ('manual_queue','queue_settings')"
             ).fetchone():
                 db.execute(
-                    "CREATE TABLE queue_settings (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, paused INTEGER NOT NULL, on_error INTEGER NOT NULL, resume INTEGER NOT NULL)"
+                    "CREATE TABLE queue_settings (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, paused INTEGER NOT NULL)"
                 )
-                db.execute("INSERT INTO queue_settings VALUES(1,0,0,0,0)")
+                db.execute("INSERT INTO queue_settings VALUES(1,0,0)")
                 db.execute(
                     "CREATE TABLE manual_queue (id TEXT PRIMARY KEY, position INTEGER NOT NULL, profile TEXT NOT NULL, source_key TEXT NOT NULL, temporary INTEGER NOT NULL, state TEXT NOT NULL, issue TEXT NOT NULL)"
                 )
             header = db.execute(
-                "SELECT revision,paused,on_error,resume FROM queue_settings WHERE id=1"
+                "SELECT revision,paused FROM queue_settings WHERE id=1"
             ).fetchone()
             rows = db.execute(
                 "SELECT id,position,profile,source_key,temporary,state,issue FROM manual_queue ORDER BY position LIMIT ?",
@@ -78,11 +78,7 @@ class TransferQueueStore:
             ):
                 raise ValueError
             return QueueSnapshot(
-                tuple(entries),
-                _flag(header[1]),
-                _flag(header[2]),
-                _flag(header[3]),
-                header[0],
+                entries=tuple(entries), paused=_flag(header[1]), revision=header[0]
             )
         except (ValueError, TypeError, AttributeError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -94,13 +90,8 @@ class TransferQueueStore:
             db.execute("BEGIN IMMEDIATE")
             if (
                 db.execute(
-                    "UPDATE queue_settings SET revision=revision+1,paused=?,on_error=?,resume=? WHERE id=1 AND revision=?",
-                    (
-                        updated.paused and not updated.restored,
-                        updated.pause_on_error,
-                        updated.auto_resume,
-                        previous.revision,
-                    ),
+                    "UPDATE queue_settings SET revision=revision+1,paused=? WHERE id=1 AND revision=?",
+                    (updated.paused and not updated.restored, previous.revision),
                 ).rowcount
                 != 1
             ):

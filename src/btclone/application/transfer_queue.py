@@ -8,7 +8,7 @@ from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import (
     Issue,
     OperationError,
-    QueueSettingsUpdate,
+    QueuePreferences,
     TransferLimits,
 )
 from btclone.domain.transfer_queue import (
@@ -26,8 +26,14 @@ if TYPE_CHECKING:
 
 
 class TransferQueue:
-    def __init__(self, service: TransferService) -> None:
+    def __init__(
+        self,
+        service: TransferService,
+        preferences: QueuePreferences | None = None,
+    ) -> None:
         self.service = service
+        # Recovery can finish a failed job before the UI is constructed.
+        self.preferences = preferences or QueuePreferences()
         self.store = TransferQueueStore(service.store)
         self.snapshot = self.store.load()
         self.limits = self.requested = TransferLimits()
@@ -53,24 +59,18 @@ class TransferQueue:
                 )
         if (
             self.snapshot.entries
-            and not self.snapshot.auto_resume
+            and not self.preferences.auto_resume
             and not self.snapshot.paused
         ):
             # Only an explicit pause (or an uncertain launch) stops schedules.
             self.snapshot = replace(self.snapshot, paused=True, restored=True)
 
     def configure(
-        self, limits: TransferLimits, saved: QueueSettingsUpdate | None = None
+        self, limits: TransferLimits, preferences: QueuePreferences | None = None
     ) -> None:
-        """Drain old allocations before changing a process-wide bandwidth budget."""
-        if saved is not None:
-            # The preferences transaction already committed both flags.
-            self.snapshot = replace(
-                self.snapshot,
-                revision=saved.revision + 1,
-                pause_on_error=saved.pause_on_error,
-                auto_resume=saved.auto_resume,
-            )
+        """Apply policy immediately and drain old allocations before changing limits."""
+        if preferences is not None:
+            self.preferences = preferences
         self.requested = limits
         if not self.service.active():
             self.limits = limits
@@ -196,10 +196,6 @@ class TransferQueue:
         queue = self.snapshot
         if action == "pause":
             return self._save(replace(queue, paused=enabled, restored=False))
-        if action == "error":
-            return self._save(replace(queue, pause_on_error=enabled))
-        if action == "resume":
-            return self._save(replace(queue, auto_resume=enabled))
         if action == "clear":
             return self._save(
                 replace(
@@ -277,7 +273,7 @@ class TransferQueue:
                             self.snapshot.update(
                                 active, blocked, len(self.snapshot.active_entries) - 1
                             ),
-                            paused=self.snapshot.pause_on_error
+                            paused=self.preferences.pause_on_error
                             or run is not None
                             or issue == Issue.STATE_STORAGE,
                         )
@@ -290,16 +286,20 @@ class TransferQueue:
             (e for e in self.snapshot.active_entries if e.entry_id == run.run_id), None
         )
         if active and not run.state.active:
-            pause = self.snapshot.paused or (
-                self.snapshot.pause_on_error and run.state == TransferState.FAILED
+            pause_for_failure = (
+                self.preferences.pause_on_error and run.state == TransferState.FAILED
             )
             updated = self.snapshot.update(active, None)
-            if active.trigger and not (
-                self.snapshot.pause_on_error and run.state == TransferState.FAILED
-            ):
+            if active.trigger and not pause_for_failure:
                 self.snapshot = updated
             else:
-                self._save(replace(updated, paused=pause, restored=False))
+                self._save(
+                    replace(
+                        updated,
+                        paused=self.snapshot.paused or pause_for_failure,
+                        restored=False,
+                    )
+                )
 
 
 def repeatable(run: TransferRun) -> bool:

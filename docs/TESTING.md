@@ -310,8 +310,9 @@ a pending job.
 Check that an empty list disables Pause in both the tab and the notification
 area, and that Resume still works after the last paused job is removed.
 Verify both queue checkboxes under Preferences > Transfers with Apply, Cancel,
-OK and reopen. A revision conflict in either database must leave both saves
-unapplied.
+OK and reopen. Saving preferences must leave the queue revision and pause
+state intact. Check that the settings database alone retains both choices
+and that restart recovery uses them before processing unfinished jobs.
 Manually verify that changing selection between two running jobs announces
 the correct measurements without moving focus when one completes.
 The integration matrix covers all source/protection combinations, changed

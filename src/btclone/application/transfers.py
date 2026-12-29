@@ -16,7 +16,7 @@ from btclone.application.transfer_safety import (
     validate_profile_remotes,
 )
 from btclone.domain.configuration import ConfigState, ConfigView
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue, OperationError, QueuePreferences
 from btclone.domain.transfer_preview import PreviewPage, PreviewQuery
 from btclone.domain.transfer_queue import QueueEntry
 from btclone.domain.transfers import (
@@ -62,14 +62,19 @@ def _validation_result(run: TransferRun, error: Exception) -> TransferRun:
 class TransferService:
     """Own bounded independent children and keep the preview and run history accessible."""
 
-    def __init__(self, configurations: ConfigBindingService) -> None:
+    def __init__(
+        self,
+        configurations: ConfigBindingService,
+        *,
+        queue_preferences: QueuePreferences | None = None,
+    ) -> None:
         configurations.guards.require_idle_transfer_owner()
         self.configurations = configurations
         self.remotes = RemoteService(configurations)
         self.store = TransferStore(configurations.repository.directory)
         self.schedule_store: ScheduleStore | None = None
         self.store.recover()
-        self.queue = TransferQueue(self)
+        self.queue = TransferQueue(self, queue_preferences)
         PreviewCatalog.cleanup(configurations.repository.directory)
         cleanup_previews(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | BisyncPreview | None = None

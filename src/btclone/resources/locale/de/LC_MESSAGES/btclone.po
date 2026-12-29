@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 02:36+0100\n"
+"POT-Creation-Date: 2026-12-29 02:51+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:229 ui/controller.py:856 ui/transfer_form.py:445
+#: main.py:231 ui/controller.py:856 ui/transfer_form.py:445
 msgid "Error"
 msgstr "Fehler"
 
-#: main.py:232
+#: main.py:234
 msgid ""
 "The application cannot start safely. No configuration or credentials have"
 " been changed."
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:234 ui/config_location.py:82 ui/controller.py:869
+#: main.py:236 ui/config_location.py:82 ui/controller.py:869
 #: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:448
 msgid "Details"
 msgstr "Details"
@@ -1169,7 +1169,7 @@ msgstr "Unbekannter oder unsicherer Eintrag; bleibt erhalten"
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/controller.py:273 ui/desktop.py:219
+#: ui/controller.py:273 ui/desktop.py:216
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
@@ -1381,7 +1381,7 @@ msgstr "WinFsp: %(state)s; %(version)s"
 msgid "Installed"
 msgstr "Installiert"
 
-#: ui/desktop.py:53
+#: ui/desktop.py:52
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel."
@@ -1389,7 +1389,7 @@ msgstr ""
 "Beim Ausblenden laufen Einhängungen und Überwachung weiter. Anwendung "
 "beenden hängt sicher aus oder lässt Sie abbrechen."
 
-#: ui/desktop.py:154 ui/messages.py:284
+#: ui/desktop.py:153 ui/messages.py:284
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
@@ -1398,7 +1398,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:254
+#: ui/desktop.py:242
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."

@@ -11,9 +11,10 @@ from test_transfers import profile, run
 
 from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue, OperationError, QueuePreferences
 from btclone.domain.transfer_queue import MAX_ENTRIES, QueueState
 from btclone.domain.transfers import TransferState
+from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.transfer_store import TransferStore
 
 
@@ -65,12 +66,15 @@ def test_order_holds_and_manual_resume_after_restart(queue):
         q.change("clear")
 
 
-def test_running_claim_survives_clear_and_crash(queue):
+def test_running_claim_survives_clear_and_crash(queue, workspace):
     q, p, b = queue
-    q.change("resume", enabled=True)
+    settings = SqliteSettings(workspace)
+    settings.save(
+        replace(settings.load(), queue_preferences=QueuePreferences(auto_resume=True))
+    )
     a = q.add(p, b).entries[0]
     beta = q.add(p, b).entries[1]
-    q = TransferQueue(q.service)
+    q = TransferQueue(q.service, settings.load().queue_preferences)
     q.dispatch()
     assert q.snapshot.running.entry_id == a.entry_id
     assert q.dispatch() is None
@@ -80,7 +84,7 @@ def test_running_claim_survives_clear_and_crash(queue):
         with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
             q.change(action, entry)
     assert q.change("clear").entries == (q.snapshot.running,)
-    restored = TransferQueue(q.service)
+    restored = TransferQueue(q.service, settings.load().queue_preferences)
     (stopped,) = restored.snapshot.entries
     assert restored.snapshot.paused and stopped.state == QueueState.INTERRUPTED
     restored.change("pause", enabled=False)
@@ -94,8 +98,8 @@ def test_running_claim_survives_clear_and_crash(queue):
 @pytest.mark.parametrize("at_start", [True, False])
 def test_failure_policy_and_recovery_of_durable_result(queue, pause, at_start):
     q, p, b = queue
-    q.change("resume", enabled=True)
-    q.change("error", enabled=pause)
+    policy = QueuePreferences(pause_on_error=pause, auto_resume=True)
+    q.configure(q.limits, policy)
     a, beta = q.add(p, b).entries[0], q.add(p, b).entries[1]
 
     def fail(active):
@@ -111,7 +115,7 @@ def test_failure_policy_and_recovery_of_durable_result(queue, pause, at_start):
             q.dispatch()
     else:
         q.dispatch()
-        q = TransferQueue(q.service)
+        q = TransferQueue(q.service, policy)
     assert q.snapshot.entries == (beta,)
     assert q.snapshot.paused is pause
 

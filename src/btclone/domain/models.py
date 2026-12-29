@@ -188,12 +188,15 @@ class TransferLimits:
 
 
 @dataclass(frozen=True)
-class QueueSettingsUpdate:
-    """Queue flags to commit alongside a preferences draft at this revision."""
+class QueuePreferences:
+    """Dispatch policy, independent of the current jobs and pause state."""
 
-    revision: int
-    pause_on_error: bool
-    auto_resume: bool
+    pause_on_error: bool = False
+    auto_resume: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.pause_on_error) is not bool or type(self.auto_resume) is not bool:
+            raise ValueError("Invalid queue preferences")
 
 
 @dataclass(frozen=True)
@@ -208,6 +211,7 @@ class Settings:
     appearance: Appearance = Appearance.SYSTEM
     default_mount_parent: str = ""
     transfer_limits: TransferLimits = TransferLimits()
+    queue_preferences: QueuePreferences = QueuePreferences()
 
 
 @dataclass(frozen=True)
@@ -227,9 +231,7 @@ class OperationError(Exception):
 
 class SettingsRepository(Protocol):
     def load(self) -> Settings: ...
-    def save(
-        self, settings: Settings, *, queue: QueueSettingsUpdate | None = None
-    ) -> Settings: ...
+    def save(self, settings: Settings) -> Settings: ...
 
 
 class DependencyProbe(Protocol):

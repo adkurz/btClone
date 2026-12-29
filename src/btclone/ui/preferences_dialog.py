@@ -10,11 +10,11 @@ from btclone.domain.models import (
     Appearance,
     Language,
     NotificationMode,
+    QueuePreferences,
     Settings,
     SizeUnit,
     TransferLimits,
 )
-from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
@@ -45,7 +45,7 @@ class PreferencesDialog(wx.Dialog):
             "",
         )
         self.limits_baseline = (1, "0")
-        self.queue_baseline = (False, False)
+        self.queue_baseline = QueuePreferences()
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.panel, _("General"))
@@ -319,8 +319,10 @@ class PreferencesDialog(wx.Dialog):
     def limit_values(self) -> tuple[int, str]:
         return self.jobs.GetSelection() + 1, self.bandwidth.GetValue().strip()
 
-    def queue_values(self) -> tuple[bool, bool]:
-        return self.pause_on_error.GetValue(), self.auto_resume.GetValue()
+    def queue_values(self) -> QueuePreferences:
+        return QueuePreferences(
+            self.pause_on_error.GetValue(), self.auto_resume.GetValue()
+        )
 
     def values(self) -> tuple[str, SizeUnit, bool, str, Appearance, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
@@ -333,7 +335,7 @@ class PreferencesDialog(wx.Dialog):
             self.default_mount_parent.GetValue().strip(),
         )
 
-    def load(self, settings: Settings, queue: QueueSnapshot | None = None) -> None:
+    def load(self, settings: Settings) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.appearance.SetSelection(list(Appearance).index(settings.appearance))
         self._select_language(settings.language)
@@ -346,11 +348,9 @@ class PreferencesDialog(wx.Dialog):
         self.default_mount_parent.ChangeValue(settings.default_mount_parent)
         self.jobs.SetSelection(settings.transfer_limits.jobs - 1)
         self.bandwidth.ChangeValue(str(settings.transfer_limits.bandwidth))
-        self.pause_on_error.Enable(queue is not None)
-        self.auto_resume.Enable(queue is not None)
-        self.pause_on_error.SetValue(queue.pause_on_error if queue else False)
-        self.auto_resume.SetValue(queue.auto_resume if queue else False)
-        self.queue_baseline = self.queue_values()
+        self.queue_baseline = settings.queue_preferences
+        self.pause_on_error.SetValue(self.queue_baseline.pause_on_error)
+        self.auto_resume.SetValue(self.queue_baseline.auto_resume)
         self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")

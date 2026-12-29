@@ -259,7 +259,7 @@ class Scheduler:
                 if run_id is None:
                     self.fail(exc, occurrence)
                     queue.snapshot = queue.snapshot.update(entry, None)
-                    if queue.snapshot.pause_on_error:
+                    if queue.preferences.pause_on_error:
                         queue.change("pause", enabled=True)
                     raise
                 # The launch failed after acquiring a child. Keep the claim

@@ -15,6 +15,7 @@ from test_preferences_native import change, modal
 
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
+from btclone.domain.models import QueuePreferences
 from btclone.domain.scheduling import Schedule, ScheduleState
 from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
@@ -34,9 +35,15 @@ def test_queue_preferences_apply_cancel_and_reopen(
     shortcut = "CTRL+SHIFT+ALT+F23"
 
     def setup():
-        owner.service.desktop(language, False, shortcut)
-        service = TransferService(state.config)
-        service.queue.change("error", enabled=True)
+        saved = owner.service.desktop(
+            language,
+            False,
+            shortcut,
+            queue_preferences=QueuePreferences(pause_on_error=True),
+        )
+        service = TransferService(
+            state.config, queue_preferences=saved.queue_preferences
+        )
         service.queue.change("pause", enabled=True)
         return service
 
@@ -47,41 +54,52 @@ def test_queue_preferences_apply_cancel_and_reopen(
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
     ui.reload()
     pump(state.app, lambda: ui.loaded and not owner.busy)
+    initial = service.queue.snapshot
 
     def edit():
         view = frame.preferences_window
         view.notebook.SetSelection(view.notebook.FindPage(view.transfers))
         assert view.pause_on_error.GetParent() == view.transfers
         assert view.auto_resume.GetParent() == view.transfers
-        assert view.queue_values() == (True, False) and not view.apply.IsEnabled()
+        assert (
+            view.queue_values() == QueuePreferences(True, False)
+            and not view.apply.IsEnabled()
+        )
         change(view.pause_on_error, False)
         assert view.apply.IsEnabled()
         change(view.auto_resume, True)
-        assert service.queue.snapshot.pause_on_error
-        assert not service.queue.snapshot.auto_resume
+        assert service.queue.preferences == QueuePreferences(True, False)
         click(view.apply)
         assert view.pending and not view.auto_resume.IsEnabled()
         yield lambda: not view.pending
         assert not view.apply.IsEnabled()
-        snapshot = frame.transfer_queue.snapshot
-        assert snapshot.paused and snapshot.auto_resume and not snapshot.pause_on_error
+        assert frame.transfer_queue.snapshot == initial
+        assert service.queue.preferences == QueuePreferences(False, True)
         change(view.auto_resume, False)
         click(view.cancel)
 
     modal(owner, edit())
-    assert state.read_on_worker(service.queue.store.load) == service.queue.snapshot
+    assert state.read_on_worker(service.queue.store.load) == initial
+    assert state.read_on_worker(
+        owner.service.store.load
+    ).queue_preferences == QueuePreferences(False, True)
 
     def reopen():
         view = frame.preferences_window
-        assert view.queue_values() == (False, True)
+        assert view.queue_values() == QueuePreferences(False, True)
         change(view.pause_on_error, True)
         view.bandwidth.SetValue("2000")
         click(view.ok)
         yield lambda: not view.pending
 
     modal(owner, reopen())
-    saved = state.read_on_worker(service.queue.store.load)
-    assert saved.paused and saved.auto_resume and saved.pause_on_error
+    saved = state.read_on_worker(owner.service.store.load)
+    assert (
+        saved.queue_preferences
+        == service.queue.preferences
+        == QueuePreferences(True, True)
+    )
+    assert state.read_on_worker(service.queue.store.load) == initial
     assert service.queue.limits.bandwidth == 2000
     ui.queue.change("pause", enabled=False)
     pump(state.app, lambda: not ui.queue.pending and not owner.busy)

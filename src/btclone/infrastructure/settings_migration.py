@@ -11,12 +11,18 @@ from btclone.infrastructure.paths import create_state_file
 SCHEMA_VERSION = 9
 
 
-def add_transfer_limits(connection: sqlite3.Connection) -> None:
+def add_transfer_settings(connection: sqlite3.Connection) -> None:
     connection.execute(
         "ALTER TABLE settings ADD COLUMN transfer_jobs INTEGER NOT NULL DEFAULT 1 CHECK(transfer_jobs BETWEEN 1 AND 8)"
     )
     connection.execute(
         "ALTER TABLE settings ADD COLUMN transfer_bandwidth INTEGER NOT NULL DEFAULT 0 CHECK(transfer_bandwidth>=0)"
+    )
+    connection.execute(
+        "ALTER TABLE settings ADD COLUMN queue_pause_on_error INTEGER NOT NULL DEFAULT 0 CHECK(queue_pause_on_error IN (0,1))"
+    )
+    connection.execute(
+        "ALTER TABLE settings ADD COLUMN queue_auto_resume INTEGER NOT NULL DEFAULT 0 CHECK(queue_auto_resume IN (0,1))"
     )
 
 
@@ -66,5 +72,5 @@ def migrate(connection: sqlite3.Connection, path: Path) -> None:
         connection.execute(
             "ALTER TABLE settings ADD COLUMN default_mount_parent TEXT NOT NULL DEFAULT ''"
         )
-    add_transfer_limits(connection)
+    add_transfer_settings(connection)
     connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")

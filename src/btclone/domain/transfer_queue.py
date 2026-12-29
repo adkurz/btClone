@@ -68,8 +68,6 @@ class QueueEntry:
 class QueueSnapshot:
     entries: tuple[QueueEntry, ...] = ()
     paused: bool = False
-    pause_on_error: bool = False
-    auto_resume: bool = False
     revision: int = 0
     restored: bool = False
     capacity: int = 1

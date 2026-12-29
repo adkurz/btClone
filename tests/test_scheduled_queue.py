@@ -14,7 +14,13 @@ from test_transfers import run
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, NotificationMode, OperationError, Settings
+from btclone.domain.models import (
+    Issue,
+    NotificationMode,
+    OperationError,
+    QueuePreferences,
+    Settings,
+)
 from btclone.domain.scheduling import ScheduleState, Trigger
 from btclone.domain.transfer_queue import MAX_ENTRIES, QueueSnapshot, QueueState
 from btclone.domain.transfers import TransferKind, TransferState
@@ -102,7 +108,7 @@ def test_implicit_manual_restart_pause_leaves_approved_schedules_available(
 def test_scheduled_failure_pauses_both_when_requested(scheduler, at_start):
     service = scheduler.transfers
     queue = service.queue
-    queue.change("error", enabled=True)
+    queue.configure(queue.limits, QueuePreferences(pause_on_error=True))
     if at_start:
         service.start.side_effect = OperationError(Issue.TRANSFER_FAILED)
         with pytest.raises(OperationError, match=Issue.TRANSFER_FAILED):

@@ -47,6 +47,8 @@ def test_allocations_and_settings_upgrade(workspace):
     with closing(sqlite3.connect(store.path)) as db, db:
         db.execute("ALTER TABLE settings DROP COLUMN transfer_jobs")
         db.execute("ALTER TABLE settings DROP COLUMN transfer_bandwidth")
+        db.execute("ALTER TABLE settings DROP COLUMN queue_pause_on_error")
+        db.execute("ALTER TABLE settings DROP COLUMN queue_auto_resume")
         db.execute("PRAGMA user_version=8")
     store = SqliteSettings(workspace)
     assert store.load() == old
