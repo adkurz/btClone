@@ -302,9 +302,8 @@ Run catalog and locale checks for English and German. Check accessible labels th
 - The profile tab shows a native progress bar for the running transfer. If
   several profiles are running, the bar follows the focused running row.
   A bar is indeterminate until rclone provides a usable byte total.
-- Offer **Run** for queued execution, **Review and start** for an optional
-  rclone dry-run with deletion summary and **Run now** for a direct start
-  during a queue pause.
+- Offer **Run directly**, **Add to queue** and **Show preview**. A complete
+  preview with a deletion summary allows either execution path.
 - File > New > Temporary transfer opens the settings for a single Copy, Move
   or one-way Sync job. OK starts a dry-run or saves a draft for later review.
   Refresh, Start and queue approval use the same draft. Explicit approval
@@ -418,7 +417,8 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
 | `Ctrl+Shift+T` | Create temporary transfer |
-| `Ctrl+Enter` | In the focused Transfer profiles list, queue the selected profiles in display order |
+| `Ctrl+Enter` | In the focused Transfer profiles list, run one selected profile directly |
+| `Shift+Enter` | In the focused Transfer profiles list, queue the selected profiles in display order |
 | `Alt+Up/Down`, `Alt+Home/End` | Reorder the selected pending job in Queue |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending manual job in Queue |
@@ -1004,14 +1004,14 @@ shutdown, tray and pending-write safety.
 - Queue shows each running transfer once, including direct and reviewed starts,
   with its trigger, measurements, details and targeted cancellation. Direct
   runs consume slots without creating persistent queue entries.
-- Keep **Run**, **Review and start** and **Run now** in that order for any profile
-  selection. **Run** and Ctrl+Enter queue one or more saved profiles in display
-  order. Dispatch automatically when eligible and respect queue pauses.
-  The other two commands require a single profile. Enable **Run now** only
-  during a queue pause with a compatible free slot. It starts a separate run
-  and leaves the queue paused.
-  The optional dry-run lists deletion and overwrite information. Starting
-  from its review uses the file as it exists at launch.
+- Keep **Run directly**, **Add to queue** and **Show preview** in that order
+  for any profile selection. A direct start requires one profile and a
+  compatible free slot. It never queues a blocked request or changes a pause.
+  Add to queue accepts one or more saved profiles in display order and respects
+  pauses. Show preview requires a single profile and lists possible deletions
+  and overwrites. Allow a direct start or a queued job from a validated preview.
+  Recheck the reviewed profile before saving a job and use the live file at
+  launch. Never queue a one-time Bisync resync.
 - **Preview preparation (user clarification, 2026-10-24):** omit the stationary
   indeterminate gauge and animation timer when comparison totals are unknown.
   Keep persistent English/German status, selectable observed counts and safe
@@ -1029,11 +1029,12 @@ shutdown, tray and pending-write safety.
   compact English/German text with native selection and safe defaults.
 - **Review simplification (user clarification, 2026-10-24):** omit the separate
   Preview status input and redundant ready/loading start guidance. Keep the
-  explicit Start button in the same dialog, with Cancel as the default. Explain
-  invalid previews with a text warning and retain the start guards.
-  When Start is selected for a preview more than five minutes old, explain
+  execution choices in the same dialog, with Cancel as the default. Explain
+  invalid previews with a text warning and retain the guards for both actions.
+  When starting or queuing from a preview more than five minutes old, explain
   that it may no longer be accurate. The native prompt offers Refresh preview,
-  Run transfer anyway and Cancel transfer. Refresh preview is the default.
+  the requested action (Run transfer anyway or Add to queue anyway) and
+  Cancel transfer. Refresh preview is the default.
   Cancel closes both the prompt and the review.
 - **Preview items (user clarification, 2026-10-24):** include a searchable native
   virtual list with Name as the first column and explicit affected Source or

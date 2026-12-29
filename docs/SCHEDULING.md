@@ -75,7 +75,7 @@ refer to an older version of their profile.
 On upgrade, btClone pauses enabled preview-only schedules and older schedules
 that allowed only additions. Trigger settings and history are retained. Review
 and re-enable these schedules to authorize direct execution. To preview
-changes manually, choose **Review and start** on the profile.
+changes manually, choose **Show preview** on the profile.
 
 The Schedule column shows enabled/disabled/paused. Open Schedule for the next due
 time and the latest 200 retained occurrences of that schedule. Transfer history

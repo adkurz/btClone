@@ -13,7 +13,7 @@ from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError, QueuePreferences
 from btclone.domain.transfer_queue import MAX_ENTRIES, QueueState
-from btclone.domain.transfers import TransferState
+from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.transfer_store import TransferStore
 
@@ -164,6 +164,42 @@ def test_draft_requires_exact_complete_review(queue):
     assert q.approve(review.run_id, draft).next_entry.temporary
     assert q.approve(review.run_id).entries[1].temporary
     service.revoke_review.assert_called_with(review.run_id)
+
+
+def test_saved_preview_queue_rechecks_profile_and_rejects_resync(queue):
+    q, p, binding = queue
+    service = q.service
+    service.revoke_review = lambda identity: TransferService.revoke_review(
+        service, identity
+    )
+    prepared = SimpleNamespace(context=SimpleNamespace(binding=binding))
+    preview = run(profile=p, state=TransferState.REVIEW)
+    catalog = service.preview_catalog = SimpleNamespace(
+        run_id=preview.run_id, complete=True, closed=False
+    )
+    (draft,) = q.add(p, binding, draft=True).entries
+    service.review = preview, prepared, 0
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        q.approve(preview.run_id, draft)
+    assert service.review is None
+    service.review = replace(preview, profile=replace(p, name="changed")), prepared, 0
+    with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+        q.approve(preview.run_id)
+    assert service.review is None
+    bisync = replace(p, kind=TransferKind.BISYNC)
+    service.profile = lambda _: bisync
+    preview = replace(preview, profile=bisync)
+    service.review = replace(preview, bisync_resync="default"), prepared, 0
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        q.approve(preview.run_id)
+    assert service.review is None and q.snapshot.entries == (draft,)
+    service.review = preview, prepared, 0
+    job = q.approve(preview.run_id).next_entry
+    assert job.profile == bisync and not job.temporary
+    assert job.entry_id != catalog.run_id and service.review is None
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        q.approve(preview.run_id)
+    assert q.snapshot.entries == (draft, job)
 
 
 @pytest.mark.parametrize(

@@ -266,7 +266,7 @@ def verify(package: Path) -> Path:
                 table = transfer_table(frame, _("Transfer profiles"))
                 select_transfer_profile(table)
                 choose_transfer_action(
-                    frame, table, _("Review and &start..."), _("&Transfer profile...")
+                    frame, table, _("&Show preview..."), _("&Transfer profile...")
                 )
                 wait_for(
                     lambda store=store: (
@@ -281,8 +281,7 @@ def verify(package: Path) -> Path:
                         (
                             h
                             for h in windows(process.pid)
-                            if win32gui.GetWindowText(h)
-                            == _("Review and start transfer")
+                            if win32gui.GetWindowText(h) == _("Transfer preview")
                             and win32gui.IsWindowVisible(h)
                         ),
                         None,
@@ -292,7 +291,7 @@ def verify(package: Path) -> Path:
                 text = read_edit_text(review)
                 if str(src) not in text or "package-target:current" not in text:
                     raise ValueError("Packaged review did not identify both endpoints")
-                start_review(dialog, _("&Start this transfer"))
+                start_review(dialog, _("R&un directly"))
                 wait_for(
                     lambda store=store: (
                         store.history()

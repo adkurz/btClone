@@ -35,7 +35,13 @@ def test_queue_restart_snapshot_and_temporary_copy(configs, source, mode, monkey
         binding.config_id, "saved", Endpoint(str(src)), Endpoint(str(first))
     )
     service.save(p)
-    job = service.queue.add(p, binding).next_entry
+    service.preview(p.profile_id)
+    saved_preview = wait(service)
+    job = service.queue.approve(saved_preview.run_id).next_entry
+    assert job.profile == p and not job.temporary and not first.exists()
+    assert service.review is None
+    with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
+        service.queue.approve(saved_preview.run_id)
     service.save(replace(p, destination=Endpoint(str(other))))
     temp = TransferProfile.new(
         binding.config_id, "temporary", Endpoint(str(src)), Endpoint(str(second))

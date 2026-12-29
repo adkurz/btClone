@@ -92,13 +92,16 @@ transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
 
-For any profile selection the context menu starts with **Run** (Ctrl+Enter),
-**Review and start...** and **Run now**. Run queues the selected profiles
-in display order without another prompt. Enter alone opens details.
-Run now requires a paused queue and a compatible free slot. It leaves the
-queue paused. Multiple selection preserves the focused row and disables
-review, direct start and single-profile edits. History offers Add to queue
-again for eligible runs.
+For any profile selection the context menu starts with **Run directly**
+(Ctrl+Enter), **Add to queue** (Shift+Enter) and **Show preview...**.
+Keep the shortcuts local to the list. Enter alone opens details.
+Direct execution needs a compatible free slot and leaves the queue state
+unchanged. Multiple selection preserves the focused row and allows queuing
+in display order while disabling direct start, preview and single-profile
+edits. The preview offers **Refresh preview**, **Run directly**, **Add to
+queue** and **Cancel** (default). A deferred temporary draft can only be
+released for its existing queue entry. History offers Add to queue again
+for eligible runs.
 The notification area offers Show queue and the same pause/resume actions
 as the main window. The Trigger column distinguishes direct starts, manually
 queued profiles, temporary transfers and the individual schedule triggers.

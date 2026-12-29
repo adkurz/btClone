@@ -45,7 +45,8 @@ or Bisync.
 > [!WARNING]
 > Copy can overwrite files. Move removes files from the source. One-way
 > sync can delete files at the destination, and Bisync can delete files on
-> either side. Use **Review and start** to preview a saved transfer.
+> either side. Choose **Show preview** to inspect a saved transfer before
+> you run it directly or add it to the queue.
 > Cancelling a transfer does not undo completed changes.
 
 ## How it works

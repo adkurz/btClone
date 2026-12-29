@@ -109,12 +109,12 @@ class TransferReviewDialog(wx.Dialog):
         layout.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.refresh = wx.Button(self, wx.ID_APPLY, label=_("&Refresh preview"))
-        self.start = wx.Button(self, wx.ID_YES, label=_("&Start this transfer"))
+        self.start = wx.Button(self, wx.ID_YES, label=_("R&un directly"))
         self.enqueue = None
-        if run.temporary:
+        if not run.bisync_resync:
             self.enqueue = wx.Button(self, wx.ID_ADD, label=_("Add to &queue"))
             self.enqueue.Bind(wx.EVT_BUTTON, lambda event: self.accept(queue=True))
-            if controller.queue.reviewing:
+            if run.temporary and controller.queue.reviewing:
                 self.start.Hide()
                 self.enqueue.SetLabel(_("Release for &queue"))
         self.cancel = wx.Button(self, wx.ID_CANCEL, label=_("&Cancel"))
@@ -212,10 +212,15 @@ class TransferReviewDialog(wx.Dialog):
 
     def accept(self, event=None, *, queue: bool = False) -> None:
         review = self.controller.service.review
-        if review is None or not self._can_submit() or not self.valid():
+        if (
+            review is None
+            or (queue and self.enqueue is None)
+            or not self._can_submit()
+            or not self.valid()
+        ):
             return
         if time.monotonic() - review[2] > PREVIEW_WARNING_AGE_SECONDS:
-            choice = self.confirm_older_preview()
+            choice = self.confirm_older_preview(queue=queue)
             if not self.IsModal():
                 return
             if choice == wx.ID_YES:
@@ -230,7 +235,7 @@ class TransferReviewDialog(wx.Dialog):
         deferred = self.run.temporary and self.controller.queue.reviewing is not None
         self.EndModal(wx.ID_ADD if queue or deferred else wx.ID_YES)
 
-    def confirm_older_preview(self) -> int:
+    def confirm_older_preview(self, *, queue: bool) -> int:
         """Ask what to do with an older preview, defaulting to refresh."""
         _ = self._
         dialog = wx.MessageDialog(
@@ -244,7 +249,7 @@ class TransferReviewDialog(wx.Dialog):
         try:
             dialog.SetYesNoCancelLabels(
                 _("&Refresh preview"),
-                _("Run transfer &anyway"),
+                _("Add to &queue anyway") if queue else _("Run transfer &anyway"),
                 _("Cancel &transfer"),
             )
             return dialog.ShowModal()

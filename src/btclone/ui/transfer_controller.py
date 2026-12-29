@@ -91,9 +91,9 @@ class TransferController:
         self.scheduling = SchedulingController(self, scheduler)
         self.queue = QueueController(self)
         self.captions = {
-            "enqueue": self._("R&un\tCtrl+Enter"),
-            "start": self._("Review and &start..."),
-            "run_now": self._("Run &now"),
+            "run_now": self._("R&un directly\tCtrl+Enter"),
+            "enqueue": self._("Add to &queue\tShift+Enter"),
+            "start": self._("&Show preview..."),
             "resync": self._("&Initialize / resync Bisync..."),
             "create": self._("&Add transfer..."),
             "edit": self._("&Edit...\tCtrl+E"),
@@ -141,18 +141,21 @@ class TransferController:
         self.progress.cancel.Bind(wx.EVT_BUTTON, self.cancel_progress)
         self._edit_id = wx.NewIdRef()
         self._duplicate_id = wx.NewIdRef()
+        self._direct_id = wx.NewIdRef()
         self._queue_id = wx.NewIdRef()
         self.view.table.SetAcceleratorTable(
             wx.AcceleratorTable(
                 [
                     (wx.ACCEL_CTRL, ord("E"), int(self._edit_id)),
                     (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
-                    (wx.ACCEL_CTRL, wx.WXK_RETURN, int(self._queue_id)),
+                    (wx.ACCEL_CTRL, wx.WXK_RETURN, int(self._direct_id)),
+                    (wx.ACCEL_SHIFT, wx.WXK_RETURN, int(self._queue_id)),
                 ]
             )
         )
         self.view.table.Bind(wx.EVT_MENU, self._edit_shortcut, id=int(self._edit_id))
         self.view.table.Bind(wx.EVT_MENU, self.duplicate, id=int(self._duplicate_id))
+        self.view.table.Bind(wx.EVT_MENU, self.run_now, id=int(self._direct_id))
         self.view.table.Bind(
             wx.EVT_MENU, self.queue.add_profile, id=int(self._queue_id)
         )
@@ -176,7 +179,7 @@ class TransferController:
             and self.queue.matches(self.view.selection())
         ):
             message = self._(
-                "Profiles selected: %(count)d. Choose Run to queue them in list order."
+                "Profiles selected: %(count)d. Add to queue places them in list order."
             ) % {"count": self.view.table.GetSelectedItemCount()}
         elif not self.owner.remotes or not self.owner.remotes.ready:
             message = self.recovery.blocked_text()
@@ -278,11 +281,7 @@ class TransferController:
             and not self.owner.frame.dialog_preparing("transfer_create"),
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.launch_paused,
-            "run_now": can_queue
-            and correct
-            and self.queue.view.snapshot.paused
-            and not self.owner.busy
-            and self._free_slot(selected),
+            "run_now": can_queue and correct and self._free_slot(selected),
             "resync": idle
             and ready
             and correct
@@ -707,12 +706,26 @@ class TransferController:
         )
 
     def run_now(self, event=None, *, bisync_resync: str = "") -> None:
-        """Bypass a paused queue or perform a separately authorized Bisync resync."""
+        """Start one profile directly without changing the queue or its pause state."""
         profile = self.view.selected()
         if (
             profile is None
             or not self.availability()["resync" if bisync_resync else "run_now"]
         ):
+            return
+        if self.owner.busy:
+            # Only a background poll can be pending here. Check its result before
+            # taking cancellation ownership, and never start a replacement selection.
+            def checked(allowed: bool) -> None:
+                if allowed and self.view.selected() == profile:
+                    self.run_now()
+
+            self.owner.submit(
+                lambda: self.service.can_run_now(profile),
+                checked,
+                "transfer",
+                failed=self.failed,
+            )
             return
         self.review_id = ""
         self.history.before = ""
@@ -965,6 +978,8 @@ class TransferController:
                     selected is None or selected.kind != TransferKind.BISYNC
                 ):
                     continue
+                if key == "create" and menu.GetMenuItemCount():
+                    menu.AppendSeparator()
                 item = menu.Append(wx.ID_ANY, caption)
                 item.Enable(availability[key])
                 handler = self.handlers[key]

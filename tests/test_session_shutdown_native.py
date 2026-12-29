@@ -445,6 +445,8 @@ def test_open_review_waits_for_cancelled_session_end(
                     assert (
                         not dialog.start.IsEnabled() and not dialog.refresh.IsEnabled()
                     )
+                    assert not dialog.enqueue.IsEnabled()
+                    dialog.accept(queue=True)
                     assert dialog.warning.IsShown() and dialog.cancel.IsEnabled()
                     dialog.renew()
                     assert dialog.IsModal() and not service.active()
@@ -462,6 +464,7 @@ def test_open_review_waits_for_cancelled_session_end(
                 assert service.review[0].run_id == preview.run_id
                 dialog.update()
                 assert dialog.start.IsEnabled() and dialog.refresh.IsEnabled()
+                assert dialog.enqueue.IsEnabled()
                 dialog.accept()
             except BaseException as exc:
                 errors.append(exc)

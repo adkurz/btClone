@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from btclone.domain.models import Issue
+from btclone.domain.models import Issue, OperationError
 from btclone.domain.transfer_queue import QueueEntry, QueueSnapshot, QueueState
 from btclone.domain.transfers import TransferProfile, TransferRun
 from btclone.ui.config_dialog import confirmation
@@ -172,11 +172,16 @@ class QueueController:
             discard_review(self.parent, run)
             return
         draft = self.reviewing
-        self.submit(
-            lambda: self.parent.service.queue.approve(run.run_id, draft),
-            added=True,
-            review=True,
-        )
+
+        def approve_review() -> QueueSnapshot:
+            service = self.parent.service
+            with self.parent.scheduling.dispatch() as admitted:
+                if not admitted or service.cancel.is_set():
+                    service.revoke_review(run.run_id)
+                    raise OperationError(Issue.CANCELLED)
+                return service.queue.approve(run.run_id, draft)
+
+        self.submit(approve_review, added=True, review=True)
 
     def change(
         self, action: str, entry: QueueEntry | None = None, *, enabled: bool = False

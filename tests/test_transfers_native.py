@@ -438,9 +438,7 @@ def test_native_selectable_review_has_cancel_default(language, result, monkeypat
         _("Reported deletions (preview): %(deletes)s") % {"deletes": _("Unknown")}
     )
     try:
-        actual = confirm_transfer(
-            parent, _("Review and start transfer"), message, _, controller
-        )
+        actual = confirm_transfer(parent, _("Transfer preview"), message, _, controller)
         assert not errors, errors
         assert inspected
         assert actual is (None if result == wx.ID_APPLY else result == wx.ID_YES)
@@ -578,9 +576,9 @@ def test_native_transfer_context_actions_and_empty_space(
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
         order = [
+            "run_now",
             "enqueue",
             "start",
-            "run_now",
             *(["resync"] if kind == TransferKind.BISYNC else []),
             "create",
             "edit",
@@ -591,7 +589,7 @@ def test_native_transfer_context_actions_and_empty_space(
             "schedule",
         ]
         enabled = (
-            {"details", "delete", "create", "edit", "start", "enqueue"}
+            {"details", "delete", "create", "edit", "start", "enqueue", "run_now"}
             if state == "ready"
             else {"details"}
         )
@@ -600,7 +598,7 @@ def test_native_transfer_context_actions_and_empty_space(
         if state in {"other", "background"}:
             enabled.add("create")
         if state in {"ready", "background"}:
-            enabled.add("duplicate")
+            enabled.update(("duplicate", "run_now"))
         if state in {"active", "unobserved", "background"}:
             enabled.add("enqueue")
         if state == "ready" and kind == TransferKind.BISYNC:

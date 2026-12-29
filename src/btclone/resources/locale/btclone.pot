@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 16:21+0100\n"
+"POT-Creation-Date: 2026-12-29 16:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1617,8 +1617,8 @@ msgstr ""
 
 #: ui/messages.py:44
 msgid ""
-"A mount started before the transfer could launch. Choose Review and start"
-" again and confirm the running-mount warning. No transfer was started."
+"A mount started before the transfer could launch. Choose Show preview "
+"again and confirm the running-mount warning. No transfer was started."
 msgstr ""
 
 #: ui/messages.py:47
@@ -3096,8 +3096,8 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: ui/mounts_panel.py:158 ui/transfer_progress.py:201 ui/transfer_queue.py:235
-#: ui/transfer_queue.py:239
+#: ui/mounts_panel.py:158 ui/transfer_progress.py:201 ui/transfer_queue.py:240
+#: ui/transfer_queue.py:244
 msgid "Unavailable"
 msgstr ""
 
@@ -3134,13 +3134,13 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:865
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:878
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:32
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:865
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:878
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:34
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
@@ -4666,7 +4666,7 @@ msgid ""
 "Transfer run: %(run)s"
 msgstr ""
 
-#: ui/schedule_dialog.py:70 ui/transfer_controller.py:201
+#: ui/schedule_dialog.py:70 ui/transfer_controller.py:204
 #: ui/transfer_history.py:198 ui/transfers_panel.py:169
 msgid "No recorded run"
 msgstr ""
@@ -4815,15 +4815,15 @@ msgid "Retry safe unmount"
 msgstr ""
 
 #: ui/transfer_controller.py:94
-msgid "R&un\tCtrl+Enter"
+msgid "R&un directly\tCtrl+Enter"
 msgstr ""
 
 #: ui/transfer_controller.py:95
-msgid "Review and &start..."
+msgid "Add to &queue\tShift+Enter"
 msgstr ""
 
 #: ui/transfer_controller.py:96
-msgid "Run &now"
+msgid "&Show preview..."
 msgstr ""
 
 #: ui/transfer_controller.py:97
@@ -4846,55 +4846,55 @@ msgstr ""
 msgid "Sc&hedule..."
 msgstr ""
 
-#: ui/transfer_controller.py:179
+#: ui/transfer_controller.py:182
 #, python-format
-msgid "Profiles selected: %(count)d. Choose Run to queue them in list order."
+msgid "Profiles selected: %(count)d. Add to queue places them in list order."
 msgstr ""
 
-#: ui/transfer_controller.py:187
+#: ui/transfer_controller.py:190
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
 "named remote in this configuration."
 msgstr ""
 
-#: ui/transfer_controller.py:203 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:206 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:638
+#: ui/transfer_controller.py:637
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:645
+#: ui/transfer_controller.py:644
 msgid ""
 "Jobs already in the queue will still run with their saved settings. "
 "Remove them separately if they are no longer needed."
 msgstr ""
 
-#: ui/transfer_controller.py:649
+#: ui/transfer_controller.py:648
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:825 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:838 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:856 ui/transfer_form.py:43 ui/transfer_form.py:388
+#: ui/transfer_controller.py:869 ui/transfer_form.py:43 ui/transfer_form.py:388
 #: ui/transfer_queue_panel.py:137 ui/transfer_queue_panel.py:153
 #: ui/transfer_queue_panel.py:189 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:860
+#: ui/transfer_controller.py:873
 msgid "Cancel transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:862
+#: ui/transfer_controller.py:875
 #, python-format
 msgid ""
 "Do you really want to cancel “%(name)s”? Changes already made to files "
@@ -5325,35 +5325,35 @@ msgstr ""
 msgid "Added to the transfer queue."
 msgstr ""
 
-#: ui/transfer_queue.py:197
+#: ui/transfer_queue.py:202
 msgid "Clear queue"
 msgstr ""
 
-#: ui/transfer_queue.py:199
+#: ui/transfer_queue.py:204
 msgid ""
 "Remove all pending manual jobs? Running transfers and scheduled jobs are "
 "unaffected."
 msgstr ""
 
-#: ui/transfer_queue.py:219
+#: ui/transfer_queue.py:224
 msgid "Disable the schedule in Transfer profiles to withdraw this automatic job."
 msgstr ""
 
-#: ui/transfer_queue.py:225
+#: ui/transfer_queue.py:230
 msgid "Choose Review and queue from the context menu when no transfer is running."
 msgstr ""
 
-#: ui/transfer_queue.py:234
+#: ui/transfer_queue.py:239
 #, python-format
 msgid "Source remote: %(name)s"
 msgstr ""
 
-#: ui/transfer_queue.py:238
+#: ui/transfer_queue.py:243
 #, python-format
 msgid "Destination remote: %(name)s"
 msgstr ""
 
-#: ui/transfer_queue.py:244
+#: ui/transfer_queue.py:249
 msgid "Job details"
 msgstr ""
 
@@ -5450,7 +5450,7 @@ msgid "Queued manually"
 msgstr ""
 
 #: ui/transfer_review.py:84
-msgid "Review and start transfer"
+msgid "Transfer preview"
 msgstr ""
 
 #: ui/transfer_review_dialog.py:37
@@ -5503,12 +5503,12 @@ msgstr ""
 msgid "Planned changes"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:246
+#: ui/transfer_review_dialog.py:111 ui/transfer_review_dialog.py:251
 msgid "&Refresh preview"
 msgstr ""
 
 #: ui/transfer_review_dialog.py:112
-msgid "&Start this transfer"
+msgid "R&un directly"
 msgstr ""
 
 #: ui/transfer_review_dialog.py:115
@@ -5531,22 +5531,26 @@ msgid ""
 "new preview after correcting the reported problem."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:239
+#: ui/transfer_review_dialog.py:244
 msgid ""
 "This preview is more than five minutes old. The source or destination may"
 " have changed, so the preview may no longer accurately show what the "
 "transfer will do."
 msgstr ""
 
-#: ui/transfer_review_dialog.py:241
+#: ui/transfer_review_dialog.py:246
 msgid "Transfer preview may be out of date"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:247
+#: ui/transfer_review_dialog.py:252
+msgid "Add to &queue anyway"
+msgstr ""
+
+#: ui/transfer_review_dialog.py:252
 msgid "Run transfer &anyway"
 msgstr ""
 
-#: ui/transfer_review_dialog.py:248
+#: ui/transfer_review_dialog.py:253
 msgid "Cancel &transfer"
 msgstr ""
 

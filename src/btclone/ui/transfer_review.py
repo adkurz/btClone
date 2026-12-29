@@ -81,7 +81,7 @@ def review_and_start(
         controller.preparing = True
         result = confirm(
             controller.owner.frame,
-            controller._("Review and start transfer"),
+            controller._("Transfer preview"),
             review_text(
                 run,
                 controller._,

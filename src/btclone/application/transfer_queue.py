@@ -158,7 +158,7 @@ class TransferQueue:
         )
 
     def approve(self, run_id: str, draft: QueueEntry | None = None) -> QueueSnapshot:
-        """Consume exactly one complete, explicitly accepted temporary preview."""
+        """Consume one complete preview without converting a resync into a regular job."""
         service = self.service
         review = service.review
         try:
@@ -166,7 +166,7 @@ class TransferQueue:
             if (
                 not review
                 or review[0].run_id != run_id
-                or not review[0].temporary
+                or review[0].bisync_resync
                 or not catalog
                 or catalog.run_id != run_id
                 or not catalog.complete
@@ -176,6 +176,10 @@ class TransferQueue:
             run, prepared, _ = review
             run.require_review()
             binding = prepared.context.binding
+            if not run.temporary:
+                if draft is not None:
+                    raise OperationError(Issue.QUEUE_CHANGED)
+                return self.add(run.profile, binding)
             if draft is None:
                 return self._append(
                     QueueEntry(str(uuid4()), run.profile, source_key(binding), True)

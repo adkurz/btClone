@@ -437,9 +437,13 @@ a copied Bisync profile separately before its first regular run.
 ### Preview, run, and review the result
 
 Select a saved profile on the **Transfer profiles** tab. Choose
-**Run** from the context menu or press `Ctrl+Enter` to queue the job.
-It can start immediately without further confirmation. To preview the
-expected changes first, choose **Review and start...** from the context menu.
+**Run directly** from the context menu or press `Ctrl+Enter` to start the
+transfer without further confirmation. If no slot is free or the profile
+conflicts with a running transfer, you can choose **Add to queue** or
+press `Shift+Enter` to queue the job.
+
+To check the expected changes first, choose **Show preview...** from the
+context menu. The dry run transfers no files.
 
 1. The **Summary** tab shows the selected folders and transfer type.
    Before starting, check that the run is set up as intended.
@@ -447,11 +451,12 @@ expected changes first, choose **Review and start...** from the context menu.
    created, overwritten, or removed. Press `Ctrl+F` to search by
    filename or path. For Bisync, use the **Dry-run report** tab.
    Check both directories when reviewing the preview.
-3. Choose **Start this transfer** to start the run. If the preview
-   is more than five minutes old, or if any of the files or remotes
-   involved have changed, choose **Refresh preview** first. When
-   the run starts, rclone reads the current data and remote settings.
-   A dry run performs no file transfers.
+3. Choose **Refresh preview** to repeat the dry run. This is useful if
+   files or remotes have changed. If the preview is more than five minutes
+   old, btClone offers to refresh it before you start or queue the job.
+4. Choose **Run directly** to start the transfer immediately or **Add to
+   queue** to queue the job. **Cancel** closes the preview without creating
+   a job.
 
 Transfers can run while mounts are active. Avoid changing the same
 files in parallel, especially if uploads from a mount are still
@@ -482,7 +487,7 @@ Bisync requires a saved transfer profile.
 
 By default, **OK** starts a dry run. In the preview, you can review **Summary**
 and **Planned changes**. **Refresh preview** repeats the dry run with
-the same settings. Choose **Start this transfer** to run it immediately
+the same settings. Choose **Run directly** to run it immediately
 or **Add to queue** to authorize automatic execution when its turn comes.
 
 After you start the transfer, a dedicated **Temporary transfer** area
@@ -523,16 +528,16 @@ directly or queued it manually. It also identifies temporary transfers and
 shows the schedule trigger for automatic jobs.
 
 Select one or more profiles on the **Transfer profiles** tab and choose
-**Run** from the context menu or press `Ctrl+Enter`. btClone queues the jobs
-in list order without asking for confirmation. Each job can start as soon
-as a slot is free and it does not conflict with a running transfer.
+**Add to queue** from the context menu or press `Shift+Enter`. btClone queues
+the jobs in list order without asking for confirmation. A job can start
+immediately if a slot is free and it does not conflict with a running transfer.
 Press `Enter` alone to open profile details.
 
-If the queue is paused, new jobs also wait until you resume it. To start
-one profile during the pause, choose **Run now** from the context menu.
-This command is available only while the queue is paused, a slot is free
-and there is no conflict. The queue stays paused and any jobs you already
-queued remain in it.
+If the queue is paused, new jobs also wait until you resume it. You can
+still start a single profile with **Run directly** or `Ctrl+Enter` if a
+slot is free and there is no conflict. The queue stays paused. If you
+already queued the same profile, that job remains in the queue and can
+run again when you resume it.
 
 Each manual job keeps the folders and settings you chose when adding it. Editing
 or deleting the original profile leaves the job in the queue. At launch,
@@ -633,8 +638,8 @@ both directories and remove the interrupted entry before adding another job.
    directories. rclone's Bisync dry run may omit changes or leave
    it unclear which side is affected. A copy missing from the
    report can make the change look like a deletion.
-4. After initialization succeeds, **Run** and **Review and
-   start...** are available in the context menu for normal runs.
+4. After initialization, you can run the profile directly, queue it
+   or preview it like any other transfer profile.
    You can configure conflict handling in the advanced settings.
 
 If **Check access using the test file on both sides** is selected,
@@ -667,7 +672,7 @@ confirmation, using the saved profile and current remote settings.
 Depending on the transfer type, this can overwrite, move, or delete files.
 Initialize a Bisync profile before its first scheduled run.
 
-To preview changes manually, choose **Review and start...** in the profile's
+To preview changes manually, choose **Show preview...** in the profile's
 context menu. On upgrade, btClone pauses enabled schedules that previously
 allowed only dry runs. It keeps their settings and history. To run the
 transfer automatically, review the profile, select **Enable this schedule**,

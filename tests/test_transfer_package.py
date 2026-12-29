@@ -14,9 +14,7 @@ def transfer_package(monkeypatch):
     return module
 
 
-@pytest.mark.parametrize(
-    "caption", ["&Start this transfer", "Diese Übertragung &starten"]
-)
+@pytest.mark.parametrize("caption", ["R&un directly", "Direkt au&sführen"])
 def test_package_review_click_waits_for_enabled_start(
     transfer_package, monkeypatch, caption
 ):

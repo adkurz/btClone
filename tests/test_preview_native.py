@@ -132,13 +132,17 @@ def test_real_review_list_search_details_and_older_preview_choices(
                             *control_labels(browser),
                             dialog.refresh.GetLabel(),
                             dialog.start.GetLabel(),
+                            dialog.enqueue.GetLabel(),
                             dialog.cancel.GetLabel(),
                         ]
                     )
                     browser.error = True
                     dialog.update()
                     assert not dialog.start.IsEnabled()
+                    assert not dialog.enqueue.IsEnabled()
                     assert dialog.warning.IsShown()
+                    dialog.accept(queue=True)
+                    assert dialog.IsModal()
                     dialog.accept()
                     assert dialog.IsModal()
                     browser.error = False

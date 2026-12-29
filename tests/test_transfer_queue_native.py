@@ -187,7 +187,7 @@ def test_queue_review_and_serial_execution(
                 dialog.EndModal(wx.ID_CANCEL)
             elif owner.busy or not dialog.valid() or not dialog.enqueue.IsEnabled():
                 wx.CallLater(25, approve)
-            elif dialog.start.IsShown():
+            elif dialog.start.IsShown() == dialog.run.temporary:
                 failures.append("unexpected queue actions")
                 dialog.EndModal(wx.ID_CANCEL)
             else:
@@ -218,8 +218,14 @@ def test_queue_review_and_serial_execution(
     pump(app, lambda: len(view.rows) == 1 and not owner.busy, timeout=20)
     click(view.pause)
     pump(app, lambda: view.snapshot.paused and not owner.busy)
-    queue.add_profile()
+    frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
+    context_command(monkeypatch, ui.view.table, ui.captions["start"])
+    assert not failures
     pump(app, lambda: len(view.snapshot.entries) == 2 and not owner.busy)
+    saved = view.snapshot.entries[1]
+    assert saved.profile == ui.view.selected() and not saved.temporary
+    assert saved.state == QueueState.WAITING and view.snapshot.paused
+    assert not service.active() and service.review is None
     answers = iter([wx.ID_CANCEL, wx.ID_YES, wx.ID_NO])
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: next(answers))
     assert not ui.exit.request() and not ui.scheduling.launch_paused
@@ -309,11 +315,15 @@ def test_queue_tray_batch_and_history(
     ui.reload()
     pump(app, lambda: not owner.busy)
     assert table.GetSelectedItemCount() == 2
-    actions = ("enqueue", "start", "run_now")
+    actions = ("run_now", "enqueue", "start")
     items = []
 
     def capture(menu):
-        items.extend((i.GetItemLabel(), i.IsEnabled()) for i in menu.GetMenuItems())
+        items.extend(
+            (i.GetItemLabel(), i.IsEnabled())
+            for i in menu.GetMenuItems()
+            if not i.IsSeparator()
+        )
 
     with monkeypatch.context() as patch:
         patch.setattr(table, "PopupMenu", capture)

@@ -302,11 +302,12 @@ For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_parallel_queue_integration.py` and `test_preferences_native.py` for
 concurrency, bandwidth, migration and restart coverage. Check overlapping
 writers, shared reads, two active schedules and active-row cancellation.
-Verify that direct and reviewed transfers appear once. Check that **Run**,
-**Review and start** and **Run now** retain their positions at capacity, on conflict
-and for multiple profiles. **Run now** requires a single compatible profile,
-a paused queue and a free slot. Confirm it leaves the queue paused. Check
-that Ctrl+Enter queues the selection in display order, Enter opens details
+Verify that direct and reviewed transfers appear once. Check that **Run
+directly**, **Add to queue** and **Show preview** retain their positions at
+capacity, on conflict and for multiple profiles. Ctrl+Enter starts a single
+compatible profile with a free slot, including during a pause. It must
+never create a waiting job or change the pause state. Check that
+Shift+Enter queues the selection in display order, Enter opens details
 and Ctrl+Shift+Q has no effect. Verify that adding profiles, repeating a
 run and releasing a reviewed draft need no extra prompt. Decline cancellation
 from the profile menu, queue and temporary transfer area, then confirm that
@@ -358,8 +359,11 @@ the deletion and single completed run at the next sign-in.
 
 Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
-read-only selectable summary, Cancel default, start-readiness guard, explicit
-start/refresh/cancel results. Use `test_preview_native.py`
+read-only selectable summary, Cancel default, readiness checks and explicit
+start/refresh/cancel results. Verify that queuing a saved preview requires
+the same complete report, rejects a changed profile and consumes the review
+once. Check that a one-time Bisync resync cannot enter the queue and that
+shutdown blocks both execution paths. Use `test_preview_native.py`
 for real worker/catalog and all three choices for older previews in `UI_CASES`.
 `test_preview_table_native.py` renders all five size units on the native list.
 `test_transfer_review_release_native.py` exercises the Cancel button, native

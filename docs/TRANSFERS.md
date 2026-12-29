@@ -6,7 +6,7 @@
 started from a review. Direct starts occupy a slot only while running.
 They have no pending entry to restore on restart.
 
-Use **Run** or Ctrl+Enter on a saved profile to authorize one queued run with
+Use **Add to queue** or Shift+Enter on a saved profile to authorize one queued run with
 a snapshot of its settings. The job can start as soon as the queue permits.
 Adding jobs requires no separate confirmation.
 Edits and profile removal leave those jobs intact.
@@ -33,9 +33,10 @@ schedule to withdraw automatic work. A queued manual copy is independent.
 By default jobs continue after a failure. A failed manual preflight retains
 the job for explicit release. The pause-on-error policy can stop dispatch
 for the whole queue. A failed schedule also requires its own reactivation.
-**Run now** is available only for one profile during a queue pause and
-requires a compatible free slot. It leaves the queue paused and does not
-consume any pending job. Previews and explicit Bisync resyncs stay exclusive.
+**Run directly** or Ctrl+Enter starts one profile with a compatible free slot.
+It preserves the queue's pause state and does not consume any pending job.
+A blocked direct start never falls back to queueing. Previews and explicit
+Bisync resyncs stay exclusive.
 Closing the application ends supervision and scheduling.
 
 **Preferences > Transfers** controls job concurrency (1–8, default 1) and
@@ -136,7 +137,7 @@ profile. Related errors during preparation or profile editing also trigger a
 check after the current dialog closes. Checks wait until no transfer or modal
 input is active.
 A worker reads and validates the same selected source; successful readback
-restores Add/Edit/Review and start as applicable. Automatic recovery tries once
+restores the available profile commands. Automatic recovery tries once
 per blocked episode. If the source remains unavailable, open **Configuration**
 from the profile list context menu or **Tools** to reload or resolve the
 problem. If rclone is unavailable, choose **Installations** from either menu.
@@ -152,20 +153,22 @@ Correct the fields and try **OK** again, or choose **Cancel** to discard the dra
 A failed or cancelled edit preserves the previously saved profile. While saving,
 inputs, OK, Cancel, Escape and window close are temporarily blocked.
 
-Save and select the profile. **Run** queues the saved options. At launch,
-rclone uses the current configuration.
+Save and select the profile. Choose **Run directly** to start it immediately
+or **Add to queue** to save a job with the profile's settings. Both use the
+current configuration at launch.
 
-To preview the changes first, choose **Review and start** in the profile's
+To preview the changes first, choose **Show preview** in the profile's
 context menu. This runs a fresh rclone `--dry-run` and shows a
 native progress dialog with observed comparison counts. The total comparison
 work is unknown, so the indicator is indeterminate. Cancel, Escape and window
 close request cancellation and keep the dialog open until completion is observed.
 After a successful, validated preview the selectable review opens automatically;
 no transfer starts yet. Read the selectable source,
-destination, config file, operation, comparison counts and deletion limit. Start
-requires explicit confirmation; Cancel is the default. A start from the
-review uses the current configuration.
-Cancelling either dialog never starts a transfer. Choosing **Review and start**
+destination, config file, operation, comparison counts and deletion limit.
+**Run directly** and **Add to queue** require the same validated preview.
+Queueing rechecks the saved profile and retains its reviewed settings and
+configuration source in a new job. **Cancel** is the default.
+Cancelling either dialog never starts a transfer. Choosing **Show preview**
 again always creates a fresh preview, including after cancellation or failure.
 
 The review contains **Summary** and **Planned changes** tabs. **Ctrl+F** opens
@@ -193,11 +196,12 @@ come from rclone's structured dry-run operations, including empty destination
 directory removal where supported. Existing empty-directory transfer settings
 remain unchanged; this feature does not enable creation of empty source directories.
 
-Starting from a preview more than five minutes old opens a warning that the
+Starting or queueing from a preview more than five minutes old warns that the
 preview may no longer be accurate. **Refresh preview**, the default, runs a new
 dry-run and opens a fresh review. **Run transfer anyway** proceeds through the
-usual start checks. **Cancel transfer** closes the prompt and the review.
-Incomplete or ambiguous reports and unreadable lists block Start. An incomplete
+usual start checks. For queue requests, **Add to queue anyway** continues
+with queue admission. **Cancel transfer** closes the prompt and the review.
+Incomplete or ambiguous reports and unreadable lists block both actions. An incomplete
 preview with collected results can be inspected without granting execution
 authority. File rows require matching structured
 rclone operation evidence; unusual control/format characters and unsupported
@@ -232,7 +236,7 @@ A successful rclone exit alone does not make a preview ready. If final validatio
 detects a changed configuration (for example after OAuth token renewal), the
 preview is recorded as failed with its observed counters and exit code retained.
 The same configuration is reloaded on the worker, and the native status/history
-show the failure. Review any configuration warning and choose **Review and start**
+show the failure. Review any configuration warning and choose **Show preview**
 again. The rejected preview cannot authorize execution.
 
 Copy can overwrite files. Move removes files from the source after copying.
@@ -323,7 +327,7 @@ Choose **Cancel transfer** and confirm with **Yes** to request cancellation.
 The default is **No**. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
-retrying. **Run** queues a new invocation. **Review and start** offers a
+retrying. **Add to queue** queues a new invocation. **Show preview** offers a
 fresh preview. Exit remains blocked until the transfer has stopped. Hiding to
 the notification area keeps supervision active.
 
@@ -338,6 +342,6 @@ recovery in Configuration. See [Scheduling](SCHEDULING.md) for automated runs.
 
 Dry-runs do not perform transfer writes. After restart an interrupted or
 previously open preview shows **New preview required**. Select
-the profile and choose **Review and start** after checking configuration readiness.
+the profile and choose **Show preview** after checking configuration readiness.
 Actual interrupted transfers retain their unknown-outcome warning and require
 inspection of both endpoints before a fresh preview. Existing history is retained.

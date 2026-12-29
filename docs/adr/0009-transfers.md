@@ -94,10 +94,9 @@ transfer profile with retained comparison state.
 
 ### Direct execution
 
-Run and Ctrl+Enter always use the same persistent queue admission for a
-single profile or a batch, regardless of current capacity. Keep the three
-execution commands in a fixed order so capacity changes do not move them.
-Run now bypasses a pause for one profile without releasing pending jobs.
+Run directly (Ctrl+Enter) and Add to queue (Shift+Enter) are separate,
+fixed commands. Direct execution requires a compatible free slot regardless
+of queue pause state. It never creates or releases a waiting job.
 It shares the pool, limits and live collision checks with queue dispatch.
 When another transfer is active and a slot appears free, check only the
 selected profile on the worker before offering the command. Repeat preflight
@@ -109,9 +108,12 @@ An unmatched run is a direct start and has no persistent queue authority.
 Keep queue order, pause, recovery and batch notifications tied to actual
 claims. Include direct runs in the visible active count and tray summary.
 
-Run now sends the selected profile to rclone using current definitions.
-Review and start still offers a dry-run. A Start from that review resolves
-the current file and can run alongside owned mounts. Supersedes earlier
+Show preview offers a dry-run. A direct start from that review resolves
+the current file and can run alongside owned mounts. Queue approval consumes
+the matching review and validates the saved profile against the reviewed
+snapshot. The job retains the preview's configuration source identity and
+receives a new queue ID. One-time Bisync resyncs cannot be queued.
+Both execution paths respect the shutdown gate. This supersedes earlier
 mandatory preview, config revision comparison and parallel-mount consent
 rules below. Local checks continue protecting mount caches.
 
@@ -170,7 +172,7 @@ configuration identity, review and transfer start.
 
 Selection events can disable actions while an unrelated background batch owns
 the worker. Refresh availability after result delivery and queued continuations
-have returned to idle; otherwise Review and start can remain disabled indefinitely.
+have returned to idle so Show preview becomes available again.
 Do not enable actions during a new foreground operation or closing, change focus,
 or relax profile/configuration/process checks. Native regressions control the
 selection/completion order in plaintext and encrypted cases.
@@ -628,8 +630,8 @@ when available. Transferred size, speed and ETA remain unknown until an actual
 run reports them. Actual-run metrics, stored counters, deletion placement and
 execution authority are unchanged.
 
-Review and start combines preparation and review in one user action: every
-invocation creates a fresh dry-run, displays a native cancellable progress dialog,
+Each invocation of Show preview creates a fresh dry-run, displays a native
+cancellable progress dialog,
 and opens the selectable review only after successful final validation and
 configuration readback. Per the 2026-10-24 clarification, unknown comparison totals
 use persistent status text and selectable observed counts without a gauge or
@@ -637,8 +639,8 @@ animation timer; no reliable total exists for measured percentage progress.
 Updates preserve focus. Escape, Cancel
 and window close request the same cancellation and wait for observed completion.
 Cancelling either dialog or a failed preview cannot execute a job. There is no
-separate Preview / retry menu action. Single-use review,
-profile/configuration/executable revalidation and explicit Start remain required.
+separate retry action. Single-use review, revalidation and an explicit
+choice of direct execution or queue admission remain required.
 
 Startup recovery distinguishes an interrupted preview from an uncertain
 actual transfer. Existing interrupted preview records with OUTCOME_UNKNOWN are
