@@ -6,7 +6,8 @@ import wx
 
 from btclone.application.login_mounts import LoginMounts, LoginResult
 from btclone.domain.configuration import ConfigView
-from btclone.domain.models import Issue, NotificationMode, Settings
+from btclone.domain.models import Issue, NotificationMode, QueueSettingsUpdate, Settings
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.infrastructure.windows_shutdown import session_is_ending
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.messages import issue_text
@@ -175,7 +176,8 @@ class DesktopIntegration:
         self.preferences_used = True
         self.restore()
         focus = wx.Window.FindFocus()
-        view.load(owner.service.settings)
+        queue = owner.transfers.service.queue if owner.transfers else None
+        view.load(owner.service.settings, queue.snapshot if queue else None)
         view.available = not owner.busy or owner.background
         self.render_preferences()
         view.CentreOnParent()
@@ -195,17 +197,15 @@ class DesktopIntegration:
             or (owner.busy and not owner.background)
         ):
             return
-        notifications = list(NotificationMode)[view.notifications.GetSelection()]
-        values = view.values()
-        if (
-            values == view.baseline
-            and view.limit_values() == view.limits_baseline
-            and not view.repair
-            and notifications == view.notification_baseline
-        ):
+        if not view.changed():
             if close:
                 view.EndModal(wx.ID_OK)
             return
+        notifications = list(NotificationMode)[view.notifications.GetSelection()]
+        values = view.values()
+        queue = owner.transfers.service.queue if owner.transfers else None
+        flags = view.queue_values()
+        change_queue = flags != view.queue_baseline
         language, size_unit, close_to_tray, hotkey, appearance, default_parent = values
         limits = view.read_limits()
         if limits is None:
@@ -219,7 +219,13 @@ class DesktopIntegration:
         view.status.set_text(owner._("Working..."))
         view.update_buttons()
 
-        def work() -> Settings:
+        def work() -> tuple[Settings, QueueSnapshot | None]:
+            # Jobs may have advanced while the dialog was open.
+            update = (
+                QueueSettingsUpdate(queue.snapshot.revision, *flags)
+                if queue and change_queue
+                else None
+            )
             saved = owner.service.desktop(
                 language,
                 close_to_tray,
@@ -229,16 +235,20 @@ class DesktopIntegration:
                 appearance,
                 default_mount_parent=default_parent,
                 transfer_limits=limits,
+                queue=update,
             )
-            if owner.transfers:
-                owner.transfers.service.queue.configure(saved.transfer_limits)
-            return saved
+            if queue:
+                queue.configure(saved.transfer_limits, update)
+            return saved, queue.snapshot if queue else None
 
-        def complete(settings: Settings) -> None:
+        def complete(result: tuple[Settings, QueueSnapshot | None]) -> None:
+            settings, snapshot = result
             self.hotkey.commit()
-            view.load(settings)
+            view.load(settings, snapshot)
             frame.transfers.size_unit = settings.size_unit
             frame.transfers.render(frame.transfers.rows, frame.transfers.latest_runs)
+            if owner.transfers and snapshot and change_queue:
+                owner.transfers.queue.render(snapshot)
             self.render_preferences()
             message = owner._(
                 "Preferences saved. Use Exit application, then reopen to apply the language and appearance."

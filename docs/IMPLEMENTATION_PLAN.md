@@ -951,7 +951,10 @@ shutdown, tray and pending-write safety.
   A temporary draft must pass a complete preview and receive explicit approval
   before dispatch. Support holding, releasing, reordering and removing pending
   entries, pausing dispatch, clearing pending jobs and optionally pausing on
-  failure. Restore paused by default. Never replay an interrupted launch.
+  failure. Disable Pause when the list is empty, keeping Resume available
+  for a paused queue. Preferences > Transfers contains the pause-on-failure
+  and automatic restart options. Restore paused by default. Never replay an
+  interrupted launch.
   Due schedules share the list and the available slots. Keep claims
   exclusively in the scheduler. Explicit pause includes schedules. Default
   restart deferral affects manual jobs only. Support atomic profile batches,

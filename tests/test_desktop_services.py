@@ -8,9 +8,17 @@ from dataclasses import replace
 import pytest
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Issue, Language, OperationError, SizeUnit
+from btclone.domain.models import (
+    Issue,
+    Language,
+    OperationError,
+    QueueSettingsUpdate,
+    SizeUnit,
+)
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
+from btclone.infrastructure.transfer_queue_store import TransferQueueStore
+from btclone.infrastructure.transfer_store import TransferStore
 
 
 def test_v1_migration_keeps_original_backup_and_settings(workspace):
@@ -66,6 +74,24 @@ def test_preferences_save_conflict_preserves_current_state(workspace):
     assert error.value.issue == Issue.STATE_STORAGE
     assert service.settings == saved
     assert store.load() == newer
+
+
+@pytest.mark.parametrize("stale", ["settings", "queue"])
+def test_joint_preferences_save_rolls_back_both_revisions(workspace, stale):
+    settings = SqliteSettings(workspace)
+    queue = TransferQueueStore(TransferStore(workspace))
+    initial = settings.load()
+    original = queue.load()
+    draft = replace(initial, close_to_tray=True)
+    update = QueueSettingsUpdate(original.revision, True, True)
+    if stale == "settings":
+        initial = settings.save(replace(initial, size_unit=SizeUnit.KB))
+    else:
+        original = queue.save(original, replace(original, paused=True))
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        settings.save(draft, queue=update)
+    assert settings.load() == initial
+    assert queue.load() == original
 
 
 def test_migration_deadline_preserves_source(workspace, monkeypatch):

@@ -307,6 +307,11 @@ menu switches to Add to queue at capacity or on conflict, and that pausing
 allows either command for an independent profile. Check Ctrl+Shift+Q even
 when the menu offers only Run now. A direct run must never be restored as
 a pending job.
+Check that an empty list disables Pause in both the tab and the notification
+area, and that Resume still works after the last paused job is removed.
+Verify both queue checkboxes under Preferences > Transfers with Apply, Cancel,
+OK and reopen. A revision conflict in either database must leave both saves
+unapplied.
 Manually verify that changing selection between two running jobs announces
 the correct measurements without moving focus when one completes.
 The integration matrix covers all source/protection combinations, changed

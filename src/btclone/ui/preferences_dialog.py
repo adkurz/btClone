@@ -14,6 +14,7 @@ from btclone.domain.models import (
     SizeUnit,
     TransferLimits,
 )
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
 from btclone.ui.summary import Summary
@@ -44,6 +45,7 @@ class PreferencesDialog(wx.Dialog):
             "",
         )
         self.limits_baseline = (1, "0")
+        self.queue_baseline = (False, False)
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.panel, _("General"))
@@ -90,6 +92,16 @@ class PreferencesDialog(wx.Dialog):
             wx.EXPAND | wx.ALL,
             margin,
         )
+        self.pause_on_error = wx.CheckBox(
+            self.transfers, label=_("Pause the queue if a job fails")
+        )
+        self.auto_resume = wx.CheckBox(
+            self.transfers,
+            label=_("Automatically resume a running queue when btClone starts"),
+        )
+        for control in (self.pause_on_error, self.auto_resume):
+            limits.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+            control.Bind(wx.EVT_CHECKBOX, self._changed)
         self.transfers.SetSizer(limits)
         self.transfers.SetupScrolling(scroll_x=False)
         self.jobs.Bind(wx.EVT_CHOICE, self._changed)
@@ -307,6 +319,9 @@ class PreferencesDialog(wx.Dialog):
     def limit_values(self) -> tuple[int, str]:
         return self.jobs.GetSelection() + 1, self.bandwidth.GetValue().strip()
 
+    def queue_values(self) -> tuple[bool, bool]:
+        return self.pause_on_error.GetValue(), self.auto_resume.GetValue()
+
     def values(self) -> tuple[str, SizeUnit, bool, str, Appearance, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
@@ -318,7 +333,7 @@ class PreferencesDialog(wx.Dialog):
             self.default_mount_parent.GetValue().strip(),
         )
 
-    def load(self, settings: Settings) -> None:
+    def load(self, settings: Settings, queue: QueueSnapshot | None = None) -> None:
         """Reopen from authoritative saved values, discarding any cancelled draft."""
         self.appearance.SetSelection(list(Appearance).index(settings.appearance))
         self._select_language(settings.language)
@@ -331,6 +346,11 @@ class PreferencesDialog(wx.Dialog):
         self.default_mount_parent.ChangeValue(settings.default_mount_parent)
         self.jobs.SetSelection(settings.transfer_limits.jobs - 1)
         self.bandwidth.ChangeValue(str(settings.transfer_limits.bandwidth))
+        self.pause_on_error.Enable(queue is not None)
+        self.auto_resume.Enable(queue is not None)
+        self.pause_on_error.SetValue(queue.pause_on_error if queue else False)
+        self.auto_resume.SetValue(queue.auto_resume if queue else False)
+        self.queue_baseline = self.queue_values()
         self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")
@@ -341,19 +361,20 @@ class PreferencesDialog(wx.Dialog):
         self.status.set_text("")
         self.update_buttons()
 
+    def changed(self) -> bool:
+        return (
+            self.values() != self.baseline
+            or self.limit_values() != self.limits_baseline
+            or self.queue_values() != self.queue_baseline
+            or self.repair
+            or list(NotificationMode)[self.notifications.GetSelection()]
+            != self.notification_baseline
+        )
+
     def update_buttons(self) -> None:
         enabled = self.available and not self.pending
         self.ok.Enable(enabled)
-        self.apply.Enable(
-            enabled
-            and (
-                self.values() != self.baseline
-                or self.limit_values() != self.limits_baseline
-                or self.repair
-                or list(NotificationMode)[self.notifications.GetSelection()]
-                != self.notification_baseline
-            )
-        )
+        self.apply.Enable(enabled and self.changed())
         self.cancel.Enable(not self.pending)
         self.appearance.Enable(not self.pending)
         self.language.Enable(not self.pending)

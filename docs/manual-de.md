@@ -606,11 +606,10 @@ Mit `Strg+Umschalt+Q` können Sie ein Profil auch dann einreihen, wenn es
 sofort starten könnte. Markieren Sie mit der Umschalttaste und den
 Pfeiltasten mehrere Profile, bietet das Kontextmenü **Zur Warteschlange
 hinzufügen** an. btClone übernimmt die Profile in der Reihenfolge der
-Liste. Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos
-sichern möchten, können Sie die Reihenfolge vor dem Start noch ändern.
-Wählen Sie dazu vor dem Einreihen **Warteschlange anhalten** auf der
-Registerkarte **Warteschlange**. Andernfalls kann der erste Auftrag gleich
-nach der Bestätigung starten.
+Liste. Der erste Auftrag kann gleich nach der Bestätigung starten.
+Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos sichern
+möchten, können Sie die beiden Profile einzeln in dieser Reihenfolge
+einreihen.
 
 Jeder manuell eingereihte Auftrag behält die gewählten Verzeichnisse und
 Einstellungen, auch wenn Sie das Profil später ändern oder löschen. Beim
@@ -665,10 +664,13 @@ weiterhin. Bei `0` gelten nur die Profileinstellungen. Änderungen an beiden
 Einstellungen werden wirksam, sobald alle laufenden Übertragungen beendet
 sind. Einbindungen sind davon ausgenommen.
 
-Über das btClone-Symbol im Infobereich können Sie die Warteschlange
-anzeigen, anhalten und fortsetzen. **Warteschlange anhalten** lässt alle
-laufenden Übertragungen zu Ende laufen.
-Auch fällige Zeitpläne warten dann auf **Warteschlange fortsetzen**.
+Sobald die Liste auf der Registerkarte **Warteschlange** einen Auftrag
+enthält, können Sie mit dem Schalter **Warteschlange anhalten** verhindern,
+dass weitere Aufträge starten. Bereits begonnene Übertragungen laufen weiter.
+Mit **Warteschlange fortsetzen** geben Sie auch fällige Aufträge aus
+Zeitplänen wieder frei. Das ist selbst dann möglich, wenn die Liste inzwischen
+leer ist.
+Beide Befehle finden Sie auch im Kontextmenü des btClone-Symbols im Infobereich.
 Verstreichen während der Pause mehrere Termine desselben Zeitplans, holt
 btClone nur einen Lauf nach.
 
@@ -689,8 +691,9 @@ und die einmalige Initialisierung von Bisync steht der Befehl nicht zur Verfügu
 Wenn keine weiteren Aufträge ausführbar sind, fasst btClone die Ergebnisse
 in der Statusleiste und je nach Benachrichtigungseinstellung auch in einer
 Windows-Benachrichtigung zusammen. Nach einem Fehler fährt btClone
-normalerweise mit dem nächsten Auftrag fort. Mit dem Kontrollkästchen
-**Warteschlange bei einem Fehler anhalten** können Sie das verhindern.
+normalerweise mit dem nächsten Auftrag fort. Wenn Sie erst den Fehler
+prüfen möchten, aktivieren Sie unter **Extras > Einstellungen > Übertragungen**
+das Kontrollkästchen **Warteschlange bei einem Fehler anhalten**.
 Konnte ein manueller Auftrag etwa wegen einer fehlenden Verbindung nicht
 starten, finden Sie den Grund in den **Auftragsdetails**. Nach der Korrektur
 können Sie den Auftrag erneut freigeben. Einen wegen eines Fehlers
@@ -701,8 +704,9 @@ Nach dem Neustart warten gespeicherte manuelle Aufträge normalerweise auf
 **Warteschlange fortsetzen**. Aktivierte Zeitpläne laufen dabei weiter.
 Mit **Alle Aufträge anhalten** können Sie auch diese anhalten. Wenn Sie
 die Warteschlange selbst angehalten haben, bleibt sie für alle Aufträge
-angehalten. Das Kontrollkästchen **Laufende Warteschlange beim Start von
-btClone automatisch fortsetzen** gilt nur für eine zuvor aktive Warteschlange.
+angehalten. Unter **Extras > Einstellungen > Übertragungen** finden Sie das
+Kontrollkästchen **Laufende Warteschlange beim Start von btClone automatisch
+fortsetzen**. Es gilt nur für eine zuvor aktive Warteschlange.
 Bei einem unterbrochenen manuellen Auftrag mit unklarem Ergebnis hält btClone
 die Warteschlange an. Prüfen Sie beide Verzeichnisse und entfernen Sie den
 unterbrochenen Eintrag, bevor Sie bei Bedarf einen neuen Auftrag anlegen.

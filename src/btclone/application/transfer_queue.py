@@ -5,7 +5,12 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from btclone.domain.configuration import ConfigBinding
-from btclone.domain.models import Issue, OperationError, TransferLimits
+from btclone.domain.models import (
+    Issue,
+    OperationError,
+    QueueSettingsUpdate,
+    TransferLimits,
+)
 from btclone.domain.transfer_queue import (
     MAX_ENTRIES,
     QueueEntry,
@@ -54,8 +59,18 @@ class TransferQueue:
             # Only an explicit pause (or an uncertain launch) stops schedules.
             self.snapshot = replace(self.snapshot, paused=True, restored=True)
 
-    def configure(self, limits: TransferLimits) -> None:
+    def configure(
+        self, limits: TransferLimits, saved: QueueSettingsUpdate | None = None
+    ) -> None:
         """Drain old allocations before changing a process-wide bandwidth budget."""
+        if saved is not None:
+            # The preferences transaction already committed both flags.
+            self.snapshot = replace(
+                self.snapshot,
+                revision=saved.revision + 1,
+                pause_on_error=saved.pause_on_error,
+                auto_resume=saved.auto_resume,
+            )
         self.requested = limits
         if not self.service.active():
             self.limits = limits

@@ -188,6 +188,15 @@ class TransferLimits:
 
 
 @dataclass(frozen=True)
+class QueueSettingsUpdate:
+    """Queue flags to commit alongside a preferences draft at this revision."""
+
+    revision: int
+    pause_on_error: bool
+    auto_resume: bool
+
+
+@dataclass(frozen=True)
 class Settings:
     language: str = Language.SYSTEM
     selected: Assessment | None = None
@@ -218,7 +227,9 @@ class OperationError(Exception):
 
 class SettingsRepository(Protocol):
     def load(self) -> Settings: ...
-    def save(self, settings: Settings) -> Settings: ...
+    def save(
+        self, settings: Settings, *, queue: QueueSettingsUpdate | None = None
+    ) -> Settings: ...
 
 
 class DependencyProbe(Protocol):

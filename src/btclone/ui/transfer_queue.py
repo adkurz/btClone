@@ -66,14 +66,6 @@ class QueueController:
         )
         view.clear.Bind(wx.EVT_BUTTON, self.clear)
         view.details.Bind(wx.EVT_BUTTON, self.details)
-        view.on_error.Bind(
-            wx.EVT_CHECKBOX,
-            lambda event: self.change("error", enabled=event.IsChecked()),
-        )
-        view.resume.Bind(
-            wx.EVT_CHECKBOX,
-            lambda event: self.change("resume", enabled=event.IsChecked()),
-        )
 
     def available(self) -> bool:
         return (
@@ -86,14 +78,13 @@ class QueueController:
     def enable(self, event=None) -> None:
         view = self.view
         ready = self.available()
-        view.pause.Enable(ready)
-        view.pause_all.Enable(ready)
+        # A pause can outlive the last job and still block future schedules.
+        view.pause.Enable(ready and (view.snapshot.paused or bool(view.rows)))
+        view.pause_all.Enable(ready and bool(view.rows))
         view.clear.Enable(
             ready and any(e.state != QueueState.RUNNING for e in view.snapshot.manual)
         )
         view.details.Enable(view.selected() is not None)
-        view.on_error.Enable(ready)
-        view.resume.Enable(ready)
 
     def render(self, snapshot: QueueSnapshot) -> None:
         self.view.Enable()
@@ -211,6 +202,8 @@ class QueueController:
     def change(
         self, action: str, entry: QueueEntry | None = None, *, enabled: bool = False
     ) -> None:
+        if action == "pause" and enabled and not self.view.rows:
+            return
         if self.available():
             self.submit(
                 lambda: self.parent.service.queue.change(

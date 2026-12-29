@@ -34,6 +34,13 @@ directory and location context. File revisions, credentials and preview rows
 are excluded. Queue edits use a transactional revision check and publish only
 after commit. No existing profile or history format changes.
 
+Preferences > Transfers edits both queue flags as part of the dialog draft.
+When either changes, attach the existing transfer database to the settings
+connection and check both revisions in one transaction. Use the worker's
+current queue revision at save time so jobs can progress during editing.
+Publish the updated flags after commit, keeping the current pause state,
+manual entries and schedule projections intact.
+
 A saved-profile command can authorize a queued run while another process is
 active. A temporary transfer can instead persist as a non-executable draft.
 Only explicit approval of its matching complete review grants launch authority.

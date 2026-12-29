@@ -105,15 +105,17 @@ The Queue tab uses a native report list. Enter opens selectable
 job details. Alt+Up/Down and Alt+Home/End reorder pending jobs, Delete removes
 a manual job, and the context menu exposes these actions plus hold, release, draft
 review and active cancellation as applicable. Pause and resume share a button.
-The two checkboxes control pause on failure and automatic resumption at startup.
+Disable Pause on an empty list in both the tab and the notification area.
+Keep Resume available even when the last row disappears during a pause.
 
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
 resizable native dialog. The tabs are General, Design, Mounts, Keyboard and Transfers
 (Allgemein, Design, Einbindungen, Tastatur and Übertragungen in German).
-Transfers has a labelled job-count choice and a labelled bandwidth field.
-Invalid input reveals that page and selects the field for correction.
+Transfers has a labelled job-count choice, a labelled bandwidth field and
+checkboxes for pausing on failure and automatically resuming at startup.
+Invalid bandwidth input reveals that page and selects the field for correction.
 General contains interface language, size display unit, close to notification
 area and notifications for mounts and transfers. Mounts contains the optional
 default parent folder and its native picker. New folder mount profiles use the

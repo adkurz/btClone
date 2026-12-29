@@ -13,6 +13,7 @@ from btclone.domain.models import (
     Issue,
     NotificationMode,
     OperationError,
+    QueueSettingsUpdate,
     Settings,
     SizeUnit,
     State,
@@ -137,7 +138,9 @@ class SqliteSettings:
             if connection is not None:
                 connection.close()
 
-    def save(self, settings: Settings) -> Settings:
+    def save(
+        self, settings: Settings, *, queue: QueueSettingsUpdate | None = None
+    ) -> Settings:
         connection: sqlite3.Connection | None = None
         try:
             hotkey = str(Hotkey.parse(settings.toggle_window_hotkey))
@@ -154,6 +157,8 @@ class SqliteSettings:
                 json.dumps(asdict(settings.selected)) if settings.selected else None
             )
             with self._connect() as connection:
+                if queue is not None:
+                    self._update_queue(connection, queue)
                 cursor = connection.execute(
                     "UPDATE settings SET language=?, selected=?, close_to_tray=?, toggle_window_hotkey=?, "
                     "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, transfer_jobs=?, transfer_bandwidth=?, revision=revision+1 "
@@ -182,3 +187,25 @@ class SqliteSettings:
         finally:
             if connection is not None:
                 connection.close()
+
+    def _update_queue(
+        self, connection: sqlite3.Connection, update: QueueSettingsUpdate
+    ) -> None:
+        """Use one transaction for both revisions without rewriting jobs or pause state."""
+        path = self.path.with_name("transfers.sqlite3")
+        verify_leaf(path)
+        if (
+            not path.is_file()
+            or type(update.pause_on_error) is not bool
+            or type(update.auto_resume) is not bool
+        ):
+            raise OperationError(Issue.STATE_STORAGE)
+        connection.execute("ATTACH DATABASE ? AS transfers", (str(path),))
+        connection.execute("BEGIN IMMEDIATE")
+        cursor = connection.execute(
+            "UPDATE transfers.queue_settings SET on_error=?, resume=?, revision=revision+1 "
+            "WHERE id=1 AND revision=?",
+            (update.pause_on_error, update.auto_resume, update.revision),
+        )
+        if cursor.rowcount != 1:
+            raise OperationError(Issue.STATE_STORAGE)

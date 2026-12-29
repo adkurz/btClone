@@ -167,7 +167,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
             toggle = menu.Append(
                 wx.ID_ANY, _("Pause queue") if pause else _("Resume queue")
             )
-            toggle.Enable(queue.available() and queue.view.IsEnabled())
+            toggle.Enable(queue.available() and queue.view.pause.IsEnabled())
             menu.Bind(
                 wx.EVT_MENU,
                 lambda event: wx.CallAfter(queue.change, "pause", enabled=pause),
@@ -175,7 +175,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
             )
             if queue.view.snapshot.restored:
                 stop = menu.Append(wx.ID_ANY, _("Pause all jobs"))
-                stop.Enable(queue.available())
+                stop.Enable(queue.available() and queue.view.pause_all.IsEnabled())
                 menu.Bind(
                     wx.EVT_MENU,
                     lambda event: wx.CallAfter(queue.change, "pause", enabled=True),

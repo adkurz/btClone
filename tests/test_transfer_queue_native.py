@@ -11,6 +11,7 @@ from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from native_setup_helpers import click
 from test_native import pump
+from test_preferences_native import change, modal
 
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
@@ -20,6 +21,71 @@ from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES[:1])
+def test_queue_preferences_apply_cancel_and_reopen(
+    native_mount, source, mode, language
+):
+    state = native_mount
+    owner, frame = state.owner, state.owner.frame
+    shortcut = "CTRL+SHIFT+ALT+F23"
+
+    def setup():
+        owner.service.desktop(language, False, shortcut)
+        service = TransferService(state.config)
+        service.queue.change("error", enabled=True)
+        service.queue.change("pause", enabled=True)
+        return service
+
+    service = state.read_on_worker(setup)
+    assert owner.desktop.hotkey.prepare(shortcut)
+    owner.desktop.hotkey.commit()
+    owner.transfers = ui = TransferController(owner, service)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    ui.reload()
+    pump(state.app, lambda: ui.loaded and not owner.busy)
+
+    def edit():
+        view = frame.preferences_window
+        view.notebook.SetSelection(view.notebook.FindPage(view.transfers))
+        assert view.pause_on_error.GetParent() == view.transfers
+        assert view.auto_resume.GetParent() == view.transfers
+        assert view.queue_values() == (True, False) and not view.apply.IsEnabled()
+        change(view.pause_on_error, False)
+        assert view.apply.IsEnabled()
+        change(view.auto_resume, True)
+        assert service.queue.snapshot.pause_on_error
+        assert not service.queue.snapshot.auto_resume
+        click(view.apply)
+        assert view.pending and not view.auto_resume.IsEnabled()
+        yield lambda: not view.pending
+        assert not view.apply.IsEnabled()
+        snapshot = frame.transfer_queue.snapshot
+        assert snapshot.paused and snapshot.auto_resume and not snapshot.pause_on_error
+        change(view.auto_resume, False)
+        click(view.cancel)
+
+    modal(owner, edit())
+    assert state.read_on_worker(service.queue.store.load) == service.queue.snapshot
+
+    def reopen():
+        view = frame.preferences_window
+        assert view.queue_values() == (False, True)
+        change(view.pause_on_error, True)
+        view.bandwidth.SetValue("2000")
+        click(view.ok)
+        yield lambda: not view.pending
+
+    modal(owner, reopen())
+    saved = state.read_on_worker(service.queue.store.load)
+    assert saved.paused and saved.auto_resume and saved.pause_on_error
+    assert service.queue.limits.bandwidth == 2000
+    ui.queue.change("pause", enabled=False)
+    pump(state.app, lambda: not ui.queue.pending and not owner.busy)
+    assert not state.read_on_worker(service.queue.store.load).paused
 
 
 @pytest.mark.native
@@ -51,14 +117,13 @@ def test_queue_review_and_serial_execution(
     view = frame.transfer_queue
     ui.reload()
     pump(app, lambda: ui.loaded and not owner.busy)
-    click(view.pause)
-    pump(app, lambda: view.snapshot.paused and not owner.busy)
+    assert not view.rows and not view.pause.IsEnabled()
+    queue.change("pause", enabled=True)
+    assert not queue.pending
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
     ui.view.table.Focus(0)
     monkeypatch.setattr(queue, "confirm", lambda: True)
-    context_command(monkeypatch, ui.view.table, ui.captions["enqueue"])
-    pump(app, lambda: len(view.snapshot.entries) == 1 and not owner.busy)
     original = TransferForm.ShowModal
 
     def edit(dialog):
@@ -73,14 +138,22 @@ def test_queue_review_and_serial_execution(
 
     monkeypatch.setattr(TransferForm, "ShowModal", edit)
     ui.create_temporary()
+    pump(app, lambda: len(view.rows) == 1 and not owner.busy, timeout=20)
+    assert view.pause.IsEnabled()
+    click(view.pause)
+    pump(app, lambda: view.snapshot.paused and not owner.busy)
+    context_command(monkeypatch, ui.view.table, ui.captions["enqueue"])
     pump(app, lambda: len(view.snapshot.entries) == 2 and not owner.busy, timeout=20)
     frame.notebook.SetSelection(frame.notebook.FindPage(view))
     table = view.table
-    table.Select(1)
-    table.Focus(1)
+    table.Select(0)
+    table.Focus(0)
     draft = view.selected()
     assert draft.temporary and draft.state == QueueState.REVIEW
     assert not service.active() and not state.read_on_worker(service.history)
+    context_command(monkeypatch, table, queue.captions["last"])
+    pump(app, lambda: table.GetFirstSelected() == 1 and not owner.busy)
+    assert view.selected() == draft
     context_command(monkeypatch, table, queue.captions["first"])
     pump(app, lambda: table.GetFirstSelected() == 0 and not owner.busy)
     assert view.selected() == draft
@@ -122,10 +195,13 @@ def test_queue_review_and_serial_execution(
     history = state.read_on_worker(service.history)
     assert [r.temporary for r in history] == [True, False]
     assert all(r.state == TransferState.SUCCEEDED for r in history)
+    assert not view.pause.IsEnabled()
+    ui.create_temporary()
+    pump(app, lambda: len(view.rows) == 1 and not owner.busy, timeout=20)
     click(view.pause)
     pump(app, lambda: view.snapshot.paused and not owner.busy)
     queue.add_profile()
-    pump(app, lambda: len(view.snapshot.entries) == 1 and not owner.busy)
+    pump(app, lambda: len(view.snapshot.entries) == 2 and not owner.busy)
     answers = iter([wx.ID_CANCEL, wx.ID_YES, wx.ID_NO])
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: next(answers))
     assert not ui.exit.request() and not ui.scheduling.launch_paused
@@ -136,6 +212,10 @@ def test_queue_review_and_serial_execution(
     pump(app, lambda: not owner.busy and not view.snapshot.entries)
     assert not state.read_on_worker(service.queue.store.load).entries
     ui.exit.release()
+    assert view.snapshot.paused and view.pause.IsEnabled()
+    click(view.pause)
+    pump(app, lambda: not owner.busy and not view.snapshot.paused)
+    assert not view.pause.IsEnabled()
     assert not state.errors
 
 
@@ -187,11 +267,13 @@ def test_queue_tray_batch_and_history(
     assert schedule.profile.name not in tray._tooltip_text()
     assert owner._("Queue paused") in tray._tooltip_text()
 
-    def invoke(label):
+    def invoke(label, *, enabled=True):
         menu = tray.CreatePopupMenu()
         try:
             item = next(i for i in menu.GetMenuItems() if i.GetItemLabel() == label)
-            assert item.IsEnabled()
+            assert item.IsEnabled() is enabled
+            if not enabled:
+                return
             assert menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
         finally:
             menu.Destroy()
@@ -224,13 +306,18 @@ def test_queue_tray_batch_and_history(
     for name in ("Alpha", "Zulu"):
         assert (state.root / name / "data.txt").read_bytes() == b"batch copy"
     assert not state.read_on_worker(scheduler.store.history)
-    invoke(owner._("Pause queue"))
-    pump(app, lambda: not owner.busy and view.snapshot.paused)
+    invoke(owner._("Pause queue"), enabled=False)
     history = ui.history_view
     frame.notebook.SetSelection(frame.notebook.FindPage(history))
     history.table.Select(1)
     history.table.Focus(1)
     chosen = history.selected_run()
+    ui.queue.add(chosen.profile, draft=True)
+    pump(app, lambda: not owner.busy and len(view.rows) == 1)
+    invoke(owner._("Pause queue"))
+    pump(app, lambda: not owner.busy and view.snapshot.paused)
+    ui.queue.change("remove", view.snapshot.entries[0])
+    pump(app, lambda: not owner.busy and not view.rows)
     context_command(monkeypatch, history.table, owner._("Add to &queue again..."))
     pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 1)
     assert view.snapshot.entries[0].profile == chosen.profile

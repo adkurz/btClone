@@ -528,10 +528,9 @@ available. Starting the profile directly leaves the queue paused.
 Use `Ctrl+Shift+Q` to queue a profile even when it could start immediately.
 Hold Shift and use the arrow keys to select several profiles, then choose
 **Add to queue** from the context menu. btClone adds the profiles in list
-order. To back up your documents first and then your photos, for example,
-you can change their order before starting. Choose **Pause queue** on the
-**Queue** tab before adding them. Otherwise the first job may start as
-soon as you confirm.
+order. The first job may start as soon as you confirm. To back up your
+documents first and then your photos, for example, you can add the two
+profiles separately in that order.
 
 Each manual job keeps the folders and settings you chose when adding it. Editing
 or deleting the original profile leaves the job in the queue. At launch,
@@ -579,9 +578,12 @@ up to 5 MB/s, even if only one is running. A lower profile limit still
 applies. At `0`, only the profile settings apply. Changes to both settings
 take effect once all running transfers finish. Mounts are unaffected.
 
-You can show, pause and resume the queue from the notification area.
-**Pause queue** lets all current transfers finish. Scheduled jobs also wait until you choose **Resume queue**. If
-several deadlines pass during a pause, each schedule catches up only once.
+Once the **Queue** tab lists a job, use the **Pause queue** button to
+prevent further jobs from starting. Running transfers can finish.
+**Resume queue** also releases due scheduled jobs and remains available
+even if the list has emptied. Both commands are also on the context menu
+of the btClone icon in the notification area. If several deadlines pass
+during a pause, each schedule catches up only once.
 
 Holding and removing jobs applies to manual jobs. **Clear queue** asks for
 confirmation before removing pending manual jobs. To withdraw a waiting
@@ -597,8 +599,9 @@ repeated this way.
 
 When no more jobs can run, btClone summarizes the results in the status bar
 and, depending on your notification settings, in a Windows notification.
-By default, btClone moves on to the next job after a failure. Select **Pause
-the queue if a job fails** to stop instead. If a manual job could not start,
+By default, btClone moves on to the next job after a failure. To check the
+error first, select the **Pause the queue if a job fails** checkbox under
+**Tools > Preferences > Transfers**. If a manual job could not start,
 for example because a remote is missing, open **Job details** to find out why.
 You can release the job after correcting the problem. A schedule paused
 after a failure must be re-enabled in **Schedule**.
@@ -606,8 +609,9 @@ after a failure must be re-enabled in **Schedule**.
 When exiting, you can keep or discard manual jobs. After a restart, saved
 manual jobs normally wait for **Resume queue**. Enabled schedules continue
 during this wait. Choose **Pause all jobs** to pause schedules too. An
-explicit pause remains in effect for all jobs. **Automatically resume a
-running queue when btClone starts** applies only if the queue was enabled.
+explicit pause remains in effect for all jobs. The **Automatically resume a
+running queue when btClone starts** checkbox under **Tools > Preferences >
+Transfers** applies only if the queue was enabled.
 An interrupted manual job with an uncertain outcome pauses the queue. Check
 both directories and remove the interrupted entry before adding another job.
 

@@ -60,12 +60,6 @@ class TransferQueuePanel(wx.Panel):
         for button in (self.pause, self.pause_all, self.clear, self.details):
             controls.Add(button, 0, wx.ALL, 6)
         layout.Add(controls, 0, wx.EXPAND)
-        self.on_error = wx.CheckBox(self, label=_("Pause the queue if a job fails"))
-        self.resume = wx.CheckBox(
-            self, label=_("Automatically resume a running queue when btClone starts")
-        )
-        for control in (self.on_error, self.resume):
-            layout.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.SetSizer(layout)
         self.Enable(False)
 
@@ -89,10 +83,6 @@ class TransferQueuePanel(wx.Panel):
             self.pause.SetLabel(
                 self._("Resume queue") if snapshot.paused else self._("Pause queue")
             )
-        if self.on_error.GetValue() != snapshot.pause_on_error:
-            self.on_error.SetValue(snapshot.pause_on_error)
-        if self.resume.GetValue() != snapshot.auto_resume:
-            self.resume.SetValue(snapshot.auto_resume)
         # A direct run can be inspected or cancelled, but never becomes a
         # persistent queue claim or changes the order of pending jobs.
         claimed = {e.entry_id for e in snapshot.active_entries}
