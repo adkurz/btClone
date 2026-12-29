@@ -17,12 +17,13 @@ from test_scheduling import schedule as schedule
 from test_transfers import log_error, profile, run
 
 from btclone.application.scheduling import Scheduler
+from btclone.application.transfer_queue import repeatable
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfer_paths import TransferAccess
-from btclone.domain.transfers import TransferFailureStage, TransferState
+from btclone.domain.transfers import TransferFailureStage, TransferKind, TransferState
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.scheduling import SchedulingController
@@ -82,6 +83,55 @@ def test_preparation_failures_have_durable_safe_details(
     assert failed.failure_stage == TransferFailureStage.PREPARE
     assert not service.active() and service.review is None
     assert "private-canary" not in repr(service.history())
+
+
+@pytest.mark.parametrize(
+    "action,resync",
+    [("start", "newer"), ("preview", "path1"), ("execute", "default"), ("start", "")],
+)
+def test_bisync_preparation_failure_preserves_repeat_policy_after_restart(
+    workspace, monkeypatch, schedule, action, resync
+):
+    service = service_for(workspace, monkeypatch)
+    p = replace(schedule.profile, kind=TransferKind.BISYNC)
+    service.store.save(p)
+    monkeypatch.setattr(
+        "btclone.application.transfers.prepare",
+        MagicMock(side_effect=OperationError(Issue.CONFIG_ACCESS)),
+    )
+    if action == "execute":
+        review = run(profile=p, state=TransferState.REVIEW, bisync_resync=resync)
+        service.review = review, object(), time.monotonic()
+        service.preview_catalog = SimpleNamespace(
+            complete=True, closed=False, run_id=review.run_id
+        )
+    with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
+        if action == "execute":
+            service.execute(review.run_id, confirmed=True)
+        elif action == "preview":
+            service.preview(p.profile_id, bisync_resync=resync)
+        else:
+            service.start(p.profile_id, bisync_resync=resync)
+
+    reopened = service_for(workspace, monkeypatch)
+    (failed,) = reopened.history()
+    assert failed.failure_stage == TransferFailureStage.PREPARE
+    assert failed.preview == (action == "preview")
+    assert failed.bisync_resync == resync
+    binding = SimpleNamespace(
+        config_id=p.config_id,
+        source=schedule.source,
+        path=schedule.path,
+        cwd=schedule.cwd,
+        location_context=schedule.location_context,
+    )
+    if resync:
+        assert not repeatable(failed)
+        with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+            reopened.queue.repeat(failed, binding)
+        assert not reopened.queue.store.load().entries
+    else:
+        assert reopened.queue.repeat(failed, binding).next_entry.profile == p
 
 
 @pytest.mark.parametrize("preview", [False, True])

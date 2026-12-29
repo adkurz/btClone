@@ -592,7 +592,9 @@ authority or retry transfers. Native Older runs / Newest runs buttons keep
 retained results reachable with bounded reads.
 
 Preparation failures retain a profile snapshot, safe issue and finish timestamp
-without persisting exception text. Process-start failures retain the original
+without persisting exception text. Keep the requested one-time Bisync resync
+mode in the failure record so history cannot offer it as an ordinary queued
+run after restart. Process-start failures retain the original
 safe issue in history while the worker stops an already-created child and drains
 its pipes. The final result keeps that issue and includes observed exit and
 diagnostic evidence. Completed results remain

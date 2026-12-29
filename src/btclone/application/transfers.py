@@ -379,7 +379,13 @@ class TransferService:
                 if queued:
                     queued.require_source(prepared.context.binding)
             except Exception as exc:
-                self._record_failure(profile, preview, exc, temporary=temporary)
+                self._record_failure(
+                    profile,
+                    preview,
+                    exc,
+                    temporary=temporary,
+                    bisync_resync=bisync_resync,
+                )
                 raise
             if self.pool.blocker(profile, prepared.access):
                 raise OperationError(Issue.TRANSFER_BUSY)
@@ -451,7 +457,13 @@ class TransferService:
                     self.completed = _validation_result(run, exc)
                     self._record(self.completed)
                     raise OperationError(Issue.TRANSFER_REVIEW) from exc
-                self._record_failure(run.profile, False, exc, temporary=run.temporary)
+                self._record_failure(
+                    run.profile,
+                    False,
+                    exc,
+                    temporary=run.temporary,
+                    bisync_resync=run.bisync_resync,
+                )
                 raise
             self.discard_preview()
             return self._launch(
@@ -548,6 +560,7 @@ class TransferService:
         run: TransferRun | None = None,
         *,
         temporary: bool = False,
+        bisync_resync: str = "",
     ) -> None:
         """Retain safe preparation/start failures without storing exception text."""
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
@@ -563,6 +576,7 @@ class TransferService:
             datetime.now(UTC).isoformat(),
             preview=preview,
             temporary=temporary,
+            bisync_resync=bisync_resync,
         )
         failed = replace(
             run,
