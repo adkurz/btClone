@@ -302,6 +302,11 @@ For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_parallel_queue_integration.py` and `test_preferences_native.py` for
 concurrency, bandwidth, migration and restart coverage. Check overlapping
 writers, shared reads, two active schedules and active-row cancellation.
+Verify that direct and reviewed transfers appear once, that the profile
+menu switches to Add to queue at capacity or on conflict, and that pausing
+allows either command for an independent profile. Check Ctrl+Shift+Q even
+when the menu offers only Run now. A direct run must never be restored as
+a pending job.
 Manually verify that changing selection between two running jobs announces
 the correct measurements without moving focus when one completes.
 The integration matrix covers all source/protection combinations, changed

@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from test_scheduling import NOW, occurrence
 from test_scheduling import schedule as schedule
+from test_transfer_failures import service_for
 from test_transfer_safety import safety as safety
 from test_transfers import run
 
@@ -143,6 +144,35 @@ def test_no_launch_on_uncertain_parallel_preflight(safety):
     remotes.snapshot.side_effect = OperationError(Issue.STATE_STORAGE)
     with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
         pool.choose(remotes, threading.Event(), (row,), ())
+
+
+def test_direct_menu_permission_cannot_outlive_a_retargeted_alias(safety, monkeypatch):
+    remotes, profile, definitions, rows, workspace = safety
+    service = service_for(workspace, monkeypatch)
+    service.remotes = remotes
+    service.queue.configure(TransferLimits(2))
+    active = run(profile=profile, preview=False, state=TransferState.RUNNING)
+    service.pool.add(Mock(run=active), prepare(remotes, profile).access)
+    candidate = replace(
+        profile,
+        profile_id=str(uuid4()),
+        destination=Endpoint("child", rows[2].remote_id),
+    )
+    definitions["wrapped"] = {"type": "alias", "remote": "second:other"}
+    assert service.can_run_now(candidate)
+    definitions["wrapped"]["remote"] = "second:destination"
+    with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+        service.start(candidate)
+    assert service.pool.runs() == (active,)
+    assert not service.queue.snapshot.entries and not service.history()
+
+    definitions["wrapped"]["remote"] = "second:other"
+    cancelled = threading.Event()
+    cancelled.set()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        service.start(candidate, launch_cancel=cancelled)
+    assert not service.cancel.is_set() and not service.pool.cancelling(active.run_id)
+    assert service.pool.runs() == (active,)
 
 
 def test_parallel_manual_recovery_never_replays_claims(workspace, schedule):

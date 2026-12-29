@@ -102,7 +102,7 @@ class TransferService:
 
     @property
     def process(self) -> TransferProcess | None:
-        """Most recent child for the exclusive preview and direct-run workflows."""
+        """Most recent child, including the exclusive preview workflow."""
         return next(reversed(self.pool.children.values()), None)
 
     @property
@@ -135,6 +135,21 @@ class TransferService:
         self, entries: tuple[QueueEntry, ...], previous: tuple[tuple[str, str], ...]
     ) -> tuple[QueueEntry | None, tuple[tuple[str, str], ...]]:
         return self.pool.choose(self.remotes, self.cancel, entries, previous)
+
+    def can_run_now(self, profile: TransferProfile) -> bool:
+        """Check one menu candidate on the worker. Launch repeats live preflight."""
+        if not self.queue.has_slot():
+            return False
+        if not self.active():
+            return True
+        try:
+            prepared = prepare(self.remotes, profile, self.cancel)
+        except OperationError as exc:
+            if exc.issue in (Issue.STATE_STORAGE, Issue.CANCELLED):
+                raise
+            # Unknown storage relationships require exclusive execution.
+            return False
+        return not self.pool.blocker(profile, prepared.access)
 
     def failed_start_run_id(self) -> str | None:
         """Identify a failed launch whose child is still under worker supervision."""
@@ -297,10 +312,12 @@ class TransferService:
         reset_cancel: bool = True,
         bisync_resync: str = "",
         scheduled: bool = False,
+        launch_cancel: threading.Event | None = None,
     ) -> TransferRun:
         return self._start(
             identity,
             scheduled=scheduled,
+            launch_cancel=launch_cancel,
             preview=False,
             reset_cancel=reset_cancel,
             bisync_resync=bisync_resync,
@@ -329,30 +346,32 @@ class TransferService:
         temporary: bool = False,
         queued: QueueEntry | None = None,
         scheduled: bool = False,
+        launch_cancel: threading.Event | None = None,
     ) -> TransferRun:
-        if (queued or scheduled) and self.active():
-            if not self.can_join() or self.configurations.guards.transfers is not self:
-                raise OperationError(Issue.TRANSFER_BUSY)
+        joining = self.active()
+        if joining:
+            self._require_parallel_slot(preview, bisync_resync, queued, scheduled)
         else:
             self._require_launch_ready()
             self.queue.configure(self.queue.requested)
         self._failed_start = None
         self.discard_preview()
         self.review = None
-        if reset_cancel:
+        if reset_cancel and not joining:
             self.cancel.clear()
+        cancel = launch_cancel if launch_cancel is not None else self.cancel
         self.launching = True
         try:
             profile = self.profile(identity) if isinstance(identity, str) else identity
             try:
-                prepared = prepare(self.remotes, profile, self.cancel)
-                if self.pool.blocker(profile, prepared.access):
-                    raise OperationError(Issue.TRANSFER_BUSY)
+                prepared = prepare(self.remotes, profile, cancel)
                 if queued:
                     queued.require_source(prepared.context.binding)
             except Exception as exc:
                 self._record_failure(profile, preview, exc, temporary=temporary)
                 raise
+            if self.pool.blocker(profile, prepared.access):
+                raise OperationError(Issue.TRANSFER_BUSY)
             return self._launch(
                 profile,
                 prepared,
@@ -360,9 +379,25 @@ class TransferService:
                 bisync_resync=bisync_resync,
                 temporary=temporary,
                 run_id=queued.entry_id if queued else "",
+                launch_cancel=cancel,
             )
         finally:
             self.launching = False
+
+    def _require_parallel_slot(
+        self, preview: bool, resync: str, queued: QueueEntry | None, scheduled: bool
+    ) -> None:
+        # A manual queue claim already occupies its slot. Direct starts have
+        # no claim and must respect both the current allocation and pending changes.
+        if (
+            preview
+            or resync
+            or self.configurations.guards.transfers is not self
+            or not self.can_join()
+            or self.queue.limits != self.queue.requested
+            or (not queued and not scheduled and not self.queue.has_slot())
+        ):
+            raise OperationError(Issue.TRANSFER_BUSY)
 
     def execute(
         self,
@@ -427,8 +462,14 @@ class TransferService:
         bisync_resync: str = "",
         temporary: bool = False,
         run_id: str = "",
+        launch_cancel: threading.Event | None = None,
     ) -> TransferRun:
-        if self.cancel.is_set() or self.configurations.cancel.is_set():
+        cancel = launch_cancel if launch_cancel is not None else self.cancel
+        if (
+            cancel.is_set()
+            or self.cancel.is_set()
+            or self.configurations.cancel.is_set()
+        ):
             raise OperationError(Issue.CANCELLED)
         run = TransferRun(
             run_id or str(uuid4()),
@@ -459,12 +500,12 @@ class TransferService:
                     prepared.source,
                     prepared.destination,
                     prepared.backup,
-                    self.cancel,
+                    cancel,
                     source_backup=prepared.source_backup,
                 )
             else:
                 process.start(
-                    prepared.source, prepared.destination, prepared.backup, self.cancel
+                    prepared.source, prepared.destination, prepared.backup, cancel
                 )
         except Exception as exc:
             try:

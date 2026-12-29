@@ -92,11 +92,15 @@ transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
 
-Ctrl+Shift+Q adds the selected transfer profiles in display order after
+For one profile the context menu offers Run now if a compatible slot is
+available, otherwise Add to queue. A paused queue offers both when the
+profile can start immediately. Multiple selection offers Add to queue.
+Ctrl+Shift+Q always adds the selected transfer profiles in display order after
 one confirmation. Multiple selection preserves the focused row and disables
 single-profile edits. History offers Add to queue again for eligible runs.
 The notification area offers Show queue and the same pause/resume actions
-as the main window. The Trigger column identifies scheduled and manual work.
+as the main window. The Trigger column distinguishes direct starts, manually
+queued profiles, temporary transfers and the individual schedule triggers.
 The Queue tab uses a native report list. Enter opens selectable
 job details. Alt+Up/Down and Alt+Home/End reorder pending jobs, Delete removes
 a manual job, and the context menu exposes these actions plus hold, release, draft

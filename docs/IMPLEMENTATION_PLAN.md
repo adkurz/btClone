@@ -991,7 +991,15 @@ shutdown, tray and pending-write safety.
   updates measured sizes and rates in lists and subsequent review/history details.
   Cancel and failed saves retain the last applied display; preserve existing
   preference values, raw byte counters and precise bandwidth settings.
-- Run now invokes the saved operation directly. The optional dry-run lists deletion and overwrite information. Starting from its review uses the file as it exists at launch.
+- Queue shows each running transfer once, including direct and reviewed starts,
+  with its trigger, measurements, details and targeted cancellation. Direct
+  runs consume slots without creating persistent queue entries.
+- For one saved profile, offer Run now when a compatible slot is available,
+  otherwise Add to queue. Offer both when paused and direct execution is
+  possible. Keep Ctrl+Shift+Q available independently and offer Add to queue
+  for multiple profiles. Run now leaves a paused queue paused.
+  The optional dry-run lists deletion and overwrite information. Starting
+  from its review uses the file as it exists at launch.
 - **Preview preparation (user clarification, 2026-10-24):** omit the stationary
   indeterminate gauge and animation timer when comparison totals are unknown.
   Keep persistent English/German status, selectable observed counts and safe

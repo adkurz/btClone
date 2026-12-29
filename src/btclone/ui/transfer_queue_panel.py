@@ -13,6 +13,12 @@ from btclone.ui.transfer_metrics import byte_size, percentage_text, transfer_per
 from btclone.ui.transfer_text import operation_text, run_state_text
 from btclone.ui.transfers_panel import _render_rows
 
+type JobRow = QueueEntry | TransferRun
+
+
+def job_id(row: JobRow) -> str:
+    return row.run_id if isinstance(row, TransferRun) else row.entry_id
+
 
 class TransferQueuePanel(wx.Panel):
     def __init__(self, parent: wx.Window, translation: Translation) -> None:
@@ -20,6 +26,8 @@ class TransferQueuePanel(wx.Panel):
         self.translation = translation
         self._ = _ = translation.gettext
         self.snapshot = QueueSnapshot()
+        self.rows: tuple[JobRow, ...] = ()
+        self.direct_count = 0
         self.runs: dict[str, TransferRun] = {}
         self.size_unit = SizeUnit.AUTOMATIC
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -61,13 +69,9 @@ class TransferQueuePanel(wx.Panel):
         self.SetSizer(layout)
         self.Enable(False)
 
-    def selected(self) -> QueueEntry | None:
+    def selected(self) -> JobRow | None:
         index = self.table.GetFirstSelected()
-        return (
-            self.snapshot.entries[index]
-            if 0 <= index < len(self.snapshot.entries)
-            else None
-        )
+        return self.rows[index] if 0 <= index < len(self.rows) else None
 
     def render(
         self,
@@ -89,15 +93,25 @@ class TransferQueuePanel(wx.Panel):
             self.on_error.SetValue(snapshot.pause_on_error)
         if self.resume.GetValue() != snapshot.auto_resume:
             self.resume.SetValue(snapshot.auto_resume)
-        rows = snapshot.entries
+        # A direct run can be inspected or cancelled, but never becomes a
+        # persistent queue claim or changes the order of pending jobs.
+        claimed = {e.entry_id for e in snapshot.active_entries}
+        direct = tuple(
+            r
+            for r in self.runs.values()
+            if not r.preview and r.state.active and r.run_id not in claimed
+        )
+        self.direct_count = len(direct)
+        old_rows, self.rows = self.rows, (*direct, *snapshot.entries)
+        rows = self.rows
         selected = self.table.GetFirstSelected()
-        positions = {e.entry_id: i for i, e in enumerate(rows, 1)}
+        positions = {job_id(e): i for i, e in enumerate(rows, 1)}
         _render_rows(
             self.table,
-            previous.entries,
+            old_rows,
             rows,
-            lambda e: e.entry_id,
-            lambda e: self.cells(e, positions[e.entry_id]),
+            job_id,
+            lambda e: self.cells(e, positions[job_id(e)]),
         )
         if rows and selected >= 0 and self.selected() is None:
             index = min(selected, len(rows) - 1)
@@ -105,8 +119,8 @@ class TransferQueuePanel(wx.Panel):
             self.table.Focus(index)
         if self.selected() and self.table.HasFocus():
             self.table.EnsureVisible(self.table.GetFirstSelected())
-        waiting = sum(e.state == QueueState.WAITING for e in rows)
-        active = len(snapshot.active_entries)
+        waiting = sum(e.state == QueueState.WAITING for e in snapshot.entries)
+        active = len(claimed) + self.direct_count
         text = self._(
             "%(state)s · Active: %(active)d · Waiting: %(waiting)d · On hold or requiring action: %(held)d"
         ) % {
@@ -143,8 +157,12 @@ class TransferQueuePanel(wx.Panel):
             QueueState.INTERRUPTED: _("Interrupted – check both directories"),
         }[entry.state]
 
-    def trigger_text(self, entry: QueueEntry) -> str:
+    def trigger_text(self, entry: JobRow) -> str:
         _ = self._
+        if entry.temporary:
+            return _("Temporary transfer")
+        if isinstance(entry, TransferRun):
+            return _("Started directly")
         if entry.trigger:
             return {
                 Trigger.INTERVAL: _("Interval"),
@@ -152,14 +170,13 @@ class TransferQueuePanel(wx.Panel):
                 Trigger.LOGIN: _("Windows login"),
                 Trigger.SUCCESS: _("After successful transfer"),
             }[entry.trigger]
-        return _("Temporary transfer") if entry.temporary else _("Manual")
+        return _("Queued manually")
 
-    def cells(self, entry: QueueEntry, position: int) -> tuple[str, ...]:
+    def cells(self, entry: JobRow, position: int) -> tuple[str, ...]:
         _ = self._
-        state = self.state_text(entry)
         progress = speed = eta = ""
-        run = self.runs.get(entry.entry_id)
-        if run and run.run_id == entry.entry_id and run.state.active:
+        run = self.runs.get(job_id(entry))
+        if run and run.run_id == job_id(entry) and run.state.active:
             state = run_state_text(run, _)
             progress = percentage_text(transfer_percentage(run), self.translation)
             speed = eta = _("Unknown")
@@ -173,6 +190,10 @@ class TransferQueuePanel(wx.Panel):
                     eta = format_timedelta(
                         int(run.metrics.eta), format="short", locale=language
                     )
+        elif isinstance(entry, QueueEntry):
+            state = self.state_text(entry)
+        else:
+            state = run_state_text(entry, _)
         return (
             str(position),
             _("Temporary transfer") if entry.temporary else entry.profile.name,

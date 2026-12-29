@@ -2,7 +2,11 @@
 
 ## Transfer queue
 
-Use **Add to queue** on a saved profile to authorize one direct run with a
+**Queue** lists all active transfers, including direct starts and transfers
+started from a review. Direct starts occupy a slot only while running.
+They have no pending entry to restore on restart.
+
+Use **Add to queue** or Ctrl+Shift+Q on a saved profile to authorize one run with a
 snapshot of its settings. Edits and profile removal leave those jobs intact.
 Temporary transfers can be queued from a completed review or saved for later
 review. A draft cannot launch. While another transfer is active, only the draft
@@ -27,9 +31,9 @@ schedule to withdraw automatic work. A queued manual copy is independent.
 By default jobs continue after a failure. A failed manual preflight retains
 the job for explicit release. The pause-on-error policy can stop dispatch
 for the whole queue. A failed schedule also requires its own reactivation.
-Direct commands and previews start while idle. An ordinary direct execution
-counts toward the configured capacity. Previews and explicit Bisync resyncs
-stay exclusive. Closing the application ends supervision and scheduling.
+**Run now** can use a free slot alongside compatible jobs, even while the
+queue is paused. Previews and explicit Bisync resyncs stay exclusive.
+Closing the application ends supervision and scheduling.
 
 **Preferences > Transfers** controls job concurrency (1–8, default 1) and
 the aggregate transfer bandwidth in bytes per second (default 0). Each

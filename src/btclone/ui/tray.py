@@ -52,6 +52,7 @@ def tooltip_text(
     translation: Translation,
     version: str | None,
     queue: QueueSnapshot | None = None,
+    direct_count: int = 0,
 ) -> str:
     """Summarize measured status without exposing mount or file names."""
     _ = translation.gettext
@@ -65,7 +66,7 @@ def tooltip_text(
     attention = sum(o.attention_issue != Issue.NONE for o in observations)
     if attention:
         lines.append(_("Mounts needing attention: %(count)s") % {"count": attention})
-    if queue and (queue.entries or queue.paused):
+    if queue and (queue.entries or queue.paused or direct_count):
         if queue.restored:
             lines.append(_("Manual jobs paused after restart"))
         elif queue.paused:
@@ -73,7 +74,7 @@ def tooltip_text(
         lines.append(
             _("Queue: %(active)d active, %(waiting)d waiting")
             % {
-                "active": len(queue.active_entries),
+                "active": len(queue.active_entries) + direct_count,
                 "waiting": sum(e.state == QueueState.WAITING for e in queue.entries),
             }
         )
@@ -123,6 +124,7 @@ class TrayIcon(wx.adv.TaskBarIcon):
             frame.translation,
             frame.version,
             frame.transfer_queue.snapshot,
+            frame.transfer_queue.direct_count,
         )
 
     def update(self, event: wx.TimerEvent) -> None:

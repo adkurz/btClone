@@ -12,6 +12,7 @@ from btclone.domain.transfers import TransferProfile, TransferRun
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.dialogs import show_details
 from btclone.ui.messages import issue_text
+from btclone.ui.transfer_queue_panel import JobRow, job_id
 from btclone.ui.transfer_text import profile_text
 
 if TYPE_CHECKING:
@@ -228,9 +229,12 @@ class QueueController:
         ):
             self.change("clear")
 
-    def details(self, event=None, *, entry: QueueEntry | None = None) -> None:
+    def details(self, event=None, *, entry: JobRow | None = None) -> None:
         entry = entry or self.view.selected()
         if not entry:
+            return
+        if isinstance(entry, TransferRun):
+            self.parent.history.show(self.parent.active_runs.get(entry.run_id, entry))
             return
         current = self.parent.active_runs.get(entry.entry_id, self.parent.current)
         if current and current.run_id == entry.entry_id:
@@ -267,8 +271,8 @@ class QueueController:
         )
         show_details(self.owner.frame, self._("Job details"), text)
 
-    def actions(self, entry: QueueEntry) -> list[str]:
-        if entry.state == QueueState.RUNNING:
+    def actions(self, entry: JobRow) -> list[str]:
+        if isinstance(entry, TransferRun) or entry.state == QueueState.RUNNING:
             return ["details", "cancel"]
         actions = ["details"]
         command = {
@@ -287,11 +291,13 @@ class QueueController:
             actions.extend(("down", "last"))
         return actions if entry.trigger else [*actions, "remove"]
 
-    def invoke(self, action: str, entry: QueueEntry) -> None:
+    def invoke(self, action: str, entry: JobRow) -> None:
         if action == "details":
             self.details(entry=entry)
         elif action == "cancel":
-            self.parent.cancel(run_id=entry.entry_id)
+            self.parent.cancel(run_id=job_id(entry))
+        elif isinstance(entry, TransferRun):
+            return
         elif action == "review":
             self.review(entry)
         else:
@@ -323,7 +329,7 @@ class QueueController:
             for action in self.actions(entry):
                 item = menu.Append(wx.ID_ANY, self.captions[action])
                 enabled = self.available()
-                if action == "review":
+                if action == "review" and isinstance(entry, QueueEntry):
                     enabled = enabled and self.can_review(entry)
                 item.Enable(action == "details" or enabled)
                 menu.Bind(

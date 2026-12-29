@@ -13,10 +13,120 @@ from native_setup_helpers import click
 from test_native import pump
 
 from btclone.application.transfers import TransferService
+from btclone.domain.models import TransferLimits
 from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_direct_profile_menu_and_live_queue_rows(
+    native_mount, monkeypatch, source, mode, language
+):
+    state = native_mount
+    owner, app = state.owner, state.app
+    frame = owner.frame
+
+    def setup():
+        service = TransferService(state.config)
+        binding = state.config.verified_active()
+        service.queue.configure(TransferLimits(2, 262144))
+        (state.backend / "data.bin").write_bytes(b"q" * 8000000)
+        for name, folder in (("Alpha", "one"), ("Beta", "two"), ("Gamma", "one/sub")):
+            service.save(
+                TransferProfile.new(
+                    binding.config_id,
+                    name,
+                    Endpoint(str(state.backend)),
+                    Endpoint(str(state.root / folder)),
+                )
+            )
+        return service
+
+    service = state.read_on_worker(setup)
+    owner.transfers = ui = TransferController(owner, service)
+    view, table = frame.transfer_queue, ui.view.table
+    frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy)
+    first, second, conflict = ui.view.rows
+
+    def menu(profile, command=None):
+        ui.view.select_profile(profile.profile_id)
+        captured = []
+
+        def capture(popup):
+            items = {i.GetItemLabel(): i for i in popup.GetMenuItems()}
+            captured.append({k for k in ("run", "enqueue") if ui.captions[k] in items})
+            if command and command in captured[-1]:
+                item = items[ui.captions[command]]
+                if item.IsEnabled():
+                    popup.ProcessEvent(
+                        wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+                    )
+
+        with monkeypatch.context() as patch:
+            patch.setattr(table, "PopupMenu", capture)
+            event = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId())
+            event.SetEventObject(table)
+            ui.context(event)
+            pump(app, lambda: bool(captured), timeout=15)
+        return captured[0]
+
+    try:
+        assert menu(first, "run") == {"run"}
+        pump(app, lambda: view.direct_count == 1 and not owner.busy, timeout=20)
+        assert view.rows[0].profile == first and not view.snapshot.manual
+        assert menu(first) == menu(conflict) == {"enqueue"}
+        assert menu(second) == {"run"}
+        click(view.pause)
+        pump(app, lambda: view.snapshot.paused and not owner.busy)
+        monkeypatch.setattr(ui.queue, "confirm", lambda: True)
+        assert menu(conflict, "enqueue") == {"enqueue"}
+        pump(app, lambda: len(view.snapshot.manual) == 1 and not owner.busy)
+        view.table.Select(1)
+        pending = view.selected()
+        assert pending.profile == conflict
+        assert menu(second, "run") == {"run", "enqueue"}
+        pump(
+            app,
+            lambda: (
+                view.direct_count == 2
+                and not owner.busy
+                and all(r.metrics.bytes for r in view.runs.values())
+            ),
+            timeout=25,
+        )
+        assert menu(second) == {"enqueue"}
+        assert view.selected() == pending and view.table.GetFirstSelected() == 2
+        assert not view.snapshot.active_entries
+        assert all(view.table.GetItemText(i, 4) for i in (0, 1))
+        assert view.table.GetItemText(0, 7) != view.table.GetItemText(2, 7)
+        frame.notebook.SetSelection(frame.notebook.FindPage(view))
+        view.table.Select(0)
+        view.table.Focus(0)
+        opened = []
+        monkeypatch.setattr(ui.history, "show", opened.append)
+        click(view.details)
+        assert opened == [view.rows[0]]
+        ui.queue.key("remove")
+        assert not ui.queue.pending and view.snapshot.manual == (pending,)
+        context_command(monkeypatch, view.table, ui.queue.captions["cancel"])
+        pump(app, lambda: view.direct_count == 1 and not owner.busy, timeout=20)
+        assert view.rows[0].profile == second and view.rows[1] == pending
+        assert not service.cancel.is_set() and not state.errors
+        ui.queue.invoke("cancel", view.rows[0])
+        pump(app, lambda: view.rows == (pending,) and not owner.busy, timeout=20)
+        assert state.read_on_worker(service.queue.store.load).entries == (pending,)
+    finally:
+        if service.active():
+            ui.scheduling.pause()
+            service.cancel.set()
+            ui.next_poll = 0
+            pump(app, lambda: not service.active() and not owner.busy, timeout=20)
 
 
 @pytest.mark.native

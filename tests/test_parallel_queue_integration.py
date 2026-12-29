@@ -9,10 +9,73 @@ from test_scheduling import NOW
 from test_scheduling_integration import configured
 from test_transfers_integration import wait
 
+from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
-from btclone.domain.models import TransferLimits
+from btclone.domain.models import Issue, OperationError, TransferLimits
 from btclone.domain.scheduling import OccurrenceState
 from btclone.domain.transfers import Endpoint, TransferState
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_direct_starts_use_free_slots_without_creating_queue_claims(
+    configs, monkeypatch, source, mode
+):
+    _, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    queue = service.queue
+    queue.configure(TransferLimits(2))
+    queue.change("pause", enabled=True)
+    first = schedule.profile
+    second = replace(
+        first,
+        name="second",
+        profile_id=str(uuid4()),
+        destination=Endpoint(str(dst.parent / "second")),
+    )
+    conflict = replace(
+        first,
+        name="overlap",
+        profile_id=str(uuid4()),
+        destination=Endpoint(str(dst / "child")),
+    )
+    for profile in (second, conflict):
+        service.save(profile)
+    queue.add(conflict, config.verified_active())
+    try:
+        a = service.start(first.profile_id)
+        assert service.can_run_now(second)
+        for profile in (first, conflict):
+            assert not service.can_run_now(profile)
+            with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+                service.start(profile.profile_id)
+        with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+            service.preview(second.profile_id)
+        queue.configure(TransferLimits(3))
+        assert not service.can_run_now(second)
+        with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+            service.start(second.profile_id)
+        queue.configure(TransferLimits(2))
+        b = service.start(second.profile_id)
+        assert not service.can_run_now(second)
+        assert not queue.dispatch()
+        assert not queue.store.load().active_entries
+        assert set(service.pool.children) == {a.run_id, b.run_id}
+        results = [wait(service), wait(service)]
+        assert all(r.state == TransferState.SUCCEEDED for r in results)
+        for target in (dst, dst.parent / "second"):
+            assert (target / "new.txt").read_bytes() == (src / "new.txt").read_bytes()
+        assert len(service.history()) == 2
+        restarted = TransferService(config).queue
+        assert restarted.snapshot.paused
+        assert restarted.snapshot.entries == queue.snapshot.entries
+        assert not (dst / "child").exists()
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)
 
 
 @pytest.mark.integration

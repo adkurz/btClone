@@ -588,11 +588,25 @@ kein Übertragungsprofil gespeichert.
 
 ### Übertragungen in die Warteschlange stellen
 
-Auf der Registerkarte **Übertragungsprofile** können Sie ein oder mehrere
-Profile markieren und im Kontextmenü **Zur Warteschlange hinzufügen**
-(`Strg+Umschalt+Q`) wählen. Mit der Umschalttaste und den Pfeiltasten
-erweitern Sie die Auswahl. btClone übernimmt die Profile in der Reihenfolge
-der Liste. Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos
+Die Registerkarte **Warteschlange** zeigt alle laufenden Übertragungen,
+auch wenn Sie sie direkt gestartet haben. In der Spalte **Auslöser**
+sehen Sie, ob Sie ein Profil direkt gestartet oder manuell eingereiht
+haben. Bei geplanten Aufträgen steht dort der Auslöser des Zeitplans.
+Temporäre Übertragungen sind ebenfalls gekennzeichnet.
+
+Wenn Sie auf der Registerkarte **Übertragungsprofile** ein Profil auswählen,
+können Sie es mit **Jetzt ausführen** im Kontextmenü starten, solange ein
+Platz frei ist und kein Konflikt mit einer laufenden Übertragung besteht.
+Andernfalls bietet das Kontextmenü **Zur Warteschlange hinzufügen** an.
+Bei angehaltener Warteschlange stehen Ihnen beide Befehle zur Verfügung,
+wenn ein Direktstart möglich ist. Ein Direktstart lässt die Warteschlange
+angehalten.
+
+Mit `Strg+Umschalt+Q` können Sie ein Profil auch dann einreihen, wenn es
+sofort starten könnte. Markieren Sie mit der Umschalttaste und den
+Pfeiltasten mehrere Profile, bietet das Kontextmenü **Zur Warteschlange
+hinzufügen** an. btClone übernimmt die Profile in der Reihenfolge der
+Liste. Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos
 sichern möchten, können Sie die Reihenfolge vor dem Start noch ändern.
 Wählen Sie dazu vor dem Einreihen **Warteschlange anhalten** auf der
 Registerkarte **Warteschlange**. Andernfalls kann der erste Auftrag gleich
@@ -611,11 +625,10 @@ vorgegeben. Sobald keine Übertragung mehr läuft, wählen Sie im Kontextmenü
 des Entwurfs **Prüfen und einreihen**. Erst wenn Sie nach dem Probelauf
 **Für die Warteschlange freigeben** wählen, darf der Auftrag starten.
 
-Die Liste auf der Registerkarte **Warteschlange** enthält bis zu 128
-manuelle Aufträge. Zusätzlich erscheinen hier fällige Aufträge aus
-Zeitplänen. In der Spalte **Auslöser** sehen Sie, wie ein Auftrag in die
-Warteschlange gelangt ist. Mit der Eingabetaste öffnen Sie die
-**Auftragsdetails**. Das Kontextmenü bietet unter anderem folgende Aktionen an.
+Sie können bis zu 128 Aufträge manuell einreihen. Direkt gestartete
+Übertragungen und fällige Aufträge aus Zeitplänen zählen dabei nicht mit.
+Mit der Eingabetaste öffnen Sie die Details zum ausgewählten Auftrag.
+Das Kontextmenü bietet unter anderem folgende Aktionen an.
 
 | Aktion | Wirkung |
 | --- | --- |

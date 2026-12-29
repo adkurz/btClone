@@ -81,6 +81,17 @@ transfer profile with retained comparison state.
 
 ### Direct execution
 
+Run now shares the pool, limits and live collision checks with queue dispatch.
+When another transfer is active and a slot appears free, check only the
+selected profile on the worker before offering the command. Repeat preflight
+at launch. A stale menu cannot authorize deferred execution. A parallel
+direct launch has its own cancellation signal during preparation.
+
+Queue joins active non-preview runs to queue entries by run ID for display.
+An unmatched run is a direct start and has no persistent queue authority.
+Keep queue order, pause, recovery and batch notifications tied to actual
+claims. Include direct runs in the visible active count and tray summary.
+
 Run now sends the selected profile to rclone using current definitions.
 Review and start still offers a dry-run. A Start from that review resolves
 the current file and can run alongside owned mounts. Supersedes earlier

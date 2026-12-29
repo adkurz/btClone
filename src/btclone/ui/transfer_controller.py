@@ -3,6 +3,7 @@
 import time
 from dataclasses import dataclass
 from functools import partial
+from threading import Event
 from typing import TYPE_CHECKING
 
 import wx
@@ -75,6 +76,8 @@ class TransferController:
         self.next_poll = 0.0
         self.loaded = False
         self.preparing = False
+        self.joining: tuple[TransferProfile, Event] | None = None
+        self.menu_request = 0
         self.current: TransferRun | None = None
         self.active_runs: dict[str, TransferRun] = {}
         self.saved_profile_id = ""
@@ -273,7 +276,10 @@ class TransferController:
             and not self.owner.frame.dialog_preparing("transfer_create"),
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.launch_paused,
-            "run": idle and ready and correct and not self.scheduling.launch_paused,
+            "run": can_queue
+            and correct
+            and not self.owner.busy
+            and self._free_slot(selected),
             "resync": idle
             and ready
             and correct
@@ -282,13 +288,37 @@ class TransferController:
             and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
             "cancel": (
-                self.preparing
+                self._preparing_selected()
                 or self.cancel_target() is not None
                 and self.service.active()
             )
             and not self.owner.closing,
             "details": selected is not None,
         }
+
+    def _free_slot(self, profile: TransferProfile | None) -> bool:
+        """Check visible owners only. Resolve storage conflicts on the worker."""
+        if not self.service.active():
+            return True
+        runs = self.active_runs
+        return bool(
+            profile
+            and runs
+            and len(runs) < self.service.queue.limits.slots
+            and self.service.queue.requested == self.service.queue.limits
+            and not any(
+                r.profile.profile_id == profile.profile_id
+                or r.preview
+                or r.failure_stage
+                or r.bisync_resync
+                for r in runs.values()
+            )
+        )
+
+    def _preparing_selected(self) -> bool:
+        return self.preparing and (
+            self.joining is None or self.view.selected() == self.joining[0]
+        )
 
     def poll(self) -> None:
         if self.owner.busy or self.owner.closing or time.monotonic() < self.next_poll:
@@ -432,6 +462,7 @@ class TransferController:
             self.history.finish_batch(result.queue)
 
     def failed(self, issue: Issue) -> None:
+        self.joining = None
         self.recovery.request(issue)
         if issue == Issue.STATE_STORAGE and self.owner.background:
             self.queue.storage_error = True
@@ -637,10 +668,16 @@ class TransferController:
             )
 
     def started(self, run: TransferRun) -> None:
+        if self.joining and self.joining[1].is_set():
+            # The worker may have launched before the GUI received the result.
+            self.service.cancel_run_id = run.run_id
+        self.joining = None
         self.preparing = False
         self.current = run
         self.active_runs[run.run_id] = run
         self._track_progress(run)
+        if not run.preview:
+            self.queue.render(self.service.queue.snapshot)
         if not run.preview and not run.temporary:
             self.view.show_started(run)
         self.next_poll = 0
@@ -658,7 +695,7 @@ class TransferController:
             if (
                 self.owner.frame.notebook.GetCurrentPage() != self.view
                 or self.view.selected() != profile
-                or not self.availability()["run"]
+                or not self.availability()["resync"]
             ):
                 return
             mode = choose_resync(self.owner.frame, self._, default)
@@ -674,15 +711,26 @@ class TransferController:
 
     def run(self, event=None, *, bisync_resync: str = "") -> None:
         profile = self.view.selected()
-        if profile is None or not self.availability()["run"]:
+        if (
+            profile is None
+            or not self.availability()["resync" if bisync_resync else "run"]
+        ):
             return
         self.review_id = ""
         self.history.before = ""
         self.preparing = True
-        self.service.cancel.clear()
+        # A second launch must never use the signal that cancels every child.
+        cancel = Event() if self.service.active() else None
+        if cancel is not None:
+            self.joining = profile, cancel
+        else:
+            self.service.cancel.clear()
         self.owner.submit(
             lambda: self.service.start(
-                profile.profile_id, reset_cancel=False, bisync_resync=bisync_resync
+                profile.profile_id,
+                reset_cancel=False,
+                bisync_resync=bisync_resync,
+                launch_cancel=cancel,
             ),
             self.started,
             "transfer",
@@ -770,6 +818,8 @@ class TransferController:
 
     def cancel(self, event=None, *, run_id: str | None = None) -> None:
         if run_id is None:
+            if self.joining:
+                self.joining[1].set()
             self.service.cancel.set()
         else:
             self.service.cancel_run_id = run_id
@@ -783,7 +833,7 @@ class TransferController:
 
     def cancel_target(self) -> TransferRun | None:
         """A profile menu must never cancel an unrelated parallel job."""
-        if len(self.active_runs) > 1:
+        if len(self.active_runs) > 1 or self.joining:
             selected = self.view.selected()
             return next(
                 (
@@ -796,16 +846,24 @@ class TransferController:
         return self.current if self.current and self.current.state.active else None
 
     def cancel_from_menu(
-        self, event: wx.CommandEvent, *, run: TransferRun | None, preparing: bool
+        self,
+        event: wx.CommandEvent,
+        *,
+        run: TransferRun | None,
+        preparing: bool,
+        joining: Event | None = None,
     ) -> None:
         """Cancel the operation displayed when the profile menu was opened."""
         current = self.current
         if self.owner.closing:
             return
-        if preparing:
+        if joining is not None:
+            if self.joining and self.joining[1] is joining:
+                joining.set()
+        elif preparing:
             # Preparation has no run ID yet. Only use the launch signal while
             # that preparation is still pending on the GUI.
-            if self.preparing and current is run:
+            if self.preparing and not self.joining and current is run:
                 self.cancel()
         elif run and (
             (current and current.run_id == run.run_id and current.state.active)
@@ -837,6 +895,7 @@ class TransferController:
         self.history.profile_details()
 
     def context(self, event) -> None:
+        self.menu_request += 1
         table = event.GetEventObject()
         position = event.GetPosition()
         if position != wx.DefaultPosition:
@@ -849,6 +908,36 @@ class TransferController:
             if row >= 0:
                 table.Focus(row)
         table.SetFocus()
+        profile = self.view.selected()
+        if (
+            table == self.view.table
+            and profile
+            and self.service.active()
+            and self._free_slot(profile)
+            and self.availability()["enqueue"]
+        ):
+            request = self.menu_request
+
+            def checked(allowed: bool) -> None:
+                if (
+                    request == self.menu_request
+                    and not self.owner.closing
+                    and table.HasFocus()
+                    and self.view.selected() == profile
+                ):
+                    self._popup(table, blocked=not allowed)
+
+            self.owner.submit(
+                lambda: self.service.can_run_now(profile),
+                checked,
+                "transfer",
+                background=not self.owner.busy,
+                failed=self.failed,
+            )
+            return
+        self._popup(table, blocked=not self._free_slot(profile))
+
+    def _popup(self, table: wx.ListCtrl, *, blocked: bool) -> None:
         menu = wx.Menu()
         try:
             if table == self.history_view.table:
@@ -856,11 +945,18 @@ class TransferController:
                 return
             availability = self.availability()
             selected = self.view.selected()
-            current, preparing = (
-                self.current if self.preparing else self.cancel_target(),
-                self.preparing,
-            )
+            preparing = self._preparing_selected()
+            current = self.current if preparing else self.cancel_target()
             for key, caption in self.captions.items():
+                if key == "run" and blocked:
+                    continue
+                if (
+                    key == "enqueue"
+                    and selected
+                    and not blocked
+                    and not self.queue.view.snapshot.paused
+                ):
+                    continue
                 # A single run remains cancellable without a selected profile.
                 without_selection = (
                     key == "create"
@@ -877,7 +973,12 @@ class TransferController:
                 item.Enable(availability[key])
                 handler = self.handlers[key]
                 if key == "cancel":
-                    handler = partial(handler, run=current, preparing=preparing)
+                    handler = partial(
+                        handler,
+                        run=current,
+                        preparing=preparing,
+                        joining=self.joining[1] if preparing and self.joining else None,
+                    )
                 menu.Bind(wx.EVT_MENU, handler, id=item.GetId())
             self.recovery.append_context_action(menu)
             if menu.GetMenuItemCount():

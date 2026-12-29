@@ -514,9 +514,20 @@ The run does not create a transfer profile.
 
 ### Queue transfers
 
-Select one or more profiles on the **Transfer profiles** tab and choose
-**Add to queue** (`Ctrl+Shift+Q`) from the context menu. Hold Shift and use
-the arrow keys to extend the selection. btClone adds the profiles in list
+The **Queue** tab shows all running transfers, including those you started
+directly. The **Trigger** column tells you whether you started a profile
+directly or queued it manually. It also identifies temporary transfers and
+shows the schedule trigger for automatic jobs.
+
+When you select a profile on the **Transfer profiles** tab, the context
+menu offers **Run now** if a slot is free and the profile does not conflict
+with a running transfer. Otherwise, it offers **Add to queue**. If the
+queue is paused and the profile can start immediately, both commands are
+available. Starting the profile directly leaves the queue paused.
+
+Use `Ctrl+Shift+Q` to queue a profile even when it could start immediately.
+Hold Shift and use the arrow keys to select several profiles, then choose
+**Add to queue** from the context menu. btClone adds the profiles in list
 order. To back up your documents first and then your photos, for example,
 you can change their order before starting. Choose **Pause queue** on the
 **Queue** tab before adding them. Otherwise the first job may start as
@@ -534,10 +545,9 @@ and required during an active transfer. When no transfer is running, choose
 **Review and queue** from the draft's context menu. Review the dry run and
 choose **Release for queue** to authorize execution.
 
-The **Queue** tab lists up to 128 manual jobs plus scheduled jobs when
-they become due. The **Trigger** column shows how each job entered
-the queue. Press Enter to open
-**Job details**. The context menu includes the following actions.
+You can queue up to 128 jobs manually. Direct transfers and due scheduled
+jobs do not count towards this limit. Press Enter to open details for the
+selected job. The context menu includes the following actions.
 
 | Action | Effect |
 | --- | --- |
