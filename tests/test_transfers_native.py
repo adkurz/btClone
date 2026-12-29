@@ -72,7 +72,9 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
                 older=wx.Button(parent), newest=wx.Button(parent)
             ),
             view=SimpleNamespace(
-                translation=Translation(language), size_unit=SizeUnit.AUTOMATIC
+                translation=Translation(language),
+                size_unit=SizeUnit.AUTOMATIC,
+                saved_profile=lambda _: None,
             ),
             _=_,
         )

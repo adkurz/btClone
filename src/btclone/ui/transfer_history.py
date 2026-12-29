@@ -204,7 +204,13 @@ class TransferHistory:
         show_details(
             ui.owner.frame,
             title or ui._("Transfer details"),
-            detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
+            detail_text(
+                run,
+                ui._,
+                ui.view.translation.language,
+                ui.view.size_unit,
+                saved_profile=ui.view.saved_profile(run),
+            ),
             technical_details=transfer_diagnostic_fields(run, ui._),
             rclone_message="\n\n".join(messages),
             _=ui._,

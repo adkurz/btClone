@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 18:40+0100\n"
+"POT-Creation-Date: 2026-12-29 20:13+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -92,8 +92,8 @@ msgstr "Abschließende Prüfung der Vergleichslisten"
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: ui/bisync_options.py:56 ui/schedule_dialog.py:29 ui/transfer_text.py:119
-#: ui/transfer_text.py:140 ui/transfers_panel.py:147
+#: ui/bisync_options.py:56 ui/schedule_dialog.py:29 ui/transfer_text.py:93
+#: ui/transfer_text.py:114 ui/transfers_panel.py:154
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -190,7 +190,7 @@ msgstr ""
 #: ui/mounts_panel.py:191 ui/preview_text.py:48 ui/transfer_metrics.py:23
 #: ui/transfer_preview.py:34 ui/transfer_preview.py:74
 #: ui/transfer_progress.py:180 ui/transfer_queue_panel.py:172
-#: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:157
+#: ui/transfer_text.py:162 ui/transfer_text.py:339 ui/transfers_panel.py:164
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
 msgid "Unknown"
@@ -1302,7 +1302,7 @@ msgid "Version"
 msgstr "Version"
 
 #: ui/dependencies_dialog.py:27 ui/transfer_queue_panel.py:43
-#: ui/transfers_panel.py:38 ui/transfers_panel.py:186
+#: ui/transfers_panel.py:39 ui/transfers_panel.py:205
 msgid "State"
 msgstr "Status"
 
@@ -3412,7 +3412,7 @@ msgstr "Status der Einhängung prüfen"
 msgid "Mount"
 msgstr "Einhängung"
 
-#: ui/mount_guidance.py:72 ui/transfer_text.py:342 ui/transfer_text.py:379
+#: ui/mount_guidance.py:72 ui/transfer_text.py:324 ui/transfer_text.py:361
 #, python-format
 msgid "Exit code: %(exit)s"
 msgstr "Rückgabecode: %(exit)s"
@@ -3740,8 +3740,8 @@ msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
 #: ui/mounts_panel.py:122 ui/transfer_progress.py:195
-#: ui/transfer_queue_panel.py:176 ui/transfer_text.py:283
-#: ui/transfers_panel.py:164
+#: ui/transfer_queue_panel.py:176 ui/transfer_text.py:265
+#: ui/transfers_panel.py:171
 #, python-format
 msgid "%(size)s/s"
 msgstr "%(size)s/s"
@@ -3835,14 +3835,14 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:887
-#: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:32
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:893
+#: ui/transfer_exit.py:150 ui/transfer_text.py:106 ui/vfs_diagnostics.py:32
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:887
-#: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:34
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:893
+#: ui/transfer_exit.py:150 ui/transfer_text.py:106 ui/vfs_diagnostics.py:34
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
 msgstr "Nein"
@@ -4553,7 +4553,7 @@ msgstr "Prüfen Sie WinFsp erneut unter Extras > Installationen."
 msgid "Reported cause: %(cause)s"
 msgstr "Gemeldete Ursache: %(cause)s"
 
-#: ui/rclone_diagnostics.py:107 ui/transfer_text.py:198
+#: ui/rclone_diagnostics.py:107 ui/transfer_text.py:173
 #, python-format
 msgid "Operation: %(operation)s"
 msgstr "Vorgang: %(operation)s"
@@ -5360,7 +5360,7 @@ msgstr "Ich habe diesen Schlüssel geprüft und möchte ihm dauerhaft vertrauen.
 msgid "&Trust permanently"
 msgstr "Dauerhaft &vertrauen"
 
-#: ui/remote_trust.py:56 ui/transfer_exit.py:60
+#: ui/remote_trust.py:56 ui/transfer_exit.py:64
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -5540,11 +5540,11 @@ msgstr ""
 "spielt dabei keine Rolle. Vorschauen und frühere Läufe zählen nicht. Beim "
 "Beenden verwirft btClone ausstehende Ereignisse."
 
-#: ui/schedule_dialog.py:57 ui/transfer_text.py:29
+#: ui/schedule_dialog.py:57 ui/transfer_status.py:24
 msgid "Preparing preview"
 msgstr "Vorschau wird erstellt"
 
-#: ui/schedule_dialog.py:58 ui/transfer_text.py:31
+#: ui/schedule_dialog.py:58 ui/transfer_status.py:26
 msgid "Running"
 msgstr "Wird ausgeführt"
 
@@ -5552,15 +5552,15 @@ msgstr "Wird ausgeführt"
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
-#: ui/schedule_dialog.py:60 ui/transfer_text.py:33
+#: ui/schedule_dialog.py:60 ui/transfer_status.py:28
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: ui/schedule_dialog.py:61 ui/transfer_text.py:34
+#: ui/schedule_dialog.py:61 ui/transfer_status.py:29
 msgid "Failed / partial results possible"
 msgstr "Fehlgeschlagen / Teilergebnisse möglich"
 
-#: ui/schedule_dialog.py:62 ui/transfer_text.py:36
+#: ui/schedule_dialog.py:62 ui/transfer_status.py:31
 msgid "Interrupted / review required"
 msgstr "Unterbrochen / Prüfung erforderlich"
 
@@ -5576,7 +5576,7 @@ msgstr ""
 "Übertragungslauf: %(run)s"
 
 #: ui/schedule_dialog.py:70 ui/transfer_controller.py:213
-#: ui/transfer_history.py:198 ui/transfers_panel.py:169
+#: ui/transfer_history.py:196 ui/transfers_panel.py:176
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
 
@@ -5675,7 +5675,7 @@ msgstr ""
 "oder geänderte Profile oder Quellen pausieren den Zeitplan. Nach Behebung"
 " des Problems muss der Zeitplan erneut aktiviert werden."
 
-#: ui/schedule_dialog.py:219 ui/transfers_panel.py:36
+#: ui/schedule_dialog.py:219 ui/transfers_panel.py:37
 msgid "Profile"
 msgstr "Profil"
 
@@ -5728,7 +5728,7 @@ msgstr ""
 "Die Einbindungen wurden sicher ausgehängt. Starten Sie das Herunterfahren"
 " erneut."
 
-#: ui/session_shutdown.py:271 ui/transfer_exit.py:133
+#: ui/session_shutdown.py:271 ui/transfer_exit.py:148
 msgid "Windows shutdown paused"
 msgstr "Herunterfahren angehalten"
 
@@ -5797,13 +5797,13 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:215 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:215 ui/transfers_panel.py:55
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:646
+#: ui/transfer_controller.py:650
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5811,7 +5811,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:653
+#: ui/transfer_controller.py:657
 msgid ""
 "Jobs already in the queue will still run with their saved settings. "
 "Remove them separately if they are no longer needed."
@@ -5820,11 +5820,11 @@ msgstr ""
 "Einstellungen ausgeführt. Entfernen Sie diese bei Bedarf separat aus der "
 "Warteschlange."
 
-#: ui/transfer_controller.py:657
+#: ui/transfer_controller.py:661
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:847 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:853 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5832,17 +5832,17 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:878 ui/transfer_form.py:43 ui/transfer_form.py:388
+#: ui/transfer_controller.py:884 ui/transfer_form.py:43 ui/transfer_form.py:388
 #: ui/transfer_queue_panel.py:137 ui/transfer_queue_panel.py:153
-#: ui/transfer_queue_panel.py:189 ui/transfer_text.py:54
+#: ui/transfer_queue_panel.py:189 ui/transfer_text.py:32
 msgid "Temporary transfer"
 msgstr "Temporäre Übertragung"
 
-#: ui/transfer_controller.py:882
+#: ui/transfer_controller.py:888
 msgid "Cancel transfer"
 msgstr "Übertragung abbrechen"
 
-#: ui/transfer_controller.py:884
+#: ui/transfer_controller.py:890
 #, python-format
 msgid ""
 "Do you really want to cancel “%(name)s”? Changes already made to files "
@@ -5879,7 +5879,7 @@ msgstr ""
 "Verbindung. Übergeordnete Pfade und eingebettete Verbindungsnamen sind "
 "nicht erlaubt."
 
-#: ui/transfer_exit.py:53
+#: ui/transfer_exit.py:57
 msgid ""
 "The queue still contains manual jobs. Keep them for the next start of "
 "btClone?"
@@ -5887,19 +5887,19 @@ msgstr ""
 "Die Warteschlange enthält noch manuelle Aufträge. Möchten Sie diese für "
 "den nächsten Start von btClone behalten?"
 
-#: ui/transfer_exit.py:55 ui/transfer_exit.py:133
+#: ui/transfer_exit.py:59 ui/transfer_exit.py:148
 msgid "Exit application"
 msgstr "Anwendung beenden"
 
-#: ui/transfer_exit.py:60
+#: ui/transfer_exit.py:64
 msgid "Keep queue and exit"
 msgstr "Warteschlange behalten und beenden"
 
-#: ui/transfer_exit.py:60
+#: ui/transfer_exit.py:64
 msgid "Discard queue and exit"
 msgstr "Warteschlange verwerfen und beenden"
 
-#: ui/transfer_exit.py:112
+#: ui/transfer_exit.py:127
 msgid ""
 "A transfer is running or being prepared. Completed changes cannot be "
 "undone."
@@ -5907,11 +5907,11 @@ msgstr ""
 "Eine Übertragung läuft oder wird vorbereitet. Bereits vorgenommene "
 "Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_exit.py:116
+#: ui/transfer_exit.py:131
 msgid "Start Windows shutdown again after the transfer has stopped."
 msgstr "Starten Sie das Herunterfahren erneut, sobald die Übertragung beendet ist."
 
-#: ui/transfer_exit.py:120
+#: ui/transfer_exit.py:135
 msgid ""
 "Several transfers are running. Completed changes cannot be undone. Cancel"
 " all active transfers?"
@@ -5919,13 +5919,13 @@ msgstr ""
 "Mehrere Übertragungen laufen. Bereits vorgenommene Änderungen können "
 "nicht rückgängig gemacht werden. Alle laufenden Übertragungen abbrechen?"
 
-#: ui/transfer_exit.py:124
+#: ui/transfer_exit.py:139
 msgid "Start Windows shutdown again after all transfers have stopped."
 msgstr ""
 "Starten Sie das Herunterfahren erneut, sobald alle Übertragungen beendet "
 "sind."
 
-#: ui/transfer_exit.py:127
+#: ui/transfer_exit.py:142
 msgid "Cancel the transfer?"
 msgstr "Soll die Übertragung abgebrochen werden?"
 
@@ -5941,7 +5941,7 @@ msgstr "Übertragungsprofil"
 msgid "&Operation"
 msgstr "Vor&gang"
 
-#: ui/transfer_form.py:90 ui/transfer_text.py:87
+#: ui/transfer_form.py:90 ui/transfer_status.py:15
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -6141,54 +6141,54 @@ msgstr ""
 "Übertragungsprofil wird gespeichert. Bitte warten Sie; dieser Dialog "
 "schließt sich, sobald das Profil gespeichert ist."
 
-#: ui/transfer_history.py:65
+#: ui/transfer_history.py:62
 msgid "A queued transfer failed. See Transfer history for details."
 msgstr ""
 "Eine Übertragung aus der Warteschlange ist fehlgeschlagen. Einzelheiten "
 "finden Sie im Übertragungsverlauf."
 
-#: ui/transfer_history.py:84
+#: ui/transfer_history.py:78
 #, python-format
 msgid "Succeeded: %(done)d · Failed: %(errors)d · Cancelled: %(cancelled)d"
 msgstr ""
 "Erfolgreich: %(done)d · Fehlgeschlagen: %(errors)d · Abgebrochen: "
 "%(cancelled)d"
 
-#: ui/transfer_history.py:96 ui/transfer_history.py:135
+#: ui/transfer_history.py:94 ui/transfer_history.py:133
 msgid "Transfer failed"
 msgstr "Übertragung fehlgeschlagen"
 
-#: ui/transfer_history.py:104
+#: ui/transfer_history.py:102
 msgid "Transfer queue"
 msgstr "Warteschlange"
 
-#: ui/transfer_history.py:126
+#: ui/transfer_history.py:124
 #, python-format
 msgid "Transfer completed: %(name)s"
 msgstr "Übertragung abgeschlossen: %(name)s"
 
-#: ui/transfer_history.py:131
+#: ui/transfer_history.py:129
 msgid "Transfer completed"
 msgstr "Übertragung abgeschlossen"
 
-#: ui/transfer_history.py:135 ui/transfer_text.py:44
+#: ui/transfer_history.py:133 ui/transfer_status.py:56
 msgid "Preview failed"
 msgstr "Vorschau fehlgeschlagen"
 
-#: ui/transfer_history.py:143 ui/transfer_progress.py:76
-#: ui/transfers_panel.py:191
+#: ui/transfer_history.py:141 ui/transfer_progress.py:76
+#: ui/transfers_panel.py:210
 msgid "Run detai&ls..."
 msgstr "Laufdetai&ls..."
 
-#: ui/transfer_history.py:146
+#: ui/transfer_history.py:144
 msgid "Add to &queue again"
 msgstr "Erneut zur &Warteschlange hinzufügen"
 
-#: ui/transfer_history.py:195 ui/transfer_history.py:208
+#: ui/transfer_history.py:193 ui/transfer_history.py:206
 msgid "Transfer details"
 msgstr "Übertragungsdetails"
 
-#: ui/transfer_history.py:205 ui/transfer_text.py:346 ui/transfer_text.py:407
+#: ui/transfer_history.py:203 ui/transfer_text.py:328 ui/transfer_text.py:389
 msgid "Some diagnostic details are unavailable."
 msgstr "Einige Diagnosedetails sind nicht verfügbar."
 
@@ -6237,7 +6237,7 @@ msgstr ""
 msgid "Te&mporary transfer"
 msgstr "Te&mporäre Übertragung"
 
-#: ui/transfer_progress.py:50 ui/transfers_panel.py:49
+#: ui/transfer_progress.py:50 ui/transfers_panel.py:50
 msgid "Transfer progress"
 msgstr "Übertragungsfortschritt"
 
@@ -6249,7 +6249,7 @@ msgstr "Angabe"
 msgid "Value"
 msgstr "Wert"
 
-#: ui/transfer_progress.py:61 ui/transfers_panel.py:39
+#: ui/transfer_progress.py:61 ui/transfers_panel.py:40
 msgid "Transferred"
 msgstr "Übertragen"
 
@@ -6258,7 +6258,7 @@ msgid "Progress"
 msgstr "Fortschritt"
 
 #: ui/transfer_progress.py:63 ui/transfer_queue_panel.py:45
-#: ui/transfers_panel.py:41
+#: ui/transfers_panel.py:42
 msgid "Speed"
 msgstr "Geschwindigkeit"
 
@@ -6378,7 +6378,7 @@ msgstr "Position"
 msgid "Job"
 msgstr "Auftrag"
 
-#: ui/transfer_queue_panel.py:42 ui/transfers_panel.py:37
+#: ui/transfer_queue_panel.py:42 ui/transfers_panel.py:38
 msgid "Operation"
 msgstr "Vorgang"
 
@@ -6480,7 +6480,7 @@ msgstr ""
 "Bericht des rclone-Bisync-Testlaufs (vertrauliche Angaben entfernt; "
 "Originalsprache)"
 
-#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:404
+#: ui/transfer_review_dialog.py:70 ui/transfer_text.py:386
 msgid "No detailed rclone error was recorded for this run."
 msgstr ""
 "Für diesen Lauf wurde keine ausführliche rclone-Fehlermeldung "
@@ -6586,33 +6586,59 @@ msgstr "Auftrag &trotzdem ausführen"
 msgid "Cancel &transfer"
 msgstr "Auftrag &abbrechen"
 
-#: ui/transfer_text.py:30
+#: ui/transfer_status.py:16
+msgid "Move"
+msgstr "Verschieben"
+
+#: ui/transfer_status.py:17
+msgid "One-way sync"
+msgstr "Einseitig synchronisieren"
+
+#: ui/transfer_status.py:18
+msgid "Bisync"
+msgstr "Bisync"
+
+#: ui/transfer_status.py:25
 msgid "Ready to transfer"
 msgstr "Bereit zur Übertragung"
 
-#: ui/transfer_text.py:32
+#: ui/transfer_status.py:27
 msgid "Cancelling"
 msgstr "Wird abgebrochen"
 
-#: ui/transfer_text.py:35
+#: ui/transfer_status.py:30
 msgid "Cancelled / partial results possible"
 msgstr "Abgebrochen / Teilergebnisse möglich"
 
-#: ui/transfer_text.py:46
+#: ui/transfer_status.py:58
 msgid "Preview cancelled"
 msgstr "Vorschau abgebrochen"
 
-#: ui/transfer_text.py:48
+#: ui/transfer_status.py:60
 msgid "New preview required"
 msgstr "Neue Vorschau erforderlich"
 
-#: ui/transfer_text.py:63
+#: ui/transfer_status.py:65
+#, python-format
+msgid "%(state)s – %(operation)s (this job only)"
+msgstr "%(state)s – %(operation)s (nur dieser Auftrag)"
+
+#: ui/transfer_status.py:70
+msgid "Running with different settings"
+msgstr "Wird mit abweichenden Einstellungen ausgeführt"
+
+#: ui/transfer_status.py:71
+#, python-format
+msgid "%(state)s – different settings (this job only)"
+msgstr "%(state)s – abweichende Einstellungen (nur dieser Auftrag)"
+
+#: ui/transfer_text.py:46
 msgid "Open Run details in Transfer history to review the recorded messages."
 msgstr ""
 "Öffnen Sie die Laufdetails im Übertragungsverlauf, um die aufgezeichneten"
 " Meldungen zu lesen."
 
-#: ui/transfer_text.py:66
+#: ui/transfer_text.py:49
 msgid ""
 "Open Run details in the temporary transfer area to review the recorded "
 "messages."
@@ -6620,7 +6646,7 @@ msgstr ""
 "Öffnen Sie die Laufdetails im Bereich Temporäre Übertragung, um die "
 "aufgezeichneten Meldungen zu lesen."
 
-#: ui/transfer_text.py:70
+#: ui/transfer_text.py:53
 msgid ""
 "Open Transfer details from the profile's context menu to review the "
 "recorded error messages."
@@ -6628,7 +6654,7 @@ msgstr ""
 "Öffnen Sie die Übertragungsdetails im Kontextmenü des Profils, um die "
 "aufgezeichneten Fehlermeldungen zu lesen."
 
-#: ui/transfer_text.py:80
+#: ui/transfer_text.py:63
 msgid ""
 "The preview failed. Review the diagnostic details and create a new "
 "preview after correcting the problem."
@@ -6636,42 +6662,30 @@ msgstr ""
 "Die Vorschau ist fehlgeschlagen. Prüfen Sie die Diagnose und erstellen "
 "Sie nach der Fehlerbehebung eine neue Vorschau."
 
-#: ui/transfer_text.py:88
-msgid "Move"
-msgstr "Verschieben"
-
-#: ui/transfer_text.py:89
-msgid "One-way sync"
-msgstr "Einseitig synchronisieren"
-
-#: ui/transfer_text.py:90
-msgid "Bisync"
-msgstr "Bisync"
-
-#: ui/transfer_text.py:96 ui/transfer_text.py:110 ui/transfer_text.py:113
-#: ui/transfer_text.py:139 ui/transfer_text.py:148 ui/transfer_text.py:213
+#: ui/transfer_text.py:70 ui/transfer_text.py:84 ui/transfer_text.py:87
+#: ui/transfer_text.py:113 ui/transfer_text.py:122 ui/transfer_text.py:195
 msgid "rclone default"
 msgstr "rclone-Standard"
 
-#: ui/transfer_text.py:98 ui/transfer_text.py:115
+#: ui/transfer_text.py:72 ui/transfer_text.py:89
 msgid "Unlimited"
 msgstr "Unbegrenzt"
 
-#: ui/transfer_text.py:100
+#: ui/transfer_text.py:74
 msgid "Blocked (0)"
 msgstr "Gesperrt (0)"
 
-#: ui/transfer_text.py:117
+#: ui/transfer_text.py:91
 #, python-format
 msgid "%(rate)s MB/s"
 msgstr "%(rate)s MB/s"
 
-#: ui/transfer_text.py:123
+#: ui/transfer_text.py:97
 #, python-format
 msgid "On the destination remote: %(path)s"
 msgstr "Auf der Verbindung am Ziel: %(path)s"
 
-#: ui/transfer_text.py:125
+#: ui/transfer_text.py:99
 #, python-format
 msgid ""
 "Included files: %(includes)s\n"
@@ -6688,15 +6702,15 @@ msgstr ""
 "Prüfsummen vergleichen: %(checksum)s\n"
 "Versionssicherungen: %(backup)s"
 
-#: ui/transfer_text.py:127
+#: ui/transfer_text.py:101
 msgid "All files"
 msgstr "Alle Dateien"
 
-#: ui/transfer_text.py:128
+#: ui/transfer_text.py:102
 msgid "No exclusions"
 msgstr "Keine"
 
-#: ui/transfer_text.py:137
+#: ui/transfer_text.py:111
 #, python-format
 msgid ""
 "Bisync overrides: %(options)s\n"
@@ -6705,17 +6719,17 @@ msgstr ""
 "Abweichende Bisync-Optionen: %(options)s\n"
 "Versionssicherungen für Pfad1: %(backup)s"
 
-#: ui/transfer_text.py:147
+#: ui/transfer_text.py:121
 #, python-format
 msgid "Bisync deletion limit on either side: %(limit)s"
 msgstr "Bisync-Löschgrenze je Seite: %(limit)s"
 
-#: ui/transfer_text.py:152
+#: ui/transfer_text.py:126
 #, python-format
 msgid "Sync deletion limit: %(limit)s"
 msgstr "Löschgrenze bei Synchronisierung: %(limit)s"
 
-#: ui/transfer_text.py:163
+#: ui/transfer_text.py:137
 #, python-format
 msgid ""
 "Profile: %(name)s\n"
@@ -6728,17 +6742,27 @@ msgstr ""
 "Quellverzeichnis: %(source)s\n"
 "Zielverzeichnis: %(destination)s"
 
-#: ui/transfer_text.py:197
+#: ui/transfer_text.py:172
 #, python-format
 msgid "Profile: %(name)s"
 msgstr "Profil: %(name)s"
 
-#: ui/transfer_text.py:199
+#: ui/transfer_text.py:174
 #, python-format
 msgid "State: %(state)s"
 msgstr "Status: %(state)s"
 
-#: ui/transfer_text.py:204
+#: ui/transfer_text.py:179
+msgid ""
+"These settings apply only to this job. Jobs added manually to the queue "
+"keep the settings they had when added. The current profile remains "
+"unchanged."
+msgstr ""
+"Diese Einstellungen gelten nur für diesen Auftrag. Manuell eingereihte "
+"Aufträge behalten die Einstellungen vom Zeitpunkt des Einreihens. Das "
+"aktuelle Profil bleibt unverändert."
+
+#: ui/transfer_text.py:186
 msgid ""
 "Bisync can copy, overwrite, rename and delete on both sides. Source is "
 "Path1; destination is Path2. Review the rclone dry-run report. "
@@ -6751,7 +6775,7 @@ msgstr ""
 "Testläufe können scheinbare Löschungen anzeigen, weil übersprungene "
 "Kopiervorgänge nicht stattgefunden haben."
 
-#: ui/transfer_text.py:210
+#: ui/transfer_text.py:192
 #, python-format
 msgid ""
 "One-time resync: %(mode)s. This rebuilds the baseline, can restore "
@@ -6761,21 +6785,21 @@ msgstr ""
 "erstellt; gelöschte Dateien können wiederhergestellt werden. Zeitpläne "
 "wiederholen diesen Vorgang niemals."
 
-#: ui/transfer_text.py:219
+#: ui/transfer_text.py:201
 msgid "Preview only — no files have been changed."
 msgstr "Nur Vorschau – es wurden keine Dateien verändert."
 
-#: ui/transfer_text.py:220
+#: ui/transfer_text.py:202
 #, python-format
 msgid "Reported deletions (preview): %(deletes)s"
 msgstr "Gemeldete Löschungen (Vorschau): %(deletes)s"
 
-#: ui/transfer_text.py:224
+#: ui/transfer_text.py:206
 #, python-format
 msgid "Actual deletions: %(deletes)s"
 msgstr "Tatsächliche Löschungen: %(deletes)s"
 
-#: ui/transfer_text.py:228
+#: ui/transfer_text.py:210
 msgid ""
 "Scheduled copy skips observed existing files. Exclusive destination "
 "access is required; files created by concurrent writers can still be "
@@ -6785,7 +6809,7 @@ msgstr ""
 "Zielzugriff ist erforderlich; Dateien, die andere Anwendungen "
 "gleichzeitig erstellen, können dennoch überschrieben werden."
 
-#: ui/transfer_text.py:234
+#: ui/transfer_text.py:216
 #, python-format
 msgid ""
 "Expected changes\n"
@@ -6802,7 +6826,7 @@ msgstr ""
 "An der Quelle zu entfernende Dateien: %(source)s\n"
 "Fehler beim Vergleichen: %(errors)s"
 
-#: ui/transfer_text.py:255
+#: ui/transfer_text.py:237
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -6811,7 +6835,7 @@ msgstr ""
 "Quelle: %(source)s\n"
 "Ziel: %(destination)s"
 
-#: ui/transfer_text.py:264
+#: ui/transfer_text.py:246
 #, python-format
 msgid ""
 "To transfer: %(total)s\n"
@@ -6822,7 +6846,7 @@ msgstr ""
 "Zu übertragende Dateien: %(files)s\n"
 "Verglichene Dateien: %(checks)s; Fehler: %(errors)s"
 
-#: ui/transfer_text.py:278
+#: ui/transfer_text.py:260
 #, python-format
 msgid ""
 "Transferred: %(bytes)s of %(total)s\n"
@@ -6834,52 +6858,52 @@ msgstr ""
 "Abgeschlossene Dateien: %(files)s; Prüfungen: %(checks)s; Fehler: "
 "%(errors)s"
 
-#: ui/transfer_text.py:305
+#: ui/transfer_text.py:287
 #, python-format
 msgid "Reported HTTP status: %(status)s"
 msgstr "Gemeldeter HTTP-Status: %(status)s"
 
-#: ui/transfer_text.py:314
+#: ui/transfer_text.py:296
 msgid "rclone reported an error."
 msgstr "Rclone hat einen Fehler gemeldet."
 
-#: ui/transfer_text.py:315
+#: ui/transfer_text.py:297
 msgid "rclone reported that the command failed."
 msgstr "Rclone hat gemeldet, dass der Befehl fehlgeschlagen ist."
 
-#: ui/transfer_text.py:316
+#: ui/transfer_text.py:298
 msgid "rclone could not open a transfer endpoint."
 msgstr "Rclone konnte die Quelle oder das Ziel der Übertragung nicht öffnen."
 
-#: ui/transfer_text.py:318
+#: ui/transfer_text.py:300
 msgid "rclone reported a Bisync access check failure."
 msgstr "Rclone hat einen Fehler bei der Bisync-Zugriffsprüfung gemeldet."
 
-#: ui/transfer_text.py:320
+#: ui/transfer_text.py:302
 msgid "rclone requires a Bisync resync."
 msgstr "Rclone benötigt einen Bisync-Resync."
 
-#: ui/transfer_text.py:327
+#: ui/transfer_text.py:309
 msgid "Prepare the transfer"
 msgstr "Übertragung vorbereiten"
 
-#: ui/transfer_text.py:329
+#: ui/transfer_text.py:311
 msgid "Start rclone"
 msgstr "Rclone starten"
 
-#: ui/transfer_text.py:331
+#: ui/transfer_text.py:313
 msgid "Validate the preview result"
 msgstr "Ergebnis der Vorschau prüfen"
 
-#: ui/transfer_text.py:333
+#: ui/transfer_text.py:315
 msgid "Run the preview"
 msgstr "Vorschau ausführen"
 
-#: ui/transfer_text.py:333
+#: ui/transfer_text.py:315
 msgid "Run the transfer"
 msgstr "Übertragung ausführen"
 
-#: ui/transfer_text.py:372
+#: ui/transfer_text.py:354
 #, python-format
 msgid ""
 "Started: %(start)s\n"
@@ -6890,11 +6914,11 @@ msgstr ""
 "Beendet: %(end)s\n"
 "Konfigurationsdatei: %(path)s"
 
-#: ui/transfer_text.py:385
+#: ui/transfer_text.py:367
 msgid "rclone error details"
 msgstr "rclone-Fehlerdetails"
 
-#: ui/transfer_text.py:401
+#: ui/transfer_text.py:383
 msgid ""
 "rclone completed successfully. btClone could not validate the result. "
 "Review the message above."
@@ -6902,7 +6926,7 @@ msgstr ""
 "rclone wurde erfolgreich beendet. btClone konnte das Ergebnis nicht "
 "prüfen. Beachten Sie die Meldung oben."
 
-#: ui/transfer_text.py:422
+#: ui/transfer_text.py:404
 msgid ""
 "Start this Bisync operation? Changes and deletions propagate in both "
 "directions. Rclone's conflict and deletion rules apply unless overridden "
@@ -6916,7 +6940,7 @@ msgstr ""
 "rückgängig machen. Fehlende Vergleichslisten oder Fehler lösen niemals "
 "automatisch einen Resync aus."
 
-#: ui/transfer_text.py:429
+#: ui/transfer_text.py:411
 msgid ""
 "Start this operation? Existing destination files may be overwritten. Move"
 " removes transferred source files; sync deletes destination-only files up"
@@ -6932,40 +6956,40 @@ msgstr ""
 "Änderungen nicht rückgängig. Fehlgeschlagene Übertragungen werden nicht "
 "automatisch wiederholt."
 
-#: ui/transfers_panel.py:40
+#: ui/transfers_panel.py:41
 msgid "Total"
 msgstr "Gesamtgröße"
 
-#: ui/transfers_panel.py:42
+#: ui/transfers_panel.py:43
 msgid "ETA seconds"
 msgstr "Restzeit in Sekunden"
 
-#: ui/transfers_panel.py:43
+#: ui/transfers_panel.py:44
 msgid "Schedule"
 msgstr "Zeitplan"
 
-#: ui/transfers_panel.py:122
+#: ui/transfers_panel.py:129
 #, python-format
 msgid "Progress for %(profile)s: %(percent)s"
 msgstr "Fortschritt für %(profile)s: %(percent)s"
 
-#: ui/transfers_panel.py:182
+#: ui/transfers_panel.py:201
 msgid "Run history (newest first)"
 msgstr "Ausführungsverlauf (neueste zuerst)"
 
-#: ui/transfers_panel.py:186
+#: ui/transfers_panel.py:205
 msgid "Transfer"
 msgstr "Übertragung"
 
-#: ui/transfers_panel.py:186
+#: ui/transfers_panel.py:205
 msgid "Started"
 msgstr "Gestartet"
 
-#: ui/transfers_panel.py:192
+#: ui/transfers_panel.py:211
 msgid "Ne&west runs"
 msgstr "&Neueste Läufe"
 
-#: ui/transfers_panel.py:193
+#: ui/transfers_panel.py:212
 msgid "&Older runs"
 msgstr "Ä&ltere Läufe"
 

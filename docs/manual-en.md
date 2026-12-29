@@ -545,6 +545,15 @@ rclone uses the current files and remote settings. The result can differ
 from an earlier preview. Depending on the operation, files can be
 overwritten, moved or deleted.
 
+On the **Transfer profiles** tab, the **Operation** column always shows
+the operation currently saved in the profile. For example, if you switch
+from **One-way sync** to **Copy** after adding a job to the queue, the
+**State** column shows **Running – One-way sync (this job only)** during
+the transfer. The result also identifies the operation used for that job.
+If only other settings differ, such as the destination directory or
+filters, the state indicates that as well. Choose **Transfer details**
+from the context menu to review the settings used for the job.
+
 To prepare a temporary transfer for later, select the **Save in the queue
 for later review** checkbox in its settings. This option is already selected
 and required during an active transfer. When no transfer is running, choose

@@ -208,7 +208,7 @@ class TransferController:
                 None,
             )
             message = (
-                run_status_text(run, self._)
+                run_status_text(run, self._, saved_profile=profile)
                 if run
                 else self._("No recorded run")
                 if profile
@@ -445,7 +445,9 @@ class TransferController:
         ):
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
-            message = run_status_text(run, self._)
+            message = run_status_text(
+                run, self._, saved_profile=self.view.saved_profile(run)
+            )
             if self.view.status.text != message:
                 self.view.status.set_text(message)
             if self.preview_dialog:
@@ -688,7 +690,9 @@ class TransferController:
         if not run.preview and not run.temporary:
             self.view.show_started(run)
         self.next_poll = 0
-        self.view.status.set_text(run_state_text(run, self._))
+        self.view.status.set_text(
+            run_state_text(run, self._, saved_profile=self.view.saved_profile(run))
+        )
         self.enable()
 
     def resync(self, event=None) -> None:

@@ -31,6 +31,7 @@ class TransferProfilesPanel(wx.Panel):
         caption = _("Transfer profiles")
         profiles.Add(wx.StaticText(self, label=caption), 0, wx.TOP | wx.LEFT, 8)
         self.table = wx.ListCtrl(self, style=wx.LC_REPORT)
+        self._widest_state = 0
         for i, (label, width) in enumerate(
             (
                 (_("Profile"), 150),
@@ -60,6 +61,12 @@ class TransferProfilesPanel(wx.Panel):
     def selected(self) -> TransferProfile | None:
         profiles = self.selection()
         return profiles[0] if len(profiles) == 1 else None
+
+    def saved_profile(self, run: TransferRun) -> TransferProfile | None:
+        """Resolve the current profile independently of the selected row or history page."""
+        return next(
+            (p for p in self.rows if p.profile_id == run.profile.profile_id), None
+        )
 
     def selection(self) -> tuple[TransferProfile, ...]:
         """Capture a batch in display order, never in mouse-click order."""
@@ -163,10 +170,22 @@ class TransferProfilesPanel(wx.Panel):
             if metric == "speed" and value is not None:
                 display = self._("%(size)s/s") % {"size": display}
             metrics.append(display)
+        state = (
+            run_state_text(run, self._, saved_profile=item)
+            if run
+            else self._("No recorded run")
+        )
+        if run and run.profile != item:
+            # Reveal the job-only qualifier without undoing manual resizing on every poll.
+            width = self.table.GetTextExtent(state)[0] + self.FromDIP(20)
+            if width > self._widest_state:
+                self._widest_state = width
+                if width > self.table.GetColumnWidth(2):
+                    self.table.SetColumnWidth(2, width)
         return (
             item.name,
             operation_text(item.kind, self._),
-            run_state_text(run, self._) if run else self._("No recorded run"),
+            state,
             *metrics,
             schedule_text,
         )

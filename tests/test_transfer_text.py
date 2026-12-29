@@ -22,12 +22,65 @@ from btclone.ui.messages import issue_text
 from btclone.ui.transfer_text import (
     detail_text,
     diagnostic_text,
+    operation_text,
     profile_text,
     review_text,
     run_state_text,
     run_status_text,
     settings_text,
 )
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize(
+    "state",
+    [TransferState.RUNNING, TransferState.SUCCEEDED, TransferState.FAILED],
+)
+def test_job_status_distinguishes_operation_and_other_profile_changes(language, state):
+    _ = CatalogTranslation(language).gettext
+    saved = profile()
+    actual = run(
+        profile=replace(saved, kind=TransferKind.SYNC),
+        preview=False,
+        state=state,
+        issue=Issue.TRANSFER_FAILED if state == TransferState.FAILED else Issue.NONE,
+    )
+    status = run_state_text(actual, _, saved_profile=saved)
+    assert run_state_text(actual, _) in status
+    assert operation_text(actual.profile.kind, _) in status
+    assert operation_text(saved.kind, _) not in status
+    assert run_status_text(actual, _, saved_profile=saved).splitlines() == [
+        status,
+        *run_status_text(actual, _).splitlines()[1:],
+    ]
+    for snapshot in (
+        replace(saved, destination=Endpoint("C:\\other")),
+        replace(saved, excludes=("*.tmp",)),
+    ):
+        changed = replace(actual, profile=snapshot)
+        other_status = run_state_text(changed, _, saved_profile=saved)
+        assert other_status != run_state_text(changed, _)
+        assert operation_text(actual.profile.kind, _) not in other_status
+        assert detail_text(changed, _, saved_profile=saved) != detail_text(changed, _)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_job_status_ignores_renames_unrelated_profiles_previews_and_temporary_runs(
+    language,
+):
+    _ = CatalogTranslation(language).gettext
+    saved = profile()
+    actual = run(profile=saved, state=TransferState.SUCCEEDED, preview=False)
+    other = replace(saved, kind=TransferKind.SYNC)
+    for record, current in (
+        (actual, saved),
+        (actual, replace(saved, name="Renamed")),
+        (actual, replace(other, profile_id=str(uuid4()))),
+        (replace(actual, preview=True, state=TransferState.REVIEW), other),
+        (replace(actual, temporary=True), other),
+    ):
+        for render in (run_state_text, run_status_text, detail_text):
+            assert render(record, _, saved_profile=current) == render(record, _)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

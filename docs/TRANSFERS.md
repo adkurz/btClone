@@ -10,6 +10,11 @@ Use **Add to queue** or Shift+Enter on a saved profile to authorize one queued r
 a snapshot of its settings. The job can start as soon as the queue permits.
 Adding jobs requires no separate confirmation.
 Edits and profile removal leave those jobs intact.
+The profile list keeps the saved operation in the Operation column. For a
+running or finished transfer, State identifies a different operation as
+specific to that job or flags other changed settings. Transfer details use
+the same comparison against the current profile, ignoring name changes.
+
 Temporary transfers can be queued from a completed review or saved for later
 review. A draft cannot launch. While another transfer is active, only the draft
 option is available for a new temporary transfer. Review a draft from **Queue**

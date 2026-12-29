@@ -623,6 +623,16 @@ Start verwendet rclone die aktuellen Dateien und Verbindungseinstellungen.
 Das Ergebnis kann daher von einer früheren Vorschau abweichen. Je nach
 Übertragungsart können Dateien überschrieben, verschoben oder gelöscht werden.
 
+Auf der Registerkarte **Übertragungsprofile** zeigt die Spalte **Vorgang**
+immer den aktuell im Profil gespeicherten Vorgang. Haben Sie zum Beispiel
+nach dem Einreihen von **Einseitig synchronisieren** auf **Kopieren**
+umgestellt, steht in der Spalte **Status** während der Übertragung
+**Wird ausgeführt – Einseitig synchronisieren (nur dieser Auftrag)**.
+Der Hinweis bleibt auch beim Ergebnis dieses Auftrags sichtbar. Weichen
+nur andere Einstellungen ab, etwa das Zielverzeichnis oder die Filter,
+weist der Status darauf hin. Im Kontextmenü können Sie unter
+**Übertragungsdetails** die Einstellungen des Auftrags nachlesen.
+
 Für eine temporäre Übertragung können Sie im Einstellungsdialog das
 Kontrollkästchen **Zur späteren Prüfung in der Warteschlange speichern**
 aktivieren. Während einer laufenden Übertragung ist diese Option bereits

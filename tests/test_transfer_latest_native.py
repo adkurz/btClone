@@ -13,13 +13,58 @@ from test_native import app as app
 from test_transfers import log_error, profile, run
 
 from btclone.domain.models import Issue, Language
-from btclone.domain.transfers import TransferMetrics, TransferState
+from btclone.domain.transfers import TransferKind, TransferMetrics, TransferState
 from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.frame import MainFrame
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_history import TransferHistory
-from btclone.ui.transfer_text import run_state_text
+from btclone.ui.transfer_text import detail_text, operation_text, run_state_text
+
+
+@pytest.mark.native
+def test_profile_keeps_saved_operation_while_job_uses_queued_settings(app, monkeypatch):
+    saved = profile()
+    started = run(
+        profile=replace(saved, kind=TransferKind.SYNC),
+        state=TransferState.RUNNING,
+        preview=False,
+    )
+    completed = replace(started, state=TransferState.SUCCEEDED)
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    view = frame.transfers
+    ui = MagicMock(view=view, history_view=frame.transfer_history, preparing=False)
+    ui._ = view._
+    ui.service.active.return_value = False
+    ui.service.error_output.return_value = ((), False)
+    ui.owner.remotes.config_id = saved.config_id
+    history = TransferHistory(ui)
+    show = MagicMock()
+    monkeypatch.setattr("btclone.ui.transfer_history.show_details", show)
+    try:
+        view.render((saved,), ())
+        view.select_profile(saved.profile_id)
+        view.show_started(started)
+        for record in (started, completed):
+            if record == completed:
+                view.render((saved,), (completed,))
+            assert view.table.GetItemText(0, 1) == operation_text(saved.kind, view._)
+            status = view.table.GetItemText(0, 2)
+            assert status == run_state_text(record, view._, saved_profile=saved)
+            assert operation_text(TransferKind.SYNC, view._) in status
+            assert view.table.GetColumnWidth(2) >= view.table.GetTextExtent(status)[0]
+            history.profile_details()
+            details = show.call_args.args[2]
+            assert details == detail_text(record, view._, saved_profile=saved)
+            assert details != detail_text(record, view._)
+        TransferController.selection_changed(ui)
+        assert view.status.text == status
+        following = run(profile=saved, state=TransferState.RUNNING, preview=False)
+        view.show_started(following)
+        assert view.table.GetItemText(0, 2) == run_state_text(following, view._)
+    finally:
+        frame.Destroy()
+        app.Yield()
 
 
 @pytest.mark.native

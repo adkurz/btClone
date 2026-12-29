@@ -22,31 +22,9 @@ from btclone.ui.bisync_text import access_check_failure
 from btclone.ui.messages import issue_text
 from btclone.ui.rclone_diagnostics import cause_guidance, cause_text, diagnostic_fields
 from btclone.ui.transfer_metrics import byte_size, megabytes
-
-
-def state_text(state: TransferState, _: Callable[[str], str]) -> str:
-    return {
-        TransferState.PREVIEWING: _("Preparing preview"),
-        TransferState.REVIEW: _("Ready to transfer"),
-        TransferState.RUNNING: _("Running"),
-        TransferState.CANCELLING: _("Cancelling"),
-        TransferState.SUCCEEDED: _("Completed"),
-        TransferState.FAILED: _("Failed / partial results possible"),
-        TransferState.CANCELLED: _("Cancelled / partial results possible"),
-        TransferState.INTERRUPTED: _("Interrupted / review required"),
-    }[state]
-
-
-def run_state_text(run: TransferRun, _: Callable[[str], str]) -> str:
-    """Distinguish read-only preview outcomes from potentially partial transfers."""
-    if run.preview:
-        if run.state == TransferState.FAILED:
-            return _("Preview failed")
-        if run.state == TransferState.CANCELLED:
-            return _("Preview cancelled")
-        if run.state == TransferState.INTERRUPTED:
-            return _("New preview required")
-    return state_text(run.state, _)
+from btclone.ui.transfer_status import operation_text as operation_text
+from btclone.ui.transfer_status import run_state_text as run_state_text
+from btclone.ui.transfer_status import settings_differ
 
 
 def run_name(run: TransferRun, _: Callable[[str], str]) -> str:
@@ -54,8 +32,13 @@ def run_name(run: TransferRun, _: Callable[[str], str]) -> str:
     return _("Temporary transfer") if run.temporary else run.profile.name
 
 
-def run_status_text(run: TransferRun, _: Callable[[str], str]) -> str:
-    result = run_state_text(run, _)
+def run_status_text(
+    run: TransferRun,
+    _: Callable[[str], str],
+    *,
+    saved_profile: TransferProfile | None = None,
+) -> str:
+    result = run_state_text(run, _, saved_profile=saved_profile)
     if run.issue != Issue.NONE:
         result += "\n" + _run_issue_text(run, _)
     if run.state == TransferState.FAILED or run.diagnostics:
@@ -80,15 +63,6 @@ def _run_issue_text(run: TransferRun, _: Callable[[str], str]) -> str:
             "The preview failed. Review the diagnostic details and create a new preview after correcting the problem."
         )
     return issue_text(run.issue, _)
-
-
-def operation_text(kind: TransferKind, _: Callable[[str], str]) -> str:
-    return {
-        TransferKind.COPY: _("Copy"),
-        TransferKind.MOVE: _("Move"),
-        TransferKind.SYNC: _("One-way sync"),
-        TransferKind.BISYNC: _("Bisync"),
-    }[kind]
 
 
 def deletion_limit(value: int | None, _: Callable[[str], str]) -> str:
@@ -182,6 +156,7 @@ def detail_text(
     size_unit: SizeUnit = SizeUnit.AUTOMATIC,
     *,
     show_exit_code: bool = True,
+    saved_profile: TransferProfile | None = None,
 ) -> str:
     """Keep history diagnostics while allowing review to omit process exit codes."""
     unknown = _("Unknown")
@@ -198,6 +173,13 @@ def detail_text(
     operation = _("Operation: %(operation)s") % {"operation": operation_text(p.kind, _)}
     state = _("State: %(state)s") % {"state": run_state_text(run, _)}
     sections = ["\n".join((heading, operation, state))]
+    if settings_differ(run, saved_profile):
+        sections.append(
+            _(
+                "These settings apply only to this job. Jobs added manually to the queue "
+                "keep the settings they had when added. The current profile remains unchanged."
+            )
+        )
     if run.preview and p.kind == TransferKind.BISYNC:
         sections.append(
             _(
