@@ -53,11 +53,11 @@ class PreferencesDialog(wx.Dialog):
         self.notebook.AddPage(self.design, _("Design"))
         self.mounts = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.mounts, _("Mounts"))
+        self.transfers = scrolled.ScrolledPanel(self.notebook)
+        self.notebook.AddPage(self.transfers, _("Transfers"))
         self.shortcuts = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.shortcuts, _("Keyboard"))
         margin = self.FromDIP(12)
-        self.transfers = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.transfers, _("Transfers"))
         limits = wx.BoxSizer(wx.VERTICAL)
         limits.Add(
             wx.StaticText(

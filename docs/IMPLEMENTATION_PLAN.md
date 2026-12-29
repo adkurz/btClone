@@ -351,7 +351,8 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   missing WinFsp; omit it while initially checking and when both are ready.
 
 - **Preferences pages:** order the native tabs `General`, `Design`, `Mounts`,
-  `Keyboard` (`Allgemein`, `Design`, `Einbindungen`, `Tastatur` in German).
+  `Transfers`, `Keyboard` (`Allgemein`, `Design`, `Einbindungen`, `Übertragungen`,
+  `Tastatur` in German).
   Place the global shortcut field, recording/default actions and shortcut
   status on `Keyboard`. Keep language and close behavior on `General`.
   Preserve drafts across page changes and share OK/Cancel/Apply across tabs.

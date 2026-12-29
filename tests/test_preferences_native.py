@@ -331,8 +331,8 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
             view.panel,
             view.design,
             view.mounts,
-            view.shortcuts,
             view.transfers,
+            view.shortcuts,
         ]
         assert [
             view.notebook.GetPage(i) for i in range(view.notebook.GetPageCount())
@@ -344,6 +344,10 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         view.default_mount_parent.SetFocus()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(view.default_mount_parent, win32con.VK_TAB)
+            yield lambda: view.notebook.GetCurrentPage() == view.transfers
+            assert view.jobs.IsShownOnScreen()
+            view.jobs.SetFocus()
+            post_key(view.jobs, win32con.VK_TAB)
             yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
         assert view.hotkey.text.IsShownOnScreen()
         children = list(view.shortcuts.GetChildren())

@@ -730,6 +730,7 @@ Choose **Tools > Preferences...** (`Ctrl+,`) to open Preferences.
 | **General** | Set the language, size display unit, close behavior, and notifications. The notification options are **Errors only**, **Completion and errors**, and **Quiet — status and history only**. In quiet mode, status and history remain available. |
 | **Design** | Follow the Windows setting or choose a fixed light or dark appearance. |
 | **Mounts** | Choose an existing folder to suggest as the default parent folder for new folder mounts. |
+| **Transfers** | Set how many jobs can run at once and how much bandwidth they can use in total. You can also choose whether to pause the queue when a job fails and whether to resume a previously active queue at startup. |
 | **Keyboard** | Change the global shortcut to show or hide the main window. The default is `Ctrl+Alt+Shift+C`. |
 
 **Apply** and **OK** save the settings. **Apply** keeps the dialog

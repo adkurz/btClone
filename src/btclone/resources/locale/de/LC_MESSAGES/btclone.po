@@ -4001,12 +4001,12 @@ msgid "Design"
 msgstr "Design"
 
 #: ui/preferences_dialog.py:57
-msgid "Keyboard"
-msgstr "Tastatur"
-
-#: ui/preferences_dialog.py:60
 msgid "Transfers"
 msgstr "Übertragungen"
+
+#: ui/preferences_dialog.py:59
+msgid "Keyboard"
+msgstr "Tastatur"
 
 #: ui/preferences_dialog.py:64
 msgid "Maximum simultaneous transfer &jobs"

@@ -72,8 +72,8 @@ like language, takes effect after a user-controlled exit/restart. wx owns native
 colours and high contrast; there is no custom palette or global Windows-setting
 change. See [native appearance](../UI_LAYOUT.md#native-lightdark-appearance-2026-11-02).
 
-The native scrollable tabs are General, Design, Mounts and Keyboard, in that
-order. Keyboard contains the global shortcut field, recording/default actions
+The native scrollable tabs are General, Design, Mounts, Transfers and Keyboard,
+in that order. Keyboard contains the global shortcut field, recording/default actions
 and shortcut status. General contains language, size display unit and close
 behavior.
 Native Left/Right switches pages while retaining tab-header focus; Tab enters

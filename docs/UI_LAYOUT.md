@@ -116,8 +116,8 @@ Keep Resume available even when the last row disappears during a pause.
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. The tabs are General, Design, Mounts, Keyboard and Transfers
-(Allgemein, Design, Einbindungen, Tastatur and Übertragungen in German).
+resizable native dialog. The tabs are General, Design, Mounts, Transfers and Keyboard
+(Allgemein, Design, Einbindungen, Übertragungen and Tastatur in German).
 Transfers has a labelled job-count choice, a labelled bandwidth field and
 checkboxes for pausing on failure and automatically resuming at startup.
 Invalid bandwidth input reveals that page and selects the field for correction.

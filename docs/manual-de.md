@@ -839,6 +839,7 @@ Einstellungsdialog.
 | **Allgemein** | Hier lassen sich Sprache, Größenanzeige, Verhalten beim Schließen und Benachrichtigungen einstellen. Für Benachrichtigungen gibt es die Auswahlmöglichkeiten **Nur Fehler**, **Abschluss und Fehler** und **Ruhemodus**. Im Ruhemodus bleiben Status und Verlauf verfügbar. |
 | **Design** | Die Darstellung folgt wahlweise der Windows-Einstellung oder einem festen hellen oder dunklen Design. |
 | **Einbindungen** | Ein vorhandener Ordner kann als Standardziel für neue Ordnereinbindungen vorgeschlagen werden. |
+| **Übertragungen** | Hier legen Sie fest, wie viele Aufträge gleichzeitig laufen dürfen und wie viel Bandbreite sie zusammen nutzen können. Sie entscheiden auch, ob btClone die Warteschlange bei einem Fehler anhält und ob es eine zuvor aktive Warteschlange beim Programmstart fortsetzt. |
 | **Tastatur** | Das globale Kürzel zum Ein- und Ausblenden des Hauptfensters lässt sich ändern. Die Vorgabe lautet `Strg+Alt+Umschalt+C`. |
 
 Die Schaltflächen **Übernehmen** und **OK** speichern die

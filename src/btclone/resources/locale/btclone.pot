@@ -3291,11 +3291,11 @@ msgid "Design"
 msgstr ""
 
 #: ui/preferences_dialog.py:57
-msgid "Keyboard"
+msgid "Transfers"
 msgstr ""
 
-#: ui/preferences_dialog.py:60
-msgid "Transfers"
+#: ui/preferences_dialog.py:59
+msgid "Keyboard"
 msgstr ""
 
 #: ui/preferences_dialog.py:64
