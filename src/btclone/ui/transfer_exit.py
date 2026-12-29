@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.ui.config_dialog import confirmation
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
@@ -15,6 +17,7 @@ class TransferExit:
     def __init__(self, transfers: TransferController) -> None:
         self.transfers = transfers
         self.prompting = self.waiting = False
+        self._discard_revision: int | None = None
 
     def request(self) -> bool:
         """Allow immediate exit only if there is no transfer work to stop."""
@@ -43,6 +46,7 @@ class TransferExit:
             return False
         if not queue.view.snapshot.manual:
             return True
+        revision = queue.view.snapshot.revision
         owner = transfers.owner
         _ = owner._
         self.prompting = True
@@ -70,24 +74,35 @@ class TransferExit:
             self.release()
             return False
 
+        # A modal dialog can also return while foreground work owns the worker.
+        # Controller.submit would drop the request without either callback.
+        if owner.busy:
+            self._discard_revision = revision
+            self.waiting = True
+        else:
+            self._discard_queue(revision)
+        return False
+
+    def _discard_queue(self, revision: int) -> None:
+        transfers = self.transfers
         self.prompting = True
 
-        def done(snapshot):
+        def clear() -> QueueSnapshot:
+            queue = transfers.service.queue
+            if queue.snapshot.revision != revision:
+                raise OperationError(Issue.QUEUE_CHANGED)
+            return queue.change("clear")
+
+        def done(snapshot: QueueSnapshot) -> None:
             self.prompting = False
-            queue.render(snapshot)
+            transfers.queue.render(snapshot)
             self.waiting = True
 
-        def failed(issue):
+        def failed(issue: Issue) -> None:
             self.prompting = False
             self.release()
 
-        owner.submit(
-            lambda: transfers.service.queue.change("clear"),
-            done,
-            "transfer",
-            failed=failed,
-        )
-        return False
+        transfers.owner.submit(clear, done, "transfer", failed=failed)
 
     def release(self) -> None:
         """Allow new transfers when the application is staying open."""
@@ -172,5 +187,9 @@ class TransferExit:
         ):
             return False
         self.waiting = False
-        owner.desktop.exit()
+        if self._discard_revision is not None:
+            revision, self._discard_revision = self._discard_revision, None
+            self._discard_queue(revision)
+        else:
+            owner.desktop.exit()
         return True

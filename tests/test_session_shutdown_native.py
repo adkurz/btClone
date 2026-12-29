@@ -583,6 +583,54 @@ def test_exit_while_admitted_schedule_validates(app, configs, monkeypatch, accep
 
 @pytest.mark.native
 @pytest.mark.integration
+def test_discard_queue_and_exit_during_foreground_work(app, configs, monkeypatch):
+    config, _, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    service = TransferService(config)
+    binding = config.verified_active()
+    draft = TransferProfile.new(
+        binding.config_id,
+        "Draft",
+        Endpoint(str(root / "src")),
+        Endpoint(str(root / "dst")),
+    )
+    service.queue.add(draft, binding, draft=True)
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+    )
+    release = threading.Event()
+    choose = Mock(return_value=wx.ID_NO)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
+    try:
+        view = owner.frame.transfer_queue
+        pump(app, lambda: bool(view.snapshot.manual) and not owner.busy)
+        owner.submit(lambda: release.wait(10), lambda _: None, "configuration")
+        owner.desktop.exit()
+        assert owner.busy and not owner.closing
+        assert owner.transfers.exit.waiting and owner.transfers.scheduling.launch_paused
+        release.set()
+        pump(app, lambda: owner.closing)
+        choose.assert_called_once()
+        assert not service.queue.store.load().manual
+    finally:
+        release.set()
+        if not owner.closing:
+            dispose(app, owner)
+        else:
+            app.Yield()
+            for handler in owner.logger.handlers:
+                handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.integration
 @pytest.mark.parametrize("windows_shutdown", [False, True], ids=["exit", "shutdown"])
 @pytest.mark.parametrize("accept", [False, True], ids=["no", "yes"])
 @pytest.mark.parametrize(
