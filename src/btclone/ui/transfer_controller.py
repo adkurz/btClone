@@ -32,6 +32,7 @@ from btclone.ui.transfer_preview import TransferPreviewDialog
 from btclone.ui.transfer_queue import QueueController
 from btclone.ui.transfer_recovery import TransferRecovery
 from btclone.ui.transfer_review import (
+    TransferLaunch,
     confirm_transfer,
     discard_review,
     restore_profile_focus,
@@ -76,7 +77,7 @@ class TransferController:
         self.next_poll = 0.0
         self.loaded = False
         self.preparing = False
-        self.joining: tuple[TransferProfile, Event] | None = None
+        self.launch: TransferLaunch | None = None
         self.menu_request = 0
         self.current: TransferRun | None = None
         self.active_runs: dict[str, TransferRun] = {}
@@ -97,8 +98,8 @@ class TransferController:
             "duplicate": self._("Du&plicate...\tCtrl+D"),
             "delete": self._("&Remove..."),
             "run": self._("R&un now"),
-            "enqueue": self._("Add to &queue...\tCtrl+Shift+Q"),
-            "cancel": self._("&Cancel transfer"),
+            "enqueue": self._("Add to &queue\tCtrl+Shift+Q"),
+            "cancel": self._("&Cancel transfer..."),
             "details": self._("Transfer &details..."),
             "schedule": self._("Sc&hedule..."),
         }
@@ -111,7 +112,7 @@ class TransferController:
             "run": self.run,
             "enqueue": self.queue.add_profile,
             "resync": self.resync,
-            "cancel": self.cancel_from_menu,
+            "cancel": self.confirm_cancel,
             "details": self.details,
             "schedule": self.scheduling.open,
         }
@@ -261,6 +262,7 @@ class TransferController:
             and not self.preparing
             and self.preview_dialog is None
         )
+        target = self.cancel_target()
         return {
             "enqueue": can_queue and self.queue.matches(self.view.selection()),
             "create": can_create
@@ -287,11 +289,8 @@ class TransferController:
             and selected is not None
             and selected.kind == TransferKind.BISYNC,
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
-            "cancel": (
-                self._preparing_selected()
-                or self.cancel_target() is not None
-                and self.service.active()
-            )
+            "cancel": target is not None
+            and (target is self.launch or self.service.active())
             and not self.owner.closing,
             "details": selected is not None,
         }
@@ -313,11 +312,6 @@ class TransferController:
                 or r.bisync_resync
                 for r in runs.values()
             )
-        )
-
-    def _preparing_selected(self) -> bool:
-        return self.preparing and (
-            self.joining is None or self.view.selected() == self.joining[0]
         )
 
     def poll(self) -> None:
@@ -462,7 +456,7 @@ class TransferController:
             self.history.finish_batch(result.queue)
 
     def failed(self, issue: Issue) -> None:
-        self.joining = None
+        self.launch = None
         self.recovery.request(issue)
         if issue == Issue.STATE_STORAGE and self.owner.background:
             self.queue.storage_error = True
@@ -668,10 +662,12 @@ class TransferController:
             )
 
     def started(self, run: TransferRun) -> None:
-        if self.joining and self.joining[1].is_set():
-            # The worker may have launched before the GUI received the result.
-            self.service.cancel_run_id = run.run_id
-        self.joining = None
+        if launch := self.launch:
+            launch.run_id = run.run_id
+            if launch.parallel_cancel and launch.parallel_cancel.is_set():
+                # The worker may have launched before the GUI received the result.
+                self.service.cancel_run_id = run.run_id
+            self.launch = None
         self.preparing = False
         self.current = run
         self.active_runs[run.run_id] = run
@@ -721,9 +717,8 @@ class TransferController:
         self.preparing = True
         # A second launch must never use the signal that cancels every child.
         cancel = Event() if self.service.active() else None
-        if cancel is not None:
-            self.joining = profile, cancel
-        else:
+        self.launch = TransferLaunch(profile, parallel_cancel=cancel)
+        if cancel is None:
             self.service.cancel.clear()
         self.owner.submit(
             lambda: self.service.start(
@@ -818,8 +813,8 @@ class TransferController:
 
     def cancel(self, event=None, *, run_id: str | None = None) -> None:
         if run_id is None:
-            if self.joining:
-                self.joining[1].set()
+            if self.launch and self.launch.parallel_cancel:
+                self.launch.parallel_cancel.set()
             self.service.cancel.set()
         else:
             self.service.cancel_run_id = run_id
@@ -831,9 +826,14 @@ class TransferController:
         self.next_poll = 0
         self.enable()
 
-    def cancel_target(self) -> TransferRun | None:
+    def cancel_target(self) -> TransferRun | TransferLaunch | None:
         """A profile menu must never cancel an unrelated parallel job."""
-        if len(self.active_runs) > 1 or self.joining:
+        if self.launch and (
+            not self.launch.parallel_cancel
+            or self.view.selected() == self.launch.profile
+        ):
+            return self.launch
+        if len(self.active_runs) > 1 or self.launch:
             selected = self.view.selected()
             return next(
                 (
@@ -845,31 +845,40 @@ class TransferController:
             )
         return self.current if self.current and self.current.state.active else None
 
-    def cancel_from_menu(
-        self,
-        event: wx.CommandEvent,
-        *,
-        run: TransferRun | None,
-        preparing: bool,
-        joining: Event | None = None,
+    def confirm_cancel(
+        self, target: TransferRun | TransferLaunch | None, event=None
     ) -> None:
-        """Cancel the operation displayed when the profile menu was opened."""
-        current = self.current
-        if self.owner.closing:
+        """Only cancel the displayed operation, even if it starts or ends meanwhile."""
+        if target is None or self.owner.closing:
             return
-        if joining is not None:
-            if self.joining and self.joining[1] is joining:
-                joining.set()
-        elif preparing:
-            # Preparation has no run ID yet. Only use the launch signal while
-            # that preparation is still pending on the GUI.
-            if self.preparing and not self.joining and current is run:
-                self.cancel()
-        elif run and (
-            (current and current.run_id == run.run_id and current.state.active)
-            or run.run_id in self.active_runs
+        name = self._("Temporary transfer") if target.temporary else target.profile.name
+        if (
+            not confirmation(
+                self.owner.frame,
+                self._("Cancel transfer"),
+                self._(
+                    "Do you really want to cancel “%(name)s”? Changes already made to files cannot be undone."
+                )
+                % {"name": name},
+                yes_no=(self._("Yes"), self._("No")),
+            )
+            or self.owner.closing
         ):
-            self.cancel(run_id=run.run_id)
+            return
+        if target is self.launch:
+            if self.launch.parallel_cancel:
+                self.launch.parallel_cancel.set()
+            else:
+                self.cancel()
+        elif target.run_id and (
+            target.run_id in self.active_runs
+            or (
+                self.current
+                and self.current.run_id == target.run_id
+                and self.current.state.active
+            )
+        ):
+            self.cancel(run_id=target.run_id)
 
     def _track_progress(self, run: TransferRun | None) -> None:
         if run is not None and run.temporary and not run.preview:
@@ -883,13 +892,7 @@ class TransferController:
         run = self.progress.run
         if run is None or not self.progress.cancel.IsEnabled():
             return
-        if run.preview:
-            self.cancel()
-        else:
-            # The worker may have already released this run and started another.
-            self.service.cancel_run_id = run.run_id
-            self.next_poll = 0
-            self.enable()
+        self.confirm_cancel(self.launch if run.preview else run)
 
     def details(self, event=None) -> None:
         self.history.profile_details()
@@ -945,8 +948,7 @@ class TransferController:
                 return
             availability = self.availability()
             selected = self.view.selected()
-            preparing = self._preparing_selected()
-            current = self.current if preparing else self.cancel_target()
+            current = self.cancel_target()
             for key, caption in self.captions.items():
                 if key == "run" and blocked:
                     continue
@@ -973,12 +975,7 @@ class TransferController:
                 item.Enable(availability[key])
                 handler = self.handlers[key]
                 if key == "cancel":
-                    handler = partial(
-                        handler,
-                        run=current,
-                        preparing=preparing,
-                        joining=self.joining[1] if preparing and self.joining else None,
-                    )
+                    handler = partial(handler, current)
                 menu.Bind(wx.EVT_MENU, handler, id=item.GetId())
             self.recovery.append_context_action(menu)
             if menu.GetMenuItemCount():

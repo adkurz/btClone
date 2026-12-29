@@ -141,7 +141,7 @@ def test_queue_review_and_serial_execution(
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.view.table.Select(0)
     ui.view.table.Focus(0)
-    monkeypatch.setattr(queue, "confirm", lambda: True)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
     original = TransferForm.ShowModal
 
     def edit(dialog):
@@ -309,7 +309,7 @@ def test_queue_tray_batch_and_history(
     ui.reload()
     pump(app, lambda: not owner.busy)
     assert table.GetSelectedItemCount() == 2
-    monkeypatch.setattr("btclone.ui.transfer_queue.confirmation", lambda *args: True)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
     context_command(monkeypatch, table, ui.captions["enqueue"])
     pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 3)
     assert [job.profile.name for job in view.snapshot.manual] == ["Alpha", "Zulu"]
@@ -336,7 +336,7 @@ def test_queue_tray_batch_and_history(
     pump(app, lambda: not owner.busy and view.snapshot.paused)
     ui.queue.change("remove", view.snapshot.entries[0])
     pump(app, lambda: not owner.busy and not view.rows)
-    context_command(monkeypatch, history.table, owner._("Add to &queue again..."))
+    context_command(monkeypatch, history.table, owner._("Add to &queue again"))
     pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 1)
     assert view.snapshot.entries[0].profile == chosen.profile
     assert view.snapshot.entries[0].entry_id != chosen.run_id
@@ -391,13 +391,28 @@ def test_parallel_list_progress_and_targeted_cancel(
         table = view.table
         table.Select(0)
         table.Focus(0)
+        prompts = []
+
+        def answer(dialog):
+            assert dialog.GetMessageDialogStyle() & wx.NO_DEFAULT
+            prompts.append(dialog.GetMessage())
+            return wx.ID_NO if len(prompts) == 1 else wx.ID_YES
+
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", answer)
+        context_command(monkeypatch, table, ui.queue.captions["cancel"])
+        assert len(prompts) == 1 and first.profile.name in prompts[0]
+        assert not service.cancel.is_set() and not service.pool.cancelling(
+            first.entry_id
+        )
         context_command(monkeypatch, table, ui.queue.captions["cancel"])
         pump(app, lambda: len(view.runs) == 1 and not owner.busy, timeout=15)
         assert tuple(view.runs) == (second.entry_id,)
         assert view.runs[second.entry_id].state == TransferState.RUNNING
         ui.queue.invoke("cancel", first)
+        assert len(prompts) == 2
         assert not service.pool.cancelling(second.entry_id)
         ui.queue.invoke("cancel", second)
+        assert len(prompts) == 3 and second.profile.name in prompts[-1]
         pump(app, lambda: not view.snapshot.entries and not owner.busy, timeout=15)
         assert [r.state for r in state.read_on_worker(service.history)] == [
             TransferState.CANCELLED

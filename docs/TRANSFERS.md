@@ -7,7 +7,8 @@ started from a review. Direct starts occupy a slot only while running.
 They have no pending entry to restore on restart.
 
 Use **Add to queue** or Ctrl+Shift+Q on a saved profile to authorize one run with a
-snapshot of its settings. Edits and profile removal leave those jobs intact.
+snapshot of its settings. Adding jobs requires no separate confirmation.
+Edits and profile removal leave those jobs intact.
 Temporary transfers can be queued from a completed review or saved for later
 review. A draft cannot launch. While another transfer is active, only the draft
 option is available for a new temporary transfer. Review a draft from **Queue**
@@ -316,7 +317,8 @@ while keeping the runs, exit codes and counters.
 Equal observed byte counts alone do not prove success: rclone's exit code,
 comparison errors and measured transfer errors still determine the result.
 
-Use **Cancel transfer** to request cancellation. The UI waits for the owned
+Choose **Cancel transfer** and confirm with **Yes** to request cancellation.
+The default is **No**. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
 retrying. **Run now** starts a new invocation. **Review and start** offers a

@@ -37,7 +37,7 @@ class QueueController:
             "first": _("Move to top\tAlt+Home"),
             "last": _("Move to bottom\tAlt+End"),
             "remove": _("Remove from queue\tDel"),
-            "cancel": _("Cancel transfer"),
+            "cancel": _("Cancel transfer..."),
         }
         view.table.Bind(wx.EVT_CONTEXT_MENU, self.context)
         self._shortcuts = {
@@ -150,14 +150,7 @@ class QueueController:
             self.add(profiles[0])
             return
         binding = self.owner.configuration.current.binding
-        if binding and confirmation(
-            self.owner.frame,
-            self._("Add to queue"),
-            self._(
-                "Add %(count)d selected profiles in list order? Each job starts automatically when its turn comes. Files and connection settings may change. Jobs can overwrite, move or delete files."
-            )
-            % {"count": len(profiles)},
-        ):
+        if binding:
             self.submit(
                 lambda: self.parent.service.queue.add_profiles(profiles, binding),
                 added=True,
@@ -165,31 +158,17 @@ class QueueController:
 
     def add(self, profile: TransferProfile, *, draft: bool = False) -> None:
         binding = self.owner.configuration.current.binding
-        if not binding or (not draft and not self.confirm()):
+        if not binding:
             return
         self.submit(
             lambda: self.parent.service.queue.add(profile, binding, draft=draft),
             added=True,
         )
 
-    def confirm(self) -> bool:
-        return confirmation(
-            self.owner.frame,
-            self._("Add to queue"),
-            self._(
-                "Run this job automatically when it reaches the front of the queue? Files and connection settings may change before it starts. Depending on the operation, files can be overwritten, moved or deleted."
-            ),
-        )
-
     def approve(self, run: TransferRun) -> None:
         from btclone.ui.transfer_review import discard_review
 
-        if (
-            not self.available()
-            or not self.confirm()
-            or self.parent.service.cancel.is_set()
-            or self.parent.scheduling.launch_paused
-        ):
+        if not self.available() or self.parent.service.cancel.is_set():
             discard_review(self.parent, run)
             return
         draft = self.reviewing
@@ -288,7 +267,7 @@ class QueueController:
         if action == "details":
             self.details(entry=entry)
         elif action == "cancel":
-            self.parent.cancel(run_id=job_id(entry))
+            self.parent.confirm_cancel(self.parent.active_runs.get(job_id(entry)))
         elif isinstance(entry, TransferRun):
             return
         elif action == "review":

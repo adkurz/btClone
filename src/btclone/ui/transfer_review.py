@@ -1,16 +1,28 @@
 """Selectable native destructive-operation review with a conservative default."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
+from threading import Event
 from typing import TYPE_CHECKING, Literal
 
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.transfers import TransferRun
+from btclone.domain.transfers import TransferProfile, TransferRun
 from btclone.ui.transfer_text import review_text
 
 if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
+
+
+@dataclass
+class TransferLaunch:
+    """Keep the original cancellation target across a modal dialog and startup."""
+
+    profile: TransferProfile
+    temporary: bool = False
+    parallel_cancel: Event | None = None
+    run_id: str | None = None
 
 
 def restore_profile_focus(
@@ -108,6 +120,7 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
         discard_review(controller, run)
         return
     controller.preparing = True
+    controller.launch = TransferLaunch(run.profile, temporary=run.temporary)
     if run.temporary:
         controller.progress.set_run(run)
 

@@ -16,9 +16,46 @@ from btclone.domain.transfers import TransferState
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_review import (
+    TransferLaunch,
     review_and_start,
     start_reviewed,
 )
+
+
+@pytest.mark.parametrize("stage", ["preparing", "running", "replaced"])
+@pytest.mark.parametrize("parallel", [False, True])
+def test_cancel_dialog_tracks_only_the_original_launch(monkeypatch, stage, parallel):
+    ui = TransferController.__new__(TransferController)
+    ui.owner = SimpleNamespace(closing=False, frame=MagicMock())
+    ui.service = SimpleNamespace(
+        cancel=threading.Event(), cancel_run_id=None, queue=MagicMock()
+    )
+    ui.view, ui.queue, ui.enable = MagicMock(), MagicMock(), MagicMock()
+    ui._ = lambda message: message
+    ui.current = None
+    ui.active_runs = {}
+    ui.preparing = True
+    started = run(state=TransferState.RUNNING, preview=False)
+    signal = threading.Event() if parallel else None
+    ui.launch = TransferLaunch(started.profile, parallel_cancel=signal)
+    ui.view.selected.return_value = started.profile
+
+    def answer(*args, **kwargs):
+        if stage != "preparing":
+            ui.started(started)
+        if stage == "replaced":
+            ui.active_runs.clear()
+            ui.started(
+                run(profile=started.profile, state=TransferState.RUNNING, preview=False)
+            )
+        return True
+
+    monkeypatch.setattr("btclone.ui.transfer_controller.confirmation", answer)
+    ui.confirm_cancel(ui.cancel_target())
+    assert ui.service.cancel.is_set() == (stage == "preparing" and not parallel)
+    if parallel:
+        assert signal.is_set() == (stage == "preparing")
+    assert ui.service.cancel_run_id == (started.run_id if stage == "running" else None)
 
 
 @pytest.mark.parametrize("matching", [False, True])

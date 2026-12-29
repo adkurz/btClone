@@ -9,6 +9,11 @@ all requests before polling, and deliver one terminal result per worker turn
 so readback and event retries preserve the exact result. The application exit
 guard covers all children. Active runs survive history pruning.
 
+The profile menu, queue and temporary progress area share a default-No
+cancellation prompt. A pending manual launch retains its identity until
+the worker supplies its run ID. If startup completes during the prompt,
+use that ID on confirmation. A later run of the same profile is independent.
+
 Admission shares a live configuration snapshot across candidates and repeats
 preflight for the selected job. Keep collision evidence in memory, separate
 from profile data, launch arguments and the preview comparison. Compare local
@@ -41,8 +46,9 @@ and an explicit pause survives even with automatic resumption enabled.
 Apply saved changes on the worker without advancing the queue revision.
 Changing automatic resumption only affects the next start.
 
-A saved-profile command can authorize a queued run while another process is
-active. A temporary transfer can instead persist as a non-executable draft.
+Adding a saved profile, a selection or a saved-profile history repeat
+authorizes queued execution without another prompt, even while another
+process is active. A temporary transfer can persist as a non-executable draft.
 Only explicit approval of its matching complete review grants launch authority.
 Profile batches use a single revision-checked transaction. History repeats
 revalidate the selected ID and immutable payload. A temporary repeat uses a

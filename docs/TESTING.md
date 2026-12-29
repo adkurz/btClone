@@ -305,8 +305,11 @@ writers, shared reads, two active schedules and active-row cancellation.
 Verify that direct and reviewed transfers appear once, that the profile
 menu switches to Add to queue at capacity or on conflict, and that pausing
 allows either command for an independent profile. Check Ctrl+Shift+Q even
-when the menu offers only Run now. A direct run must never be restored as
-a pending job.
+when the menu offers only Run now. Verify that adding profiles, repeating a
+run and releasing a reviewed draft need no extra prompt. Decline cancellation
+from the profile menu, queue and temporary transfer area, then confirm that
+Yes targets only the original transfer even if startup completes during the
+prompt. A direct run must never be restored as a pending job.
 Check that an empty list disables Pause in both the tab and the notification
 area, and that Resume still works after the last paused job is removed.
 Verify both queue checkboxes under Preferences > Transfers with Apply, Cancel,

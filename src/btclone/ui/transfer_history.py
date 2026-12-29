@@ -143,7 +143,7 @@ class TransferHistory:
         item = menu.Append(wx.ID_ANY, ui._("Run detai&ls..."))
         menu.Bind(wx.EVT_MENU, self.details, id=item.GetId())
         if repeatable(run):
-            item = menu.Append(wx.ID_ANY, ui._("Add to &queue again..."))
+            item = menu.Append(wx.ID_ANY, ui._("Add to &queue again"))
             item.Enable(self.can_repeat(run))
             menu.Bind(wx.EVT_MENU, lambda event: self.repeat(run), id=item.GetId())
         ui.history_view.table.PopupMenu(menu)
@@ -161,12 +161,12 @@ class TransferHistory:
         )
 
     def repeat(self, run: TransferRun) -> None:
-        """Bind confirmation to the selected run even if a newer result arrived."""
+        """Repeat the selected run even if a newer result arrived."""
         ui = self.controller
         if not self.can_repeat(run):
             return
         binding = ui.owner.configuration.current.binding
-        if binding and (run.temporary or ui.queue.confirm()):
+        if binding:
             ui.queue.submit(lambda: ui.service.queue.repeat(run, binding), added=True)
 
     def details(self, event=None) -> None:

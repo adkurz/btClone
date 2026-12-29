@@ -459,7 +459,9 @@ used as local transfer directories.
 
 The **Transfer profiles** tab shows progress for saved profiles.
 When the total size is unknown, the progress bar shows no percentage.
-Use **Cancel transfer** to request cancellation. Any changes already
+Choose **Cancel transfer** from the context menu. btClone asks whether
+you want to cancel the displayed transfer. **No** is selected by default.
+Choose **Yes** to request cancellation. Any changes already
 made to files remain in effect. Check the files at the source and
 destination before starting again.
 
@@ -503,9 +505,9 @@ the selected row. Selection and keyboard focus are preserved.
 | **Remaining time** | Time until completion as estimated by rclone, when available. |
 
 Use **Run details...** to open the details of the displayed run
-once it has started. **Cancel transfer** requests cancellation. The
-status shows that cancellation has been requested until the process
-has stopped. Any changes already made to files remain in effect.
+once it has started. Choose **Cancel transfer** and confirm with **Yes**
+to request cancellation. The status shows the request until the process
+stops. Any changes already made to files remain in effect.
 Check the source and destination before starting again.
 
 When the run ends, the area shows the result. Use **Hide area** to
@@ -527,10 +529,10 @@ available. Starting the profile directly leaves the queue paused.
 
 Use `Ctrl+Shift+Q` to queue a profile even when it could start immediately.
 Hold Shift and use the arrow keys to select several profiles, then choose
-**Add to queue** from the context menu. btClone adds the profiles in list
-order. The first job may start as soon as you confirm. To back up your
-documents first and then your photos, for example, you can add the two
-profiles separately in that order.
+**Add to queue** from the context menu. btClone queues the profiles in list
+order without asking for confirmation. The first job can start immediately.
+To back up your documents first and then your photos, for example, you
+can add the two profiles separately in that order.
 
 Each manual job keeps the folders and settings you chose when adding it. Editing
 or deleting the original profile leaves the job in the queue. At launch,
@@ -554,7 +556,7 @@ selected job. The context menu includes the following actions.
 | **Move to top** and **Move to bottom** | Press `Alt+Home` or `Alt+End` to put it first or last among pending jobs. |
 | **Put on hold** and **Release job** | btClone skips a job on hold until you release it. |
 | **Remove from queue** | Delete removes the job and leaves the profile and files intact. |
-| **Cancel transfer** | Requests cancellation of the running job. Changes already made remain in effect. |
+| **Cancel transfer** | Choose **Yes** to request cancellation of the selected job. Changes already made remain in effect. |
 
 By default, btClone runs jobs one at a time. Under **Tools > Preferences >
 Transfers**, set **Maximum simultaneous transfer jobs** to a number from 1

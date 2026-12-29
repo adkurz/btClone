@@ -84,7 +84,7 @@ def test_direct_profile_menu_and_live_queue_rows(
         assert menu(second) == {"run"}
         click(view.pause)
         pump(app, lambda: view.snapshot.paused and not owner.busy)
-        monkeypatch.setattr(ui.queue, "confirm", lambda: True)
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
         assert menu(conflict, "enqueue") == {"enqueue"}
         pump(app, lambda: len(view.snapshot.manual) == 1 and not owner.busy)
         view.table.Select(1)
@@ -114,6 +114,7 @@ def test_direct_profile_menu_and_live_queue_rows(
         assert opened == [view.rows[0]]
         ui.queue.key("remove")
         assert not ui.queue.pending and view.snapshot.manual == (pending,)
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_YES)
         context_command(monkeypatch, view.table, ui.queue.captions["cancel"])
         pump(app, lambda: view.direct_count == 1 and not owner.busy, timeout=20)
         assert view.rows[0].profile == second and view.rows[1] == pending
@@ -187,7 +188,7 @@ def test_queue_edits_and_cancellation_during_active_copy(
         app.Yield()
         processed, exits = [], []
         monkeypatch.setattr(owner.desktop, "exit", lambda: exits.append(True))
-        monkeypatch.setattr(ui.queue, "confirm", lambda: True)
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
         with keyboard_modifiers(
             (
                 win32con.VK_CONTROL,
@@ -255,6 +256,7 @@ def test_queue_edits_and_cancellation_during_active_copy(
         assert service.active() and ui.current.run_id == running.entry_id
         view.table.Select(0)
         view.table.Focus(0)
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_YES)
         context_command(monkeypatch, view.table, ui.queue.captions["cancel"])
         pump(app, lambda: not owner.busy and not view.snapshot.entries, timeout=25)
         assert not service.active() and ui.current.state == TransferState.CANCELLED

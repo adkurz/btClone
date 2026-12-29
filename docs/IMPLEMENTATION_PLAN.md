@@ -948,6 +948,8 @@ shutdown, tray and pending-write safety.
   reported separately without replaying the write or retaining stale readiness.
 - **Transfer queue:** Offer a persistent, ordered queue of up to 128 saved-profile
   snapshots and temporary jobs. Adding a saved job authorizes direct execution.
+  Queue single profiles, batches, history repeats and reviewed temporary
+  jobs without a separate confirmation prompt.
   A temporary draft must pass a complete preview and receive explicit approval
   before dispatch. Support holding, releasing, reordering and removing pending
   entries, pausing dispatch, clearing pending jobs and optionally pausing on
@@ -974,8 +976,10 @@ shutdown, tray and pending-write safety.
   list and status. Profile commands are available from the list context menu.
   **Cancel transfer** is available during an active transfer or preparation
   even without a selected profile for a single job. With multiple jobs, select
-  the running profile or queue row. It targets the operation shown when the
-  menu opened, even if the scheduler has since started a subsequent run.
+  the running profile or queue row. Ask for confirmation with No selected by
+  default, including in the temporary transfer area. Target only the operation
+  shown when the menu opened or the button was pressed, even if the scheduler
+  has since started a subsequent run.
   Use **File > New > Transfer profile** or **Add transfer**
   from the list context menu, including when the list is empty.
   Select and reveal the saved profile after creating or editing it. Transfer

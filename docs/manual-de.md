@@ -526,10 +526,12 @@ lokale Übertragungsverzeichnisse nicht verwenden.
 
 Die Registerkarte **Übertragungsprofile** zeigt den Fortschritt
 gespeicherter Profile. Bei unbekannter Gesamtgröße bleibt der
-Fortschrittsbalken ohne Prozentangabe. Über die Schaltfläche
-**Übertragung abbrechen** lässt sich der Abbruch anfordern. Bereits
-ausgeführte Dateiänderungen bleiben bestehen. Vor einem erneuten Start
-empfiehlt sich deshalb ein Blick auf die Dateien in Quelle und Ziel.
+Fortschrittsbalken ohne Prozentangabe. Wählen Sie im Kontextmenü
+**Übertragung abbrechen**. btClone fragt, ob Sie die angezeigte Übertragung
+wirklich abbrechen möchten. **Nein** ist vorausgewählt. Erst mit **Ja**
+fordern Sie den Abbruch an. Bereits ausgeführte Dateiänderungen bleiben
+bestehen. Prüfen Sie deshalb vor einem erneuten Start die Dateien in
+Quelle und Ziel.
 
 Auf der Registerkarte **Übertragungsverlauf** öffnet die Schaltfläche
 **Laufdetails** die Angaben zum gewählten Eintrag. Dort erscheinen auch
@@ -576,8 +578,9 @@ Tastaturfokus bleiben dabei erhalten.
 | **Restzeit** | Von rclone geschätzte Zeit bis zum Ende, sofern verfügbar. |
 
 Über **Laufdetails** lassen sich die Angaben zum angezeigten Lauf direkt
-öffnen, sobald er begonnen hat. **Übertragung abbrechen** fordert den
-Abbruch an. Der Status zeigt den angeforderten Abbruch an, bis der Prozess
+öffnen, sobald er begonnen hat. Um den Abbruch anzufordern, wählen Sie
+die Schaltfläche **Übertragung abbrechen** und bestätigen Sie mit **Ja**.
+Der Status zeigt den angeforderten Abbruch an, bis der Prozess
 beendet ist. Bereits ausgeführte Dateiänderungen bleiben bestehen. Vor
 einem erneuten Start empfiehlt sich ein Blick auf Quelle und Ziel.
 
@@ -605,8 +608,8 @@ angehalten.
 Mit `Strg+Umschalt+Q` können Sie ein Profil auch dann einreihen, wenn es
 sofort starten könnte. Markieren Sie mit der Umschalttaste und den
 Pfeiltasten mehrere Profile, bietet das Kontextmenü **Zur Warteschlange
-hinzufügen** an. btClone übernimmt die Profile in der Reihenfolge der
-Liste. Der erste Auftrag kann gleich nach der Bestätigung starten.
+hinzufügen** an. btClone reiht die Profile ohne Rückfrage in der
+Reihenfolge der Liste ein. Der erste Auftrag kann sofort starten.
 Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos sichern
 möchten, können Sie die beiden Profile einzeln in dieser Reihenfolge
 einreihen.
@@ -635,7 +638,7 @@ Das Kontextmenü bietet unter anderem folgende Aktionen an.
 | **An den Anfang verschieben** und **An das Ende verschieben** | Mit `Alt+Pos1` oder `Alt+Ende` legen Sie den ersten oder letzten Platz unter den wartenden Aufträgen fest. |
 | **Zurückstellen** und **Auftrag freigeben** | btClone überspringt einen zurückgestellten Auftrag, bis Sie ihn wieder freigeben. |
 | **Aus Warteschlange entfernen** | `Entf` entfernt den Auftrag. Das Profil und die Dateien bleiben erhalten. |
-| **Übertragung abbrechen** | Fordert den Abbruch des laufenden Auftrags an. Bereits ausgeführte Änderungen bleiben bestehen. |
+| **Übertragung abbrechen** | Mit **Ja** bestätigen Sie den Abbruch des ausgewählten Auftrags. Bereits ausgeführte Änderungen bleiben bestehen. |
 
 Standardmäßig führt btClone die Aufträge nacheinander aus. Unter
 **Extras > Einstellungen > Übertragungen** können Sie im Auswahlfeld

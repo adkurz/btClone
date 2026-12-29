@@ -112,11 +112,11 @@ class TransferReviewDialog(wx.Dialog):
         self.start = wx.Button(self, wx.ID_YES, label=_("&Start this transfer"))
         self.enqueue = None
         if run.temporary:
-            self.enqueue = wx.Button(self, wx.ID_ADD, label=_("Add to &queue..."))
+            self.enqueue = wx.Button(self, wx.ID_ADD, label=_("Add to &queue"))
             self.enqueue.Bind(wx.EVT_BUTTON, lambda event: self.accept(queue=True))
             if controller.queue.reviewing:
                 self.start.Hide()
-                self.enqueue.SetLabel(_("Release for &queue..."))
+                self.enqueue.SetLabel(_("Release for &queue"))
         self.cancel = wx.Button(self, wx.ID_CANCEL, label=_("&Cancel"))
         self.cancel.SetDefault()
         for button in (self.refresh, self.start, self.enqueue, self.cancel):
