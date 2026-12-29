@@ -8,7 +8,12 @@ from enum import StrEnum
 from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Schedule, Trigger
-from btclone.domain.transfers import TransferKind, TransferProfile, identity
+from btclone.domain.transfers import (
+    TransferKind,
+    TransferProfile,
+    TransferState,
+    identity,
+)
 
 MAX_ENTRIES = 128
 
@@ -65,6 +70,22 @@ class QueueEntry:
 
 
 @dataclass(frozen=True)
+class QueueResults:
+    """Session totals survive missed UI updates without retaining individual jobs."""
+
+    succeeded: int = 0
+    failed: int = 0
+    cancelled: int = 0
+
+    def record(self, state: TransferState) -> QueueResults:
+        return QueueResults(
+            self.succeeded + int(state == TransferState.SUCCEEDED),
+            self.failed + int(state == TransferState.FAILED),
+            self.cancelled + int(state == TransferState.CANCELLED),
+        )
+
+
+@dataclass(frozen=True)
 class QueueSnapshot:
     entries: tuple[QueueEntry, ...] = ()
     paused: bool = False
@@ -73,6 +94,8 @@ class QueueSnapshot:
     capacity: int = 1
     # Worker-only decisions carried to the view, never persisted.
     blockers: tuple[tuple[str, str], ...] = ()
+    results: QueueResults = QueueResults()
+    last_completed_id: str = ""
 
     @property
     def manual(self) -> tuple[QueueEntry, ...]:

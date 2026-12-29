@@ -454,14 +454,16 @@ class TransferController:
                     self.preview_dialog.finish()
         else:
             self.selection_changed()
-        claimed = {e.entry_id for e in self.queue.view.snapshot.active_entries}
         self.queue.render(result.queue)
         self.enable()
-        if result.completed and result.completed.run_id in claimed:
+        if (
+            result.completed
+            and result.completed.run_id == result.queue.last_completed_id
+        ):
             self.history.notify_queue(result.completed, result.queue)
-        elif result.completed is not None:
-            self.history.notify(result.completed)
         else:
+            if result.completed is not None:
+                self.history.notify(result.completed)
             self.history.finish_batch(result.queue)
 
     def failed(self, issue: Issue) -> None:

@@ -33,6 +33,10 @@ schedule to withdraw automatic work. A queued manual copy is independent.
 By default jobs continue after a failure. A failed manual preflight retains
 the job for explicit release. The pause-on-error policy can stop dispatch
 for the whole queue. A failed schedule also requires its own reactivation.
+The batch summary counts each attempt once, including failures during
+preparation or launch. Releasing a blocked job allows a new attempt.
+Restarting the application does not repeat earlier notifications.
+
 **Run directly** or Ctrl+Enter starts one profile with a compatible free slot.
 It preserves the queue's pause state and does not consume any pending job.
 A blocked direct start never falls back to queueing. Previews and explicit

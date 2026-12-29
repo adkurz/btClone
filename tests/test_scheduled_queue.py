@@ -1,5 +1,6 @@
 """Single-dispatch order, durable trigger ownership and manual queue boundaries."""
 
+import re
 from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import MagicMock
@@ -22,7 +23,7 @@ from btclone.domain.models import (
     Settings,
 )
 from btclone.domain.scheduling import ScheduleState, Trigger
-from btclone.domain.transfer_queue import MAX_ENTRIES, QueueSnapshot, QueueState
+from btclone.domain.transfer_queue import MAX_ENTRIES, QueueResults, QueueState
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.ui.transfer_history import TransferHistory
 
@@ -153,6 +154,7 @@ def test_scheduled_failure_pauses_both_when_requested(scheduler, at_start):
         started = scheduler.tick(DUE)
         scheduler.advance(replace(started, state=TransferState.FAILED))
     assert not queue.snapshot.entries and queue.store.load().paused
+    assert queue.snapshot.results == QueueResults(failed=1)
     assert scheduler.store.schedules()[0].state == ScheduleState.PAUSED
 
 
@@ -231,20 +233,37 @@ def test_queue_summary_uses_measured_results_once_without_paths(
     owner = ui.owner
     owner.service.settings = Settings(notifications=mode)
     history = TransferHistory(ui)
-    queue = scheduler.transfers.queue
-    pending = queue.add(
-        schedule.profile, scheduler.transfers.configurations.verified_active()
-    )
+    service = scheduler.transfers
+    service.completed = None
+    service.cancel.is_set.return_value = False
+    queue = service.queue
+    a, b = queue.add_profiles(
+        (schedule.profile, schedule.profile), service.configurations.verified_active()
+    ).entries
     first = run(
-        state=TransferState.FAILED if failed else TransferState.SUCCEEDED, preview=False
+        profile=a.profile,
+        run_id=a.entry_id,
+        state=TransferState.FAILED if failed else TransferState.SUCCEEDED,
+        preview=False,
     )
-    second = run(state=TransferState.SUCCEEDED, preview=False)
-    history.notify_queue(first, pending)
-    history.notify_queue(first, pending)
+    second = run(
+        profile=b.profile,
+        run_id=b.entry_id,
+        state=TransferState.SUCCEEDED,
+        preview=False,
+    )
+    queue.dispatch()
+    for _ in range(2):
+        queue.finish(first)
+        history.notify_queue(first, queue.snapshot)
     balloon = owner.desktop.tray.ShowBalloon
     balloon.assert_not_called()
-    history.notify_queue(second, QueueSnapshot())
-    history.notify_queue(second, QueueSnapshot())
+    queue.dispatch()
+    for _ in range(2):
+        queue.finish(second)
+        history.notify_queue(second, queue.snapshot)
+        history.finish_batch(queue.snapshot)
+    assert queue.snapshot.results == QueueResults(2 - int(failed), int(failed))
     if mode == NotificationMode.ALL or (failed and mode == NotificationMode.ERRORS):
         balloon.assert_called_once()
         message = balloon.call_args.args[1]
@@ -252,9 +271,54 @@ def test_queue_summary_uses_measured_results_once_without_paths(
             first.profile.name not in message
             and first.profile.source.path not in message
         )
-        assert str(1 if failed else 2) in message
+        assert re.findall(r"\d+", message) == [
+            str(2 - int(failed)),
+            str(int(failed)),
+            "0",
+        ]
     else:
         balloon.assert_not_called()
+
+
+def test_blocked_attempt_and_cancelled_retry_are_separate_batches(scheduler, schedule):
+    ui = MagicMock()
+    ui._ = lambda text: text
+    ui.owner.service.settings = Settings(notifications=NotificationMode.ERRORS)
+    history = TransferHistory(ui)
+    service = scheduler.transfers
+    service.completed = None
+    service.cancel.is_set.return_value = False
+    queue = service.queue
+    queue.add(schedule.profile, service.configurations.verified_active())
+    for issue in (Issue.CONFIG_CONFLICT, Issue.CANCELLED):
+        service.start_queued.side_effect = OperationError(issue)
+        with pytest.raises(OperationError, match=issue):
+            queue.dispatch()
+        history.finish_batch(queue.snapshot)
+        history.finish_batch(queue.snapshot)
+        queue.change("release", queue.snapshot.entries[0])
+    assert queue.snapshot.results == QueueResults(failed=1, cancelled=1)
+    ui.owner.desktop.tray.ShowBalloon.assert_called_once()
+    messages = ui.owner.frame.SetStatusText.call_args_list
+    assert [re.findall(r"\d+", call.args[0]) for call in messages] == [
+        ["0", "1", "0"],
+        ["0", "0", "1"],
+    ]
+
+
+def test_scheduled_start_failure_waits_for_owned_child(scheduler):
+    service = scheduler.transfers
+    started = service.start.return_value
+    service.failed_start_run_id.return_value = started.run_id
+    service.start.side_effect = OperationError(Issue.TRANSFER_FAILED)
+    with pytest.raises(OperationError, match=Issue.TRANSFER_FAILED):
+        scheduler.tick(DUE)
+    assert service.queue.snapshot.results == QueueResults()
+    failed = replace(started, state=TransferState.FAILED)
+    scheduler.advance(failed)
+    service.queue.finish(failed)
+    assert service.queue.snapshot.results == QueueResults(failed=1)
+    assert service.queue.snapshot.last_completed_id == failed.run_id
 
 
 def test_login_is_visible_once_and_explicit_pause_overrides_restart(

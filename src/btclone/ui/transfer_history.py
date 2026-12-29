@@ -7,7 +7,7 @@ import wx
 
 from btclone.application.transfer_queue import repeatable
 from btclone.domain.models import NotificationMode
-from btclone.domain.transfer_queue import QueueSnapshot
+from btclone.domain.transfer_queue import QueueResults, QueueSnapshot
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.ui.dialogs import show_details
 from btclone.ui.transfer_text import (
@@ -27,7 +27,7 @@ class TransferHistory:
         self.before = ""
         self.notified = ""
         self.balloon_after = 0.0
-        self.succeeded = self.failed = self.cancelled = 0
+        self.reported = QueueResults()
         view = controller.history_view
         view.older.Bind(wx.EVT_BUTTON, self.older)
         view.newest.Bind(wx.EVT_BUTTON, self.newest)
@@ -56,9 +56,6 @@ class TransferHistory:
         if self.notified == run.run_id:
             return
         self.notified = run.run_id
-        self.succeeded += int(run.state == TransferState.SUCCEEDED)
-        self.failed += int(run.state == TransferState.FAILED)
-        self.cancelled += int(run.state == TransferState.CANCELLED)
         if run.state == TransferState.FAILED:
             self.controller.owner.frame.SetStatusText(
                 self.controller._(
@@ -71,19 +68,20 @@ class TransferHistory:
         self, snapshot: QueueSnapshot, run: TransferRun | None = None
     ) -> None:
         """Flush also when the user pauses, holds or removes the remaining jobs."""
-        if (
-            snapshot.running
-            or snapshot.next_entry
-            or not (self.succeeded or self.failed or self.cancelled)
-        ):
+        results = snapshot.results
+        if snapshot.running or snapshot.next_entry or results == self.reported:
             return
         ui, owner = self.controller, self.controller.owner
         mode = owner.service.settings.notifications
-        errors = self.failed
+        errors = results.failed - self.reported.failed
         message = ui._(
             "Succeeded: %(done)d · Failed: %(errors)d · Cancelled: %(cancelled)d"
-        ) % {"done": self.succeeded, "errors": errors, "cancelled": self.cancelled}
-        self.succeeded = self.failed = self.cancelled = 0
+        ) % {
+            "done": results.succeeded - self.reported.succeeded,
+            "errors": errors,
+            "cancelled": results.cancelled - self.reported.cancelled,
+        }
+        self.reported = results
         owner.frame.SetStatusText(message)
         if mode == NotificationMode.QUIET:
             return

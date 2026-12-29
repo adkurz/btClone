@@ -297,8 +297,10 @@ follow-up and verifies that the follow-up copies the exact payload.
 
 For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_schedule_atomicity.py`, `test_scheduling_native.py`, `test_transfer_queue.py`,
-`test_transfer_queue_integration.py`, `test_transfer_queue_native.py` and
-`test_active_queue_native.py`. Include `test_parallel_queue.py`,
+`test_transfer_queue_integration.py`, `test_transfer_queue_native.py`,
+`test_active_queue_native.py` and `test_queue_summary_native.py`. Verify that
+a failed launch followed by a successful copy produces one warning in
+errors-only mode with both outcomes counted. Include `test_parallel_queue.py`,
 `test_parallel_queue_integration.py` and `test_preferences_native.py` for
 concurrency, bandwidth, migration and restart coverage. Check overlapping
 writers, shared reads, two active schedules and active-row cancellation.

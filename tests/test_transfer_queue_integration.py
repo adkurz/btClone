@@ -15,7 +15,7 @@ from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import Trigger
-from btclone.domain.transfer_queue import QueueState
+from btclone.domain.transfer_queue import QueueResults, QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 
 
@@ -165,12 +165,14 @@ def test_changed_local_path_blocks_only_that_job_until_released(configs, monkeyp
     queue.finish(wait(service))
     assert (second / "file").read_bytes() == b"test"
     assert queue.dispatch() is None
+    assert queue.snapshot.results == QueueResults(succeeded=1, failed=1)
     first.rename(root / "preserved")
     queue.change("release", blocked)
     assert queue.dispatch().run_id == blocked.entry_id
     queue.finish(wait(service))
     assert not queue.snapshot.entries
     assert (first / "file").read_bytes() == b"test"
+    assert queue.snapshot.results == QueueResults(succeeded=2, failed=1)
 
 
 @pytest.mark.integration

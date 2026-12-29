@@ -12,7 +12,7 @@ from test_transfers import profile, run
 from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfers import TransferService
 from btclone.domain.models import Issue, OperationError, QueuePreferences
-from btclone.domain.transfer_queue import MAX_ENTRIES, QueueState
+from btclone.domain.transfer_queue import MAX_ENTRIES, QueueResults, QueueState
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.infrastructure.transfer_store import TransferStore
@@ -119,6 +119,8 @@ def test_failure_policy_and_recovery_of_durable_result(queue, pause, at_start):
         q = TransferQueue(q.service, policy)
     assert q.snapshot.entries == (beta,)
     assert q.snapshot.paused is pause
+    assert q.snapshot.results == QueueResults(failed=int(at_start))
+    assert q.store.load().results == QueueResults()
 
 
 def test_preparation_failure_needs_explicit_release(queue):
@@ -129,7 +131,9 @@ def test_preparation_failure_needs_explicit_release(queue):
         q.dispatch()
     blocked = q.snapshot.entries[0]
     assert blocked.issue == Issue.CONFIG_CONFLICT and q.snapshot.next_entry == beta
+    assert q.snapshot.results == QueueResults(failed=1)
     assert q.change("release", blocked).next_entry == a
+    assert q.snapshot.results == QueueResults(failed=1)
     with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
         q.snapshot.update(blocked, None)
     with pytest.raises(OperationError, match=Issue.CONFIG_CONFLICT):
@@ -141,6 +145,33 @@ def test_preparation_failure_needs_explicit_release(queue):
         a.require_source(b)
     with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
         TransferService.start_queued(q.service, a)
+
+
+@pytest.mark.parametrize("at_start", [True, False])
+def test_staged_failure_keeps_queue_identity_on_history_retry(queue, at_start):
+    q, p, b = queue
+    entry = q.add(p, b).next_entry
+    failed = run(
+        profile=p,
+        run_id=entry.entry_id if at_start else str(uuid4()),
+        state=TransferState.FAILED,
+        preview=False,
+    )
+
+    def stage(active, *, predecessors):
+        if at_start:
+            q.service.store.record(replace(failed, state=TransferState.RUNNING))
+        q.service.completed = failed
+        raise OperationError(Issue.STATE_STORAGE)
+
+    q.service.start_queued.side_effect = stage
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        q.dispatch()
+    assert q.snapshot.paused
+    assert q.snapshot.last_completed_id == failed.run_id
+    q.service.store.record(failed)
+    q.finish(failed)
+    assert q.snapshot.results == QueueResults(failed=1)
 
 
 def test_draft_requires_exact_complete_review(queue):

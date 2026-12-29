@@ -46,7 +46,7 @@ class TransferQueue:
                 TransferState.FAILED,
                 TransferState.CANCELLED,
             }:
-                self.finish(completed)
+                self.finish(completed, recovery=True)
             else:
                 stopped = replace(current, state=QueueState.INTERRUPTED)
                 self._save(
@@ -293,9 +293,32 @@ class TransferQueue:
                             or issue == Issue.STATE_STORAGE,
                         )
                     )
+                    if run is None or (
+                        service.completed
+                        and service.completed.run_id == active.entry_id
+                    ):
+                        self.record_launch_failure(issue)
             raise
 
-    def finish(self, run: TransferRun) -> None:
+    def record_launch_failure(self, issue: Issue) -> None:
+        """Count a resolved attempt with no running row left for poll to retire."""
+        state = (
+            TransferState.CANCELLED
+            if issue == Issue.CANCELLED
+            else TransferState.FAILED
+        )
+        # A failed history write can leave a terminal result for poll to retry.
+        # It belongs to this attempt even if preflight generated a separate ID.
+        pending = self.service.completed if issue == Issue.STATE_STORAGE else None
+        self.snapshot = replace(
+            self.snapshot,
+            results=self.snapshot.results.record(pending.state if pending else state),
+            last_completed_id=pending.run_id
+            if pending
+            else self.snapshot.last_completed_id,
+        )
+
+    def finish(self, run: TransferRun, *, recovery: bool = False) -> None:
         """Retire only a matching terminal result, including scheduled runs."""
         active = next(
             (e for e in self.snapshot.active_entries if e.entry_id == run.run_id), None
@@ -305,6 +328,12 @@ class TransferQueue:
                 self.preferences.pause_on_error and run.state == TransferState.FAILED
             )
             updated = self.snapshot.update(active, None)
+            if not recovery:
+                updated = replace(
+                    updated,
+                    results=updated.results.record(run.state),
+                    last_completed_id=run.run_id,
+                )
             if active.trigger and not pause_for_failure:
                 self.snapshot = updated
             else:
