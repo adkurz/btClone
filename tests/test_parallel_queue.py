@@ -100,6 +100,64 @@ def test_reads_writes_backups_and_wrappers(safety, kind):
     assert prepare(remotes, replace(copy, source=source)).access.uncertain
 
 
+@pytest.mark.parametrize("kind", [TransferKind.COPY, TransferKind.SYNC])
+@pytest.mark.parametrize("tag", [":writeback", ":ro", ":nc", ""])
+def test_union_source_reserves_only_the_writeback_branch(safety, kind, tag):
+    remotes, p, definitions, rows, root = safety
+    definitions["wrapped"] = {
+        "type": "union",
+        "upstreams": f'first:{tag} "second:shared:ro"',
+    }
+    definitions["first"] = {"type": "alias", "remote": "second:cached"}
+    job = replace(p, kind=kind, source=Endpoint("files", rows[2].remote_id))
+    access = prepare(remotes, job).access
+
+    def reader(path):
+        other = replace(
+            p,
+            source=Endpoint(path, rows[1].remote_id),
+            destination=Endpoint(str(root / "out")),
+        )
+        return prepare(remotes, other).access
+
+    for path in ("cached", "cached/files", "cached/files/child"):
+        other = reader(path)
+        assert access.conflicts(other) == (tag == ":writeback")
+        assert other.conflicts(access) == (tag == ":writeback")
+    assert not access.conflicts(reader("cached/other"))
+    assert not access.conflicts(reader("shared/files"))
+
+
+def test_unresolved_writeback_branch_keeps_union_exclusive(safety):
+    remotes, p, definitions, rows, _ = safety
+    definitions["wrapped"] = {
+        "type": "union",
+        "upstreams": "first::writeback second:shared",
+    }
+    definitions["first"] = {"type": "alias", "remote": ""}
+    job = replace(p, source=Endpoint("", rows[2].remote_id))
+    assert prepare(remotes, job).access.uncertain
+
+
+def test_union_writeback_directory_name_is_not_a_tag(safety):
+    remotes, p, definitions, rows, root = safety
+    definitions["wrapped"] = {
+        "type": "union",
+        "upstreams": "first:writeback second:src",
+    }
+    job = replace(p, source=Endpoint("", rows[2].remote_id))
+    reader = replace(
+        p,
+        source=Endpoint("writeback", rows[0].remote_id),
+        destination=Endpoint(str(root / "out")),
+    )
+    access = prepare(remotes, job).access
+    assert not access.conflicts(prepare(remotes, reader).access)
+    assert access.conflicts(
+        prepare(remotes, replace(reader, kind=TransferKind.MOVE)).access
+    )
+
+
 def test_pool_skips_conflicts_and_retains_independent_cancellations(safety):
     remotes, p, _, _, root = safety
     pool = TransferPool()

@@ -17,6 +17,66 @@ from btclone.domain.transfers import Endpoint, TransferState
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_union_read_blocks_direct_and_queued_readers_of_writeback(
+    configs, monkeypatch, mode
+):
+    _, service, schedule, src, _, config = configured(
+        configs, monkeypatch, ConfigSourceMode.EXPLICIT_PATH, mode
+    )
+    cache = src.parent / "writeback files"
+    cache.mkdir()
+    remotes = service.remotes
+    remotes.begin(
+        "combined",
+        "union",
+        {"upstreams": f'"{cache.as_posix()}:writeback" "{src.as_posix()}:ro"'},
+    )
+    remote = next(r for r in remotes.list() if r.name == "combined")
+    union = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        name="Union",
+        source=Endpoint("", remote.remote_id),
+        destination=Endpoint(str(src.parent / "union-copy")),
+    )
+    reader = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        name="Read back",
+        source=Endpoint(str(cache)),
+        destination=Endpoint(str(src.parent / "read-back")),
+    )
+    for profile in (union, reader):
+        service.save(profile)
+    queue = service.queue
+    queue.configure(TransferLimits(2))
+    pending = queue.add(reader, config.verified_active()).next_entry
+    assert not list(cache.iterdir())
+    try:
+        active = service.start(union.profile_id)
+        assert service.can_run_now(schedule.profile)
+        assert not service.can_run_now(reader)
+        with pytest.raises(OperationError, match=Issue.TRANSFER_BUSY):
+            service.start(reader.profile_id)
+        assert queue.dispatch() is None
+        assert queue.snapshot.blockers == ((pending.entry_id, active.run_id),)
+        assert wait(service).state == TransferState.SUCCEEDED
+        payload = (src / "new.txt").read_bytes()
+        assert (cache / "new.txt").read_bytes() == payload
+        assert queue.dispatch().run_id == pending.entry_id
+        result = wait(service)
+        queue.finish(result)
+        assert result.state == TransferState.SUCCEEDED
+        assert (src.parent / "read-back" / "new.txt").read_bytes() == payload
+        assert not queue.snapshot.entries
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)
+
+
+@pytest.mark.integration
 @pytest.mark.parametrize("source", list(ConfigSourceMode))
 @pytest.mark.parametrize("mode", list(ConfigProtectionMode))
 def test_direct_starts_use_free_slots_without_creating_queue_claims(

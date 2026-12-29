@@ -657,6 +657,11 @@ betroffene Auftrag. In der Liste sehen Sie, auf welchen Auftrag er wartet.
 Unabhängige Aufträge weiter unten können in dieser Zeit starten. Wenn
 die genaue Reihenfolge wichtig ist, lassen Sie die Anzahl auf 1.
 
+Wenn Sie eine Union-Verbindung als Quelle verwenden, kann rclone beim
+Lesen Dateien in einem mit `:writeback` gekennzeichneten Verzeichnis
+speichern. Andere Aufträge, die auf dieses Verzeichnis zugreifen,
+müssen deshalb auch beim Kopieren oder Synchronisieren warten.
+
 Jede laufende Übertragung hat eine eigene Zeile mit Fortschritt,
 Geschwindigkeit und Restzeit, soweit rclone diese Werte meldet. Um nur
 eine Übertragung abzubrechen, wählen Sie in deren Zeile den

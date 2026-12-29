@@ -50,8 +50,12 @@ until all those jobs exit. Mount traffic is separate.
 
 The worker scans in list order for the first compatible job. Two readers
 can share a directory. Writers reserve their entire directory trees, including
-Move sources, both sides of Bisync and both backup locations. Matching profile
-IDs always wait. The waiting row names the blocking job. Other jobs can
+Move sources, both sides of Bisync and both backup locations. Reading a Union
+remote can populate a `:writeback` upstream. Copy and Sync therefore reserve
+that upstream's effective directory for writing while allowing shared reads
+of the other source directories.
+
+Matching profile IDs always wait. The waiting row names the blocking job. Other jobs can
 pass it only if they are independent of earlier waiting jobs as well.
 A reader therefore waits for a preceding writer that will produce its input.
 Enter and Cancel transfer target the selected run by its ID.

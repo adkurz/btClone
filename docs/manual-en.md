@@ -575,6 +575,10 @@ profile is already running. The list shows which job it is waiting for.
 Independent jobs further down the list can start in the meantime. Keep the
 limit at 1 if you need jobs to run in strict order.
 
+When you use a Union remote as the source, rclone can save files in a
+directory marked with `:writeback` as it reads them. Other jobs that
+access that directory therefore wait even during a copy or sync.
+
 Each running job has its own row showing progress, speed and time remaining
 when rclone reports them. To cancel just one transfer, select its row and
 choose **Cancel transfer** from the context menu.
