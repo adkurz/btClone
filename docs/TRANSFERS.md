@@ -6,8 +6,9 @@
 started from a review. Direct starts occupy a slot only while running.
 They have no pending entry to restore on restart.
 
-Use **Add to queue** or Ctrl+Shift+Q on a saved profile to authorize one run with a
-snapshot of its settings. Adding jobs requires no separate confirmation.
+Use **Run** or Ctrl+Enter on a saved profile to authorize one queued run with
+a snapshot of its settings. The job can start as soon as the queue permits.
+Adding jobs requires no separate confirmation.
 Edits and profile removal leave those jobs intact.
 Temporary transfers can be queued from a completed review or saved for later
 review. A draft cannot launch. While another transfer is active, only the draft
@@ -32,8 +33,9 @@ schedule to withdraw automatic work. A queued manual copy is independent.
 By default jobs continue after a failure. A failed manual preflight retains
 the job for explicit release. The pause-on-error policy can stop dispatch
 for the whole queue. A failed schedule also requires its own reactivation.
-**Run now** can use a free slot alongside compatible jobs, even while the
-queue is paused. Previews and explicit Bisync resyncs stay exclusive.
+**Run now** is available only for one profile during a queue pause and
+requires a compatible free slot. It leaves the queue paused and does not
+consume any pending job. Previews and explicit Bisync resyncs stay exclusive.
 Closing the application ends supervision and scheduling.
 
 **Preferences > Transfers** controls job concurrency (1–8, default 1) and
@@ -150,11 +152,11 @@ Correct the fields and try **OK** again, or choose **Cancel** to discard the dra
 A failed or cancelled edit preserves the previously saved profile. While saving,
 inputs, OK, Cancel, Escape and window close are temporarily blocked.
 
-Save and select the profile. **Run now** passes the saved options and current
-configuration to rclone immediately. To inspect a dry-run first, use **Review
-and start**.
+Save and select the profile. **Run** queues the saved options. At launch,
+rclone uses the current configuration.
 
-Save the profile, select it and choose **Review and start** in its context menu. This runs a fresh rclone `--dry-run` and shows a
+To preview the changes first, choose **Review and start** in the profile's
+context menu. This runs a fresh rclone `--dry-run` and shows a
 native progress dialog with observed comparison counts. The total comparison
 work is unknown, so the indicator is indeterminate. Cancel, Escape and window
 close request cancellation and keep the dialog open until completion is observed.
@@ -321,7 +323,7 @@ Choose **Cancel transfer** and confirm with **Yes** to request cancellation.
 The default is **No**. The UI waits for the owned
 process to exit before reporting Cancelled. Already copied, overwritten, moved
 or deleted data cannot be undone by cancellation. Inspect both endpoints before
-retrying. **Run now** starts a new invocation. **Review and start** offers a
+retrying. **Run** queues a new invocation. **Review and start** offers a
 fresh preview. Exit remains blocked until the transfer has stopped. Hiding to
 the notification area keeps supervision active.
 

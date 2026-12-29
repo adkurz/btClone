@@ -91,14 +91,14 @@ class TransferController:
         self.scheduling = SchedulingController(self, scheduler)
         self.queue = QueueController(self)
         self.captions = {
+            "enqueue": self._("R&un\tCtrl+Enter"),
             "start": self._("Review and &start..."),
+            "run_now": self._("Run &now"),
             "resync": self._("&Initialize / resync Bisync..."),
             "create": self._("&Add transfer..."),
             "edit": self._("&Edit...\tCtrl+E"),
             "duplicate": self._("Du&plicate...\tCtrl+D"),
             "delete": self._("&Remove..."),
-            "run": self._("R&un now"),
-            "enqueue": self._("Add to &queue\tCtrl+Shift+Q"),
             "cancel": self._("&Cancel transfer..."),
             "details": self._("Transfer &details..."),
             "schedule": self._("Sc&hedule..."),
@@ -109,7 +109,7 @@ class TransferController:
             "duplicate": self.duplicate,
             "delete": self.delete,
             "start": self.start,
-            "run": self.run,
+            "run_now": self.run_now,
             "enqueue": self.queue.add_profile,
             "resync": self.resync,
             "cancel": self.confirm_cancel,
@@ -147,7 +147,7 @@ class TransferController:
                 [
                     (wx.ACCEL_CTRL, ord("E"), int(self._edit_id)),
                     (wx.ACCEL_CTRL, ord("D"), int(self._duplicate_id)),
-                    (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("Q"), int(self._queue_id)),
+                    (wx.ACCEL_CTRL, wx.WXK_RETURN, int(self._queue_id)),
                 ]
             )
         )
@@ -176,7 +176,7 @@ class TransferController:
             and self.queue.matches(self.view.selection())
         ):
             message = self._(
-                "Profiles selected: %(count)d. Use Add to queue to schedule them together."
+                "Profiles selected: %(count)d. Choose Run to queue them in list order."
             ) % {"count": self.view.table.GetSelectedItemCount()}
         elif not self.owner.remotes or not self.owner.remotes.ready:
             message = self.recovery.blocked_text()
@@ -278,8 +278,9 @@ class TransferController:
             and not self.owner.frame.dialog_preparing("transfer_create"),
             "delete": idle and bool(selected),
             "start": idle and ready and correct and not self.scheduling.launch_paused,
-            "run": can_queue
+            "run_now": can_queue
             and correct
+            and self.queue.view.snapshot.paused
             and not self.owner.busy
             and self._free_slot(selected),
             "resync": idle
@@ -696,7 +697,7 @@ class TransferController:
                 return
             mode = choose_resync(self.owner.frame, self._, default)
             if mode and self.view.selected() == profile:
-                self.run(bisync_resync=mode)
+                self.run_now(bisync_resync=mode)
 
         self.owner.submit(
             lambda: self.service.resync_default(profile.config_id),
@@ -705,11 +706,12 @@ class TransferController:
             failed=self.failed,
         )
 
-    def run(self, event=None, *, bisync_resync: str = "") -> None:
+    def run_now(self, event=None, *, bisync_resync: str = "") -> None:
+        """Bypass a paused queue or perform a separately authorized Bisync resync."""
         profile = self.view.selected()
         if (
             profile is None
-            or not self.availability()["resync" if bisync_resync else "run"]
+            or not self.availability()["resync" if bisync_resync else "run_now"]
         ):
             return
         self.review_id = ""
@@ -916,8 +918,7 @@ class TransferController:
             table == self.view.table
             and profile
             and self.service.active()
-            and self._free_slot(profile)
-            and self.availability()["enqueue"]
+            and self.availability()["run_now"]
         ):
             request = self.menu_request
 
@@ -928,7 +929,7 @@ class TransferController:
                     and table.HasFocus()
                     and self.view.selected() == profile
                 ):
-                    self._popup(table, blocked=not allowed)
+                    self._popup(table, direct_allowed=allowed)
 
             self.owner.submit(
                 lambda: self.service.can_run_now(profile),
@@ -938,31 +939,24 @@ class TransferController:
                 failed=self.failed,
             )
             return
-        self._popup(table, blocked=not self._free_slot(profile))
+        self._popup(table, direct_allowed=not self.service.active())
 
-    def _popup(self, table: wx.ListCtrl, *, blocked: bool) -> None:
+    def _popup(self, table: wx.ListCtrl, *, direct_allowed: bool) -> None:
         menu = wx.Menu()
         try:
             if table == self.history_view.table:
                 self.history.context(menu)
                 return
             availability = self.availability()
+            availability["run_now"] &= direct_allowed
             selected = self.view.selected()
+            multiple = table.GetSelectedItemCount() > 1
             current = self.cancel_target()
             for key, caption in self.captions.items():
-                if key == "run" and blocked:
-                    continue
-                if (
-                    key == "enqueue"
-                    and selected
-                    and not blocked
-                    and not self.queue.view.snapshot.paused
-                ):
-                    continue
                 # A single run remains cancellable without a selected profile.
                 without_selection = (
                     key == "create"
-                    or (key == "enqueue" and table.GetSelectedItemCount())
+                    or (multiple and key in {"enqueue", "start", "run_now"})
                     or (key == "cancel" and availability[key])
                 )
                 if selected is None and not without_selection:

@@ -498,10 +498,11 @@ initialisiert werden.
 
 ### Vorschau, Ausführung und Ergebnis
 
-Ein gespeichertes Profil lässt sich auf der Registerkarte
-**Übertragungsprofile** auswählen. Im Kontextmenü startet der Eintrag
-**Jetzt ausführen** den Lauf direkt. Der Befehl **Prüfen und starten**
-öffnet eine Vorschau der erwarteten Änderungen.
+Wählen Sie auf der Registerkarte **Übertragungsprofile** ein gespeichertes
+Profil aus. Mit **Ausführen** im Kontextmenü oder `Strg+Enter` stellen Sie
+den Auftrag in die Warteschlange. Er kann sofort ohne weitere Rückfrage
+starten. Wenn Sie die erwarteten Änderungen vorher prüfen möchten, wählen
+Sie im Kontextmenü **Prüfen und starten**.
 
 1. Die Registerkarte **Zusammenfassung** zeigt die gewählten Ordner und
    die Übertragungsart. Dort lässt sich vor dem Start prüfen, ob der Lauf
@@ -597,22 +598,19 @@ sehen Sie, ob Sie ein Profil direkt gestartet oder manuell eingereiht
 haben. Bei geplanten Aufträgen steht dort der Auslöser des Zeitplans.
 Temporäre Übertragungen sind ebenfalls gekennzeichnet.
 
-Wenn Sie auf der Registerkarte **Übertragungsprofile** ein Profil auswählen,
-können Sie es mit **Jetzt ausführen** im Kontextmenü starten, solange ein
-Platz frei ist und kein Konflikt mit einer laufenden Übertragung besteht.
-Andernfalls bietet das Kontextmenü **Zur Warteschlange hinzufügen** an.
-Bei angehaltener Warteschlange stehen Ihnen beide Befehle zur Verfügung,
-wenn ein Direktstart möglich ist. Ein Direktstart lässt die Warteschlange
-angehalten.
+Markieren Sie auf der Registerkarte **Übertragungsprofile** ein oder
+mehrere Profile und wählen Sie im Kontextmenü **Ausführen** oder drücken
+Sie `Strg+Enter`. btClone reiht die Aufträge ohne Rückfrage in der
+Reihenfolge der Liste ein. Jeder Auftrag kann starten, sobald ein Platz
+frei ist und kein Konflikt mit einer laufenden Übertragung besteht.
+Mit der Eingabetaste allein öffnen Sie die Profildetails.
 
-Mit `Strg+Umschalt+Q` können Sie ein Profil auch dann einreihen, wenn es
-sofort starten könnte. Markieren Sie mit der Umschalttaste und den
-Pfeiltasten mehrere Profile, bietet das Kontextmenü **Zur Warteschlange
-hinzufügen** an. btClone reiht die Profile ohne Rückfrage in der
-Reihenfolge der Liste ein. Der erste Auftrag kann sofort starten.
-Wenn Sie beispielsweise erst Ihre Dokumente und dann Ihre Fotos sichern
-möchten, können Sie die beiden Profile einzeln in dieser Reihenfolge
-einreihen.
+Bei angehaltener Warteschlange warten auch neu eingereihte Aufträge,
+bis Sie die Warteschlange fortsetzen. Möchten Sie während der Pause
+ein einzelnes Profil starten, wählen Sie im Kontextmenü **Sofort ausführen**.
+Dieser Befehl ist nur während der Pause verfügbar und setzt voraus, dass
+ein Platz frei ist und kein Konflikt besteht. Die Warteschlange bleibt
+angehalten. Bereits eingereihte Aufträge bleiben erhalten.
 
 Jeder manuell eingereihte Auftrag behält die gewählten Verzeichnisse und
 Einstellungen, auch wenn Sie das Profil später ändern oder löschen. Beim
@@ -733,7 +731,7 @@ unterbrochenen Eintrag, bevor Sie bei Bedarf einen neuen Auftrag anlegen.
    welche Seite betroffen ist. Eine fehlende Meldung zu einer Kopie kann
    im Bericht wie eine Löschung aussehen.
 4. Nach erfolgreicher Initialisierung stehen für normale Läufe die
-   Kontextmenüeinträge **Jetzt ausführen** und **Prüfen und starten**
+   Kontextmenüeinträge **Ausführen** und **Prüfen und starten**
    zur Verfügung. Die Konfliktbehandlung lässt sich in den erweiterten
    Einstellungen festlegen.
 

@@ -92,12 +92,13 @@ transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
 
-For one profile the context menu offers Run now if a compatible slot is
-available, otherwise Add to queue. A paused queue offers both when the
-profile can start immediately. Multiple selection offers Add to queue.
-Ctrl+Shift+Q always adds the selected transfer profiles in display order after
-one confirmation. Multiple selection preserves the focused row and disables
-single-profile edits. History offers Add to queue again for eligible runs.
+For any profile selection the context menu starts with **Run** (Ctrl+Enter),
+**Review and start...** and **Run now**. Run queues the selected profiles
+in display order without another prompt. Enter alone opens details.
+Run now requires a paused queue and a compatible free slot. It leaves the
+queue paused. Multiple selection preserves the focused row and disables
+review, direct start and single-profile edits. History offers Add to queue
+again for eligible runs.
 The notification area offers Show queue and the same pause/resume actions
 as the main window. The Trigger column distinguishes direct starts, manually
 queued profiles, temporary transfers and the individual schedule triggers.

@@ -309,6 +309,18 @@ def test_queue_tray_batch_and_history(
     ui.reload()
     pump(app, lambda: not owner.busy)
     assert table.GetSelectedItemCount() == 2
+    actions = ("enqueue", "start", "run_now")
+    items = []
+
+    def capture(menu):
+        items.extend((i.GetItemLabel(), i.IsEnabled()) for i in menu.GetMenuItems())
+
+    with monkeypatch.context() as patch:
+        patch.setattr(table, "PopupMenu", capture)
+        event = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, table.GetId())
+        event.SetEventObject(table)
+        ui.context(event)
+    assert items[:3] == [(ui.captions[key], key == "enqueue") for key in actions]
     monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
     context_command(monkeypatch, table, ui.captions["enqueue"])
     pump(app, lambda: not owner.busy and len(view.snapshot.entries) == 3)

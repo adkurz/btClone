@@ -34,6 +34,7 @@ def test_direct_profile_menu_and_live_queue_rows(
         service = TransferService(state.config)
         binding = state.config.verified_active()
         service.queue.configure(TransferLimits(2, 262144))
+        service.queue.change("pause", enabled=True)
         (state.backend / "data.bin").write_bytes(b"q" * 8000000)
         for name, folder in (("Alpha", "one"), ("Beta", "two"), ("Gamma", "one/sub")):
             service.save(
@@ -60,13 +61,13 @@ def test_direct_profile_menu_and_live_queue_rows(
 
         def capture(popup):
             items = {i.GetItemLabel(): i for i in popup.GetMenuItems()}
-            captured.append({k for k in ("run", "enqueue") if ui.captions[k] in items})
-            if command and command in captured[-1]:
+            actions = ("enqueue", "start", "run_now")
+            assert list(items)[:3] == [ui.captions[k] for k in actions]
+            captured.append({k for k in actions if items[ui.captions[k]].IsEnabled()})
+            if command:
+                assert command in captured[-1]
                 item = items[ui.captions[command]]
-                if item.IsEnabled():
-                    popup.ProcessEvent(
-                        wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
-                    )
+                popup.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
 
         with monkeypatch.context() as patch:
             patch.setattr(table, "PopupMenu", capture)
@@ -77,20 +78,19 @@ def test_direct_profile_menu_and_live_queue_rows(
         return captured[0]
 
     try:
-        assert menu(first, "run") == {"run"}
+        assert menu(first, "run_now") == {"enqueue", "start", "run_now"}
         pump(app, lambda: view.direct_count == 1 and not owner.busy, timeout=20)
         assert view.rows[0].profile == first and not view.snapshot.manual
         assert menu(first) == menu(conflict) == {"enqueue"}
-        assert menu(second) == {"run"}
-        click(view.pause)
-        pump(app, lambda: view.snapshot.paused and not owner.busy)
+        assert view.snapshot.paused
+        assert menu(second) == {"enqueue", "run_now"}
         monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
         assert menu(conflict, "enqueue") == {"enqueue"}
         pump(app, lambda: len(view.snapshot.manual) == 1 and not owner.busy)
         view.table.Select(1)
         pending = view.selected()
         assert pending.profile == conflict
-        assert menu(second, "run") == {"run", "enqueue"}
+        assert menu(second, "run_now") == {"run_now", "enqueue"}
         pump(
             app,
             lambda: (
@@ -102,7 +102,7 @@ def test_direct_profile_menu_and_live_queue_rows(
         )
         assert menu(second) == {"enqueue"}
         assert view.selected() == pending and view.table.GetFirstSelected() == 2
-        assert not view.snapshot.active_entries
+        assert view.snapshot.paused and not view.snapshot.active_entries
         assert all(view.table.GetItemText(i, 4) for i in (0, 1))
         assert view.table.GetItemText(0, 7) != view.table.GetItemText(2, 7)
         frame.notebook.SetSelection(frame.notebook.FindPage(view))
@@ -154,15 +154,22 @@ def test_queue_edits_and_cancellation_during_active_copy(
         )
         profile = replace(profile, bandwidth=32768)
         service.save(profile)
-        service.queue.add(profile, binding)
         return service
 
     service = state.read_on_worker(setup)
     owner.transfers = ui = TransferController(owner, service)
     view = frame.transfer_queue
-    frame.notebook.SetSelection(frame.notebook.FindPage(view))
+    frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
     ui.reload()
     try:
+        pump(app, lambda: ui.loaded and not owner.busy)
+        ui.view.table.Select(0)
+        ui.view.table.Focus(0)
+        assert not ui.availability()["run_now"]
+        ui.run_now()
+        assert not ui.preparing and not owner.busy
+        context_command(monkeypatch, ui.view.table, ui.captions["enqueue"])
+        frame.notebook.SetSelection(frame.notebook.FindPage(view))
         pump(
             app,
             lambda: (
@@ -187,8 +194,16 @@ def test_queue_edits_and_cancellation_during_active_copy(
         ui.view.table.SetFocus()
         app.Yield()
         processed, exits = [], []
+        details = []
+        monkeypatch.setattr(ui.history, "profile_details", lambda: details.append(True))
         monkeypatch.setattr(owner.desktop, "exit", lambda: exits.append(True))
         monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
+        with keyboard_modifiers():
+            post_key(ui.view.table, win32con.VK_RETURN)
+            after_native_messages(lambda: processed.append(True))
+            pump(app, lambda: bool(processed))
+        assert details == [True]
+        processed.clear()
         with keyboard_modifiers(
             (
                 win32con.VK_CONTROL,
@@ -201,11 +216,18 @@ def test_queue_edits_and_cancellation_during_active_copy(
             after_native_messages(lambda: processed.append(True))
             pump(app, lambda: bool(processed))
         assert not exits
+        assert not ui.queue.pending and view.snapshot.entries == (running,)
+        processed.clear()
+        with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
+            post_key(ui.view.table, win32con.VK_RETURN)
+            after_native_messages(lambda: processed.append(True))
+            pump(app, lambda: bool(processed))
         assert ui.queue.pending or len(view.snapshot.entries) == 2, (
             ui.availability(),
             state.errors,
         )
         pump(app, lambda: not ui.queue.pending and len(view.snapshot.entries) == 2)
+        assert details == [True] and view.snapshot.paused
         original = TransferForm.ShowModal
         observed = []
 

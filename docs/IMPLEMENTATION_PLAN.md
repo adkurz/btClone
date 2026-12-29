@@ -302,7 +302,9 @@ Run catalog and locale checks for English and German. Check accessible labels th
 - The profile tab shows a native progress bar for the running transfer. If
   several profiles are running, the bar follows the focused running row.
   A bar is indeterminate until rclone provides a usable byte total.
-- Offer Run now for direct execution and Review and start for an optional rclone dry-run with deletion summary.
+- Offer **Run** for queued execution, **Review and start** for an optional
+  rclone dry-run with deletion summary and **Run now** for a direct start
+  during a queue pause.
 - File > New > Temporary transfer opens the settings for a single Copy, Move
   or one-way Sync job. OK starts a dry-run or saves a draft for later review.
   Refresh, Start and queue approval use the same draft. Explicit approval
@@ -416,7 +418,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
 | `Ctrl+M` | Create mount from selected remote |
 | `Ctrl+T` | Create transfer profile |
 | `Ctrl+Shift+T` | Create temporary transfer |
-| `Ctrl+Shift+Q` | Add selected transfer profiles to the queue in display order |
+| `Ctrl+Enter` | In the focused Transfer profiles list, queue the selected profiles in display order |
 | `Alt+Up/Down`, `Alt+Home/End` | Reorder the selected pending job in Queue |
 | `F5` or `Ctrl+R` | Reload the configuration in Remotes or the Configuration dialog. Search again in Installations. |
 | `Delete` | Delete selected remote or mount profile with confirmation, or remove a pending manual job in Queue |
@@ -1002,10 +1004,12 @@ shutdown, tray and pending-write safety.
 - Queue shows each running transfer once, including direct and reviewed starts,
   with its trigger, measurements, details and targeted cancellation. Direct
   runs consume slots without creating persistent queue entries.
-- For one saved profile, offer Run now when a compatible slot is available,
-  otherwise Add to queue. Offer both when paused and direct execution is
-  possible. Keep Ctrl+Shift+Q available independently and offer Add to queue
-  for multiple profiles. Run now leaves a paused queue paused.
+- Keep **Run**, **Review and start** and **Run now** in that order for any profile
+  selection. **Run** and Ctrl+Enter queue one or more saved profiles in display
+  order. Dispatch automatically when eligible and respect queue pauses.
+  The other two commands require a single profile. Enable **Run now** only
+  during a queue pause with a compatible free slot. It starts a separate run
+  and leaves the queue paused.
   The optional dry-run lists deletion and overwrite information. Starting
   from its review uses the file as it exists at launch.
 - **Preview preparation (user clarification, 2026-10-24):** omit the stationary

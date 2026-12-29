@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 15:53+0100\n"
+"POT-Creation-Date: 2026-12-29 16:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2255,16 +2255,16 @@ msgid "&Add mount...\tCtrl+M"
 msgstr ""
 
 #: ui/mount_controller.py:66 ui/remote_controller.py:53
-#: ui/transfer_controller.py:97
+#: ui/transfer_controller.py:99
 msgid "&Edit...\tCtrl+E"
 msgstr ""
 
-#: ui/mount_controller.py:67 ui/transfer_controller.py:98
+#: ui/mount_controller.py:67 ui/transfer_controller.py:100
 msgid "Du&plicate...\tCtrl+D"
 msgstr ""
 
 #: ui/mount_controller.py:68 ui/remote_controller.py:60
-#: ui/transfer_controller.py:99
+#: ui/transfer_controller.py:101
 msgid "&Remove..."
 msgstr ""
 
@@ -3134,13 +3134,13 @@ msgid ""
 "next retry (UTC): %(retry)s. A manager restart requires explicit review."
 msgstr ""
 
-#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:863
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:865
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:32
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr ""
 
-#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:863
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:865
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:34
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
@@ -4815,23 +4815,23 @@ msgid "Retry safe unmount"
 msgstr ""
 
 #: ui/transfer_controller.py:94
-msgid "Review and &start..."
+msgid "R&un\tCtrl+Enter"
 msgstr ""
 
 #: ui/transfer_controller.py:95
-msgid "&Initialize / resync Bisync..."
+msgid "Review and &start..."
 msgstr ""
 
 #: ui/transfer_controller.py:96
+msgid "Run &now"
+msgstr ""
+
+#: ui/transfer_controller.py:97
+msgid "&Initialize / resync Bisync..."
+msgstr ""
+
+#: ui/transfer_controller.py:98
 msgid "&Add transfer..."
-msgstr ""
-
-#: ui/transfer_controller.py:100
-msgid "R&un now"
-msgstr ""
-
-#: ui/transfer_controller.py:101
-msgid "Add to &queue\tCtrl+Shift+Q"
 msgstr ""
 
 #: ui/transfer_controller.py:102 ui/transfer_progress.py:77
@@ -4848,7 +4848,7 @@ msgstr ""
 
 #: ui/transfer_controller.py:179
 #, python-format
-msgid "Profiles selected: %(count)d. Use Add to queue to schedule them together."
+msgid "Profiles selected: %(count)d. Choose Run to queue them in list order."
 msgstr ""
 
 #: ui/transfer_controller.py:187
@@ -4862,39 +4862,39 @@ msgstr ""
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 
-#: ui/transfer_controller.py:637
+#: ui/transfer_controller.py:638
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
 msgstr ""
 
-#: ui/transfer_controller.py:644
+#: ui/transfer_controller.py:645
 msgid ""
 "Jobs already in the queue will still run with their saved settings. "
 "Remove them separately if they are no longer needed."
 msgstr ""
 
-#: ui/transfer_controller.py:648
+#: ui/transfer_controller.py:649
 msgid "Remove transfer profile"
 msgstr ""
 
-#: ui/transfer_controller.py:823 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:825 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
 msgstr ""
 
-#: ui/transfer_controller.py:854 ui/transfer_form.py:43 ui/transfer_form.py:388
+#: ui/transfer_controller.py:856 ui/transfer_form.py:43 ui/transfer_form.py:388
 #: ui/transfer_queue_panel.py:137 ui/transfer_queue_panel.py:153
 #: ui/transfer_queue_panel.py:189 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:858
+#: ui/transfer_controller.py:860
 msgid "Cancel transfer"
 msgstr ""
 
-#: ui/transfer_controller.py:860
+#: ui/transfer_controller.py:862
 #, python-format
 msgid ""
 "Do you really want to cancel “%(name)s”? Changes already made to files "

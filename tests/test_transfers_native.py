@@ -578,12 +578,20 @@ def test_native_transfer_context_actions_and_empty_space(
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
         order = [
+            "enqueue",
             "start",
+            "run_now",
             *(["resync"] if kind == TransferKind.BISYNC else []),
-            *(key for key in ui.captions if key not in {"start", "resync"}),
+            "create",
+            "edit",
+            "duplicate",
+            "delete",
+            "cancel",
+            "details",
+            "schedule",
         ]
         enabled = (
-            {"details", "delete", "create", "edit", "start", "run"}
+            {"details", "delete", "create", "edit", "start", "enqueue"}
             if state == "ready"
             else {"details"}
         )
@@ -593,11 +601,8 @@ def test_native_transfer_context_actions_and_empty_space(
             enabled.add("create")
         if state in {"ready", "background"}:
             enabled.add("duplicate")
-        if state in {"active", "unobserved"}:
-            order.remove("run")
+        if state in {"active", "unobserved", "background"}:
             enabled.add("enqueue")
-        else:
-            order.remove("enqueue")
         if state == "ready" and kind == TransferKind.BISYNC:
             enabled.add("resync")
         can_cancel = state in {"active", "preparing"}

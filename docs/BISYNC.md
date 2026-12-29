@@ -13,7 +13,7 @@ choice shows the preference reported by the selected rclone for `--resync`.
 If it cannot be read, the dialog shows it as unknown. Choosing the default
 delegates the preference to rclone.
 
-Use **Run now** for subsequent runs, or **Review and start** to preview the
+Use **Run** for subsequent runs, or **Review and start** to preview the
 operation. Enabled automatic schedules run ordinary Bisync with the saved
 options and the selected file's current contents. Use the separate resync
 action to initialize or rebuild the comparison state.

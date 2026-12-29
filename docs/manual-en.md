@@ -437,8 +437,9 @@ a copied Bisync profile separately before its first regular run.
 ### Preview, run, and review the result
 
 Select a saved profile on the **Transfer profiles** tab. Choose
-**Run now** from the context menu to start the run directly.
-**Review and start...** opens a preview of the expected changes.
+**Run** from the context menu or press `Ctrl+Enter` to queue the job.
+It can start immediately without further confirmation. To preview the
+expected changes first, choose **Review and start...** from the context menu.
 
 1. The **Summary** tab shows the selected folders and transfer type.
    Before starting, check that the run is set up as intended.
@@ -521,18 +522,17 @@ directly. The **Trigger** column tells you whether you started a profile
 directly or queued it manually. It also identifies temporary transfers and
 shows the schedule trigger for automatic jobs.
 
-When you select a profile on the **Transfer profiles** tab, the context
-menu offers **Run now** if a slot is free and the profile does not conflict
-with a running transfer. Otherwise, it offers **Add to queue**. If the
-queue is paused and the profile can start immediately, both commands are
-available. Starting the profile directly leaves the queue paused.
+Select one or more profiles on the **Transfer profiles** tab and choose
+**Run** from the context menu or press `Ctrl+Enter`. btClone queues the jobs
+in list order without asking for confirmation. Each job can start as soon
+as a slot is free and it does not conflict with a running transfer.
+Press `Enter` alone to open profile details.
 
-Use `Ctrl+Shift+Q` to queue a profile even when it could start immediately.
-Hold Shift and use the arrow keys to select several profiles, then choose
-**Add to queue** from the context menu. btClone queues the profiles in list
-order without asking for confirmation. The first job can start immediately.
-To back up your documents first and then your photos, for example, you
-can add the two profiles separately in that order.
+If the queue is paused, new jobs also wait until you resume it. To start
+one profile during the pause, choose **Run now** from the context menu.
+This command is available only while the queue is paused, a slot is free
+and there is no conflict. The queue stays paused and any jobs you already
+queued remain in it.
 
 Each manual job keeps the folders and settings you chose when adding it. Editing
 or deleting the original profile leaves the job in the queue. At launch,
@@ -633,7 +633,7 @@ both directories and remove the interrupted entry before adding another job.
    directories. rclone's Bisync dry run may omit changes or leave
    it unclear which side is affected. A copy missing from the
    report can make the change look like a deletion.
-4. After initialization succeeds, **Run now** and **Review and
+4. After initialization succeeds, **Run** and **Review and
    start...** are available in the context menu for normal runs.
    You can configure conflict handling in the advanced settings.
 

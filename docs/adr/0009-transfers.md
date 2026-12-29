@@ -94,7 +94,11 @@ transfer profile with retained comparison state.
 
 ### Direct execution
 
-Run now shares the pool, limits and live collision checks with queue dispatch.
+Run and Ctrl+Enter always use the same persistent queue admission for a
+single profile or a batch, regardless of current capacity. Keep the three
+execution commands in a fixed order so capacity changes do not move them.
+Run now bypasses a pause for one profile without releasing pending jobs.
+It shares the pool, limits and live collision checks with queue dispatch.
 When another transfer is active and a slot appears free, check only the
 selected profile on the worker before offering the command. Repeat preflight
 at launch. A stale menu cannot authorize deferred execution. A parallel

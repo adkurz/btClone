@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 15:53+0100\n"
+"POT-Creation-Date: 2026-12-29 16:21+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -2777,16 +2777,16 @@ msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
 #: ui/mount_controller.py:66 ui/remote_controller.py:53
-#: ui/transfer_controller.py:97
+#: ui/transfer_controller.py:99
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/mount_controller.py:67 ui/transfer_controller.py:98
+#: ui/mount_controller.py:67 ui/transfer_controller.py:100
 msgid "Du&plicate...\tCtrl+D"
 msgstr "D&uplizieren...\tCtrl+D"
 
 #: ui/mount_controller.py:68 ui/remote_controller.py:60
-#: ui/transfer_controller.py:99
+#: ui/transfer_controller.py:101
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -3835,13 +3835,13 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:863
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_controller.py:865
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:32
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:863
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_controller.py:865
 #: ui/transfer_exit.py:135 ui/transfer_text.py:132 ui/vfs_diagnostics.py:34
 #: ui/vfs_diagnostics.py:49 ui/vfs_diagnostics.py:75
 msgid "No"
@@ -5748,24 +5748,24 @@ msgid "Retry safe unmount"
 msgstr "Erneut sicher aushängen"
 
 #: ui/transfer_controller.py:94
+msgid "R&un\tCtrl+Enter"
+msgstr "Ausfüh&ren\tCtrl+Enter"
+
+#: ui/transfer_controller.py:95
 msgid "Review and &start..."
 msgstr "Prüfen und &starten..."
 
-#: ui/transfer_controller.py:95
+#: ui/transfer_controller.py:96
+msgid "Run &now"
+msgstr "S&ofort ausführen"
+
+#: ui/transfer_controller.py:97
 msgid "&Initialize / resync Bisync..."
 msgstr "Bisync &initialisieren / Resync..."
 
-#: ui/transfer_controller.py:96
+#: ui/transfer_controller.py:98
 msgid "&Add transfer..."
 msgstr "Übertragung &hinzufügen..."
-
-#: ui/transfer_controller.py:100
-msgid "R&un now"
-msgstr "&Jetzt ausführen"
-
-#: ui/transfer_controller.py:101
-msgid "Add to &queue\tCtrl+Shift+Q"
-msgstr "Zur &Warteschlange hinzufügen\tStrg+Umschalt+Q"
 
 #: ui/transfer_controller.py:102 ui/transfer_progress.py:77
 msgid "&Cancel transfer..."
@@ -5781,10 +5781,10 @@ msgstr "&Zeitplan..."
 
 #: ui/transfer_controller.py:179
 #, python-format
-msgid "Profiles selected: %(count)d. Use Add to queue to schedule them together."
+msgid "Profiles selected: %(count)d. Choose Run to queue them in list order."
 msgstr ""
-"Ausgewählte Profile: %(count)d. Mit „Zur Warteschlange hinzufügen“ können"
-" Sie alle zusammen einreihen."
+"Ausgewählte Profile: %(count)d. Mit „Ausführen“ reihen Sie die Profile in"
+" der Reihenfolge der Liste ein."
 
 #: ui/transfer_controller.py:187
 msgid ""
@@ -5802,7 +5802,7 @@ msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:637
+#: ui/transfer_controller.py:638
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5810,7 +5810,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:644
+#: ui/transfer_controller.py:645
 msgid ""
 "Jobs already in the queue will still run with their saved settings. "
 "Remove them separately if they are no longer needed."
@@ -5819,11 +5819,11 @@ msgstr ""
 "Einstellungen ausgeführt. Entfernen Sie diese bei Bedarf separat aus der "
 "Warteschlange."
 
-#: ui/transfer_controller.py:648
+#: ui/transfer_controller.py:649
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:823 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:825 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5831,17 +5831,17 @@ msgstr ""
 "Abbruch angefordert; es wird auf das Ende des eigenen Prozesses gewartet."
 " Abgeschlossene Änderungen können nicht rückgängig gemacht werden."
 
-#: ui/transfer_controller.py:854 ui/transfer_form.py:43 ui/transfer_form.py:388
+#: ui/transfer_controller.py:856 ui/transfer_form.py:43 ui/transfer_form.py:388
 #: ui/transfer_queue_panel.py:137 ui/transfer_queue_panel.py:153
 #: ui/transfer_queue_panel.py:189 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr "Temporäre Übertragung"
 
-#: ui/transfer_controller.py:858
+#: ui/transfer_controller.py:860
 msgid "Cancel transfer"
 msgstr "Übertragung abbrechen"
 
-#: ui/transfer_controller.py:860
+#: ui/transfer_controller.py:862
 #, python-format
 msgid ""
 "Do you really want to cancel “%(name)s”? Changes already made to files "

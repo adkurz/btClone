@@ -302,10 +302,12 @@ For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_parallel_queue_integration.py` and `test_preferences_native.py` for
 concurrency, bandwidth, migration and restart coverage. Check overlapping
 writers, shared reads, two active schedules and active-row cancellation.
-Verify that direct and reviewed transfers appear once, that the profile
-menu switches to Add to queue at capacity or on conflict, and that pausing
-allows either command for an independent profile. Check Ctrl+Shift+Q even
-when the menu offers only Run now. Verify that adding profiles, repeating a
+Verify that direct and reviewed transfers appear once. Check that **Run**,
+**Review and start** and **Run now** retain their positions at capacity, on conflict
+and for multiple profiles. **Run now** requires a single compatible profile,
+a paused queue and a free slot. Confirm it leaves the queue paused. Check
+that Ctrl+Enter queues the selection in display order, Enter opens details
+and Ctrl+Shift+Q has no effect. Verify that adding profiles, repeating a
 run and releasing a reviewed draft need no extra prompt. Decline cancellation
 from the profile menu, queue and temporary transfer area, then confirm that
 Yes targets only the original transfer even if startup completes during the
