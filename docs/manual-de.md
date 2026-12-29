@@ -607,9 +607,9 @@ Das Ergebnis kann daher von einer früheren Vorschau abweichen. Je nach
 Für eine temporäre Übertragung können Sie im Einstellungsdialog das
 Kontrollkästchen **Zur späteren Prüfung in der Warteschlange speichern**
 aktivieren. Während einer laufenden Übertragung ist diese Option bereits
-vorgegeben. Ein solcher Entwurf wird erst ausgeführt, wenn Sie bei freiem
-Übertragungsplatz im Kontextmenü **Prüfen und einreihen** wählen und ihn
-nach dem Probelauf mit **Für die Warteschlange freigeben** bestätigen.
+vorgegeben. Sobald keine Übertragung mehr läuft, wählen Sie im Kontextmenü
+des Entwurfs **Prüfen und einreihen**. Erst wenn Sie nach dem Probelauf
+**Für die Warteschlange freigeben** wählen, darf der Auftrag starten.
 
 Die Liste auf der Registerkarte **Warteschlange** enthält bis zu 128
 manuelle Aufträge. Zusätzlich erscheinen hier fällige Aufträge aus
@@ -625,9 +625,36 @@ Warteschlange gelangt ist. Mit der Eingabetaste öffnen Sie die
 | **Aus Warteschlange entfernen** | `Entf` entfernt den Auftrag. Das Profil und die Dateien bleiben erhalten. |
 | **Übertragung abbrechen** | Fordert den Abbruch des laufenden Auftrags an. Bereits ausgeführte Änderungen bleiben bestehen. |
 
-btClone führt jeweils eine Übertragung aus. Über das btClone-Symbol im
-Infobereich können Sie die Warteschlange anzeigen, anhalten und fortsetzen.
-**Warteschlange anhalten** lässt die laufende Übertragung zu Ende laufen.
+Standardmäßig führt btClone die Aufträge nacheinander aus. Unter
+**Extras > Einstellungen > Übertragungen** können Sie im Auswahlfeld
+**Maximale Anzahl gleichzeitiger Aufträge** eine Zahl von 1 bis 8 wählen.
+Diese Einstellung gilt auch für Zeitpläne. Wie viele Dateien rclone
+innerhalb eines Auftrags gleichzeitig überträgt, legen Sie im Profil fest.
+
+Sie können beispielsweise denselben Dokumentenordner gleichzeitig auf
+zwei verschiedene Laufwerke kopieren. Soll ein Auftrag die Dokumente
+verschieben, wartet er, bis die Kopien fertig sind. Auch wenn sich
+Zielordner überschneiden oder dasselbe Profil bereits läuft, wartet der
+betroffene Auftrag. In der Liste sehen Sie, auf welchen Auftrag er wartet.
+Unabhängige Aufträge weiter unten können in dieser Zeit starten. Wenn
+die genaue Reihenfolge wichtig ist, lassen Sie die Anzahl auf 1.
+
+Jede laufende Übertragung hat eine eigene Zeile mit Fortschritt,
+Geschwindigkeit und Restzeit, soweit rclone diese Werte meldet. Um nur
+eine Übertragung abzubrechen, wählen Sie in deren Zeile den
+Kontextmenübefehl **Übertragung abbrechen**.
+
+Im Eingabefeld **Gesamte Bandbreite in Bytes pro Sekunde (0 = unbegrenzt)**
+können Sie die Übertragungsgeschwindigkeit begrenzen. Bei zwei Plätzen
+und einem Wert von `10000000` erhält jeder Auftrag höchstens 5 MB/s,
+auch wenn gerade nur einer läuft. Eine niedrigere Grenze im Profil gilt
+weiterhin. Bei `0` gelten nur die Profileinstellungen. Änderungen an beiden
+Einstellungen werden wirksam, sobald alle laufenden Übertragungen beendet
+sind. Einbindungen sind davon ausgenommen.
+
+Über das btClone-Symbol im Infobereich können Sie die Warteschlange
+anzeigen, anhalten und fortsetzen. **Warteschlange anhalten** lässt alle
+laufenden Übertragungen zu Ende laufen.
 Auch fällige Zeitpläne warten dann auf **Warteschlange fortsetzen**.
 Verstreichen während der Pause mehrere Termine desselben Zeitplans, holt
 btClone nur einen Lauf nach.
@@ -788,8 +815,8 @@ verfügbaren Fortschritt und der verfügbaren Geschwindigkeit. Der
 Hinweistext wird jede Sekunde aktualisiert.
 
 Der Menübefehl **Datei > Anwendung beenden** (`Strg+Q`) schließt btClone
-vollständig. Bei einer laufenden Übertragung fragt btClone, ob sie
-abgebrochen werden soll. Wird der Abbruch abgelehnt, bleibt btClone
+vollständig. Wenn noch Übertragungen laufen, fragt btClone, ob alle
+abgebrochen werden sollen. Wird der Abbruch abgelehnt, bleibt btClone
 geöffnet. Bei aktiven Einbindungen fragt btClone vor dem Aushängen nach.
 Ist das sichere Aushängen blockiert, bleibt btClone für die Prüfung
 des Zustands geöffnet.

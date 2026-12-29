@@ -199,6 +199,7 @@ class DesktopIntegration:
         values = view.values()
         if (
             values == view.baseline
+            and view.limit_values() == view.limits_baseline
             and not view.repair
             and notifications == view.notification_baseline
         ):
@@ -206,6 +207,9 @@ class DesktopIntegration:
                 view.EndModal(wx.ID_OK)
             return
         language, size_unit, close_to_tray, hotkey, appearance, default_parent = values
+        limits = view.read_limits()
+        if limits is None:
+            return
         if not view.validate_mount_parent(default_parent):
             return
         if not self.hotkey.prepare(hotkey):
@@ -216,7 +220,7 @@ class DesktopIntegration:
         view.update_buttons()
 
         def work() -> Settings:
-            return owner.service.desktop(
+            saved = owner.service.desktop(
                 language,
                 close_to_tray,
                 hotkey,
@@ -224,7 +228,11 @@ class DesktopIntegration:
                 notifications,
                 appearance,
                 default_mount_parent=default_parent,
+                transfer_limits=limits,
             )
+            if owner.transfers:
+                owner.transfers.service.queue.configure(saved.transfer_limits)
+            return saved
 
         def complete(settings: Settings) -> None:
             self.hotkey.commit()

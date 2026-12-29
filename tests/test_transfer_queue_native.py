@@ -236,3 +236,70 @@ def test_queue_tray_batch_and_history(
     assert view.snapshot.entries[0].profile == chosen.profile
     assert view.snapshot.entries[0].entry_id != chosen.run_id
     assert not state.errors
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES[:1])
+def test_parallel_list_progress_and_targeted_cancel(
+    native_mount, monkeypatch, source, mode, language
+):
+    from btclone.domain.models import TransferLimits
+
+    state = native_mount
+    owner, app = state.owner, state.app
+    view = owner.frame.transfer_queue
+
+    def setup():
+        service = TransferService(state.config)
+        binding = state.config.verified_active()
+        service.queue.configure(TransferLimits(2, 262144))
+        (state.backend / "large.bin").write_bytes(b"x" * 8000000)
+        for name in ("first", "second"):
+            profile = TransferProfile.new(
+                binding.config_id,
+                name,
+                Endpoint(str(state.backend)),
+                Endpoint(str(state.root / name)),
+            )
+            service.save(profile)
+            service.queue.add(profile, binding)
+        return service, Scheduler(service)
+
+    service, scheduler = state.read_on_worker(setup)
+    owner.transfers = ui = TransferController(owner, service, scheduler)
+    owner.frame.notebook.SetSelection(owner.frame.notebook.FindPage(view))
+    ui.reload()
+    try:
+        pump(
+            app,
+            lambda: (
+                len(view.runs) == 2
+                and all(r.metrics.bytes for r in view.runs.values())
+                and not owner.busy
+            ),
+            timeout=35,
+        )
+        first, second = view.snapshot.active_entries
+        assert all(view.table.GetItemText(i, 4) for i in range(2))
+        assert not ui.availability()["cancel"]
+        table = view.table
+        table.Select(0)
+        table.Focus(0)
+        context_command(monkeypatch, table, ui.queue.captions["cancel"])
+        pump(app, lambda: len(view.runs) == 1 and not owner.busy, timeout=15)
+        assert tuple(view.runs) == (second.entry_id,)
+        assert view.runs[second.entry_id].state == TransferState.RUNNING
+        ui.queue.invoke("cancel", first)
+        assert not service.pool.cancelling(second.entry_id)
+        ui.queue.invoke("cancel", second)
+        pump(app, lambda: not view.snapshot.entries and not owner.busy, timeout=15)
+        assert [r.state for r in state.read_on_worker(service.history)] == [
+            TransferState.CANCELLED
+        ] * 2
+        assert not state.errors
+    finally:
+        if service.active():
+            ui.scheduling.pause()
+            service.cancel.set()
+            pump(app, lambda: not service.active() and not owner.busy, timeout=15)

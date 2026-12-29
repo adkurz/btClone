@@ -100,7 +100,12 @@ class QueueController:
             # A failed durable claim cannot save its own pause. Require an
             # explicit Resume even if another edit succeeds in the meantime.
             snapshot = replace(snapshot, paused=True, restored=False)
-        self.view.render(snapshot, self.parent.current, self.parent.view.size_unit)
+        self.view.render(
+            snapshot,
+            self.parent.current,
+            self.parent.view.size_unit,
+            self.parent.active_runs,
+        )
         self.enable()
 
     def submit(
@@ -227,7 +232,7 @@ class QueueController:
         entry = entry or self.view.selected()
         if not entry:
             return
-        current = self.parent.current
+        current = self.parent.active_runs.get(entry.entry_id, self.parent.current)
         if current and current.run_id == entry.entry_id:
             self.parent.history.show(current)
             return
@@ -276,7 +281,7 @@ class QueueController:
             actions.append(command)
         queue = self.view.snapshot
         index = queue.entries.index(entry)
-        if index > int(queue.running is not None):
+        if index > len(queue.active_entries):
             actions.extend(("up", "first"))
         if index < len(queue.entries) - 1:
             actions.extend(("down", "last"))

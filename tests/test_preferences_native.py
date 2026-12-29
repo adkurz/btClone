@@ -327,7 +327,13 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def edit():
         view = owner.frame.preferences_window
-        expected = [view.panel, view.design, view.mounts, view.shortcuts]
+        expected = [
+            view.panel,
+            view.design,
+            view.mounts,
+            view.shortcuts,
+            view.transfers,
+        ]
         assert [
             view.notebook.GetPage(i) for i in range(view.notebook.GetPageCount())
         ] == expected
@@ -601,3 +607,31 @@ def test_save_waits_for_existing_worker(app, owner, background):
     finally:
         release.set()
     assert persisted(owner, app).close_to_tray
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_transfer_limits_draft_validation_and_apply(app, owner, language):
+    from btclone.domain.models import TransferLimits
+
+    def edit():
+        view = owner.frame.preferences_window
+        for field in (view.jobs, view.bandwidth):
+            assert isinstance(field.GetPrevSibling(), wx.StaticText)
+        assert view.read_limits() == TransferLimits()
+        view.jobs.SetSelection(2)
+        view.bandwidth.SetValue("-1")
+        click(view.apply)
+        assert view.notebook.GetCurrentPage() == view.transfers
+        assert (
+            not view.pending
+            and owner.service.settings.transfer_limits == TransferLimits()
+        )
+        view.bandwidth.SetValue("1450000")
+        click(view.apply)
+        yield lambda: not view.pending
+        assert view.read_limits() == TransferLimits(3, 1450000)
+        view.bandwidth.SetValue("100")
+        click(view.cancel)
+
+    modal(owner, edit())
+    assert persisted(owner, app).transfer_limits == TransferLimits(3, 1450000)

@@ -19,6 +19,7 @@ def arguments(
     backup: str,
     *,
     source_backup: str = "",
+    bandwidth: int | None = None,
 ) -> list[str]:
     """Only typed options; never accept a user-supplied command or backend override."""
     p = run.profile
@@ -46,8 +47,9 @@ def arguments(
         result.append("--dry-run")
     if p.kind == TransferKind.SYNC and not run.preview and p.max_delete is not None:
         result += ["--max-delete", str(p.max_delete)]
-    if p.bandwidth is not None:
-        result += ["--bwlimit", str(p.bandwidth) + "B"]
+    rate = p.bandwidth if bandwidth is None else bandwidth
+    if rate is not None:
+        result += ["--bwlimit", str(rate) + "B"]
     if p.checksum:
         result.append("--checksum")
     else:

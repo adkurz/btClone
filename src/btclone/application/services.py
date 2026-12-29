@@ -15,6 +15,7 @@ from btclone.domain.models import (
     SettingsRepository,
     SizeUnit,
     State,
+    TransferLimits,
 )
 
 
@@ -73,6 +74,7 @@ class PreferencesService:
         appearance: Appearance | None = None,
         *,
         default_mount_parent: str | None = None,
+        transfer_limits: TransferLimits | None = None,
     ) -> Settings:
         """Save the desktop preferences on the serialized worker."""
         original = self.settings
@@ -102,6 +104,7 @@ class PreferencesService:
                 default_mount_parent=default_mount_parent
                 if default_mount_parent is not None
                 else original.default_mount_parent,
+                transfer_limits=transfer_limits or original.transfer_limits,
             )
         )
         return self.settings

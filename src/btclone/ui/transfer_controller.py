@@ -54,6 +54,7 @@ class TransferReadback:
     run: TransferRun | None = None
     completed: TransferRun | None = None
     queue: QueueSnapshot = QueueSnapshot()
+    active: tuple[TransferRun, ...] = ()
 
 
 class TransferController:
@@ -75,6 +76,7 @@ class TransferController:
         self.loaded = False
         self.preparing = False
         self.current: TransferRun | None = None
+        self.active_runs: dict[str, TransferRun] = {}
         self.saved_profile_id = ""
         self.review_id = ""
         self.preview_dialog: TransferPreviewDialog | None = None
@@ -215,7 +217,12 @@ class TransferController:
                 else run.state == TransferState.RUNNING and self.service.active()
             )
             cancel_requested = active and (
-                self.service.cancel.is_set() or self.service.cancel_run_id == run.run_id
+                self.service.cancel.is_set()
+                or self.service.cancel_run_id == run.run_id
+                or (
+                    len(self.active_runs) > 1
+                    and self.service.pool.cancelling(run.run_id)
+                )
             )
             self.progress.refresh(
                 self.view.size_unit,
@@ -276,7 +283,7 @@ class TransferController:
             "schedule": idle and bool(selected) and self.scheduling.service is not None,
             "cancel": (
                 self.preparing
-                or (self.current is not None and self.current.state.active)
+                or self.cancel_target() is not None
                 and self.service.active()
             )
             and not self.owner.closing,
@@ -299,8 +306,20 @@ class TransferController:
     def reload(self) -> None:
         before = self.history.before
         scheduler = self.scheduling.service
-        allow_schedule = scheduler is not None and not any(
+        modal = any(
             isinstance(w, wx.Dialog) and w.IsModal() for w in wx.GetTopLevelWindows()
+        )
+        allow_schedule = scheduler is not None and not modal
+
+        parallel = (
+            self.service.queue.snapshot.capacity in range(2, 9)
+            and not self.owner.startup_discovery
+            and not self.queue.pending
+            and not self.queue.storage_error
+            and not self.preparing
+            and not self.preview_dialog
+            and not self.scheduling.opened
+            and not modal
         )
 
         def work() -> TransferReadback:
@@ -310,13 +329,19 @@ class TransferController:
                 if scheduler is not None:
                     with self.scheduling.dispatch(allow_schedule) as dispatch:
                         run = scheduler.advance(run, allow_launch=dispatch)
-                    if completed is None:
+                    if completed is None and not (parallel and run and not run.preview):
                         scheduler.tick(dispatch=False)
+                if parallel and run and run.state.active and not run.preview:
+                    run = self.scheduling.fill_slot() or run
                 if completed:
                     self.service.queue.finish(completed)
                     if scheduler is not None:
                         run = (
-                            self.scheduling.tick(completed, allowed=allow_schedule)
+                            self.scheduling.tick(
+                                completed,
+                                allowed=allow_schedule
+                                and not (parallel and self.service.active()),
+                            )
                             or run
                         )
                 return TransferReadback(
@@ -327,12 +352,13 @@ class TransferController:
                     run=run,
                     completed=completed,
                     queue=self.service.queue.snapshot,
+                    active=tuple(self.service.pool.runs()),
                 )
             except Exception:
                 # Retry delivery even if only some dependent schedules saved
                 # the event. Dispatch can retain a newer launch failure here
                 # only after saving the previous run's event.
-                pending = completed or run
+                pending = completed
                 if pending is not None and self.service.completed is None:
                     self.service.completed = pending
                 raise
@@ -347,6 +373,9 @@ class TransferController:
         self.poll_issue = Issue.NONE
         self.view.render(result.profiles, result.latest, result.schedules)
         self.history_view.render(result.history)
+        self.active_runs = {r.run_id: r for r in result.active}
+        if result.completed and self.active_runs:
+            self.next_poll = 0
         # A scheduled launch can replace result.run on the same poll.
         self._track_progress(result.completed)
         self._track_progress(result.run)
@@ -370,7 +399,17 @@ class TransferController:
         if self.saved_profile_id:
             self.view.select_profile(self.saved_profile_id)
             self.saved_profile_id = ""
-        if run := result.run:
+        if self.active_runs:
+            temporary = next(
+                (r for r in self.active_runs.values() if r.temporary), None
+            )
+            if temporary and temporary != result.run:
+                self._track_progress(temporary)
+        if run := (
+            next(iter(self.active_runs.values()), None)
+            if result.completed and result.active
+            else result.run
+        ):
             self.current = run
             self.review_id = run.run_id if run.state == TransferState.REVIEW else ""
             message = run_status_text(run, self._)
@@ -382,10 +421,10 @@ class TransferController:
                     self.preview_dialog.finish()
         else:
             self.selection_changed()
-        claimed = self.queue.view.snapshot.running
+        claimed = {e.entry_id for e in self.queue.view.snapshot.active_entries}
         self.queue.render(result.queue)
         self.enable()
-        if result.completed and claimed and claimed.entry_id == result.completed.run_id:
+        if result.completed and result.completed.run_id in claimed:
             self.history.notify_queue(result.completed, result.queue)
         elif result.completed is not None:
             self.history.notify(result.completed)
@@ -394,6 +433,8 @@ class TransferController:
 
     def failed(self, issue: Issue) -> None:
         self.recovery.request(issue)
+        if issue == Issue.STATE_STORAGE and self.owner.background:
+            self.queue.storage_error = True
         reload = self.preparing or self.owner.background
         self.preparing = False
         self.loaded = not reload
@@ -598,6 +639,7 @@ class TransferController:
     def started(self, run: TransferRun) -> None:
         self.preparing = False
         self.current = run
+        self.active_runs[run.run_id] = run
         self._track_progress(run)
         if not run.preview and not run.temporary:
             self.view.show_started(run)
@@ -739,6 +781,20 @@ class TransferController:
         self.next_poll = 0
         self.enable()
 
+    def cancel_target(self) -> TransferRun | None:
+        """A profile menu must never cancel an unrelated parallel job."""
+        if len(self.active_runs) > 1:
+            selected = self.view.selected()
+            return next(
+                (
+                    r
+                    for r in self.active_runs.values()
+                    if selected and r.profile.profile_id == selected.profile_id
+                ),
+                None,
+            )
+        return self.current if self.current and self.current.state.active else None
+
     def cancel_from_menu(
         self, event: wx.CommandEvent, *, run: TransferRun | None, preparing: bool
     ) -> None:
@@ -751,7 +807,10 @@ class TransferController:
             # that preparation is still pending on the GUI.
             if self.preparing and current is run:
                 self.cancel()
-        elif run and current and current.run_id == run.run_id and current.state.active:
+        elif run and (
+            (current and current.run_id == run.run_id and current.state.active)
+            or run.run_id in self.active_runs
+        ):
             self.cancel(run_id=run.run_id)
 
     def _track_progress(self, run: TransferRun | None) -> None:
@@ -797,9 +856,12 @@ class TransferController:
                 return
             availability = self.availability()
             selected = self.view.selected()
-            current, preparing = self.current, self.preparing
+            current, preparing = (
+                self.current if self.preparing else self.cancel_target(),
+                self.preparing,
+            )
             for key, caption in self.captions.items():
-                # Cancellation applies to the current operation, regardless of selection.
+                # A single run remains cancellable without a selected profile.
                 without_selection = (
                     key == "create"
                     or (key == "enqueue" and table.GetSelectedItemCount())

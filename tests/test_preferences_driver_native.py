@@ -49,7 +49,7 @@ def test_driver_waits_for_delayed_modal_open(app, owner):
 def test_timeout_reports_wait_and_closes_suspended_modifier_scope(
     app, owner, monkeypatch
 ):
-    original = win32api.GetKeyboardState()
+    original = None
     elapsed = [0]
     real_clock = time.monotonic
     monkeypatch.setattr(
@@ -60,7 +60,11 @@ def test_timeout_reports_wait_and_closes_suspended_modifier_scope(
     private = "Private-preferences-driver-value"
 
     def edit():
+        nonlocal original
         owner.frame.preferences_window.hotkey.text.SetValue(private)
+        # Opening the modal pumps native input. Compare against the state
+        # the modifier scope actually saves, including any intervening key-up.
+        original = win32api.GetKeyboardState()
         try:
             with keyboard_modifiers((win32con.VK_SHIFT, win32con.VK_LSHIFT)):
                 elapsed[0] = 11
@@ -77,6 +81,7 @@ def test_timeout_reports_wait_and_closes_suspended_modifier_scope(
         ) as error:
             modal(owner, steps)
         assert closed == [True]
+        assert original is not None
         restored = win32api.GetKeyboardState()
         assert tuple(restored[key] for key in MODIFIERS) == tuple(
             original[key] for key in MODIFIERS

@@ -7,6 +7,9 @@ Windows adapters and the native UI. Domain models, application services,
 persistence/process adapters and UI stay separate. A serial application worker
 owns queued operations and supervision; bounded process/pipe workers never
 touch widgets. Native updates are delivered on the GUI thread.
+TransferPool tracks up to eight children on that worker. The queue checks
+their resolved read and write locations before admitting more work.
+The scheduler records independent occurrences in schema v3.
 
 Mount profiles and launch intent use an independent private database and stable
 configuration/remote UUID references. Recovery preserves retained VFS writes.
@@ -37,7 +40,7 @@ ACL and link validation.
   imports retain bundled lookup without mutating loader state around launches.
 - `infrastructure/paths.py`, `settings.py`: real Windows known-folder discovery,
   current-user/SYSTEM directory ACL, local NTFS/reparse/hardlink checks, SQLite
-  settings schema v8 with protected migrations, application ID, integrity
+  settings schema v9 with protected migrations, application ID, integrity
   checking, transactional CAS revision and thread-owned connections. Corrupt/foreign/future databases are preserved.
 - `infrastructure/instance.py`: current-user/session/state-scoped named mutex and
   ACL-protected, remote-rejecting pipe. Only a fixed bounded activation message is

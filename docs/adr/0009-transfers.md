@@ -1,5 +1,30 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Parallel transfer supervision
+
+The worker remains the sole owner of process creation, polling and persistence.
+TransferPool associates each run with its own process, reader state and resolved
+access set. Cancellation requests accumulate by ID under a short lock. Apply
+all requests before polling, and deliver one terminal result per worker turn
+so readback and event retries preserve the exact result. The application exit
+guard covers all children. Active runs survive history pruning.
+
+Admission shares a live configuration snapshot across candidates and repeats
+preflight for the selected job. Keep collision evidence in memory, separate
+from profile data, launch arguments and the preview comparison. Compare local
+paths before and after resolution, trace supported wrappers and use conservative
+namespaces for opaque remotes. Reserve the entire upstream when a wrapper
+transforms paths. If resolution is ambiguous or the root count exceeds the
+comparison budget, defer until idle. Reserve the roots of skipped jobs for
+the remainder of the scan so a later job cannot overtake its producer. Preserve the existing mount-cache checks.
+
+Settings schema 9 backs up older versions before adding the slot and bandwidth
+limits. Fixed allocations avoid running an additional control endpoint on
+transfer children. Unused shares remain reserved. A change drains existing
+allocations before applying the new limits. TransferService and TransferController
+retain their existing module-size exceptions for launch, review and delivery
+ownership. Pool management and access comparison remain separate.
+
 ### Persistent transfer queue
 
 The worker owns the queue snapshot. Additive tables in `transfers.sqlite3`
@@ -419,7 +444,7 @@ overwritten/deleted versions when supported. Default rclone integrity checking
 remains enabled. Optional checksum comparison uses rclone's documented fallback
 to size when no common hash exists; no universal checksum/atomicity claim is made.
 
-Concurrency policy (user clarification, 2026-10-22): one transfer at a time.
+The original serial execution policy is superseded by parallel supervision above.
 Profile saving/removal and dry-runs are allowed while mounts run. After explicit
 transfer review, the worker checks owned mount process liveness. A running mount
 requires a native Yes/No warning with No as the default before execution; Yes

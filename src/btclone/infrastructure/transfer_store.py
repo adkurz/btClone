@@ -50,6 +50,7 @@ _LATEST = (
 _PRUNE_HISTORY = (
     "DELETE FROM history WHERE rowid NOT IN "
     "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+    "AND json_extract(value,'$.state') NOT IN ('running','cancelling') "
     "AND rowid NOT IN (SELECT h.rowid FROM profiles p JOIN history h "
     "ON h.rowid=(SELECT rowid FROM history INDEXED BY history_profile "
     "WHERE json_extract(value, '$.profile.profile_id')=p.id "
@@ -330,6 +331,20 @@ class TransferStore:
         # union is bounded at 200 + 128, including with a preexisting backlog.
         history = self._history("", include_consumed_previews=True)
         runs = {r.run_id: r for r in (*history, *self.latest())}
+        # Long-running temporary jobs can outlive an entire history page.
+        with self.connect() as db:
+            older = db.execute(
+                "SELECT id,value FROM history WHERE rowid NOT IN "
+                "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+                "AND json_extract(value,'$.state') IN ('running','cancelling') LIMIT 9"
+            ).fetchall()
+        if len(older) > 8:
+            raise OperationError(Issue.STATE_STORAGE)
+        for key, payload in older:
+            active = decode(payload, run=True)
+            if not isinstance(active, TransferRun) or active.run_id != key:
+                raise OperationError(Issue.STATE_STORAGE)
+            runs[key] = active
         for run in runs.values():
             if (
                 run.state.active

@@ -1,4 +1,4 @@
-"""Project due triggers into the serial queue without copying their authority."""
+"""Project due triggers into the transfer queue without copying their authority."""
 
 from dataclasses import replace
 from datetime import datetime
@@ -36,7 +36,7 @@ def project_due(
     The queue stores no second executable copy of an automatic job.
     """
     snapshot = queue.snapshot
-    active = snapshot.running
+    active = {e.profile.profile_id for e in snapshot.active_entries if e.trigger}
     due: dict[str, tuple[Schedule, str]] = {}
     for schedule in sorted(schedules, key=lambda s: (s.next_at, s.schedule_id)):
         if schedule.state != ScheduleState.ENABLED:
@@ -49,11 +49,7 @@ def project_due(
             and schedule.clock_key != clock_key
         ):
             continue
-        if (
-            active
-            and active.trigger
-            and active.profile.profile_id == schedule.schedule_id
-        ):
+        if schedule.schedule_id in active:
             continue
         key = occurrence_key(schedule, now, login_key)
         if key:
@@ -84,11 +80,17 @@ def project_due(
                 trigger=schedule.trigger,
             )
         )
-    queue.snapshot = replace(snapshot, entries=tuple(rows))
+    queue.snapshot = replace(
+        snapshot,
+        entries=tuple(rows),
+        blockers=snapshot.blockers if tuple(rows) == snapshot.entries else (),
+    )
     return due
 
 
 def link_run(queue: TransferQueue, entry: QueueEntry, run_id: str) -> None:
     """Use the actual child identity for cancellation and terminal delivery."""
     active = replace(entry, state=QueueState.RUNNING, entry_id=run_id)
-    queue.snapshot = queue.snapshot.update(entry, active, 0)
+    queue.snapshot = queue.snapshot.update(
+        entry, active, len(queue.snapshot.active_entries)
+    )

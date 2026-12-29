@@ -21,6 +21,7 @@ from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
+from btclone.domain.transfer_paths import TransferAccess
 from btclone.domain.transfers import TransferFailureStage, TransferState
 from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
@@ -98,7 +99,7 @@ def test_readback_failure_cannot_consume_completed_error(
     for original in (message, another):
         process._read_log(json.dumps({"level": "error", "msg": original}).encode())
     process.inspect = lambda: failed
-    service.process = process
+    service.pool.add(process, TransferAccess())
     service.configurations.reload.side_effect = OperationError(Issue.CONFIG_ACCESS)
     with pytest.raises(OperationError, match=Issue.CONFIG_ACCESS):
         service.poll()
@@ -223,7 +224,7 @@ def test_success_event_survives_a_partial_schedule_write(
     finished = run(profile=predecessor, state=TransferState.SUCCEEDED, preview=False)
     process = TransferProcess(SimpleNamespace(), finished)
     process.inspect = lambda: finished
-    service.process = process
+    service.pool.add(process, TransferAccess())
     ui = SimpleNamespace(
         service=service,
         owner=MagicMock(),
@@ -338,6 +339,7 @@ def test_launch_error_survives_cleanup_or_storage_failure(
         source="source",
         destination="destination",
         backup="",
+        access=TransferAccess(),
         local_roots=(),
     )
     with pytest.raises(
@@ -385,6 +387,7 @@ def test_launch_error_survives_owned_child_teardown(
         source="source",
         destination="destination",
         backup="",
+        access=TransferAccess(),
         local_roots=(),
     )
     monkeypatch.setattr(TransferProcess, "start", start)
@@ -445,6 +448,7 @@ def test_scheduled_start_failure_releases_claim_after_teardown(
         source=schedule.profile.source.path,
         destination=schedule.profile.destination.path,
         backup="",
+        access=TransferAccess(),
         local_roots=(),
     )
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *_: prepared)

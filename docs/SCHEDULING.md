@@ -16,7 +16,7 @@ The editor shows the fields and timing information for the selected trigger.
 The warning about unattended execution appears next to **Enable this schedule**.
 
 btClone must stay running, including in the tray. Exit stops scheduling; no Windows
-task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
+task/service runs jobs afterward. Busy time triggers wait. Event fan-out uses the configured queue capacity,
 with one coalescing slot per schedule: the latest pending event replaces earlier
 pending events. If a temporary storage error interrupts event delivery, btClone
 tries again on its next status check without repeating the completed transfer.
@@ -105,7 +105,8 @@ invalid draft input or a missing predecessor cannot prevent revoking automation.
 ## Shared transfer queue
 
 The Trigger column identifies each due schedule. Waiting rows are derived
-from enabled schedules, including while another transfer owns the process.
+from enabled schedules, including while other transfers run. Each schedule
+can own only one active occurrence. Independent schedules can run together.
 Neither observation nor reordering consumes a deadline. An explicit queue
 pause keeps triggers pending under the usual coalescing rules. The scheduler
 checks the current clock, profile, configuration and durable claim at dispatch.

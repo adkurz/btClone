@@ -83,6 +83,10 @@ def prune_occurrence(store, terminal):
 def restore_v1_schema(store):
     with store.connect() as db:
         db.execute("BEGIN IMMEDIATE")
+        db.execute("DROP INDEX active_schedule")
+        db.execute(
+            "CREATE UNIQUE INDEX single_active ON occurrences(active) WHERE active=1"
+        )
         db.execute("DROP TABLE time_claims")
         db.execute("PRAGMA user_version=1")
 
@@ -188,14 +192,14 @@ def test_migration_rejects_backup_from_changed_schema(workspace, schedule, monke
     assert store.schedules() == (before,)
 
 
-@pytest.mark.parametrize("competing_version", [2, 99], ids=["migrated", "unsupported"])
+@pytest.mark.parametrize("competing_version", [3, 99], ids=["migrated", "unsupported"])
 def test_migration_rechecks_schema_after_backup(workspace, schedule, competing_version):
     store, before, _, pending = consumed_time(workspace, schedule)
     restore_v1_schema(store)
 
     def update_before_write(sql):
         if sql == "BEGIN IMMEDIATE":
-            if competing_version == 2:
+            if competing_version == 3:
                 ScheduleStore(workspace)
             else:
                 with store.connect() as other:
@@ -203,7 +207,7 @@ def test_migration_rechecks_schema_after_backup(workspace, schedule, competing_v
 
     result = (
         nullcontext()
-        if competing_version == 2
+        if competing_version == 3
         else pytest.raises(OperationError, match="state_storage")
     )
     with result, store.connect() as db:
@@ -212,7 +216,7 @@ def test_migration_rechecks_schema_after_backup(workspace, schedule, competing_v
 
     with store.connect() as db:
         assert db.execute("PRAGMA user_version").fetchone() == (competing_version,)
-        if competing_version == 2:
+        if competing_version == 3:
             assert db.execute("SELECT schedule,key FROM time_claims").fetchall() == [
                 (before.schedule_id, pending.key)
             ]

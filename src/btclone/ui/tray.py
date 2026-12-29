@@ -73,7 +73,7 @@ def tooltip_text(
         lines.append(
             _("Queue: %(active)d active, %(waiting)d waiting")
             % {
-                "active": int(queue.running is not None),
+                "active": len(queue.active_entries),
                 "waiting": sum(e.state == QueueState.WAITING for e in queue.entries),
             }
         )

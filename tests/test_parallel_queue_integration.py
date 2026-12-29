@@ -1,0 +1,136 @@
+"""Observe independent, owned rclone processes using only disposable local data."""
+
+from dataclasses import replace
+from datetime import timedelta
+from uuid import uuid4
+
+import pytest
+from test_scheduling import NOW
+from test_scheduling_integration import configured
+from test_transfers_integration import wait
+
+from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
+from btclone.domain.models import TransferLimits
+from btclone.domain.scheduling import OccurrenceState
+from btclone.domain.transfers import Endpoint, TransferState
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_parallel_cancel_skips_conflict_and_drains_old_budget(
+    configs, monkeypatch, source, mode
+):
+    scheduler, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    queue = service.queue
+    queue.configure(TransferLimits(2, 262144))
+    binding = config.verified_active()
+    large = src.parent / "large"
+    large.mkdir()
+    (large / "data").write_bytes(b"x" * 8_000_000)
+    first = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        name="large",
+        source=Endpoint(str(large)),
+    )
+    second = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        name="small",
+        destination=Endpoint(str(src.parent / "small")),
+        bandwidth=65536,
+    )
+    for p in (first, second):
+        service.save(p)
+    queue.add_profiles((first, schedule.profile, second), binding)
+    try:
+        a = queue.dispatch()
+        b = queue.dispatch()
+        assert a.profile == first and b.profile == second
+        assert queue.snapshot.blockers == (
+            (queue.snapshot.entries[-1].entry_id, a.run_id),
+        )
+        assert not queue.dispatch() and not scheduler.tick(NOW + timedelta(hours=2))
+        assert not scheduler.store.history()
+        assert len(queue.store.load().active_entries) == 2
+        for index, (job, limit) in enumerate(((a, 131072), (b, 65536))):
+            process = service.pool.children[job.run_id].process
+            args = process.args
+            assert args[args.index("--bwlimit") + 1] == f"{limit}B"
+            assert job.profile == [first, second][index]
+        service.cancel_run_id = a.run_id
+        assert service.pool.cancelling(a.run_id)
+        queue.configure(TransferLimits(3, 0))
+        results = {}
+        for _ in range(2):
+            done = wait(service)
+            queue.finish(done)
+            results[done.run_id] = done.state
+            if service.active():
+                assert not queue.dispatch()
+        assert results == {
+            a.run_id: TransferState.CANCELLED,
+            b.run_id: TransferState.SUCCEEDED,
+        }
+        assert (
+            src.parent / "small" / "new.txt"
+        ).read_bytes() == b"scheduled exact payload"
+        assert not (dst / "new.txt").exists()
+        service.cancel_run_id = a.run_id
+        assert (
+            queue.dispatch().profile == schedule.profile
+            and queue.limits == TransferLimits(3)
+        )
+        done = wait(service)
+        queue.finish(done)
+        assert done.state == TransferState.SUCCEEDED
+        assert (dst / "new.txt").read_bytes() == b"scheduled exact payload"
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)
+
+
+@pytest.mark.integration
+def test_two_live_schedule_claims_finish_independently(configs, monkeypatch):
+    scheduler, service, schedule, src, dst, _ = configured(
+        configs,
+        monkeypatch,
+        ConfigSourceMode.EXPLICIT_PATH,
+        ConfigProtectionMode.PLAINTEXT,
+    )
+    other = replace(
+        schedule.profile,
+        profile_id=str(uuid4()),
+        destination=Endpoint(str(src.parent / "other")),
+        name="other",
+    )
+    service.save(other)
+    scheduler.save(replace(schedule, profile=other), NOW)
+    service.queue.configure(TransferLimits(2))
+    due = NOW + timedelta(hours=2)
+    try:
+        jobs = [scheduler.tick(due), scheduler.tick(due)]
+        assert scheduler.tick(due) is None
+        assert len(scheduler.claims) == 2
+        for count in (1, 0):
+            done = wait(service)
+            scheduler.advance(done)
+            assert (
+                len(scheduler.claims)
+                == len(service.queue.snapshot.active_entries)
+                == count
+            )
+        history = scheduler.store.history()
+        assert {o.run_id for o in history} == {j.run_id for j in jobs}
+        assert all(o.state == OccurrenceState.SUCCEEDED for o in history)
+        assert (dst / "new.txt").read_bytes() == (
+            src.parent / "other" / "new.txt"
+        ).read_bytes()
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)

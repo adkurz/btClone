@@ -44,6 +44,22 @@ class StoragePath:
         return not (self.known and other.known)
 
 
+@dataclass(frozen=True)
+class TransferAccess:
+    """Resolved roots of one job. Unknown targets require exclusive execution."""
+
+    reads: tuple[StoragePath, ...] = ()
+    writes: tuple[StoragePath, ...] = ()
+    uncertain: bool = True
+
+    def conflicts(self, other: TransferAccess) -> bool:
+        if self.uncertain or other.uncertain:
+            return True
+        return any(
+            a.conflicts(b) for a in self.writes for b in (*other.reads, *other.writes)
+        ) or any(a.conflicts(b) for a in self.reads for b in other.writes)
+
+
 def remote_path(fields: dict[str, str], suffix: str) -> StoragePath:
     """Resolve understood WebDAV URL roots; refuse ambiguous URL spellings.
 

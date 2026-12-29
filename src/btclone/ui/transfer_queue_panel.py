@@ -20,7 +20,7 @@ class TransferQueuePanel(wx.Panel):
         self.translation = translation
         self._ = _ = translation.gettext
         self.snapshot = QueueSnapshot()
-        self.run: TransferRun | None = None
+        self.runs: dict[str, TransferRun] = {}
         self.size_unit = SizeUnit.AUTOMATIC
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(
@@ -70,10 +70,15 @@ class TransferQueuePanel(wx.Panel):
         )
 
     def render(
-        self, snapshot: QueueSnapshot, run: TransferRun | None, unit: SizeUnit
+        self,
+        snapshot: QueueSnapshot,
+        run: TransferRun | None,
+        unit: SizeUnit,
+        runs: dict[str, TransferRun] | None = None,
     ) -> None:
         previous, self.snapshot = self.snapshot, snapshot
-        self.run, self.size_unit = run, unit
+        self.runs = runs or ({run.run_id: run} if run else {})
+        self.size_unit = unit
         if previous.restored != snapshot.restored:
             self.pause_all.Show(snapshot.restored)
         if previous.paused != snapshot.paused:
@@ -101,7 +106,7 @@ class TransferQueuePanel(wx.Panel):
         if self.selected() and self.table.HasFocus():
             self.table.EnsureVisible(self.table.GetFirstSelected())
         waiting = sum(e.state == QueueState.WAITING for e in rows)
-        active = int(snapshot.running is not None)
+        active = len(snapshot.active_entries)
         text = self._(
             "%(state)s · Active: %(active)d · Waiting: %(waiting)d · On hold or requiring action: %(held)d"
         ) % {
@@ -120,6 +125,15 @@ class TransferQueuePanel(wx.Panel):
 
     def state_text(self, entry: QueueEntry) -> str:
         _ = self._
+        if entry.state == QueueState.WAITING:
+            blocker = dict(self.snapshot.blockers).get(entry.entry_id)
+            active = self.runs.get(blocker) if blocker else None
+            if active:
+                return _("Waiting for %(job)s") % {
+                    "job": _("Temporary transfer")
+                    if active.temporary
+                    else active.profile.name
+                }
         return {
             QueueState.WAITING: _("Waiting"),
             QueueState.HELD: _("On hold"),
@@ -144,7 +158,7 @@ class TransferQueuePanel(wx.Panel):
         _ = self._
         state = self.state_text(entry)
         progress = speed = eta = ""
-        run = self.run
+        run = self.runs.get(entry.entry_id)
         if run and run.run_id == entry.entry_id and run.state.active:
             state = run_state_text(run, _)
             progress = percentage_text(transfer_percentage(run), self.translation)

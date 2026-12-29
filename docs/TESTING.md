@@ -298,7 +298,12 @@ follow-up and verifies that the follow-up copies the exact payload.
 For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
 `test_schedule_atomicity.py`, `test_scheduling_native.py`, `test_transfer_queue.py`,
 `test_transfer_queue_integration.py`, `test_transfer_queue_native.py` and
-`test_active_queue_native.py`.
+`test_active_queue_native.py`. Include `test_parallel_queue.py`,
+`test_parallel_queue_integration.py` and `test_preferences_native.py` for
+concurrency, bandwidth, migration and restart coverage. Check overlapping
+writers, shared reads, two active schedules and active-row cancellation.
+Manually verify that changing selection between two running jobs announces
+the correct measurements without moving focus when one completes.
 The integration matrix covers all source/protection combinations, changed
 profiles, approved temporary transfers and restart. Native cases exercise
 draft review, list ordering, holding and releasing jobs, exit decisions,
@@ -635,7 +640,7 @@ removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
 registered configurations in both AppData folders, preservation outside those
 folders, Windows links and exact vault entries. It verifies that the purge
-removes the backup created by a v1 schedule migration while preserving
+removes the backups created by v1 and v2 schedule migrations while preserving
 similarly named files. It retargets a native junction
 into a custom cache and checks preservation during uninstall, Delete cache and
 Force remove profile for both external source modes and both protection modes.

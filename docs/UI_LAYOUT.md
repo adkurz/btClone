@@ -106,8 +106,10 @@ The two checkboxes control pause on failure and automatic resumption at startup.
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. The tabs are General, Design, Mounts and Keyboard
-(Allgemein, Design, Einbindungen and Tastatur in German), in that order.
+resizable native dialog. The tabs are General, Design, Mounts, Keyboard and Transfers
+(Allgemein, Design, Einbindungen, Tastatur and Übertragungen in German).
+Transfers has a labelled job-count choice and a labelled bandwidth field.
+Invalid input reveals that page and selects the field for correction.
 General contains interface language, size display unit, close to notification
 area and notifications for mounts and transfers. Mounts contains the optional
 default parent folder and its native picker. New folder mount profiles use the

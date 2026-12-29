@@ -70,7 +70,12 @@ class TransferQueueStore:
                         Issue(issue),
                     )
                 )
-            if any(e.state == QueueState.RUNNING for e in entries[1:]):
+            count = sum(e.state == QueueState.RUNNING for e in entries)
+            if (
+                count > 8
+                or len({e.profile.profile_id for e in entries[:count]}) != count
+                or any(e.state != QueueState.RUNNING for e in entries[:count])
+            ):
                 raise ValueError
             return QueueSnapshot(
                 tuple(entries),

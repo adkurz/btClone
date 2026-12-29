@@ -89,6 +89,15 @@ class SchedulingController:
                 )
         return None
 
+    def fill_slot(self) -> TransferRun | None:
+        """Use the same guarded worker turn for a scheduled or manual admission."""
+        with self.dispatch(reset_cancel=True) as admitted:
+            if not admitted:
+                return None
+            if self.service:
+                return self.service.tick(reset_cancel=False, include_manual=True)
+            return self.parent.service.queue.dispatch()
+
     def poll(self) -> bool:
         parent, service = self.parent, self.service
         if (

@@ -29,7 +29,7 @@ must run, including in the tray. One schedule per profile supports interval,
 daily local Windows wall time, Windows login or newly successful real-transfer
 events.
 Events never come from scanning old history. One coalescing event slot per
-schedule supports bounded serial fan-out; cycles/self-dependencies are rejected.
+schedule supports bounded fan-out. Cycles and self-dependencies are rejected.
 Pending event slots are discarded on restart. Missed time periods produce one
 run, with the next interval measured from dispatch. Daily earliest-UTC
 candidates run repeated clock times once; nonexistent spring times are skipped.
@@ -75,9 +75,13 @@ Nonsecret `schedules.sqlite3` contains exact profile snapshots, public source UU
 path/cwd/location context, trigger rules, UTC deadlines, safe issues and occurrence
 identities. It contains no definitions, passwords or copied credentials. An
 IMMEDIATE transaction advances the cursor and inserts a unique occurrence before
-starting the transfer. A partial unique index admits one active occurrence; the
-transfer service independently excludes manual overlap. Busy jobs defer time
-work. Event slots coalesce bursts rather than creating an unbounded queue.
+starting the transfer. Schema 3 replaces the global active index with a
+per-schedule unique index after backing up the old database. The claim
+transaction also bounds the active count. The worker checks capacity and
+conflicts against manual and scheduled jobs before claiming. Each run ID
+retires its own occurrence. Recovery pauses every interrupted schedule.
+A success arriving while its dependent schedule runs can update the single
+pending event slot without changing the existing launch authority.
 
 Profile duplication inserts a new UUID and its optional disabled schedule
 in one SQLite transaction. The worker attaches the verified transfer database

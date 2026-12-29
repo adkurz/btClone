@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:39+0100\n"
+"POT-Creation-Date: 2026-12-28 23:21+0100\n"
 "PO-Revision-Date: 2026-10-13 09:52+0200\n"
 "Last-Translator: btClone contributors\n"
 "Language: de\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:229 ui/controller.py:854 ui/transfer_form.py:445
+#: main.py:229 ui/controller.py:856 ui/transfer_form.py:445
 msgid "Error"
 msgstr "Fehler"
 
@@ -31,7 +31,7 @@ msgstr ""
 "Die Anwendung kann nicht sicher starten. Konfiguration und Zugangsdaten "
 "wurden nicht verändert."
 
-#: main.py:234 ui/config_location.py:82 ui/controller.py:867
+#: main.py:234 ui/config_location.py:82 ui/controller.py:869
 #: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:448
 msgid "Details"
 msgstr "Details"
@@ -183,13 +183,13 @@ msgstr ""
 "Geben Sie size,modtime,checksum durch Kommas getrennt ein oder lassen Sie"
 " den Vergleich für den rclone-Standard leer."
 
-#: ui/bisync_options.py:168 ui/controller.py:647 ui/dependency_text.py:30
+#: ui/bisync_options.py:168 ui/controller.py:649 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/frame.py:190
 #: ui/mount_controller.py:581 ui/mount_form.py:222 ui/mounts_panel.py:68
 #: ui/mounts_panel.py:104 ui/mounts_panel.py:119 ui/mounts_panel.py:156
 #: ui/mounts_panel.py:191 ui/preview_text.py:48 ui/transfer_metrics.py:23
 #: ui/transfer_preview.py:34 ui/transfer_preview.py:74
-#: ui/transfer_progress.py:180 ui/transfer_queue_panel.py:151
+#: ui/transfer_progress.py:180 ui/transfer_queue_panel.py:165
 #: ui/transfer_text.py:187 ui/transfer_text.py:357 ui/transfers_panel.py:157
 #: ui/vfs_diagnostics.py:20 ui/vfs_diagnostics.py:30 ui/vfs_diagnostics.py:42
 #: ui/vfs_diagnostics.py:53
@@ -1109,7 +1109,7 @@ msgstr "%(path)s bereinigt"
 msgid "Cleanup incomplete for %(path)s"
 msgstr "Bereinigung für %(path)s unvollständig"
 
-#: ui/config_work.py:264 ui/controller.py:855 ui/mount_form.py:505
+#: ui/config_work.py:264 ui/controller.py:857 ui/mount_form.py:505
 #: ui/mount_form.py:534 ui/rclone_diagnostics.py:108 ui/transfer_form.py:447
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -1169,24 +1169,24 @@ msgstr "Unbekannter oder unsicherer Eintrag; bleibt erhalten"
 msgid "File already absent"
 msgstr "Datei bereits nicht mehr vorhanden"
 
-#: ui/controller.py:271 ui/desktop.py:215
+#: ui/controller.py:273 ui/desktop.py:219
 msgid "Working..."
 msgstr "Vorgang läuft..."
 
-#: ui/controller.py:501 ui/controller.py:531 ui/frame.py:168
+#: ui/controller.py:503 ui/controller.py:533 ui/frame.py:168
 #: ui/transfer_form.py:259 ui/transfer_form.py:474
 msgid "Ready"
 msgstr "Bereit"
 
-#: ui/controller.py:558
+#: ui/controller.py:560
 msgid "Searching for rclone installations..."
 msgstr "Suche nach rclone-Installationen..."
 
-#: ui/controller.py:584
+#: ui/controller.py:586
 msgid "Could not check for rclone installations."
 msgstr "Die Suche nach rclone-Installationen ist fehlgeschlagen."
 
-#: ui/controller.py:604
+#: ui/controller.py:606
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
@@ -1195,21 +1195,21 @@ msgstr ""
 " aus oder installieren Sie rclone außerhalb von btClone und suchen Sie "
 "erneut."
 
-#: ui/controller.py:614
+#: ui/controller.py:616
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr "WinFsp fehlt. Einhängen ist nicht verfügbar."
 
-#: ui/controller.py:649
+#: ui/controller.py:651
 #, python-format
 msgid "%(version)s (saved)"
 msgstr "%(version)s (gespeichert)"
 
-#: ui/controller.py:664
+#: ui/controller.py:666
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr "Gespeicherte Auswahl: %(summary)s"
 
-#: ui/controller.py:676
+#: ui/controller.py:678
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
@@ -1217,31 +1217,31 @@ msgstr ""
 "Erkennen Sie Abhängigkeiten und wählen Sie ein vorhandenes rclone über "
 "Extras > Installationen aus."
 
-#: ui/controller.py:685
+#: ui/controller.py:687
 msgid "Installation details"
 msgstr "Installationsdetails"
 
-#: ui/controller.py:725
+#: ui/controller.py:727
 msgid "Rclone details"
 msgstr "Rclone-Details"
 
-#: ui/controller.py:748
+#: ui/controller.py:750
 msgid "Review details"
 msgstr "Details anzeigen"
 
-#: ui/controller.py:749
+#: ui/controller.py:751
 msgid "Use selection"
 msgstr "Auswahl verwenden"
 
-#: ui/controller.py:763
+#: ui/controller.py:765
 msgid "Choose an existing rclone executable"
 msgstr "Vorhandene rclone-Programmdatei auswählen"
 
-#: ui/controller.py:764
+#: ui/controller.py:766
 msgid "Windows executables (*.exe)|*.exe"
 msgstr "Windows-Programmdateien (*.exe)|*.exe"
 
-#: ui/controller.py:896
+#: ui/controller.py:898
 msgid "Closing; waiting for the current check to stop..."
 msgstr "Wird geschlossen; die laufende Prüfung wird beendet..."
 
@@ -1398,7 +1398,7 @@ msgstr ""
 "Einhängungen und Konfiguration auf blockierte Profile oder erforderliche "
 "Wiederherstellung."
 
-#: ui/desktop.py:236
+#: ui/desktop.py:244
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
@@ -1506,7 +1506,7 @@ msgstr "Aktivitäten (Strg+L)"
 msgid "Remotes"
 msgstr "Verbindungen"
 
-#: ui/frame.py:74 ui/preferences_dialog.py:51
+#: ui/frame.py:74 ui/preferences_dialog.py:53
 msgid "Mounts"
 msgstr "Einbindungen"
 
@@ -2777,16 +2777,16 @@ msgid "&Add mount...\tCtrl+M"
 msgstr "Einbindung &hinzufügen...\tCtrl+M"
 
 #: ui/mount_controller.py:66 ui/remote_controller.py:53
-#: ui/transfer_controller.py:91
+#: ui/transfer_controller.py:93
 msgid "&Edit...\tCtrl+E"
 msgstr "&Bearbeiten...\tCtrl+E"
 
-#: ui/mount_controller.py:67 ui/transfer_controller.py:92
+#: ui/mount_controller.py:67 ui/transfer_controller.py:94
 msgid "Du&plicate...\tCtrl+D"
 msgstr "D&uplizieren...\tCtrl+D"
 
 #: ui/mount_controller.py:68 ui/remote_controller.py:60
-#: ui/transfer_controller.py:93
+#: ui/transfer_controller.py:95
 msgid "&Remove..."
 msgstr "Ent&fernen..."
 
@@ -3123,7 +3123,7 @@ msgstr "Status der Ordnereinbindung"
 msgid "&Parent folder"
 msgstr "&Übergeordneter Ordner"
 
-#: ui/mount_form.py:197 ui/preferences_dialog.py:67
+#: ui/mount_form.py:197 ui/preferences_dialog.py:109
 msgid "Choose parent &folder..."
 msgstr "Übergeordneten Ordner wäh&len..."
 
@@ -3292,11 +3292,11 @@ msgstr ""
 "Das Einbindungsprofil wird gespeichert. Der Dialog schließt sich, sobald "
 "das Profil gespeichert ist."
 
-#: ui/mount_form.py:415 ui/preferences_dialog.py:206
+#: ui/mount_form.py:415 ui/preferences_dialog.py:248
 msgid "Choose the existing parent folder"
 msgstr "Vorhandenen übergeordneten Ordner auswählen"
 
-#: ui/mount_form.py:433 ui/preferences_dialog.py:221
+#: ui/mount_form.py:433 ui/preferences_dialog.py:281
 msgid "Enter an absolute parent folder path."
 msgstr "Geben Sie den absoluten Pfad zum übergeordneten Ordner ein."
 
@@ -3740,7 +3740,7 @@ msgid "%(size)s uploaded"
 msgstr "%(size)s hochgeladen"
 
 #: ui/mounts_panel.py:122 ui/transfer_progress.py:195
-#: ui/transfer_queue_panel.py:155 ui/transfer_text.py:283
+#: ui/transfer_queue_panel.py:169 ui/transfer_text.py:283
 #: ui/transfers_panel.py:164
 #, python-format
 msgid "%(size)s/s"
@@ -3794,8 +3794,8 @@ msgstr ""
 msgid "Available"
 msgstr "Verfügbar"
 
-#: ui/mounts_panel.py:158 ui/transfer_progress.py:201 ui/transfer_queue.py:254
-#: ui/transfer_queue.py:258
+#: ui/mounts_panel.py:158 ui/transfer_progress.py:201 ui/transfer_queue.py:259
+#: ui/transfer_queue.py:263
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
@@ -3835,13 +3835,13 @@ msgstr ""
 "%(attempts)s von 5; nächste Wiederholung (UTC): %(retry)s. Ein Neustart "
 "der Anwendung erfordert eine ausdrückliche Prüfung."
 
-#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_exit.py:126
+#: ui/mounts_panel.py:193 ui/remote_text.py:59 ui/transfer_exit.py:135
 #: ui/transfer_text.py:132 ui/vfs_diagnostics.py:32 ui/vfs_diagnostics.py:49
 #: ui/vfs_diagnostics.py:75
 msgid "Yes"
 msgstr "Ja"
 
-#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_exit.py:126
+#: ui/mounts_panel.py:195 ui/remote_text.py:59 ui/transfer_exit.py:135
 #: ui/transfer_text.py:132 ui/vfs_diagnostics.py:34 ui/vfs_diagnostics.py:49
 #: ui/vfs_diagnostics.py:75
 msgid "No"
@@ -3988,27 +3988,51 @@ msgstr "Vorgabe verwenden (%(value)s)"
 msgid "Saved value will be removed."
 msgstr "Der gespeicherte Wert wird entfernt."
 
-#: ui/preferences_dialog.py:30
+#: ui/preferences_dialog.py:31
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ui/preferences_dialog.py:47
+#: ui/preferences_dialog.py:49
 msgid "General"
 msgstr "Allgemein"
 
-#: ui/preferences_dialog.py:49
+#: ui/preferences_dialog.py:51
 msgid "Design"
 msgstr "Design"
 
-#: ui/preferences_dialog.py:53
+#: ui/preferences_dialog.py:55
 msgid "Keyboard"
 msgstr "Tastatur"
 
-#: ui/preferences_dialog.py:57
+#: ui/preferences_dialog.py:58
+msgid "Transfers"
+msgstr "Übertragungen"
+
+#: ui/preferences_dialog.py:62
+msgid "Maximum simultaneous transfer &jobs"
+msgstr "Maximale Anzahl &gleichzeitiger Aufträge"
+
+#: ui/preferences_dialog.py:74
+msgid "Total &bandwidth in bytes per second (0 = unlimited)"
+msgstr "Gesamte &Bandbreite in Bytes pro Sekunde (0 = unbegrenzt)"
+
+#: ui/preferences_dialog.py:86
+msgid ""
+"The limit is divided equally between the configured jobs. Unused shares "
+"stay reserved. Lower profile limits still apply. Changes take effect "
+"after all active transfers finish. Mounts are unaffected."
+msgstr ""
+"Die Bandbreite wird zu gleichen Teilen auf die eingestellte Anzahl von "
+"Aufträgen verteilt. Ungenutzte Anteile bleiben reserviert. Niedrigere "
+"Grenzen im Profil gelten weiterhin. Änderungen werden wirksam, sobald "
+"alle laufenden Übertragungen beendet sind. Einbindungen sind davon "
+"ausgenommen."
+
+#: ui/preferences_dialog.py:99
 msgid "Default &parent folder"
 msgstr "Stan&dardordner für Einbindungen"
 
-#: ui/preferences_dialog.py:74
+#: ui/preferences_dialog.py:116
 msgid ""
 "New folder mounts use this parent folder as a suggestion. Leave it empty "
 "to start with a blank field."
@@ -4017,23 +4041,23 @@ msgstr ""
 " vorgeschlagen. Lassen Sie das Feld leer, wenn Sie keinen Vorschlag "
 "möchten."
 
-#: ui/preferences_dialog.py:86
+#: ui/preferences_dialog.py:128
 msgid "Appeara&nce"
 msgstr "&Darstellung"
 
-#: ui/preferences_dialog.py:87
+#: ui/preferences_dialog.py:129
 msgid "Use &system setting"
 msgstr "&Systemeinstellung verwenden"
 
-#: ui/preferences_dialog.py:87
+#: ui/preferences_dialog.py:129
 msgid "&Light"
 msgstr "&Hell"
 
-#: ui/preferences_dialog.py:87
+#: ui/preferences_dialog.py:129
 msgid "&Dark"
 msgstr "D&unkel"
 
-#: ui/preferences_dialog.py:96
+#: ui/preferences_dialog.py:138
 msgid ""
 "Appearance changes apply after you exit and restart btClone. Hiding the "
 "window does not restart it. It will not restart automatically."
@@ -4042,11 +4066,11 @@ msgstr ""
 "und neu gestartet haben. Das Ausblenden des Fensters startet das Programm"
 " nicht neu. Es erfolgt kein automatischer Neustart."
 
-#: ui/preferences_dialog.py:106
+#: ui/preferences_dialog.py:148
 msgid "&Interface language"
 msgstr "Oberflächen&sprache"
 
-#: ui/preferences_dialog.py:118
+#: ui/preferences_dialog.py:160
 msgid ""
 "Language changes apply after you exit and restart the application. Hiding"
 " the window does not restart it. It will not restart automatically."
@@ -4055,61 +4079,67 @@ msgstr ""
 "starten. Ausblenden startet sie nicht neu. Die Anwendung startet nicht "
 "automatisch neu."
 
-#: ui/preferences_dialog.py:123
+#: ui/preferences_dialog.py:165
 msgid "&Size display unit"
 msgstr "Einheit der &Größendarstellung"
 
-#: ui/preferences_dialog.py:130
+#: ui/preferences_dialog.py:172
 msgid "Standard (automatic)"
 msgstr "Standard (automatisch)"
 
-#: ui/preferences_dialog.py:130
+#: ui/preferences_dialog.py:172
 msgid "Bytes"
 msgstr "Bytes"
 
-#: ui/preferences_dialog.py:136
+#: ui/preferences_dialog.py:178
 msgid "Close window to &notification area"
 msgstr "Fenster beim Schl&ießen in den Infobereich ausblenden"
 
-#: ui/preferences_dialog.py:141
+#: ui/preferences_dialog.py:183
 msgid "Notifications for &mounts and transfers"
 msgstr "&Benachrichtigungen für Einbindungen und Übertragungen"
 
-#: ui/preferences_dialog.py:150
+#: ui/preferences_dialog.py:192
 msgid "Errors only"
 msgstr "Nur Fehler"
 
-#: ui/preferences_dialog.py:151
+#: ui/preferences_dialog.py:193
 msgid "Completion and errors"
 msgstr "Abschluss und Fehler"
 
-#: ui/preferences_dialog.py:152
+#: ui/preferences_dialog.py:194
 msgid "Quiet — status and history only"
 msgstr "Ruhemodus — nur Status und Verlauf"
 
-#: ui/preferences_dialog.py:167
+#: ui/preferences_dialog.py:209
 msgid "&OK"
 msgstr "&OK"
 
-#: ui/preferences_dialog.py:168 ui/remote_form.py:115 ui/transfer_preview.py:37
+#: ui/preferences_dialog.py:210 ui/remote_form.py:115 ui/transfer_preview.py:37
 #: ui/transfer_review_dialog.py:120
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: ui/preferences_dialog.py:169
+#: ui/preferences_dialog.py:211
 msgid "&Apply"
 msgstr "Ü&bernehmen"
 
-#: ui/preferences_dialog.py:235
+#: ui/preferences_dialog.py:269
+msgid "Enter a whole number from 0 to 9223372036854775807 for the bandwidth."
+msgstr ""
+"Geben Sie für die Bandbreite eine ganze Zahl zwischen 0 und "
+"9223372036854775807 ein."
+
+#: ui/preferences_dialog.py:295
 msgid "System default"
 msgstr "Systemstandard"
 
-#: ui/preferences_dialog.py:239
+#: ui/preferences_dialog.py:299
 #, python-format
 msgid "%(language)s (rclone only)"
 msgstr "%(language)s (nur rclone)"
 
-#: ui/preferences_dialog.py:243
+#: ui/preferences_dialog.py:303
 #, python-format
 msgid "Unavailable language (%(code)s)"
 msgstr "Nicht verfügbare Sprache (%(code)s)"
@@ -5509,7 +5539,7 @@ msgstr "Vorschau wird erstellt"
 msgid "Running"
 msgstr "Wird ausgeführt"
 
-#: ui/schedule_dialog.py:59 ui/transfer_queue_panel.py:126
+#: ui/schedule_dialog.py:59 ui/transfer_queue_panel.py:140
 msgid "Review required"
 msgstr "Prüfung erforderlich"
 
@@ -5536,7 +5566,7 @@ msgstr ""
 "%(issue)s\n"
 "Übertragungslauf: %(run)s"
 
-#: ui/schedule_dialog.py:70 ui/transfer_controller.py:195
+#: ui/schedule_dialog.py:70 ui/transfer_controller.py:197
 #: ui/transfer_history.py:198 ui/transfers_panel.py:169
 msgid "No recorded run"
 msgstr "Kein gespeicherter Lauf"
@@ -5598,7 +5628,7 @@ msgstr ""
 msgid "&Trigger"
 msgstr "Aus&löser"
 
-#: ui/schedule_dialog.py:172 ui/transfer_queue_panel.py:136
+#: ui/schedule_dialog.py:172 ui/transfer_queue_panel.py:150
 msgid "Interval"
 msgstr "Intervall"
 
@@ -5606,7 +5636,7 @@ msgstr "Intervall"
 msgid "Daily at a local time"
 msgstr "Täglich zur Ortszeit"
 
-#: ui/schedule_dialog.py:174 ui/transfer_queue_panel.py:138
+#: ui/schedule_dialog.py:174 ui/transfer_queue_panel.py:152
 msgid "Windows login"
 msgstr "Windows-Anmeldung"
 
@@ -5689,7 +5719,7 @@ msgstr ""
 "Die Einbindungen wurden sicher ausgehängt. Starten Sie das Herunterfahren"
 " erneut."
 
-#: ui/session_shutdown.py:271 ui/transfer_exit.py:124
+#: ui/session_shutdown.py:271 ui/transfer_exit.py:133
 msgid "Windows shutdown paused"
 msgstr "Herunterfahren angehalten"
 
@@ -5709,46 +5739,46 @@ msgstr ""
 msgid "Retry safe unmount"
 msgstr "Erneut sicher aushängen"
 
-#: ui/transfer_controller.py:88
+#: ui/transfer_controller.py:90
 msgid "Review and &start..."
 msgstr "Prüfen und &starten..."
 
-#: ui/transfer_controller.py:89
+#: ui/transfer_controller.py:91
 msgid "&Initialize / resync Bisync..."
 msgstr "Bisync &initialisieren / Resync..."
 
-#: ui/transfer_controller.py:90
+#: ui/transfer_controller.py:92
 msgid "&Add transfer..."
 msgstr "Übertragung &hinzufügen..."
 
-#: ui/transfer_controller.py:94
+#: ui/transfer_controller.py:96
 msgid "R&un now"
 msgstr "&Jetzt ausführen"
 
-#: ui/transfer_controller.py:95
+#: ui/transfer_controller.py:97
 msgid "Add to &queue...\tCtrl+Shift+Q"
 msgstr "Zur &Warteschlange hinzufügen...\tStrg+Umschalt+Q"
 
-#: ui/transfer_controller.py:96 ui/transfer_progress.py:77
+#: ui/transfer_controller.py:98 ui/transfer_progress.py:77
 msgid "&Cancel transfer"
 msgstr "Übertragung &abbrechen"
 
-#: ui/transfer_controller.py:97
+#: ui/transfer_controller.py:99
 msgid "Transfer &details..."
 msgstr "Übertragungs&details..."
 
-#: ui/transfer_controller.py:98
+#: ui/transfer_controller.py:100
 msgid "Sc&hedule..."
 msgstr "&Zeitplan..."
 
-#: ui/transfer_controller.py:173
+#: ui/transfer_controller.py:175
 #, python-format
 msgid "Profiles selected: %(count)d. Use Add to queue to schedule them together."
 msgstr ""
 "Ausgewählte Profile: %(count)d. Mit „Zur Warteschlange hinzufügen“ können"
 " Sie alle zusammen einreihen."
 
-#: ui/transfer_controller.py:181
+#: ui/transfer_controller.py:183
 msgid ""
 "This profile belongs to another configuration. Select its original "
 "configuration through Tools > Configuration. It will not follow a same-"
@@ -5758,13 +5788,13 @@ msgstr ""
 "ursprüngliche Konfiguration über Extras > Konfiguration aus. Eine "
 "gleichnamige Verbindung in dieser Konfiguration wird nicht verwendet."
 
-#: ui/transfer_controller.py:197 ui/transfers_panel.py:54
+#: ui/transfer_controller.py:199 ui/transfers_panel.py:54
 msgid "Add a transfer profile to run it or preview its changes."
 msgstr ""
 "Fügen Sie ein Transferprofil hinzu, um es auszuführen oder seine "
 "geplanten Änderungen anzusehen."
 
-#: ui/transfer_controller.py:571
+#: ui/transfer_controller.py:612
 msgid ""
 "Remove this transfer profile? Run history and all local and remote "
 "content are preserved."
@@ -5772,7 +5802,7 @@ msgstr ""
 "Dieses Übertragungsprofil entfernen? Der Ausführungsverlauf sowie alle "
 "lokalen Inhalte und Inhalte der Verbindungen bleiben erhalten."
 
-#: ui/transfer_controller.py:578
+#: ui/transfer_controller.py:619
 msgid ""
 "Jobs already in the queue will still run with their saved settings. "
 "Remove them separately if they are no longer needed."
@@ -5781,11 +5811,11 @@ msgstr ""
 "Einstellungen ausgeführt. Entfernen Sie diese bei Bedarf separat aus der "
 "Warteschlange."
 
-#: ui/transfer_controller.py:582
+#: ui/transfer_controller.py:623
 msgid "Remove transfer profile"
 msgstr "Übertragungsprofil entfernen"
 
-#: ui/transfer_controller.py:736 ui/transfer_progress.py:132
+#: ui/transfer_controller.py:778 ui/transfer_progress.py:132
 msgid ""
 "Cancellation requested; waiting for the owned process to exit. Completed "
 "changes cannot be undone."
@@ -5829,7 +5859,7 @@ msgstr ""
 "Die Warteschlange enthält noch manuelle Aufträge. Möchten Sie diese für "
 "den nächsten Start von btClone behalten?"
 
-#: ui/transfer_exit.py:55 ui/transfer_exit.py:124
+#: ui/transfer_exit.py:55 ui/transfer_exit.py:133
 msgid "Exit application"
 msgstr "Anwendung beenden"
 
@@ -5853,13 +5883,27 @@ msgstr ""
 msgid "Start Windows shutdown again after the transfer has stopped."
 msgstr "Starten Sie das Herunterfahren erneut, sobald die Übertragung beendet ist."
 
-#: ui/transfer_exit.py:118
+#: ui/transfer_exit.py:120
+msgid ""
+"Several transfers are running. Completed changes cannot be undone. Cancel"
+" all active transfers?"
+msgstr ""
+"Mehrere Übertragungen laufen. Bereits vorgenommene Änderungen können "
+"nicht rückgängig gemacht werden. Alle laufenden Übertragungen abbrechen?"
+
+#: ui/transfer_exit.py:124
+msgid "Start Windows shutdown again after all transfers have stopped."
+msgstr ""
+"Starten Sie das Herunterfahren erneut, sobald alle Übertragungen beendet "
+"sind."
+
+#: ui/transfer_exit.py:127
 msgid "Cancel the transfer?"
 msgstr "Soll die Übertragung abgebrochen werden?"
 
 #: ui/transfer_form.py:43 ui/transfer_form.py:388
-#: ui/transfer_queue_panel.py:141 ui/transfer_queue_panel.py:164
-#: ui/transfer_text.py:54
+#: ui/transfer_queue_panel.py:133 ui/transfer_queue_panel.py:155
+#: ui/transfer_queue_panel.py:178 ui/transfer_text.py:54
 msgid "Temporary transfer"
 msgstr "Temporäre Übertragung"
 
@@ -6204,7 +6248,7 @@ msgstr "Restzeit"
 msgid "Hide area"
 msgstr "Bereich ausblenden"
 
-#: ui/transfer_progress.py:135 ui/transfer_queue_panel.py:128
+#: ui/transfer_progress.py:135 ui/transfer_queue_panel.py:142
 msgid "Preparing transfer"
 msgstr "Übertragung wird vorbereitet"
 
@@ -6258,15 +6302,15 @@ msgstr "Aus Warteschlange entfernen\tEntf"
 msgid "Cancel transfer"
 msgstr "Übertragung abbrechen"
 
-#: ui/transfer_queue.py:129
+#: ui/transfer_queue.py:134
 msgid "Added to the transfer queue."
 msgstr "Zur Warteschlange hinzugefügt."
 
-#: ui/transfer_queue.py:158 ui/transfer_queue.py:181
+#: ui/transfer_queue.py:163 ui/transfer_queue.py:186
 msgid "Add to queue"
 msgstr "Zur Warteschlange hinzufügen"
 
-#: ui/transfer_queue.py:160
+#: ui/transfer_queue.py:165
 #, python-format
 msgid ""
 "Add %(count)d selected profiles in list order? Each job starts "
@@ -6279,7 +6323,7 @@ msgstr ""
 "sich bis dahin ändern. Die Aufträge können Dateien überschreiben, "
 "verschieben oder löschen."
 
-#: ui/transfer_queue.py:183
+#: ui/transfer_queue.py:188
 msgid ""
 "Run this job automatically when it reaches the front of the queue? Files "
 "and connection settings may change before it starts. Depending on the "
@@ -6289,11 +6333,11 @@ msgstr ""
 " und Verbindungseinstellungen können sich bis dahin ändern. Je nach "
 "Vorgang können Dateien überschrieben, verschoben oder gelöscht werden."
 
-#: ui/transfer_queue.py:219
+#: ui/transfer_queue.py:224
 msgid "Clear queue"
 msgstr "Warteschlange leeren"
 
-#: ui/transfer_queue.py:221
+#: ui/transfer_queue.py:226
 msgid ""
 "Remove all pending manual jobs? Running transfers and scheduled jobs are "
 "unaffected."
@@ -6301,29 +6345,29 @@ msgstr ""
 "Alle noch ausstehenden manuellen Aufträge entfernen? Laufende "
 "Übertragungen und Aufträge aus Zeitplänen bleiben davon unberührt."
 
-#: ui/transfer_queue.py:238
+#: ui/transfer_queue.py:243
 msgid "Disable the schedule in Transfer profiles to withdraw this automatic job."
 msgstr ""
 "Um diesen automatischen Auftrag zurückzunehmen, deaktivieren Sie den "
 "Zeitplan unter „Übertragungsprofile“."
 
-#: ui/transfer_queue.py:244
+#: ui/transfer_queue.py:249
 msgid "Choose Review and queue from the context menu when no transfer is running."
 msgstr ""
 "Wählen Sie im Kontextmenü „Prüfen und einreihen“, sobald keine "
 "Übertragung mehr läuft."
 
-#: ui/transfer_queue.py:253
+#: ui/transfer_queue.py:258
 #, python-format
 msgid "Source remote: %(name)s"
 msgstr "Quellverbindung: %(name)s"
 
-#: ui/transfer_queue.py:257
+#: ui/transfer_queue.py:262
 #, python-format
 msgid "Destination remote: %(name)s"
 msgstr "Zielverbindung: %(name)s"
 
-#: ui/transfer_queue.py:263
+#: ui/transfer_queue.py:268
 msgid "Job details"
 msgstr "Auftragsdetails"
 
@@ -6347,7 +6391,7 @@ msgstr "Vorgang"
 msgid "Trigger"
 msgstr "Auslöser"
 
-#: ui/transfer_queue_panel.py:47 ui/transfer_queue_panel.py:81 ui/tray.py:166
+#: ui/transfer_queue_panel.py:47 ui/transfer_queue_panel.py:86 ui/tray.py:166
 msgid "Pause queue"
 msgstr "Warteschlange anhalten"
 
@@ -6367,11 +6411,11 @@ msgstr "Warteschlange bei einem Fehler anhalten"
 msgid "Automatically resume a running queue when btClone starts"
 msgstr "Laufende Warteschlange beim Start von btClone automatisch fortsetzen"
 
-#: ui/transfer_queue_panel.py:81 ui/tray.py:166
+#: ui/transfer_queue_panel.py:86 ui/tray.py:166
 msgid "Resume queue"
 msgstr "Warteschlange fortsetzen"
 
-#: ui/transfer_queue_panel.py:106
+#: ui/transfer_queue_panel.py:111
 #, python-format
 msgid ""
 "%(state)s · Active: %(active)d · Waiting: %(waiting)d · On hold or "
@@ -6380,43 +6424,48 @@ msgstr ""
 "%(state)s · Aktiv: %(active)d · Wartend: %(waiting)d · Zurückgestellt "
 "oder zu prüfen: %(held)d"
 
-#: ui/transfer_queue_panel.py:108 ui/tray.py:70
+#: ui/transfer_queue_panel.py:113 ui/tray.py:70
 msgid "Manual jobs paused after restart"
 msgstr "Manuelle Aufträge nach dem Neustart angehalten"
 
-#: ui/transfer_queue_panel.py:110 ui/tray.py:72
+#: ui/transfer_queue_panel.py:115 ui/tray.py:72
 msgid "Queue paused"
 msgstr "Warteschlange angehalten"
 
-#: ui/transfer_queue_panel.py:112
+#: ui/transfer_queue_panel.py:117
 msgid "Queue enabled"
 msgstr "Warteschlange aktiv"
 
-#: ui/transfer_queue_panel.py:124
+#: ui/transfer_queue_panel.py:132
+#, python-format
+msgid "Waiting for %(job)s"
+msgstr "Wartet auf %(job)s"
+
+#: ui/transfer_queue_panel.py:138
 msgid "Waiting"
 msgstr "Wartet"
 
-#: ui/transfer_queue_panel.py:125
+#: ui/transfer_queue_panel.py:139
 msgid "On hold"
 msgstr "Zurückgestellt"
 
-#: ui/transfer_queue_panel.py:127
+#: ui/transfer_queue_panel.py:141
 msgid "Action required"
 msgstr "Eingriff erforderlich"
 
-#: ui/transfer_queue_panel.py:129
+#: ui/transfer_queue_panel.py:143
 msgid "Interrupted – check both directories"
 msgstr "Unterbrochen – beide Verzeichnisse prüfen"
 
-#: ui/transfer_queue_panel.py:137
+#: ui/transfer_queue_panel.py:151
 msgid "Daily"
 msgstr "Täglich"
 
-#: ui/transfer_queue_panel.py:139
+#: ui/transfer_queue_panel.py:153
 msgid "After successful transfer"
 msgstr "Nach einer erfolgreichen Übertragung"
 
-#: ui/transfer_queue_panel.py:141
+#: ui/transfer_queue_panel.py:155
 msgid "Manual"
 msgstr "Manuell"
 

@@ -952,16 +952,25 @@ shutdown, tray and pending-write safety.
   before dispatch. Support holding, releasing, reordering and removing pending
   entries, pausing dispatch, clearing pending jobs and optionally pausing on
   failure. Restore paused by default. Never replay an interrupted launch.
-  Due schedules share the list and the single transfer slot. Keep claims
+  Due schedules share the list and the available slots. Keep claims
   exclusively in the scheduler. Explicit pause includes schedules. Default
   restart deferral affects manual jobs only. Support atomic profile batches,
   repeat from eligible history rows, notification-area controls and batch
   results respecting notification preferences.
+- **Parallel transfers:** Preferences > Transfers selects 1–8 concurrent jobs
+  (default 1) and a shared bandwidth budget in bytes per second (default 0,
+  unlimited). Apply fixed shares under any lower profile limit. Drain current
+  transfers before changing the allocation. Admit independent queue jobs in
+  order, skipping conflicts until the owner exits. Protect both backup roots,
+  Move and Bisync sources, all destinations and each profile identity. Allow
+  shared reads. Keep unknown storage relationships exclusive. Preserve separate
+  progress, cancellation, terminal results and restart recovery per run.
 - **Transfer navigation:** Use adjacent native Transfer profiles, Queue and Transfer
   history tabs in the main window. The Transfer profiles tab shows the profile
   list and status. Profile commands are available from the list context menu.
   **Cancel transfer** is available during an active transfer or preparation
-  even without a selected profile. It targets the operation shown when the
+  even without a selected profile for a single job. With multiple jobs, select
+  the running profile or queue row. It targets the operation shown when the
   menu opened, even if the scheduler has since started a subsequent run.
   Use **File > New > Transfer profile** or **Add transfer**
   from the list context menu, including when the list is empty.

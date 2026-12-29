@@ -72,6 +72,9 @@ class QueueSnapshot:
     auto_resume: bool = False
     revision: int = 0
     restored: bool = False
+    capacity: int = 1
+    # Worker-only decisions carried to the view, never persisted.
+    blockers: tuple[tuple[str, str], ...] = ()
 
     @property
     def manual(self) -> tuple[QueueEntry, ...]:
@@ -79,21 +82,28 @@ class QueueSnapshot:
         return tuple(e for e in self.entries if e.trigger is None)
 
     @property
+    def active_entries(self) -> tuple[QueueEntry, ...]:
+        return tuple(e for e in self.entries if e.state == QueueState.RUNNING)
+
+    @property
     def running(self) -> QueueEntry | None:
         return next((e for e in self.entries if e.state == QueueState.RUNNING), None)
 
     @property
     def next_entry(self) -> QueueEntry | None:
-        if (self.paused and not self.restored) or self.running:
-            return None
-        return next(
-            (
-                e
-                for e in self.entries
-                if e.state == QueueState.WAITING
-                and (not self.restored or e.trigger is not None)
-            ),
-            None,
+        return next(iter(self.eligible), None)
+
+    @property
+    def eligible(self) -> tuple[QueueEntry, ...]:
+        if (self.paused and not self.restored) or len(
+            self.active_entries
+        ) >= self.capacity:
+            return ()
+        return tuple(
+            e
+            for e in self.entries
+            if e.state == QueueState.WAITING
+            and (not self.restored or e.trigger is not None)
         )
 
     def update(
@@ -110,4 +120,14 @@ class QueueSnapshot:
         entries.pop(index)
         if replacement is not None:
             entries.insert(index if position is None else position, replacement)
-        return replace(self, entries=tuple(entries))
+        blockers = tuple(
+            (job, owner)
+            for job, owner in self.blockers
+            if entry.entry_id not in (job, owner)
+        )
+        if entry.state == QueueState.WAITING and (
+            not replacement or replacement.state != QueueState.RUNNING
+        ):
+            # A reordered or withdrawn writer can unblock downstream readers.
+            blockers = ()
+        return replace(self, entries=tuple(entries), blockers=blockers)

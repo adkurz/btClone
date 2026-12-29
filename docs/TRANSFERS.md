@@ -7,7 +7,7 @@ snapshot of its settings. Edits and profile removal leave those jobs intact.
 Temporary transfers can be queued from a completed review or saved for later
 review. A draft cannot launch. While another transfer is active, only the draft
 option is available for a new temporary transfer. Review a draft from **Queue**
-when the transfer slot is free. Approval releases the same entry in place.
+when no transfers are running. Approval releases the same entry in place.
 Bisync requires a profile and never implicitly selects resync.
 
 Select several profiles to add one atomic batch in display order. A stale
@@ -27,8 +27,26 @@ schedule to withdraw automatic work. A queued manual copy is independent.
 By default jobs continue after a failure. A failed manual preflight retains
 the job for explicit release. The pause-on-error policy can stop dispatch
 for the whole queue. A failed schedule also requires its own reactivation.
-Direct commands still use the same single transfer slot. Closing the
-application ends supervision and scheduling.
+Direct commands and previews start while idle. An ordinary direct execution
+counts toward the configured capacity. Previews and explicit Bisync resyncs
+stay exclusive. Closing the application ends supervision and scheduling.
+
+**Preferences > Transfers** controls job concurrency (1–8, default 1) and
+the aggregate transfer bandwidth in bytes per second (default 0). Each
+rclone process receives the smaller positive limit of its profile and
+the global budget divided by the configured slots, rounded down. Fewer
+slots are available if the budget is less than one byte per slot. With
+no global budget, retain the original profile arguments. Running jobs keep
+their launch options. Changing either preference defers new admissions
+until all those jobs exit. Mount traffic is separate.
+
+The worker scans in list order for the first compatible job. Two readers
+can share a directory. Writers reserve their entire directory trees, including
+Move sources, both sides of Bisync and both backup locations. Matching profile
+IDs always wait. The waiting row names the blocking job. Other jobs can
+pass it only if they are independent of earlier waiting jobs as well.
+A reader therefore waits for a preceding writer that will produce its input.
+Enter and Cancel transfer target the selected run by its ID.
 
 ## Transfer profiles and direct runs
 
@@ -95,8 +113,7 @@ updates remain visible.
 WinFsp is not required for transfers. Transfers, previews and profile edits
 can run alongside mounts. Parallel access can conflict with open files or
 pending uploads, and changes may appear in the mount with a delay. Avoid changing
-the same files through the mount during a transfer. btClone runs one transfer at
-a time and coordinates changes to the selected config source and its protection
+the same files through the mount during a transfer. btClone coordinates changes to the selected config source and its protection
 with active workloads.
 
 The profile tab and the temporary transfer area show a native progress bar

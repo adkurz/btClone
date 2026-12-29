@@ -160,6 +160,34 @@ class Assessment:
 
 
 @dataclass(frozen=True)
+class TransferLimits:
+    """Process slots and aggregate transfer bandwidth in bytes per second."""
+
+    jobs: int = 1
+    bandwidth: int = 0
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.jobs) is not int
+            or not 1 <= self.jobs <= 8
+            or type(self.bandwidth) is not int
+            or not 0 <= self.bandwidth <= 2**63 - 1
+        ):
+            raise ValueError("Invalid transfer limits")
+
+    @property
+    def slots(self) -> int:
+        # Never pass a zero (unlimited) share for a tiny positive budget.
+        return min(self.jobs, self.bandwidth or self.jobs)
+
+    def effective(self, profile_limit: int | None) -> int | None:
+        if not self.bandwidth:
+            return profile_limit
+        share = self.bandwidth // self.slots
+        return min(share, profile_limit or share)
+
+
+@dataclass(frozen=True)
 class Settings:
     language: str = Language.SYSTEM
     selected: Assessment | None = None
@@ -170,6 +198,7 @@ class Settings:
     notifications: NotificationMode = NotificationMode.ERRORS
     appearance: Appearance = Appearance.SYSTEM
     default_mount_parent: str = ""
+    transfer_limits: TransferLimits = TransferLimits()
 
 
 @dataclass(frozen=True)

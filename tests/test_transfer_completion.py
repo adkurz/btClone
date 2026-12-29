@@ -9,6 +9,7 @@ from test_transfers import run
 
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
+from btclone.domain.transfer_paths import TransferAccess
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.transfer_process import TransferProcess
 
@@ -34,7 +35,7 @@ def test_active_job_does_not_reload_or_release_ownership(
     process = TransferProcess(SimpleNamespace(), active)
     process.inspect = lambda: active
     process.request_cancel = MagicMock()
-    service.process = process
+    service.pool.add(process, TransferAccess())
     if request_target is not None:
         service.cancel_run_id = (
             active.run_id if request_target == "active" else str(uuid4())

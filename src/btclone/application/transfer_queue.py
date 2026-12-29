@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from btclone.domain.configuration import ConfigBinding
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue, OperationError, TransferLimits
 from btclone.domain.transfer_queue import (
     MAX_ENTRIES,
     QueueEntry,
@@ -25,13 +25,11 @@ class TransferQueue:
         self.service = service
         self.store = TransferQueueStore(service.store)
         self.snapshot = self.store.load()
-        current = self.snapshot.running
-        if current:
+        self.limits = self.requested = TransferLimits()
+        for current in self.snapshot.active_entries:
             # Even a crash after the claim but before recording a run must
             # never turn a possibly destructive job back into a waiting job.
-            completed = next(
-                (r for r in service.history() if r.run_id == current.entry_id), None
-            )
+            completed = service.store.history_run(current.entry_id)
             if completed and completed.state in {
                 TransferState.SUCCEEDED,
                 TransferState.FAILED,
@@ -40,7 +38,14 @@ class TransferQueue:
                 self.finish(completed)
             else:
                 stopped = replace(current, state=QueueState.INTERRUPTED)
-                self._save(replace(self.snapshot.update(current, stopped), paused=True))
+                self._save(
+                    replace(
+                        self.snapshot.update(
+                            current, stopped, len(self.snapshot.active_entries) - 1
+                        ),
+                        paused=True,
+                    )
+                )
         if (
             self.snapshot.entries
             and not self.snapshot.auto_resume
@@ -48,6 +53,36 @@ class TransferQueue:
         ):
             # Only an explicit pause (or an uncertain launch) stops schedules.
             self.snapshot = replace(self.snapshot, paused=True, restored=True)
+
+    def configure(self, limits: TransferLimits) -> None:
+        """Drain old allocations before changing a process-wide bandwidth budget."""
+        self.requested = limits
+        if not self.service.active():
+            self.limits = limits
+            self.snapshot = replace(self.snapshot, capacity=limits.slots)
+
+    def has_slot(self) -> bool:
+        if not self.service.active():
+            if self.requested != self.limits:
+                self.configure(self.requested)
+            return len(self.snapshot.active_entries) < self.limits.slots
+        return (
+            self.limits.slots > 1
+            and self.limits == self.requested
+            and len(self.snapshot.active_entries) < self.limits.slots
+            and self.service.can_join()
+        )
+
+    def candidate(self) -> QueueEntry | None:
+        """Choose the first non-conflicting job without claiming a trigger."""
+        if not self.has_slot():
+            return None
+        candidates = self.snapshot.eligible
+        if not candidates or not self.service.active():
+            return next(iter(candidates), None)
+        entry, blockers = self.service.choose_job(candidates, self.snapshot.blockers)
+        self.snapshot = replace(self.snapshot, blockers=blockers)
+        return entry
 
     def _save(self, updated: QueueSnapshot) -> QueueSnapshot:
         if updated.restored and not updated.manual:
@@ -178,7 +213,7 @@ class TransferQueue:
                 )
             )
         index = queue.entries.index(entry)
-        first, last = int(queue.running is not None), len(queue.entries) - 1
+        first, last = len(queue.active_entries), len(queue.entries) - 1
         targets = {"up": index - 1, "down": index + 1, "first": first, "last": last}
         if action not in targets or not first <= targets[action] <= last:
             raise OperationError(Issue.QUEUE_CHANGED)
@@ -186,31 +221,34 @@ class TransferQueue:
 
     def dispatch(self) -> TransferRun | None:
         """Claim before any launch. Caller holds the same exit gate as the scheduler."""
+        entry = self.candidate()
+        return self.launch(entry) if entry else None
+
+    def launch(self, entry: QueueEntry) -> TransferRun | None:
+        """Consume the worker's selection under the same dispatch reservation."""
         service = self.service
-        entry = self.snapshot.next_entry
         if (
-            not entry
+            entry not in self.snapshot.eligible
             or entry.trigger is not None
-            or service.active()
             or service.review
             or service.completed
             or service.cancel.is_set()
         ):
             return None
         active = replace(entry, state=QueueState.RUNNING)
-        self._save(self.snapshot.update(entry, active, 0))
+        self._save(
+            self.snapshot.update(entry, active, len(self.snapshot.active_entries))
+        )
         try:
             return service.start_queued(active)
         except Exception as exc:
-            if not service.active():
+            if not service.active() or not service.owns(active.entry_id):
                 issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
                 # A recorded child failure belongs in history. A preflight
                 # failure keeps the original settings for explicit release.
-                run = next(
-                    (r for r in service.history() if r.run_id == active.entry_id), None
-                )
+                run = service.store.history_run(active.entry_id)
                 if run and not run.state.active:
                     self.finish(run)
                 else:
@@ -221,7 +259,9 @@ class TransferQueue:
                     )
                     self._save(
                         replace(
-                            self.snapshot.update(active, blocked),
+                            self.snapshot.update(
+                                active, blocked, len(self.snapshot.active_entries) - 1
+                            ),
                             paused=self.snapshot.pause_on_error
                             or run is not None
                             or issue == Issue.STATE_STORAGE,
@@ -231,8 +271,10 @@ class TransferQueue:
 
     def finish(self, run: TransferRun) -> None:
         """Retire only a matching terminal result, including scheduled runs."""
-        active = self.snapshot.running
-        if active and active.entry_id == run.run_id and not run.state.active:
+        active = next(
+            (e for e in self.snapshot.active_entries if e.entry_id == run.run_id), None
+        )
+        if active and not run.state.active:
             pause = self.snapshot.paused or (
                 self.snapshot.pause_on_error and run.state == TransferState.FAILED
             )

@@ -547,9 +547,30 @@ the queue. Press Enter to open
 | **Remove from queue** | Delete removes the job and leaves the profile and files intact. |
 | **Cancel transfer** | Requests cancellation of the running job. Changes already made remain in effect. |
 
-btClone runs one transfer at a time. You can show, pause and resume the
-queue from the notification area. **Pause queue** lets the current transfer
-finish. Scheduled jobs also wait until you choose **Resume queue**. If
+By default, btClone runs jobs one at a time. Under **Tools > Preferences >
+Transfers**, set **Maximum simultaneous transfer jobs** to a number from 1
+to 8. This also applies to scheduled jobs. The profile controls how many
+files rclone transfers at once within each job.
+
+For example, you can copy the same documents folder to two different drives
+at once. A job that moves those documents waits until the copies finish.
+A job also waits if its destination overlaps another destination or the same
+profile is already running. The list shows which job it is waiting for.
+Independent jobs further down the list can start in the meantime. Keep the
+limit at 1 if you need jobs to run in strict order.
+
+Each running job has its own row showing progress, speed and time remaining
+when rclone reports them. To cancel just one transfer, select its row and
+choose **Cancel transfer** from the context menu.
+
+Use **Total bandwidth in bytes per second (0 = unlimited)** to limit
+transfer speed. With two slots and a value of `10000000`, each job gets
+up to 5 MB/s, even if only one is running. A lower profile limit still
+applies. At `0`, only the profile settings apply. Changes to both settings
+take effect once all running transfers finish. Mounts are unaffected.
+
+You can show, pause and resume the queue from the notification area.
+**Pause queue** lets all current transfers finish. Scheduled jobs also wait until you choose **Resume queue**. If
 several deadlines pass during a pause, each schedule catches up only once.
 
 Holding and removing jobs applies to manual jobs. **Clear queue** asks for
@@ -687,7 +708,7 @@ shows how many are affected. During uploads, it shows their combined
 progress and speed when available. The tooltip refreshes every second.
 
 **File > Exit application** (`Ctrl+Q`) exits btClone completely.
-If a transfer is running, btClone asks whether to cancel it. If you
+If transfers are running, btClone asks whether to cancel them all. If you
 decline, btClone stays open. If mounts are active, btClone asks
 before unmounting them. If safe unmounting is blocked, btClone
 stays open so you can check the status.

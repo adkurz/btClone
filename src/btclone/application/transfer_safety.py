@@ -14,9 +14,10 @@ from btclone.application.transfer_upstreams import (
 )
 from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_graph import SINGLE_TARGET
+from btclone.domain.remote_graph import RELATIONSHIPS, SINGLE_TARGET
 from btclone.domain.remotes import Remote, remote_name
-from btclone.domain.transfers import Endpoint, TransferProfile
+from btclone.domain.transfer_paths import StoragePath, TransferAccess, remote_path
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.transfer_local import local_root, protect_mount_caches
 
 _WRAPPER_BACKENDS = SINGLE_TARGET | AGGREGATE_BACKENDS | {"hasher"}
@@ -69,6 +70,10 @@ class PreparedTransfer:
     backup: str
     local_roots: tuple[str, ...] = ()
     source_backup: str = ""
+    # Collision evidence is transient and independent of the approved arguments.
+    access: TransferAccess = field(
+        default_factory=TransferAccess, compare=False, repr=False
+    )
 
 
 def local_path(value: str) -> str:
@@ -137,9 +142,35 @@ class _EndpointResolver:
     cancel: threading.Event
     local_roots: list[str] = field(default_factory=list[str])
 
+    roots: list[StoragePath] = field(default_factory=list[StoragePath])
+    uncertain: bool = False
+
+    def resolve(
+        self, profile: TransferProfile
+    ) -> tuple[str, str, str, str, TransferAccess]:
+        source = self.endpoint(profile.source)
+        read_count = (
+            len(self.roots)
+            if profile.kind in (TransferKind.COPY, TransferKind.SYNC)
+            else 0
+        )
+        destination = self.endpoint(profile.destination)
+        backup = self.endpoint(profile.backup) if profile.backup else ""
+        source_backup = (
+            self.endpoint(profile.source_backup) if profile.source_backup else ""
+        )
+        access = TransferAccess(
+            tuple(self.roots[:read_count]),
+            tuple(self.roots[read_count:]),
+            self.uncertain or len(self.roots) > 64,
+        )
+        return source, destination, backup, source_backup, access
+
     def local(self, value: str) -> None:
         path = local_path(value)
         self.local_roots.extend((str(Path(value)), path))
+        for root in {str(Path(value)), path}:
+            self.roots.append(StoragePath("local", "", root))
 
     def endpoint(self, endpoint: Endpoint) -> str:
         if not endpoint.remote_id:
@@ -149,7 +180,10 @@ class _EndpointResolver:
             self.remotes, self.binding, self.rows, endpoint.remote_id
         )
         name = remote_name(remote.name)
+        count = len(self.roots)
         self.wrapped_storage(name, endpoint.path)
+        if count == len(self.roots):
+            self.uncertain = True
         return name + ":" + endpoint.path
 
     def wrapped_storage(self, name: str, suffix: str) -> None:
@@ -171,6 +205,7 @@ class _EndpointResolver:
                     active.remove(wrapper)
                 continue
             if target in seen:
+                self.uncertain = True
                 continue
             seen.add(target)
             remote, options, path = target.parse()
@@ -199,12 +234,24 @@ class _EndpointResolver:
                 self.local(str(local))
                 continue
             if backend not in _WRAPPER_BACKENDS:
+                self._remote_root(fields, child)
                 continue
             key = (remote, tuple(sorted(options.items())))
             if key in active:
+                self.uncertain = True
                 continue  # rclone owns cyclic configuration errors.
             active.add(key)
             stack.append((key, _children(backend, fields, child)))
+
+    def _remote_root(self, fields: dict[str, str], child: str) -> None:
+        if not fields.get("type") or RELATIONSHIPS.intersection(fields):
+            self.uncertain = True
+            return
+        try:
+            self.roots.append(remote_path(fields, child))
+        except OperationError:
+            # Unknown aliasing prevents concurrency, not a serial rclone launch.
+            self.uncertain = True
 
 
 def _children(
@@ -233,14 +280,7 @@ def prepare(
     cancel = cancel if cancel is not None else remotes.service.cancel
     resolver = _EndpointResolver(remotes, binding, definitions, rows, cancel)
 
-    source, destination = (
-        resolver.endpoint(profile.source),
-        resolver.endpoint(profile.destination),
-    )
-    backup = resolver.endpoint(profile.backup) if profile.backup else None
-    source_backup = (
-        resolver.endpoint(profile.source_backup) if profile.source_backup else None
-    )
+    source, destination, backup, source_backup, access = resolver.resolve(profile)
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
     protect_mount_caches(remotes.repository.directory, local_roots, cancel)
     return PreparedTransfer(
@@ -250,4 +290,5 @@ def prepare(
         backup or "",
         local_roots,
         source_backup or "",
+        access,
     )

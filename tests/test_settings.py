@@ -34,6 +34,8 @@ def test_v7_upgrade_preserves_preferences_and_starts_without_a_mount_parent(work
         replace(store.load(), language=Language.GERMAN, close_to_tray=True)
     )
     with closing(sqlite3.connect(store.path)) as connection, connection:
+        connection.execute("ALTER TABLE settings DROP COLUMN transfer_jobs")
+        connection.execute("ALTER TABLE settings DROP COLUMN transfer_bandwidth")
         connection.execute("ALTER TABLE settings DROP COLUMN default_mount_parent")
         connection.execute("PRAGMA user_version=7")
         original = connection.execute("SELECT * FROM settings").fetchone()

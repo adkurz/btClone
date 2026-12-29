@@ -115,7 +115,16 @@ class TransferExit:
             message += "\n\n" + _(
                 "Start Windows shutdown again after the transfer has stopped."
             )
-        message += "\n\n" + _("Cancel the transfer?")
+        if len(self.transfers.active_runs) > 1:
+            message = _(
+                "Several transfers are running. Completed changes cannot be undone. Cancel all active transfers?"
+            )
+            if shutdown:
+                message += "\n\n" + _(
+                    "Start Windows shutdown again after all transfers have stopped."
+                )
+        else:
+            message += "\n\n" + _("Cancel the transfer?")
         self.prompting = True
         try:
             if (

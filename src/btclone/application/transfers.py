@@ -1,4 +1,4 @@
-"""Serialized transfers with direct runs and optional rclone dry-runs."""
+"""Supervised transfers with direct runs and optional rclone dry-runs."""
 
 import threading
 import time
@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from btclone.application.configurations import ConfigBindingService
 from btclone.application.remotes import RemoteService
+from btclone.application.transfer_pool import TransferPool
 from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfer_safety import (
     PreparedTransfer,
@@ -59,7 +60,7 @@ def _validation_result(run: TransferRun, error: Exception) -> TransferRun:
 
 
 class TransferService:
-    """Own one child at a time and keep the preview and run history accessible."""
+    """Own bounded independent children and keep the preview and run history accessible."""
 
     def __init__(self, configurations: ConfigBindingService) -> None:
         configurations.guards.require_idle_transfer_owner()
@@ -72,15 +73,14 @@ class TransferService:
         PreviewCatalog.cleanup(configurations.repository.directory)
         cleanup_previews(configurations.repository.directory)
         self.preview_catalog: PreviewCatalog | BisyncPreview | None = None
-        self.process: TransferProcess | None = None
+        self.pool = TransferPool()
+        self._failed_start: str | None = None
         self.prepared: PreparedTransfer | None = None
         self.completed: TransferRun | None = None
         self._error_output: dict[str, tuple[tuple[str, ...], bool]] = {}
         self.launching = False
         self.review: tuple[TransferRun, PreparedTransfer, float] | None = None
         self.cancel = threading.Event()
-        # The GUI publishes one request. Polling applies it only to the matching child.
-        self.cancel_run_id: str | None = None
         self.configuration_view: ConfigView | None = None
         configurations.guards.transfers = self
 
@@ -100,18 +100,46 @@ class TransferService:
             )
         )
 
+    @property
+    def process(self) -> TransferProcess | None:
+        """Most recent child for the exclusive preview and direct-run workflows."""
+        return next(reversed(self.pool.children.values()), None)
+
+    @property
+    def cancel_run_id(self) -> str | None:
+        return self.pool.last_request
+
+    @cancel_run_id.setter
+    def cancel_run_id(self, key: str) -> None:
+        self.pool.request(key)
+
     def active(self) -> bool:
-        return self.launching or self.process is not None
+        return self.launching or bool(self.pool.children)
+
+    def owns(self, key: str) -> bool:
+        return key in self.pool.children
+
+    def can_join(self) -> bool:
+        return (
+            not self.launching
+            and not self.review
+            and not self.completed
+            and len(self.pool.children) < self.queue.limits.slots
+            and not any(
+                r.preview or r.failure_stage or r.bisync_resync
+                for r in self.pool.runs()
+            )
+        )
+
+    def choose_job(
+        self, entries: tuple[QueueEntry, ...], previous: tuple[tuple[str, str], ...]
+    ) -> tuple[QueueEntry | None, tuple[tuple[str, str], ...]]:
+        return self.pool.choose(self.remotes, self.cancel, entries, previous)
 
     def failed_start_run_id(self) -> str | None:
         """Identify a failed launch whose child is still under worker supervision."""
-        process = self.process
-        if (
-            process is not None
-            and process.run.failure_stage == TransferFailureStage.START
-        ):
-            return process.run.run_id
-        return None
+        key = self._failed_start
+        return key if key and self.owns(key) else None
 
     def running_mounts(self) -> bool:
         """Query owned mount process evidence on the serialized worker."""
@@ -268,9 +296,11 @@ class TransferService:
         *,
         reset_cancel: bool = True,
         bisync_resync: str = "",
+        scheduled: bool = False,
     ) -> TransferRun:
         return self._start(
             identity,
+            scheduled=scheduled,
             preview=False,
             reset_cancel=reset_cancel,
             bisync_resync=bisync_resync,
@@ -278,7 +308,7 @@ class TransferService:
 
     def start_queued(self, entry: QueueEntry) -> TransferRun:
         """Only a durably claimed job can use its stored authorization."""
-        if entry.trigger is not None or self.queue.snapshot.running != entry:
+        if entry.trigger is not None or entry not in self.queue.snapshot.active_entries:
             raise OperationError(Issue.QUEUE_CHANGED)
         return self._start(
             entry.profile,
@@ -298,8 +328,15 @@ class TransferService:
         bisync_resync: str,
         temporary: bool = False,
         queued: QueueEntry | None = None,
+        scheduled: bool = False,
     ) -> TransferRun:
-        self._require_launch_ready()
+        if (queued or scheduled) and self.active():
+            if not self.can_join() or self.configurations.guards.transfers is not self:
+                raise OperationError(Issue.TRANSFER_BUSY)
+        else:
+            self._require_launch_ready()
+            self.queue.configure(self.queue.requested)
+        self._failed_start = None
         self.discard_preview()
         self.review = None
         if reset_cancel:
@@ -309,6 +346,8 @@ class TransferService:
             profile = self.profile(identity) if isinstance(identity, str) else identity
             try:
                 prepared = prepare(self.remotes, profile, self.cancel)
+                if self.pool.blocker(profile, prepared.access):
+                    raise OperationError(Issue.TRANSFER_BUSY)
                 if queued:
                     queued.require_source(prepared.context.binding)
             except Exception as exc:
@@ -410,8 +449,10 @@ class TransferService:
             run,
             prepared.local_roots,
         )
-        self.process = process
-        self.prepared = prepared
+        process.bandwidth = self.queue.limits.effective(profile.bandwidth)
+        self.pool.add(process, prepared.access)
+        if preview:
+            self.prepared = prepared
         try:
             if profile.kind == TransferKind.BISYNC:
                 process.start(
@@ -433,13 +474,14 @@ class TransferService:
                     process.process.poll() is None or process.readers
                 ):
                     # Keep supervising until the child has exited and its pipes drain.
+                    self._failed_start = run.run_id
                     process.stop_after_failed_start(
                         exc.issue
                         if isinstance(exc, OperationError)
                         else Issue.UNEXPECTED
                     )
                 else:
-                    self.process = None
+                    self.pool.release(run.run_id)
                     self.prepared = None
                     if process.catalog:
                         process.catalog.close()
@@ -504,22 +546,24 @@ class TransferService:
     def poll(self) -> TransferRun | None:
         # Readback may fail after durable completion and ownership release. The
         # next GUI poll must still receive the original result and diagnostics.
-        process = self.process
-        if self.completed is not None and (
-            process is None or self.completed.run_id != process.run.run_id
-        ):
+        self.pool.apply_cancellations(self.cancel.is_set())
+        if self.completed is not None and not self.owns(self.completed.run_id):
             self._record(self.completed)
-            run, self.completed = self.completed, None
-            return run
+            pending, self.completed = self.completed, None
+            return pending
         # A failed history write during launch may have staged the still-owned
         # child's failure. Inspect that child through exit and pipe drain first.
-        if process is None:
-            return None
-        cancel_run_id = self.cancel_run_id
-        if self.cancel.is_set() or (
-            cancel_run_id is not None and process.run.run_id == cancel_run_id
-        ):
-            process.request_cancel()
+        # Deliver one terminal result per worker turn, so event fan-out and
+        # storage retries cannot consume another child's completion.
+        latest = None
+        for process in tuple(self.pool.children.values()):
+            run = self._inspect(process)
+            if run and not run.state.active:
+                return run
+            latest = run or latest
+        return latest
+
+    def _inspect(self, process: TransferProcess) -> TransferRun | None:
         run = process.inspect()
         with process.lock:
             output = process.error_output
@@ -539,7 +583,7 @@ class TransferService:
                     raise OperationError(Issue.TRANSFER_REVIEW)
                 self.review = run, self.prepared, time.monotonic()
             self._record(run)
-            self.process = None
+            self.pool.release(run.run_id)
             self.prepared = None
             self.completed = run
             self.configuration_view = self.configurations.reload()

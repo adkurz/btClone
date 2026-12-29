@@ -168,6 +168,8 @@ class Controller:
         if not self.mounts:
             frame.GetMenuBar().Enable(frame.actions["mount_create"], False)
         self.desktop = DesktopIntegration(self, login)
+        if transfers:
+            transfers.queue.configure(service.settings.transfer_limits)
         self.transfers = (
             TransferController(self, transfers, scheduler) if transfers else None
         )
