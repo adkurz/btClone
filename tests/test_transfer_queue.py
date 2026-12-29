@@ -7,14 +7,22 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+from test_transfer_failures import service_for
 from test_transfers import profile, run
 
 from btclone.application.transfer_queue import TransferQueue
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, OperationError, QueuePreferences
+from btclone.domain.models import (
+    Issue,
+    OperationError,
+    QueuePreferences,
+    TransferLimits,
+)
+from btclone.domain.transfer_paths import TransferAccess
 from btclone.domain.transfer_queue import MAX_ENTRIES, QueueResults, QueueState
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.settings import SqliteSettings
+from btclone.infrastructure.transfer_process import TransferProcess
 from btclone.infrastructure.transfer_store import TransferStore
 
 
@@ -172,6 +180,150 @@ def test_staged_failure_keeps_queue_identity_on_history_retry(queue, at_start):
     q.service.store.record(failed)
     q.finish(failed)
     assert q.snapshot.results == QueueResults(failed=1)
+
+
+@pytest.mark.parametrize("preflight", [True, False])
+def test_storage_outage_after_claim_frees_slot_without_relaunch(
+    workspace, monkeypatch, preflight
+):
+    service = service_for(workspace, monkeypatch)
+    q, p = service.queue, profile()
+    binding = SimpleNamespace(
+        config_id=p.config_id,
+        path="C:/test.conf",
+        source="explicit",
+        cwd="C:/",
+        location_context=(),
+    )
+    service.store.save(p)
+    first, second = q.add_profiles((p, p), binding).entries
+    with service.store.connect() as db:
+        db.executescript("""
+            CREATE TRIGGER fail_history BEFORE INSERT ON history
+            BEGIN SELECT RAISE(ABORT, 'storage unavailable'); END;
+            CREATE TRIGGER fail_cleanup BEFORE UPDATE ON manual_queue
+            WHEN OLD.state = 'running'
+            BEGIN SELECT RAISE(ABORT, 'storage unavailable'); END;
+        """)
+
+    def prepare(*args):
+        if preflight:
+            raise OperationError(Issue.CONFIG_CONFLICT)
+        return SimpleNamespace(
+            context=SimpleNamespace(binding=binding, rclone_version=""),
+            access=None,
+            source="source",
+            destination="destination",
+        )
+
+    child = Mock()
+    monkeypatch.setattr("btclone.application.transfers.prepare", prepare)
+    monkeypatch.setattr("btclone.application.transfers.TransferProcess", child)
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        q.dispatch()
+    assert not service.active() and q.store.load().running.entry_id == first.entry_id
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        service.poll()
+    assert q.snapshot.results == QueueResults()
+    with service.store.connect() as db:
+        db.execute("DROP TRIGGER fail_history")
+        db.execute("DROP TRIGGER fail_cleanup")
+    pending = service.poll()
+    if preflight:
+        assert pending.issue == Issue.CONFIG_CONFLICT
+        assert q.snapshot.last_completed_id == pending.run_id
+        q.finish(pending)
+    else:
+        assert pending is None
+    assert service.poll() is None
+    blocked, waiting = q.store.load().entries
+    assert blocked.entry_id == first.entry_id and blocked.state == QueueState.BLOCKED
+    assert waiting == second and q.has_slot() and q.store.load().paused
+    assert q.dispatch() is None and q.snapshot.results == QueueResults(failed=1)
+    assert q.change("pause", enabled=False).next_entry == second
+    assert not q.change("clear").entries
+    child.assert_not_called()
+
+
+@pytest.mark.parametrize("terminal", [True, False])
+def test_resume_rechecks_history_after_failed_claim_lookup(
+    queue, monkeypatch, terminal
+):
+    q, p, binding = queue
+    q.add(p, binding)
+    first, second = q.add(p, binding).entries
+    store = q.service.store
+
+    def fail(active, *, predecessors):
+        store.record(
+            run(
+                profile=p,
+                run_id=active.entry_id,
+                state=TransferState.FAILED if terminal else TransferState.RUNNING,
+                preview=False,
+            )
+        )
+        raise OperationError(Issue.TRANSFER_FAILED)
+
+    q.service.start_queued.side_effect = fail
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            store, "history_run", Mock(side_effect=OperationError(Issue.STATE_STORAGE))
+        )
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            q.dispatch()
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            q.change("pause", enabled=False)
+        assert q.snapshot.running.entry_id == first.entry_id
+    assert q.change("pause", enabled=False).next_entry == second
+    assert not q.store.load().active_entries
+    if terminal:
+        assert q.snapshot.entries == (second,)
+        assert q.snapshot.results == QueueResults(failed=1)
+    else:
+        interrupted, waiting = q.snapshot.entries
+        assert interrupted.entry_id == first.entry_id
+        assert interrupted.state == QueueState.INTERRUPTED and waiting == second
+        with pytest.raises(OperationError, match=Issue.QUEUE_CHANGED):
+            q.change("release", interrupted)
+    q.service.start_queued.assert_called_once()
+
+
+def test_failed_claim_retry_preserves_other_child_completion(workspace, monkeypatch):
+    service = service_for(workspace, monkeypatch)
+    q, p = service.queue, profile()
+    q.configure(TransferLimits(2))
+    binding = SimpleNamespace(
+        config_id=p.config_id,
+        path="C:/test.conf",
+        source="explicit",
+        cwd="C:/",
+        location_context=(),
+    )
+    service.store.save(p)
+    entry = q.add(p, binding).next_entry
+    done = run(preview=False, state=TransferState.SUCCEEDED)
+    child = TransferProcess(
+        SimpleNamespace(), replace(done, state=TransferState.RUNNING)
+    )
+    child.inspect = Mock(return_value=done)
+    service.pool.add(child, TransferAccess())
+    failure = OperationError(Issue.STATE_STORAGE)
+    monkeypatch.setattr(service, "start_queued", Mock(side_effect=failure))
+    with monkeypatch.context() as patch:
+        patch.setattr(service.store, "history_run", Mock(side_effect=failure))
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            q.launch(entry)
+        assert not q.has_slot()
+        with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+            service.poll()
+        assert not service.active() and service.completed == done
+    assert service.poll() == done
+    assert service.poll() is None
+    assert q.snapshot.results == QueueResults(failed=1)
+    assert not q.snapshot.last_completed_id and q.snapshot.paused
+    assert q.snapshot.entries[0].state == QueueState.BLOCKED
+    child.inspect.assert_called_once()
 
 
 def test_draft_requires_exact_complete_review(queue):

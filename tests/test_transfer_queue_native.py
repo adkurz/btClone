@@ -372,6 +372,76 @@ def test_queue_tray_batch_and_history(
 
 @pytest.mark.native
 @pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES[:1])
+def test_resume_skips_failed_claim_after_storage_recovers(native_mount, monkeypatch):
+    state = native_mount
+    owner, app = state.owner, state.app
+    view = owner.frame.transfer_queue
+    skipped, target = state.root / "skipped", state.root / "copied"
+
+    def setup():
+        service = TransferService(state.config)
+        binding = state.config.verified_active()
+        (state.backend / "data.txt").write_bytes(b"next job")
+        for path in (skipped, target):
+            profile = TransferProfile.new(
+                binding.config_id,
+                path.name,
+                Endpoint(str(state.backend)),
+                Endpoint(str(path)),
+            )
+            service.save(profile)
+            service.queue.add(profile, binding)
+        return service, Scheduler(service)
+
+    service, scheduler = state.read_on_worker(setup, timeout=20)
+    first, second = service.queue.snapshot.entries
+    record, save = service.store.record, service.queue.store.save
+
+    def fail_intent(run):
+        if run.run_id == first.entry_id:
+            raise OperationError(Issue.STATE_STORAGE)
+        return record(run)
+
+    def fail_cleanup(previous, updated):
+        if previous.running and not updated.running:
+            monkeypatch.setattr(service.queue.store, "save", save)
+            raise OperationError(Issue.STATE_STORAGE)
+        return save(previous, updated)
+
+    monkeypatch.setattr(service.store, "record", fail_intent)
+    monkeypatch.setattr(service.queue.store, "save", fail_cleanup)
+    owner.transfers = ui = TransferController(owner, service, scheduler)
+    owner.frame.notebook.SetSelection(owner.frame.notebook.FindPage(view))
+    ui.reload()
+    pump(
+        app,
+        lambda: ui.queue.storage_error and ui.loaded and not owner.busy,
+        timeout=25,
+    )
+    assert state.errors == [Issue.STATE_STORAGE]
+    state.errors.clear()
+    blocked, waiting = view.rows
+    assert blocked.entry_id == first.entry_id and blocked.state == QueueState.BLOCKED
+    assert waiting == second and view.snapshot.paused and view.pause.IsEnabled()
+    assert not service.active() and not target.exists()
+    click(view.pause)
+    pump(app, lambda: view.rows == (blocked,) and not owner.busy, timeout=25)
+    assert not ui.queue.storage_error and not skipped.exists()
+    assert (target / "data.txt").read_bytes() == b"next job"
+    (completed,) = state.read_on_worker(service.history)
+    assert (
+        completed.run_id == second.entry_id
+        and completed.state == TransferState.SUCCEEDED
+    )
+    assert view.snapshot.results.failed == view.snapshot.results.succeeded == 1
+    ui.queue.change("remove", blocked)
+    pump(app, lambda: not view.rows and not owner.busy)
+    assert not state.errors
+
+
+@pytest.mark.native
+@pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_storage_pause_defers_follow_up_until_resume(native_mount, monkeypatch):
     state = native_mount

@@ -720,6 +720,12 @@ starten, finden Sie den Grund in den **Auftragsdetails**. Nach der Korrektur
 können Sie den Auftrag erneut freigeben. Einen wegen eines Fehlers
 pausierten Zeitplan müssen Sie im Dialog **Zeitplan** erneut aktivieren.
 
+Kann btClone beim Start eines Auftrags den Status nicht speichern, hält es
+die Warteschlange an. Sobald das Speichern wieder möglich ist, können Sie
+die übrigen Aufträge mit **Warteschlange fortsetzen** starten. Steht beim
+betroffenen Auftrag **Eingriff erforderlich**, prüfen Sie die **Auftragsdetails**.
+Um es erneut zu versuchen, wählen Sie im Kontextmenü **Auftrag freigeben**.
+
 Beim Beenden können Sie manuelle Aufträge behalten oder verwerfen.
 Nach dem Neustart warten gespeicherte manuelle Aufträge normalerweise auf
 **Warteschlange fortsetzen**. Aktivierte Zeitpläne laufen dabei weiter.

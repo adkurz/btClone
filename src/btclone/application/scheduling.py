@@ -389,6 +389,6 @@ class Scheduler:
                 self.suspended = True
                 raise
             del self.claims[occurrence.schedule_id]
-            self.transfers.queue.record_launch_failure(issue)
+            self.transfers.queue.record_launch_failure(issue, self.transfers.completed)
         else:
             self.suspended = True

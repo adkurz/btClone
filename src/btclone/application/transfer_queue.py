@@ -1,6 +1,6 @@
 """Worker-only transfer queue. TransferService remains the sole process owner."""
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
@@ -25,6 +25,15 @@ if TYPE_CHECKING:
     from btclone.application.transfers import TransferService
 
 
+@dataclass(frozen=True)
+class _FailedClaim:
+    entry: QueueEntry
+    position: int
+    issue: Issue
+    # A later poll may be delivering an unrelated parallel child's result.
+    pending: TransferRun | None
+
+
 class TransferQueue:
     def __init__(
         self,
@@ -37,6 +46,7 @@ class TransferQueue:
         self.store = TransferQueueStore(service.store)
         self.snapshot = self.store.load()
         self.limits = self.requested = TransferLimits()
+        self._failed_claim: _FailedClaim | None = None
         for current in self.snapshot.active_entries:
             # Even a crash after the claim but before recording a run must
             # never turn a possibly destructive job back into a waiting job.
@@ -77,6 +87,8 @@ class TransferQueue:
             self.snapshot = replace(self.snapshot, capacity=limits.slots)
 
     def has_slot(self) -> bool:
+        if self._failed_claim:
+            return False
         if not self.service.active():
             if self.requested != self.limits:
                 self.configure(self.requested)
@@ -206,6 +218,7 @@ class TransferQueue:
         self, action: str, entry: QueueEntry | None = None, *, enabled: bool = False
     ) -> QueueSnapshot:
         """Apply controls to pending items only, even when a launch raced the menu."""
+        self.retry_failed_claim()
         queue = self.snapshot
         if action == "pause":
             return self._save(replace(queue, paused=enabled, restored=False))
@@ -252,7 +265,8 @@ class TransferQueue:
         """Consume the worker's selection under the same dispatch reservation."""
         service = self.service
         if (
-            entry not in self.snapshot.eligible
+            self._failed_claim
+            or entry not in self.snapshot.eligible
             or entry.trigger is not None
             or service.review
             or service.completed
@@ -272,35 +286,46 @@ class TransferQueue:
                 issue = (
                     exc.issue if isinstance(exc, OperationError) else Issue.UNEXPECTED
                 )
-                # A recorded child failure belongs in history. A preflight
-                # failure keeps the original settings for explicit release.
-                run = service.store.history_run(active.entry_id)
-                if run and not run.state.active:
-                    self.finish(run)
-                else:
-                    blocked = (
-                        replace(active, state=QueueState.INTERRUPTED)
-                        if run
-                        else replace(active, state=QueueState.BLOCKED, issue=issue)
-                    )
-                    # A later release must not move this job ahead of a writer
-                    # it was waiting for before the claim.
-                    self._save(
-                        replace(
-                            self.snapshot.update(active, blocked, position),
-                            paused=self.preferences.pause_on_error
-                            or run is not None
-                            or issue == Issue.STATE_STORAGE,
-                        )
-                    )
-                    if run is None or (
-                        service.completed
-                        and service.completed.run_id == active.entry_id
-                    ):
-                        self.record_launch_failure(issue)
+                # Keep the exact claim until both history lookup and queue
+                # settlement succeed. No child remains to deliver a completion.
+                self._failed_claim = _FailedClaim(
+                    active, position, issue, service.completed
+                )
+                self._settle_failed_claim(self._failed_claim, retry=False)
             raise
 
-    def record_launch_failure(self, issue: Issue) -> None:
+    def retry_failed_claim(self) -> None:
+        """Retry persistence only, never the transfer that failed to start."""
+        if self._failed_claim:
+            self._settle_failed_claim(self._failed_claim, retry=True)
+
+    def _settle_failed_claim(self, claim: _FailedClaim, *, retry: bool) -> None:
+        active, issue = claim.entry, claim.issue
+        run = self.service.store.history_run(active.entry_id)
+        if run and not run.state.active:
+            self.finish(run, pause=retry)
+        else:
+            blocked = (
+                replace(active, state=QueueState.INTERRUPTED)
+                if run
+                else replace(active, state=QueueState.BLOCKED, issue=issue)
+            )
+            # Keep the original order behind any writer skipped at admission.
+            self._save(
+                replace(
+                    self.snapshot.update(active, blocked, claim.position),
+                    paused=retry
+                    or self.preferences.pause_on_error
+                    or run is not None
+                    or issue == Issue.STATE_STORAGE,
+                )
+            )
+            pending = claim.pending
+            if run is None or (pending and pending.run_id == active.entry_id):
+                self.record_launch_failure(issue, pending)
+        self._failed_claim = None
+
+    def record_launch_failure(self, issue: Issue, pending: TransferRun | None) -> None:
         """Count a resolved attempt with no running row left for poll to retire."""
         state = (
             TransferState.CANCELLED
@@ -309,7 +334,8 @@ class TransferQueue:
         )
         # A failed history write can leave a terminal result for poll to retry.
         # It belongs to this attempt even if preflight generated a separate ID.
-        pending = self.service.completed if issue == Issue.STATE_STORAGE else None
+        if issue != Issue.STATE_STORAGE:
+            pending = None
         self.snapshot = replace(
             self.snapshot,
             results=self.snapshot.results.record(pending.state if pending else state),
@@ -318,13 +344,15 @@ class TransferQueue:
             else self.snapshot.last_completed_id,
         )
 
-    def finish(self, run: TransferRun, *, recovery: bool = False) -> None:
+    def finish(
+        self, run: TransferRun, *, recovery: bool = False, pause: bool = False
+    ) -> None:
         """Retire only a matching terminal result, including scheduled runs."""
         active = next(
             (e for e in self.snapshot.active_entries if e.entry_id == run.run_id), None
         )
         if active and not run.state.active:
-            pause_for_failure = (
+            pause_for_failure = pause or (
                 self.preferences.pause_on_error and run.state == TransferState.FAILED
             )
             updated = self.snapshot.update(active, None)

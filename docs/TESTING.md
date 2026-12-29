@@ -339,6 +339,10 @@ Confirm that discarding the queue during foreground work waits for the worker,
 clears the approved revision once and completes the original exit request.
 If storage fails or the queue changes, verify that jobs survive, dispatch
 resumes and the user can request exit again.
+Fail history and queue writes after a manual claim, then restore storage.
+Verify that Resume runs the next job without restarting btClone, the failed
+job requires explicit release, and its destination remains untouched. Repeat
+with a failed history lookup and check terminal and uncertain outcomes.
 Cover scheduled pause and restart, a revoked schedule alongside its manual
 copy, stable batch selection, tray commands and requeue from history. Verify
 that a temporary repeat requires review and an old initialization cannot

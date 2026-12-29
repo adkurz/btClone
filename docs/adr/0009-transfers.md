@@ -71,6 +71,13 @@ history or pause with an interrupted entry that cannot be released. A preflight
 failure before child ownership can be released explicitly. Active processes
 and transfers with uncertain outcomes never re-enter the waiting list.
 
+If a manual launch fails without a supervised child and storage also fails
+while resolving its claim, retain the claim, position and error on the worker.
+Block further queue dispatch until a poll or queue command can reconcile the
+same ID with history and commit the result. Retry only the database work.
+Keep the queue paused until Resume. A restart still uses durable evidence
+alone to classify an unresolved claim.
+
 ### Temporary transfers
 
 File > New > Temporary transfer opens the same settings without a profile

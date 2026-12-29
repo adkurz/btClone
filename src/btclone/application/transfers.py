@@ -615,6 +615,7 @@ class TransferService:
         self.pool.apply_cancellations(self.cancel.is_set())
         if self.completed is not None and not self.owns(self.completed.run_id):
             self._record(self.completed)
+            self.queue.retry_failed_claim()
             pending, self.completed = self.completed, None
             return pending
         # A failed history write during launch may have staged the still-owned
@@ -627,6 +628,8 @@ class TransferService:
             if run and not run.state.active:
                 return run
             latest = run or latest
+        # A failed queue write must not prevent supervision of other children.
+        self.queue.retry_failed_claim()
         return latest
 
     def _inspect(self, process: TransferProcess) -> TransferRun | None:
@@ -653,6 +656,7 @@ class TransferService:
             self.prepared = None
             self.completed = run
             self.configuration_view = self.configurations.reload()
+            self.queue.retry_failed_claim()
             self.completed = None
         else:
             self._record(run)

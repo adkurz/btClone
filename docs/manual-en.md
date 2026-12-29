@@ -626,6 +626,11 @@ for example because a remote is missing, open **Job details** to find out why.
 You can release the job after correcting the problem. A schedule paused
 after a failure must be re-enabled in **Schedule**.
 
+If btClone cannot save a job's status during startup, it pauses the queue.
+Once storage is available again, choose **Resume queue** to let the other
+jobs run. If the affected job shows **Action required**, check **Job details**.
+To try again, choose **Release job** from the context menu.
+
 When exiting, you can keep or discard manual jobs. After a restart, saved
 manual jobs normally wait for **Resume queue**. Enabled schedules continue
 during this wait. Choose **Pause all jobs** to pause schedules too. An
