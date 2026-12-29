@@ -342,17 +342,17 @@ class TransferController:
         modal = any(
             isinstance(w, wx.Dialog) and w.IsModal() for w in wx.GetTopLevelWindows()
         )
-        allow_schedule = scheduler is not None and not modal
-
+        # A storage pause also covers the last completion, even with one slot.
+        # Keep delivering its event without claiming the follow-up until Resume.
+        allow_dispatch = not modal and not self.queue.storage_error
         parallel = (
-            self.service.queue.snapshot.capacity in range(2, 9)
+            allow_dispatch
+            and self.service.queue.snapshot.capacity in range(2, 9)
             and not self.owner.startup_discovery
             and not self.queue.pending
-            and not self.queue.storage_error
             and not self.preparing
             and not self.preview_dialog
             and not self.scheduling.opened
-            and not modal
         )
 
         def work() -> TransferReadback:
@@ -360,7 +360,7 @@ class TransferController:
             completed = run if run is not None and not run.state.active else None
             try:
                 if scheduler is not None:
-                    with self.scheduling.dispatch(allow_schedule) as dispatch:
+                    with self.scheduling.dispatch(allow_dispatch) as dispatch:
                         run = scheduler.advance(run, allow_launch=dispatch)
                     if completed is None and not (parallel and run and not run.preview):
                         scheduler.tick(dispatch=False)
@@ -372,7 +372,7 @@ class TransferController:
                         run = (
                             self.scheduling.tick(
                                 completed,
-                                allowed=allow_schedule
+                                allowed=allow_dispatch
                                 and not (parallel and self.service.active()),
                             )
                             or run

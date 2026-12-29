@@ -15,8 +15,13 @@ from test_preferences_native import change, modal
 
 from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
-from btclone.domain.models import QueuePreferences
-from btclone.domain.scheduling import Schedule, ScheduleState
+from btclone.domain.models import (
+    Issue,
+    NotificationMode,
+    OperationError,
+    QueuePreferences,
+)
+from btclone.domain.scheduling import OccurrenceState, Schedule, ScheduleState, Trigger
 from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
@@ -363,6 +368,103 @@ def test_queue_tray_batch_and_history(
     assert view.snapshot.entries[0].profile == chosen.profile
     assert view.snapshot.entries[0].entry_id != chosen.run_id
     assert not state.errors
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_storage_pause_defers_follow_up_until_resume(native_mount, monkeypatch):
+    state = native_mount
+    owner, app = state.owner, state.app
+    view = owner.frame.transfer_queue
+    owner.service.settings = replace(
+        owner.service.settings, notifications=NotificationMode.QUIET
+    )
+    target = state.root / "follow-up"
+
+    def setup():
+        service = TransferService(state.config)
+        scheduler = Scheduler(service)
+        binding = state.config.verified_active()
+        (state.backend / "data.txt").write_bytes(b"scheduled payload")
+        first = TransferProfile.new(
+            binding.config_id,
+            "First",
+            Endpoint(str(state.backend)),
+            Endpoint(str(state.root / "first")),
+        )
+        second = TransferProfile.new(
+            binding.config_id, "Second", first.destination, Endpoint(str(target))
+        )
+        service.save(first)
+        service.save(second)
+        scheduler.save(
+            Schedule(
+                second,
+                binding.source,
+                binding.path,
+                binding.cwd,
+                binding.location_context,
+                trigger=Trigger.SUCCESS,
+                after_profile=first.profile_id,
+                state=ScheduleState.ENABLED,
+            )
+        )
+        return service, scheduler, service.start(first.profile_id)
+
+    service, scheduler, first = state.read_on_worker(setup, timeout=20)
+    record = service.store.record
+    failed = False
+
+    def fail_once(run):
+        nonlocal failed
+        if not failed and run.state == TransferState.SUCCEEDED:
+            failed = True
+            raise OperationError(Issue.STATE_STORAGE)
+        return record(run)
+
+    monkeypatch.setattr(service.store, "record", fail_once)
+    owner.transfers = ui = TransferController(owner, service, scheduler)
+    ui.started(first)
+    owner.frame.notebook.SetSelection(owner.frame.notebook.FindPage(view))
+    try:
+        pump(
+            app,
+            lambda: ui.queue.storage_error and ui.loaded and not owner.busy,
+            timeout=25,
+        )
+        assert view.snapshot.paused and view.pause.IsEnabled()
+        assert not service.active() and not scheduler.claims
+        (pending,) = view.snapshot.entries
+        assert (
+            pending.trigger == Trigger.SUCCESS and pending.state == QueueState.WAITING
+        )
+
+        def verify_pending():
+            assert scheduler.store.schedules()[0].event_run == first.run_id
+            assert not scheduler.store.history() and not target.exists()
+
+        state.read_on_worker(verify_pending)
+        click(view.pause)
+        pump(
+            app,
+            lambda: not ui.queue.storage_error and not view.rows and not owner.busy,
+            timeout=25,
+        )
+        (occurrence,) = state.read_on_worker(scheduler.store.history)
+        assert occurrence.state == OccurrenceState.SUCCEEDED
+        assert occurrence.key == "event:" + first.run_id
+        assert (
+            state.read_on_worker((target / "data.txt").read_bytes)
+            == b"scheduled payload"
+        )
+        assert len(state.read_on_worker(service.history)) == 2
+        assert not state.errors
+    finally:
+        if service.active():
+            ui.scheduling.pause()
+            service.cancel.set()
+            pump(app, lambda: not service.active() and not owner.busy, timeout=15)
 
 
 @pytest.mark.native

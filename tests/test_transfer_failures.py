@@ -183,6 +183,7 @@ def test_history_query_failure_preserves_completed_result_for_redelivery(
         service=service,
         owner=MagicMock(),
         history=MagicMock(before="cursor"),
+        queue=SimpleNamespace(storage_error=False),
         render=MagicMock(),
         failed=MagicMock(),
     )
@@ -229,6 +230,7 @@ def test_success_event_survives_a_partial_schedule_write(
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
+        queue=SimpleNamespace(storage_error=False),
         render=MagicMock(),
         failed=MagicMock(),
     )
@@ -295,6 +297,7 @@ def test_scheduler_exception_preserves_a_newer_pending_launch_failure():
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
+        queue=SimpleNamespace(storage_error=False),
         render=MagicMock(),
         failed=MagicMock(),
     )

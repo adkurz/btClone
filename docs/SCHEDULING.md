@@ -20,6 +20,8 @@ task/service runs jobs afterward. Busy time triggers wait. Event fan-out uses th
 with one coalescing slot per schedule: the latest pending event replaces earlier
 pending events. If a temporary storage error interrupts event delivery, btClone
 tries again on its next status check without repeating the completed transfer.
+While the queue is paused after a storage error, btClone still records
+successful completions. Due schedules wait until **Resume queue** succeeds.
 Restart discards pending events. Missed time periods cause at most
 one run. Spring clock gaps are skipped; repeated autumn times run once.
 Windows supplies the yearly rules, including its setting for disabled daylight
