@@ -327,7 +327,10 @@ and that restart recovery uses them before processing unfinished jobs.
 Manually verify that changing selection between two running jobs announces
 the correct measurements without moving focus when one completes.
 The integration matrix covers all source/protection combinations, changed
-profiles, approved temporary transfers and restart. Native cases exercise
+profiles, approved temporary transfers and restart. Queue a predecessor,
+change its destination and verify that the old copy succeeds without
+triggering a follow-up. Queue the current copy and rename its profile.
+Verify that the follow-up copies the new bytes exactly once. Native cases exercise
 draft review, list ordering, holding and releasing jobs, exit decisions,
 and clearing pending jobs during a running copy before cancelling it by ID.
 Cover scheduled pause and restart, a revoked schedule alongside its manual

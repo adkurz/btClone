@@ -1127,7 +1127,8 @@ Keep the total unknown when the backend cannot report it.
   active-claim release and required schedule pause commit in one SQLite
   transaction. Failed writes retain unfinished intent for startup recovery;
   failure-persistence errors suspend dispatch and retain process ownership.
-  Success events remain available to dependent schedules.
+  Dependent schedules accept a success only when the completed transfer
+  matches the saved predecessor at completion, ignoring only its display name.
 - **Manual review release correction, 2026-10-28:** discarded manual reviews
   release only their matching run's authority on the worker, including declined
   or failed start checks. Dismissal preserves readable preview/history data.

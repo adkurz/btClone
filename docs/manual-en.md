@@ -671,6 +671,12 @@ settings.
 | **Windows login** | When btClone opens through the startup option configured in Setup. After you enable the schedule or switch to this trigger, it first runs at the next Windows sign-in. |
 | **After a successful transfer** | After a new successful transfer run of another selected profile. |
 
+A queued transfer triggers the follow-up only if its settings still match the
+selected profile when the transfer finishes. For example, if you change the
+destination directory after adding a transfer to the queue, the queued
+transfer still writes to the original directory. The follow-up does not
+start. Renaming the profile alone has no effect on this trigger.
+
 When the schedule is due, btClone runs the transfer without further
 confirmation, using the saved profile and current remote settings.
 Depending on the transfer type, this can overwrite, move, or delete files.

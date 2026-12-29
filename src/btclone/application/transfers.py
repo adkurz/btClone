@@ -258,7 +258,7 @@ class TransferService:
         if (
             saved is not None
             and saved.name != profile.name
-            and replace(saved, name=profile.name) == profile
+            and saved.same_transfer_as(profile)
         ):
             validate_profile_remotes(self.remotes, profile)
         else:

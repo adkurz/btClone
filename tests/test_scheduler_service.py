@@ -299,6 +299,7 @@ def test_event_success_only_and_current_run_key(scheduler, schedule):
     assert scheduler.tick(NOW) is None
     assert scheduler.tick(NOW, replace(event, state=TransferState.FAILED)) is None
     assert scheduler.tick(NOW, replace(event, preview=True)) is None
+    assert scheduler.tick(NOW, replace(event, temporary=True)) is None
     started = scheduler.tick(NOW, event)
     assert started
     scheduler.advance(replace(started, state=TransferState.SUCCEEDED, preview=False))

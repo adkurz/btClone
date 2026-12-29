@@ -14,6 +14,7 @@ from btclone.application.scheduling import Scheduler
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigProtectionMode, ConfigSourceMode
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.scheduling import Trigger
 from btclone.domain.transfer_queue import QueueState
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 
@@ -72,6 +73,63 @@ def test_queue_restart_snapshot_and_temporary_copy(configs, source, mode, monkey
     assert (second / "data.txt").read_bytes() == b"queue payload"
     assert not TransferService(config).queue.snapshot.entries
     assert Path(binding.path).read_bytes() == original
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+def test_only_current_predecessor_supplies_follow_up_data(
+    configs, source, mode, monkeypatch
+):
+    scheduler, service, schedule, src, dst, config = configured(
+        configs, monkeypatch, source, mode
+    )
+    incoming, old = src.parent / "incoming", src.parent / "old"
+    incoming.mkdir()
+    (incoming / "new.txt").write_bytes(b"fresh")
+    predecessor = TransferProfile.new(
+        schedule.profile.config_id, "First", Endpoint(str(incoming)), Endpoint(str(old))
+    )
+    service.save(predecessor)
+    queue = service.queue
+    queue.change("pause", enabled=True)
+    job = queue.add(predecessor, config.verified_active()).manual[0]
+    current = replace(predecessor, destination=Endpoint(str(src)))
+    service.save(current)
+    scheduler.save(
+        replace(schedule, trigger=Trigger.SUCCESS, after_profile=current.profile_id),
+        NOW,
+    )
+    queue.change("pause", enabled=False)
+    try:
+        assert queue.dispatch().run_id == job.entry_id
+        stale = wait(service)
+        queue.finish(stale)
+        assert stale.state == TransferState.SUCCEEDED
+        assert (old / "new.txt").read_bytes() == b"fresh"
+        assert (src / "new.txt").read_bytes() == b"scheduled exact payload"
+        assert scheduler.tick(NOW, stale) is None
+        assert not scheduler.store.history() and not queue.snapshot.entries
+        assert not scheduler.store.schedules()[0].event_run
+        assert not (dst / "new.txt").exists()
+
+        queue.add(current, config.verified_active())
+        service.save(replace(current, name="Renamed"))
+        assert queue.dispatch().profile == current
+        fresh = wait(service)
+        queue.finish(fresh)
+        assert fresh.state == TransferState.SUCCEEDED
+        assert scheduler.tick(NOW, fresh)
+        completed = wait(service)
+        scheduler.advance(completed)
+        assert completed.state == TransferState.SUCCEEDED
+        assert (dst / "new.txt").read_bytes() == b"fresh"
+        (occurrence,) = scheduler.store.history()
+        assert occurrence.key == "event:" + fresh.run_id
+    finally:
+        service.cancel.set()
+        while service.active():
+            wait(service)
 
 
 @pytest.mark.integration

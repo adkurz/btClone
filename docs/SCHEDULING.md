@@ -9,8 +9,9 @@ The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
   New or re-enabled login schedules first run at the next Windows sign-in.
   Switching to this trigger also takes effect at the next sign-in. Restarting
   btClone in the same session preserves that decision.
-- After successful transfer: another saved profile; only newly completed real
-  transfers trigger it, never previews or old history.
+- After successful transfer: a new successful run must match the selected
+  predecessor's saved settings when it finishes. Renaming that profile alone
+  does not affect the trigger. Previews and old history never trigger it.
 
 The editor shows the fields and timing information for the selected trigger.
 The warning about unattended execution appears next to **Enable this schedule**.

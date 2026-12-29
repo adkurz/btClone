@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btClone 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 17:15+0100\n"
+"POT-Creation-Date: 2026-12-29 18:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4629,9 +4629,10 @@ msgstr ""
 
 #: ui/schedule_dialog.py:47
 msgid ""
-"This schedule runs after a newly completed successful transfer of the "
-"selected preceding profile. Previews and old history do not trigger it. "
-"Pending events are discarded when btClone exits."
+"A successful transfer triggers this schedule only if it used the selected"
+" profile’s current settings. Renaming the profile has no effect. Previews"
+" and past runs do not count. Pending events are discarded when btClone "
+"exits."
 msgstr ""
 
 #: ui/schedule_dialog.py:57 ui/transfer_text.py:29

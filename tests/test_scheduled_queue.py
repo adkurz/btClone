@@ -29,6 +29,42 @@ from btclone.ui.transfer_history import TransferHistory
 DUE = NOW + timedelta(hours=5)
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"includes": ("*.txt",)},
+        {"kind": TransferKind.SYNC},
+        {"config_id": str(uuid4())},
+        {"bandwidth": 1024},
+    ],
+)
+def test_stale_success_during_pause_cannot_trigger_on_resume(
+    scheduler, schedule, changes
+):
+    predecessor = replace(schedule.profile, profile_id=str(uuid4()))
+    scheduler.transfers.profiles.return_value += (predecessor,)
+    scheduler.save(
+        replace(
+            schedule, trigger=Trigger.SUCCESS, after_profile=predecessor.profile_id
+        ),
+        NOW,
+    )
+    queue = scheduler.transfers.queue
+    queue.change("pause", enabled=True)
+    stale = run(
+        profile=replace(predecessor, **changes),
+        preview=False,
+        state=TransferState.SUCCEEDED,
+    )
+    assert scheduler.tick(NOW, stale, dispatch=False) is None
+    assert not scheduler.store.schedules()[0].event_run
+    assert not queue.snapshot.entries
+    queue.change("pause", enabled=False)
+    assert scheduler.tick(NOW) is None
+    assert not scheduler.store.history()
+    scheduler.transfers.start.assert_not_called()
+
+
 def test_coalesced_schedule_shares_order_but_never_manual_authority(
     scheduler, schedule
 ):

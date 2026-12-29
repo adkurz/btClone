@@ -773,6 +773,13 @@ die Einstellungen.
 | **Windows-Anmeldung** | Wenn der im Installationsprogramm eingerichtete Autostart btClone öffnet. Nach dem Aktivieren oder einem Wechsel zu diesem Auslöser läuft der Zeitplan erstmals bei der nächsten Windows-Anmeldung. |
 | **Nach einer erfolgreichen Übertragung** | Nach einem neuen, erfolgreichen Übertragungslauf eines anderen ausgewählten Profils. |
 
+Ein Auftrag in der Warteschlange löst den Folgeauftrag nur aus, wenn seine
+Einstellungen beim Abschluss noch mit dem ausgewählten Profil übereinstimmen.
+Ändern Sie zum Beispiel nach dem Einreihen das Zielverzeichnis, schreibt der
+wartende Auftrag weiterhin ins bisherige Verzeichnis. Der Folgeauftrag
+startet dann nicht. Eine reine Umbenennung des Profils hat darauf keinen
+Einfluss.
+
 Bei Fälligkeit führt btClone die Übertragung ohne weitere Rückfrage aus.
 Dabei gelten die gespeicherten Profileinstellungen und die aktuellen
 Verbindungsdaten. Je nach Übertragungsart können Dateien überschrieben,

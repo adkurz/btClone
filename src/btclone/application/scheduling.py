@@ -287,20 +287,32 @@ class Scheduler:
 
     def _coalesce_event(self, event: TransferRun | None) -> None:
         """Persist success fan-out even when dispatch is deferred by other work."""
-        if event and not event.preview and event.state == TransferState.SUCCEEDED:
-            for schedule in self.store.schedules():
-                if (
-                    schedule.state == ScheduleState.ENABLED
-                    and schedule.trigger == Trigger.SUCCESS
-                    and schedule.after_profile == event.profile.profile_id
-                    and event.run_id not in {schedule.last_event, schedule.event_run}
-                ):
-                    # One coalescing event slot per schedule, bounded by 128
-                    # profiles. Fan-out is serialized rather than silently lost.
-                    if schedule.schedule_id in self.claims:
-                        self.store.pending_event(schedule, event.run_id)
-                    else:
-                        self.store.save(replace(schedule, event_run=event.run_id))
+        if (
+            event is None
+            or event.preview
+            or event.temporary
+            or event.state != TransferState.SUCCEEDED
+        ):
+            return
+        dependents = [
+            schedule
+            for schedule in self.store.schedules()
+            if schedule.state == ScheduleState.ENABLED
+            and schedule.trigger == Trigger.SUCCESS
+            and schedule.after_profile == event.profile.profile_id
+            and event.run_id not in {schedule.last_event, schedule.event_run}
+        ]
+        # A queued snapshot can still write to an old destination after an edit.
+        # Reject it before it can replace a valid pending success.
+        if not dependents or not any(
+            event.profile.same_transfer_as(p) for p in self.transfers.profiles()
+        ):
+            return
+        for schedule in dependents:
+            if schedule.schedule_id in self.claims:
+                self.store.pending_event(schedule, event.run_id)
+            else:
+                self.store.save(replace(schedule, event_run=event.run_id))
 
     def validate(self, schedule: Schedule) -> Schedule:
         """Check the saved profile and resolve the current bound configuration."""

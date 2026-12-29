@@ -395,6 +395,8 @@ def test_overlapping_event_coalesces_without_replacing_active_claim(
     assert manager.tick(NOW, success()) == active
     later = success()
     assert manager.tick(NOW, later) is None
+    stale = replace(success(), profile=replace(predecessor, checksum=True))
+    assert manager.tick(NOW, stale) is None
     assert manager.current.run_id == active.run_id
     assert manager.store.schedules()[0].event_run == later.run_id
     manager.advance(replace(active, state=TransferState.SUCCEEDED))

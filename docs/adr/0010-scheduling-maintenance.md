@@ -28,8 +28,12 @@ No second engine, Windows scheduled task or shell is introduced. The application
 must run, including in the tray. One schedule per profile supports interval,
 daily local Windows wall time, Windows login or newly successful real-transfer
 events.
-Events never come from scanning old history. One coalescing event slot per
-schedule supports bounded fan-out. Cycles and self-dependencies are rejected.
+Events never come from scanning old history. Before accepting a success,
+compare the completed run with the saved predecessor, ignoring only its
+display name. Queued snapshots can outlive profile edits and must never
+replace a pending success with one from obsolete settings.
+One coalescing event slot per schedule supports bounded fan-out. Cycles
+and self-dependencies are rejected.
 Pending event slots are discarded on restart. Missed time periods produce one
 run, with the next interval measured from dispatch. Daily earliest-UTC
 candidates run repeated clock times once; nonexistent spring times are skipped.
