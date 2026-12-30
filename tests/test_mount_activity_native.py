@@ -1,9 +1,11 @@
-"""Real owned-process failure, durable background delivery and native focus."""
+"""Native Activity delivery across RC faults, process exit and logging failures."""
 
 import threading
-from dataclasses import replace
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pytest
@@ -19,19 +21,57 @@ from btclone.domain.mounts import MountProfile, MountState
 from btclone.infrastructure.activity import activity_logger, history
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.localization import Translation
+from btclone.infrastructure.mount_process import MountProcess
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
 from btclone.ui.frame import MainFrame
 from btclone.ui.messages import activity_text, issue_text
 
 
-@pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("logging_state", ["normal", "failure", "stalled"])
-def test_background_faults_persist_once_without_recovery_loss(
-    configs, monkeypatch, language, mode, logging_state
-):
+@dataclass
+class ActivityMount:
+    """Keep the original process and cache available after supervision detects exit."""
+
+    app: wx.App
+    owner: Controller
+    profile: MountProfile
+    process: MountProcess
+    directory: Path
+    balloon: Mock
+    errors: list[Issue]
+    writer_threads: list[int]
+    now: float = 0
+
+    def poll(self) -> None:
+        ui = self.owner.mounts
+        ui.next_poll = 0
+        ui.poll()
+        assert self.owner.busy
+        ui.next_poll = float("inf")
+        pump(self.app, lambda: not self.owner.busy)
+
+    def transitions(self) -> list[tuple[str, Issue]]:
+        return [
+            (event.code, event.issue)
+            for event in self.owner.events
+            if event.code in {"mount_attention", "mount_restored"}
+        ]
+
+    def wait_for_history(self) -> None:
+        pump(self.app, lambda: tuple(self.owner.events) == history(self.directory))
+
+    def check_recovery(self, previous: tuple[str, str]) -> None:
+        identity = self.profile.profile_id
+        assert (
+            self.owner.frame.mounts.observations[identity].state
+            == MountState.NEEDS_ACTION
+        )
+        assert self.owner.mounts.service.store.previous(identity) == previous
+        assert self.process.cache.is_dir()
+
+
+@pytest.fixture(name="state")
+def activity_mount(configs, monkeypatch, language, mode) -> Iterator[ActivityMount]:
     config, remotes, root = ready(
         configs, mode, ConfigSourceMode.EXPLICIT_PATH, monkeypatch
     )
@@ -71,46 +111,21 @@ def test_background_faults_persist_once_without_recovery_loss(
     owner.error = errors.append
     ui = owner.mounts
     ui.next_poll = float("inf")
-    frame.Show()
-    app.Yield()
-    worker_ids = []
-    tray = owner.desktop.tray
-    assert tray.installed
-    balloon = MagicMock()
-    monkeypatch.setattr(tray, "ShowBalloon", balloon)
+    writer_threads = []
     real_info = logger.info
-    entered, release = threading.Event(), threading.Event()
-    clock = [0.0]
-    monkeypatch.setattr(
-        "btclone.infrastructure.operation_activity.time",
-        SimpleNamespace(monotonic=lambda: clock[0]),
-    )
-    notification_clock = [0.0]
-    monkeypatch.setattr(
-        "btclone.ui.mount_notifications.monotonic", lambda: notification_clock[0]
-    )
 
     def logged(*args):
-        worker_ids.append(threading.get_ident())
+        writer_threads.append(threading.get_ident())
         real_info(*args)
 
-    monkeypatch.setattr(logger, "info", logged)
-
-    def poll():
-        ui.next_poll = 0
-        ui.poll()
-        assert owner.busy
-        ui.next_poll = float("inf")
-        pump(app, lambda: not owner.busy)
-
-    def activities():
-        return tuple(
-            event
-            for event in owner.events
-            if event.code in {"mount_attention", "mount_restored"}
-        )
-
     try:
+        frame.Show()
+        app.Yield()
+        tray = owner.desktop.tray
+        assert tray.installed
+        balloon = Mock()
+        monkeypatch.setattr(tray, "ShowBalloon", balloon)
+        monkeypatch.setattr(logger, "info", logged)
         owner.start()
         pump(app, lambda: not owner.busy and owner.remotes.ready)
         ui.reload()
@@ -118,140 +133,173 @@ def test_background_faults_persist_once_without_recovery_loss(
         frame.mounts.table.Select(0)
         ui.start()
         pump(app, lambda: not owner.busy and mounts.active(), timeout=20)
-        process = mounts.processes[profile.profile_id]
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        # SetFocus must target the realized page, not a pending notebook switch.
+        # Realize the new page before selecting text in the Activity control.
         app.Yield()
         frame.activity_text.SetFocus()
         app.Yield()
-        poll()
-        assert not activities()
-        real_call = process.call
+        state = ActivityMount(
+            app,
+            owner,
+            profile,
+            mounts.processes[profile.profile_id],
+            root / "state",
+            balloon,
+            errors,
+            writer_threads,
+        )
+        monkeypatch.setattr(
+            "btclone.ui.mount_notifications.monotonic", lambda: state.now
+        )
+        yield state
+    finally:
+        try:
+            owner._dispose()
+            owner.executor.shutdown(wait=True)
+            if mounts.active():
+                mounts.stop(profile.profile_id, force=True)
+        finally:
+            owner.operation_activity.close(timeout=5)
+            app.Yield()
+            app.Destroy()
+            for handler in logger.handlers:
+                handler.close()
 
-        def failed_call(*args, **kwargs):
-            raise OperationError(Issue.RC)
 
-        monkeypatch.setattr(process, "call", failed_call)
-        with monkeypatch.context() as control:
-            control.setattr(
-                "btclone.application.mounts.time",
-                SimpleNamespace(monotonic=lambda: notification_clock[0]),
-            )
-            poll()
-            observed = frame.mounts.observations[profile.profile_id]
-            assert observed.state == MountState.DEGRADED
-            assert [item.issue for item in activities()] == [Issue.RC]
-            balloon.assert_not_called()
-            notification_clock[0] += 10
-            poll()
-        balloon.assert_called_once()
-        assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
-        assert profile.name in balloon.call_args.args[1]
-        text = frame.activity_text.GetValue()
+def _check_rc_recovery(state: ActivityMount) -> None:
+    owner = state.owner
+    control = owner.frame.activity_text
+    state.poll()
+    assert not state.transitions()
+    clock = SimpleNamespace(monotonic=lambda: state.now)
+    with (
+        patch.object(state.process, "call", side_effect=OperationError(Issue.RC)),
+        patch("btclone.application.mounts.time", clock),
+    ):
+        state.poll()
+        observed = owner.frame.mounts.observations[state.profile.profile_id]
+        assert observed.state == MountState.DEGRADED
+        assert state.transitions() == [("mount_attention", Issue.RC)]
+        state.balloon.assert_not_called()
+
+        state.now += 10
+        state.poll()
+        state.balloon.assert_called_once()
+        assert state.balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
+        assert state.profile.name in state.balloon.call_args.args[1]
+        text = control.GetValue()
         assert issue_text(Issue.RC, owner._) in text
         assert activity_text("mount_attention", owner._) in text
-        frame.activity_text.SetSelection(0, 5)
-        unchanged = MagicMock(wraps=frame.activity_text.ChangeValue)
-        monkeypatch.setattr(frame.activity_text, "ChangeValue", unchanged)
-        poll()
-        assert frame.activity_text.GetSelection() == (0, 5)
-        unchanged.assert_not_called()
-        assert frame.activity_text.GetValue() == text
-        monkeypatch.setattr(process, "call", real_call)
-        poll()
-        assert [item.code for item in activities()] == [
-            "mount_attention",
-            "mount_restored",
-        ], frame.mounts.observations[profile.profile_id]
-        poll()
-        assert len(activities()) == 2
-        pump(app, lambda: tuple(owner.events) == history(root / "state"))
-        previous = mounts.store.previous(profile.profile_id)
-        assert previous and process.cache.is_dir()
-        notification_clock[0] += 31
-        process.process.kill()
-        process.process.wait(timeout=3)
-        if logging_state == "failure":
 
-            def unavailable(*args):
-                raise OSError("secret-output-canary")
+        control.SetSelection(0, 5)
+        with patch.object(control, "ChangeValue", wraps=control.ChangeValue) as change:
+            state.poll()
+            change.assert_not_called()
+        assert control.GetSelection() == (0, 5)
+        assert control.GetValue() == text
 
-            monkeypatch.setattr(logger, "info", unavailable)
-        elif logging_state == "stalled":
-            handler = logger.handlers[0]
-            real_emit = handler.emit
+    state.poll()
+    assert state.transitions() == [
+        ("mount_attention", Issue.RC),
+        ("mount_restored", Issue.NONE),
+    ]
+    state.poll()
+    assert len(state.transitions()) == 2
+    state.wait_for_history()
 
-            def held(record):
-                entered.set()
-                assert release.wait(15), "Test-owned logging gate was not released"
-                real_emit(record)
 
-            monkeypatch.setattr(handler, "emit", held)
-        poll()
-        assert not mounts.active()
-        assert (
-            frame.mounts.observations[profile.profile_id].state
-            == MountState.NEEDS_ACTION
-        )
-        assert mounts.store.previous(profile.profile_id) == previous
-        assert process.cache.is_dir()
-        # Observation delivery is immediate, even before the log is durable.
-        assert len(activities()) == 3 and not ui.activity.pending
-        assert balloon.call_count == 2
-        assert balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
-        if logging_state == "failure":
-            pump(app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
+def _observe_exit(state: ActivityMount, previous: tuple[str, str]) -> None:
+    """The UI must report the exit before a blocked or failed write can finish."""
+    state.poll()
+    assert not state.owner.mounts.service.active()
+    state.check_recovery(previous)
+    assert not state.owner.mounts.activity.pending
+    assert state.transitions() == [
+        ("mount_attention", Issue.RC),
+        ("mount_restored", Issue.NONE),
+        ("mount_attention", Issue.MOUNT_RECOVERY),
+    ]
+    assert state.balloon.call_count == 2
+    assert state.balloon.call_args.kwargs["flags"] == wx.ICON_WARNING
+
+
+def _check_write_retry(state: ActivityMount, previous: tuple[str, str]) -> None:
+    owner = state.owner
+    with patch("btclone.infrastructure.operation_activity.time") as clock:
+        clock.monotonic.return_value = 0
+        failure = OSError("secret-output-canary")
+        with patch.object(owner.logger, "info", side_effect=failure):
+            _observe_exit(state, previous)
+            pump(state.app, lambda: owner.activity_issue == Issue.ACTIVITY_STORAGE)
             assert (
                 issue_text(Issue.ACTIVITY_STORAGE, owner._)
-                in frame.activity_text.GetValue()
+                in owner.frame.activity_text.GetValue()
             )
-            monkeypatch.setattr(logger, "info", logged)
-            # The shared writer retries even though no live mount remains.
-            clock[0] = 5
-            pump(app, lambda: owner.activity_issue == Issue.NONE)
-        elif logging_state == "stalled":
-            pump(app, entered.is_set)
-            assert len(history(root / "state")) < len(owner.events)
+        # The shared writer retries even though no live mount remains.
+        clock.monotonic.return_value = 5
+        pump(state.app, lambda: owner.activity_issue == Issue.NONE)
+
+
+def _check_stalled_writer(state: ActivityMount, previous: tuple[str, str]) -> None:
+    owner = state.owner
+    entered, release = threading.Event(), threading.Event()
+    handler = owner.logger.handlers[0]
+    real_emit = handler.emit
+
+    def held(record):
+        entered.set()
+        assert release.wait(15), "Test-owned logging gate was not released"
+        real_emit(record)
+
+    with patch.object(handler, "emit", held):
+        try:
+            _observe_exit(state, previous)
+            pump(state.app, entered.is_set)
+            assert len(history(state.directory)) < len(owner.events)
             requests = []
-            owner.submit(mounts.profiles, requests.append, "mount")
-            pump(app, lambda: bool(requests) and not owner.busy)
-            assert requests == [(profile,)] and not release.is_set()
-            assert mounts.store.previous(profile.profile_id) == previous
-            assert process.cache.is_dir()
+            owner.submit(owner.mounts.service.profiles, requests.append, "mount")
+            pump(state.app, lambda: bool(requests) and not owner.busy)
+            assert requests == [(state.profile,)] and not release.is_set()
+            state.check_recovery(previous)
+        finally:
             release.set()
-        assert [item.issue for item in activities()] == [
-            Issue.RC,
-            Issue.NONE,
-            Issue.MOUNT_RECOVERY,
-        ]
-        ui.loaded = False
-        poll()
-        assert len(activities()) == 3
-        assert balloon.call_count == 2
-        assert (
-            frame.mounts.observations[profile.profile_id].state
-            == MountState.NEEDS_ACTION
-        )
-        assert mounts.store.previous(profile.profile_id) == previous
-        pump(app, lambda: tuple(owner.events) == history(root / "state"))
-        assert tuple(owner.events) == history(root / "state")
-        content = (root / "state" / "activity.jsonl").read_text(encoding="utf-8")
-        for secret in (
-            "private-profile-canary",
-            "secret-output-canary",
-            "Disposable-config-unlock",
-        ):
-            assert (
-                secret not in content and secret not in frame.activity_text.GetValue()
-            )
-        assert worker_ids and threading.get_ident() not in worker_ids
-        assert not errors
-    finally:
-        release.set()
-        if mounts.active():
-            mounts.stop(profile.profile_id, force=True)
-        owner._dispose()
-        app.Yield()
-        app.Destroy()
-        for handler in logger.handlers:
-            handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
+@pytest.mark.parametrize("logging_state", ["normal", "failure", "stalled"])
+def test_background_faults_persist_once_without_recovery_loss(
+    state: ActivityMount, logging_state: str
+):
+    _check_rc_recovery(state)
+
+    ui = state.owner.mounts
+    previous = ui.service.store.previous(state.profile.profile_id)
+    assert previous and state.process.cache.is_dir()
+    state.now += 31  # Past the notification cooldown for the earlier RC fault.
+    state.process.process.kill()
+    state.process.process.wait(timeout=3)
+    if logging_state == "failure":
+        _check_write_retry(state, previous)
+    elif logging_state == "stalled":
+        _check_stalled_writer(state, previous)
+    else:
+        _observe_exit(state, previous)
+
+    ui.loaded = False
+    state.poll()
+    assert len(state.transitions()) == 3
+    assert state.balloon.call_count == 2
+    state.check_recovery(previous)
+    state.wait_for_history()
+    content = (state.directory / "activity.jsonl").read_text(encoding="utf-8")
+    displayed = state.owner.frame.activity_text.GetValue()
+    for secret in (
+        state.profile.name,
+        "secret-output-canary",
+        "Disposable-config-unlock",
+    ):
+        assert secret not in content and secret not in displayed
+    assert state.writer_threads and threading.get_ident() not in state.writer_threads
+    assert not state.errors
