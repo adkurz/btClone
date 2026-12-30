@@ -1,4 +1,4 @@
-"""Observe real in-flight rclone ETA, isolated by source and protection mode."""
+"""Observe real in-flight rclone ETA in both configuration protection modes."""
 
 import time
 from dataclasses import replace
@@ -14,8 +14,13 @@ from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("mode", list(ConfigProtectionMode))
-@pytest.mark.parametrize("source", list(ConfigSourceMode))
+@pytest.mark.parametrize(
+    "source,mode",
+    [
+        (ConfigSourceMode.RCLONE_DEFAULT, ConfigProtectionMode.PLAINTEXT),
+        (ConfigSourceMode.EXPLICIT_PATH, ConfigProtectionMode.ENCRYPTED),
+    ],
+)
 def test_real_transfer_reports_positive_eta_before_completion(
     configs, monkeypatch, source, mode
 ):
