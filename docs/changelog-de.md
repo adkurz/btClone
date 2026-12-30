@@ -1,6 +1,6 @@
 # Änderungsprotokoll für btClone
 
-## [Unveröffentlicht]
+## [v0.2] 
 
 - Hinzugefügt: btClone kann nun maximal 8 Übertragungen gleichzeitig ausführen, dies ist in den Einstellungen auf der Registerkarte "Übertragungen" konfigurierbar.
 

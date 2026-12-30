@@ -1,6 +1,6 @@
 # Changelog for btClone
 
-## [Unreleased]
+## [v0.2] 
 
 - Added: btClone can now perform a maximum of 8 transfers simultaneously; this can be configured in the settings on the "Transfers" tab.
 
