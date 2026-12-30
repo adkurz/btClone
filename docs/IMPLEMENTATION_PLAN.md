@@ -355,7 +355,7 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   `Tastatur` in German).
   Place the global shortcut field, recording/default actions and shortcut
   status on `Keyboard`. Keep language and close behavior on `General`.
-  Preserve drafts across page changes and share OK/Cancel/Apply across tabs.
+  Preserve drafts across page changes and share OK and Cancel across tabs.
   Left/Right changes tabs while focus stays on the native headers. Tab enters
   page controls. Leaving the shortcut page cancels recording. Validation errors
   reveal the shortcut page and field. Save status stays visible on every page.
@@ -364,13 +364,14 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   corresponding workflows are implemented.
 - **Preferences dialog:** open the platform-specific `wx.PreferencesEditor`
   through `Tools > Preferences...`, `Ctrl+,` or the notification-area menu.
-  Register each page with `wx.PreferencesPage`. On Windows keep the modal
-  dialog resizable and provide OK, Cancel and Apply. Persist on the serialized
+  Use `wx.StockPreferencesPage` wherever a matching standard page exists.
+  General uses `Kind_General`. Design, Mounts, Transfers and Keyboard use
+  application-defined `wx.PreferencesPage` subclasses. On Windows keep the modal
+  dialog resizable and provide only OK and Cancel. Persist on the serialized
   worker and close on OK only after success. Retain the dialog and draft on
-  failure. Cancel, Escape and window close discard only changes since the last
-  successful Apply. Focus starts on the language choice and returns to the
-  invoking control. Keep saved preferences authoritative and block dismissal
-  during a pending save.
+  failure. Cancel, Escape and window close discard the draft. Focus starts
+  on the language choice and returns to the invoking control. Keep saved
+  preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.
 - **Configuration source:** expose the active source (`Rclone default`, `Selected file`, or `Private configuration`), full selectable path, existence/access/validation status, and protection separately. Change file or Set up configuration offers the rclone default file, an existing file, a new file or a private copy. Reload is a direct action. Show recovery actions next to the relevant status, with backups, encryption and technical details in separate controls. Keep the connection list in the main Remotes view. Explain that edits to an in-place file also affect other rclone clients using it. Configuration switching uses the guarded workflow in Section 6.
@@ -916,8 +917,8 @@ VFS caching provides no conflict-free offline synchronization.
 ### Desktop integration and diagnostics
 
 User-directed desktop addition (2026-10-21): a configurable global window-toggle
-shortcut, default Ctrl+Alt+Shift+C, follows btText's parsing/recording/apply
-pattern. Save through native Preferences, retain the previous binding across
+shortcut, default Ctrl+Alt+Shift+C, supports typing and recording.
+Save with OK in Preferences, retain the previous binding across
 conflicts or failed saves, report unavailable registration, and preserve modal,
 shutdown, tray and pending-write safety.
 
@@ -1008,7 +1009,7 @@ shutdown, tray and pending-write safety.
 - **Size unit preference (user clarification, 2026-10-24):** General preferences
   offers Standard (automatic), Bytes, KB, MB and GB. Store a locale-independent
   selection with an additive, backed-up settings migration. The default retains
-  automatic units; fixed units never promote. Successful OK/Apply immediately
+  automatic units; fixed units never promote. Saving with OK immediately
   updates measured sizes and rates in lists and subsequent review/history details.
   Cancel and failed saves retain the last applied display; preserve existing
   preference values, raw byte counters and precise bandwidth settings.

@@ -312,10 +312,10 @@ and precise saved bandwidth limits remain unchanged.
 Under **Tools > Preferences > General**, **Size display unit** offers
 **Standard (automatic)**, **Bytes**, **KB**, **MB** and **GB**. The default retains
 automatic selection. A fixed unit always uses that unit, even for very small or
-large values; all modes round to two decimal places. Successful **OK** or **Apply**
-updates measured sizes/rates immediately and subsequent preview/review/history
+large values. All modes round to two decimal places. Saving with **OK**
+updates measured sizes and rates immediately. Subsequent preview/review/history
 details use the same selection. The saved choice survives restart. **Cancel**
-discards changes since the last successful save; a failed save retains the draft
+discards the draft. A failed save retains the draft
 and previous display. Existing settings are preserved through a backed-up database
 upgrade. Bandwidth settings continue to show their precise saved limit.
 

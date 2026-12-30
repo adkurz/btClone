@@ -112,39 +112,38 @@ def test_conflict_failed_save_retry_reopen_and_cancel(app, owner, monkeypatch):
         assert isinstance(children[children.index(view.hotkey.text) - 1], wx.StaticText)
         view.hotkey.text.SetValue("C")
         view.notebook.SetSelection(0)
-        click(view.apply)
+        click(view.ok)
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_INVALID
         assert view.notebook.GetCurrentPage() == view.shortcuts
         view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F22")
         view.notebook.SetSelection(0)
-        click(view.apply)
+        click(view.ok)
         assert not view.pending and binding.active == old
         assert owner.desktop.hotkey.issue == Issue.HOTKEY_UNAVAILABLE
         assert view.notebook.GetCurrentPage() == view.shortcuts
         view.hotkey.text.SetValue(candidate)
         monkeypatch.setattr(store, "save", fail)
         monkeypatch.setattr("btclone.ui.controller.show_error", lambda *args: None)
-        click(view.apply)
+        click(view.ok)
         yield lambda: not view.pending
         assert binding.active == old and binding.candidate is None
         assert store.load() == initial
         monkeypatch.setattr(store, "save", save)
-        click(view.apply)
-        yield lambda: not view.pending
-        assert str(binding.active[1]) == candidate
-        assert store.load().toggle_window_hotkey == candidate
-        view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
-        click(view.cancel)
+        click(view.ok)
+        yield lambda: owner.frame.preferences_window is None
 
     try:
         modal(owner, edit())
+        assert str(binding.active[1]) == candidate
+        assert store.load().toggle_window_hotkey == candidate
 
         def reopen():
             view = owner.frame.preferences_window
             assert view.hotkey.text.GetValue() == HotkeyText(
                 owner.frame.translation.gettext
             ).format(Hotkey.parse(candidate))
+            view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
             click(view.cancel)
             yield lambda: True
 
@@ -177,7 +176,7 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         assert view.hotkey.text.GetValue() == labels.format(
             Hotkey.parse("CTRL+SHIFT+J")
         )
-        assert not view.hotkey.recording and view.apply.IsEnabled()
+        assert not view.hotkey.recording and view.ok.IsEnabled()
         click(view.hotkey.record)
         post_hotkey(owner)
         yield lambda: not view.hotkey.recording
@@ -198,7 +197,7 @@ def test_record_shortcut_and_cancel_recording(app, owner):
     modal(owner, edit())
 
 
-def test_localized_input_apply_registration_and_reopen(app, owner):
+def test_localized_input_registration_on_ok_and_reopen(app, owner):
     candidate = "CTRL+SHIFT+ALT+PAGEDOWN"
     displayed = "Ctrl+Shift+Alt+Page Down"
     default = "Ctrl+Shift+Alt+C"
@@ -209,25 +208,22 @@ def test_localized_input_apply_registration_and_reopen(app, owner):
         view = owner.frame.preferences_window
         view.show_shortcuts()
         assert view.hotkey.text.GetValue() == saved
-        assert not view.apply.IsEnabled()
+        assert not view.changed()
         view.hotkey.text.SetValue(displayed.lower())
         _, _, _, hotkey, appearance, _ = view.values()
         assert hotkey == candidate
         assert appearance == Appearance.SYSTEM
-        click(view.apply)
-        yield lambda: not view.pending
-        assert not view.apply.IsEnabled()
-        assert view.hotkey.text.GetValue() == displayed
-        assert str(owner.desktop.hotkey.binding.active[1]) == candidate
-        assert owner.service.store.load().toggle_window_hotkey == candidate
-        click(view.cancel)
+        click(view.ok)
+        yield lambda: owner.frame.preferences_window is None
 
     modal(owner, edit())
+    assert str(owner.desktop.hotkey.binding.active[1]) == candidate
+    assert owner.service.store.load().toggle_window_hotkey == candidate
 
     def reopen():
         view = owner.frame.preferences_window
         assert view.hotkey.text.GetValue() == displayed
-        assert not view.apply.IsEnabled()
+        assert not view.changed()
         view.show_shortcuts()
         click(view.hotkey.default)
         assert view.hotkey.text.GetValue() == default
@@ -258,14 +254,13 @@ def test_unavailable_saved_shortcut_can_be_retried_without_edit(app, owner):
         def retry():
             view = owner.frame.preferences_window
             assert view.repair and view.values() == view.baseline
-            assert view.apply.IsEnabled()
-            click(view.apply)
-            yield lambda: not view.pending
-            assert not view.repair
-            assert str(binding.active[1]) == saved.toggle_window_hotkey
-            click(view.cancel)
+            assert view.ok.IsEnabled()
+            click(view.ok)
+            yield lambda: owner.frame.preferences_window is None
 
         modal(owner, retry())
+        assert owner.desktop.hotkey.issue == Issue.NONE
+        assert str(binding.active[1]) == saved.toggle_window_hotkey
     finally:
         other.close()
         other_frame.Destroy()

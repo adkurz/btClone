@@ -162,8 +162,7 @@ class DesktopIntegration:
         def ready() -> None:
             frame.preferences_window = view
             view.available = not owner.busy or owner.background
-            view.ok.Bind(wx.EVT_BUTTON, lambda event: self.save(close=True))
-            view.apply.Bind(wx.EVT_BUTTON, lambda event: self.save())
+            view.ok.Bind(wx.EVT_BUTTON, lambda event: self.save())
             self.render_preferences()
 
         try:
@@ -174,7 +173,7 @@ class DesktopIntegration:
             if focus and not focus.IsBeingDeleted():
                 focus.SetFocus()
 
-    def save(self, *, close: bool = False) -> None:
+    def save(self) -> None:
         """Freeze the modal draft until the serialized save succeeds or fails."""
         owner, frame = self.owner, self.owner.frame
         view = frame.preferences_window
@@ -187,8 +186,7 @@ class DesktopIntegration:
         ):
             return
         if not view.changed():
-            if close:
-                view.dialog.EndModal(wx.ID_OK)
+            view.dialog.EndModal(wx.ID_OK)
             return
         notifications = list(NotificationMode)[view.notifications.GetSelection()]
         values = view.values()
@@ -225,19 +223,14 @@ class DesktopIntegration:
 
         def complete(settings: Settings) -> None:
             self.hotkey.commit()
-            view.load(settings)
             frame.transfers.size_unit = settings.size_unit
             frame.transfers.render(frame.transfers.rows, frame.transfers.latest_runs)
-            self.render_preferences()
             message = owner._(
                 "Preferences saved. Use Exit application, then reopen to apply the language and appearance."
             )
-            view.status.set_text(message)
             frame.SetStatusText(message)
-            if close:
-                view.dialog.EndModal(wx.ID_OK)
-            else:
-                view.ok.SetFocus()
+            view.pending = False
+            view.dialog.EndModal(wx.ID_OK)
 
         def failed(issue: Issue) -> None:
             self.hotkey.rollback()

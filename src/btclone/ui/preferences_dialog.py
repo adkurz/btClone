@@ -1,4 +1,4 @@
-"""Native preferences draft; only explicit OK/Apply may persist changes."""
+"""Only OK saves the preferences draft."""
 
 from collections.abc import Callable
 from functools import partial
@@ -50,7 +50,7 @@ class PreferencesView:
             self.language.SetFocus()
             event.Skip()
 
-        editor.AddPage(pages.PreferencesPage(_("General"), general))
+        editor.AddPage(pages.GeneralPage(general))
         for name, build in (
             (_("Design"), pages.design),
             (_("Mounts"), pages.mounts),
@@ -61,7 +61,7 @@ class PreferencesView:
         editor.Show(parent)
 
     def _configure_dialog(self) -> None:
-        """Extend the wxMSW stock button row without replacing its notebook."""
+        """Keep the stock wxMSW buttons and add shared status below the notebook."""
         _ = self.translation.gettext
         dialog = self.dialog
         dialog.SetWindowStyleFlag(dialog.GetWindowStyleFlag() | wx.RESIZE_BORDER)
@@ -69,10 +69,6 @@ class PreferencesView:
         self.cancel = dialog.FindWindow(wx.ID_CANCEL)
         self.ok.SetLabel(_("&OK"))
         self.cancel.SetLabel(_("&Cancel"))
-        self.apply = wx.Button(dialog, wx.ID_APPLY, _("&Apply"))
-        self.cancel.GetContainingSizer().Add(
-            self.apply, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, dialog.FromDIP(4)
-        )
         self.status = Summary(dialog)
         dialog.GetSizer().Insert(
             1, self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, dialog.FromDIP(12)
@@ -208,9 +204,7 @@ class PreferencesView:
         )
 
     def update_buttons(self) -> None:
-        enabled = self.available and not self.pending
-        self.ok.Enable(enabled)
-        self.apply.Enable(enabled and self.changed())
+        self.ok.Enable(self.available and not self.pending)
         self.cancel.Enable(not self.pending)
         self.appearance.Enable(not self.pending)
         self.language.Enable(not self.pending)
@@ -221,9 +215,6 @@ class PreferencesView:
         self.browse_mount_parent.Enable(not self.pending)
         self.transfers.Enable(not self.pending)
         self.hotkey.enable(not self.pending)
-
-    def _changed(self, event: wx.CommandEvent) -> None:
-        self.update_buttons()
 
     def _cancel(self, event: wx.CommandEvent) -> None:
         if not self.pending:

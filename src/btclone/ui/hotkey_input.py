@@ -48,7 +48,6 @@ class HotkeyInput:
         content.Add(self.status, 0, wx.EXPAND | wx.ALL, margin)
         self.record.Bind(wx.EVT_BUTTON, self.start)
         self.default.Bind(wx.EVT_BUTTON, self.reset)
-        self.text.Bind(wx.EVT_TEXT, dialog._changed)
         # Native controls can deliver key-down/navigation without a dialog
         # char-hook event (including posted Windows messages in our driver).
         parent.Bind(wx.EVT_CHAR_HOOK, dialog._key)
@@ -59,7 +58,7 @@ class HotkeyInput:
         self.recording = True
         self.status.set_text(
             self._(
-                "Press a shortcut. Escape cancels recording; Tab leaves recording and moves focus. Choose Apply or OK to activate it."
+                "Press a shortcut. Escape cancels recording. Tab ends recording and moves focus. Choose OK to activate it."
             )
         )
         self.text.SetFocus()
@@ -67,12 +66,12 @@ class HotkeyInput:
     def reset(self, event: wx.CommandEvent | None = None) -> None:
         self.recording = False
         self.text.SetValue(self.labels.format(Hotkey.parse(DEFAULT_TOGGLE_HOTKEY)))
-        self.status.set_text(self._("Choose Apply or OK to activate the shortcut."))
+        self.status.set_text(self._("Choose OK to activate the shortcut."))
 
     def captured(self, hotkey: Hotkey) -> None:
         self.recording = False
         self.text.SetValue(self.labels.format(hotkey))
-        self.status.set_text(self._("Choose Apply or OK to activate the shortcut."))
+        self.status.set_text(self._("Choose OK to activate the shortcut."))
         self.record.SetFocus()
 
     def value(self) -> str:

@@ -1,6 +1,5 @@
 """Identify actual native package windows independently of changing captions."""
 
-import ctypes
 import os
 import sys
 from pathlib import Path
@@ -10,11 +9,12 @@ import pytest
 import win32gui
 import wx
 import wx.adv
+from native_label_helpers import msaa_name_and_role
 from test_native import app as app
 from test_native import pump
 
 from btclone.domain.models import Language
-from btclone.infrastructure import documentation, live_region
+from btclone.infrastructure import documentation
 from btclone.infrastructure.localization import Translation
 from btclone.ui import frame as frame_module
 
@@ -118,7 +118,7 @@ def test_about_read_only_fields_expose_their_pane_names(app):
                         fields.append(
                             (
                                 pane.GetLabelText(),
-                                _accessible_name(field),
+                                msaa_name_and_role(field)[0],
                                 field.IsEditable(),
                             )
                         )
@@ -135,31 +135,6 @@ def test_about_read_only_fields_expose_their_pane_names(app):
     finally:
         frame.Destroy()
         app.Yield()
-
-
-def _accessible_name(field):
-    """Read MSAA's name for CHILDID_SELF, independent of the wx window name."""
-    get_name = ctypes.WINFUNCTYPE(
-        ctypes.c_long, live_region._Variant, ctypes.POINTER(ctypes.c_void_p)
-    )(10, "get_accName")
-    accessible = ctypes.c_void_p()
-    name = ctypes.c_void_p()
-    with live_region._com_apartment():
-        live_region._check_hresult(
-            live_region._accessible_from_window(
-                field.GetHandle(),
-                live_region._OBJID_CLIENT,
-                ctypes.byref(live_region._IID_ACCESSIBLE),
-                ctypes.byref(accessible),
-            )
-        )
-        try:
-            child = live_region._Variant(vt=live_region._VT_I4)
-            live_region._check_hresult(get_name(accessible, child, ctypes.byref(name)))
-            return ctypes.wstring_at(name) if name else None
-        finally:
-            live_region._free_bstr(name)
-            live_region._release(accessible)
 
 
 @pytest.mark.native

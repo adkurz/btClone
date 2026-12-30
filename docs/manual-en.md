@@ -738,9 +738,9 @@ Choose **Tools > Preferences...** (`Ctrl+,`) to open Preferences.
 | **Transfers** | Set how many jobs can run at once and how much bandwidth they can use in total. You can also choose whether to pause the queue when a job fails and whether to resume a previously active queue at startup. |
 | **Keyboard** | Change the global shortcut to show or hide the main window. The default is `Ctrl+Alt+Shift+C`. |
 
-**Apply** and **OK** save the settings. **Apply** keeps the dialog
-open. **OK** closes it. Language and appearance take effect after
-you restart btClone.
+Choose **OK** to save your settings and close the dialog. Choose **Cancel**
+to discard your changes. Language and appearance take effect after you
+restart btClone.
 
 **File > Hide to notification area** hides the window. Mounts,
 transfers, and schedules continue running. Use the btClone icon in

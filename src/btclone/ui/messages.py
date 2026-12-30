@@ -53,7 +53,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Enter one key with Ctrl, Alt, Shift or Win, for example CTRL+SHIFT+ALT+C. F12 is reserved. You can also record a shortcut."
         ),
         Issue.HOTKEY_UNAVAILABLE: _(
-            "The global shortcut could not be registered. It may be reserved or used by another application. Choose another shortcut in Preferences, or close the other application and apply again."
+            "The global shortcut could not be registered. It may be reserved or used by another application. Choose another shortcut in Preferences, or close the other application and choose OK in Preferences to try again."
         ),
         Issue.LOGIN_STARTUP: _(
             "btClone could not verify the Windows sign-in session. Review Activity and try again at your next sign-in."

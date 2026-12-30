@@ -203,7 +203,7 @@ uv run --locked btclone
 ```
 
 1. Open **Tools > Preferences...** (`Ctrl+,`). On **General**, select the
-   language and save with **Apply** or **OK**.
+   language and save with **OK**.
 2. When it is safe to stop active work, choose **File > Exit application**
    (`Ctrl+Q`). Closing the window can leave btClone running in the notification
    area. Run `uv run --locked btclone` again.

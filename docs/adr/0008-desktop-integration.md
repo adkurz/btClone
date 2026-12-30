@@ -56,16 +56,20 @@ respective stores.
 
 On 2026-10-21 the user moved preferences out of the main notebook into a
 resizable native dialog, reachable through Tools > Preferences... / Ctrl+, and
-the tray menu. OK/Cancel/Apply follow btText's interaction pattern. Only explicit
-OK/Apply persists through the existing worker/service; failed saves retain the
-draft. Cancel discards changes since the last successful Apply. Prevent dismissal
-while saving and restore the invoking control afterward. Reopen from saved
-values; language still applies only after a user-controlled restart.
+the tray menu. Only OK saves the settings through the existing worker and
+closes the dialog on success. Failed saves retain the draft. Cancel discards
+the draft across all pages. Prevent dismissal while saving and restore focus
+to the invoking control afterward. Reopen from saved values. Language changes
+still require a user-controlled restart.
 
-The platform-specific `wx.PreferencesEditor` owns the dialog and its five
-`wx.PreferencesPage` instances. On Windows, wx builds the pages before
+The platform-specific `wx.PreferencesEditor` owns the dialog and its five pages.
+General inherits its localized caption and any platform icon from
+`wx.StockPreferencesPage` with `Kind_General`. The other four pages use
+`wx.PreferencesPage` with btClone translations. Both page types use the same
+scrollable panel and expose the caption returned by `GetName()` as the MSAA
+property page name. On Windows, wx builds the pages before
 `EVT_INIT_DIALOG`. At that point btClone loads the draft, enables resizing,
-adds Apply and the shared status, and binds the standard buttons to the
+adds the shared status and binds the standard buttons to the
 existing save and dismissal handlers. Keep the editor alive through the modal
 `Show` call and release the frame's view reference on return. A later opening
 creates new controls from the saved settings. When upgrading wxPython, verify
@@ -88,13 +92,13 @@ behavior.
 Native Left/Right switches pages while retaining tab-header focus; Tab enters
 page controls and Shift+Tab returns to the headers. Do not assign focus from
 page-change notifications. Ctrl+Tab retains native behavior. Switching pages
-cancels recording without discarding drafts. Shared OK/Cancel/Apply keep their
-existing transaction semantics; save status remains visible below the notebook.
+cancels recording without discarding drafts. OK and Cancel act on all pages.
+Save status remains visible below the notebook.
 Shortcut validation/registration errors select their page and focus its field.
 
 The Mounts preferences page has an optional default parent folder with a native
 directory picker. Schema v8 adds the path with an empty default after backing up
-the original preferences database. After OK or Apply, new mount profiles use it
+the original preferences database. After OK, new mount profiles use it
 as an editable suggestion when the folder target is selected. Existing profiles
 open with their own saved target.
 
@@ -113,7 +117,7 @@ backup precedes the transactional additive upgrade from v1/v2/v3; retain every
 existing preference, revision and executable selection. Corrupt/unknown units
 fail with the existing storage error rather than being silently reset. The
 native labeled General choice participates in the existing draft/worker save
-transaction. Successful OK/Apply updates transfer rows immediately and subsequent
+transaction. Saving with OK updates transfer rows immediately and subsequent
 review/details use the same selection, including after restart. Fixed units never
 promote. Pending saves disable the choice; errors retain drafts and the previous
 display. No rclone configuration, credential or profile storage change is needed.
@@ -130,11 +134,12 @@ window-local IDs below 0xC000 to keep the old registration until the serialized
 settings save succeeds. Release only the candidate on failure. Handle
 WM_HOTKEY through wx.EVT_HOTKEY; MOD_NOREPEAT prevents held keys from repeatedly
 toggling visibility. Register once at startup and release at frame destruction;
-startup failure is a reviewable Preferences/Activity state, with explicit Apply
-retry. Recording also recognizes the currently registered combination through
-its hotkey event; no temporary unregistration or layout polling is required for
-native virtual-key registration. Escape cancels recording, Tab exits recording
-and navigates, and drafts never persist before OK/Apply. Native labels precede
+Preferences and Activity show any startup failure. Choosing OK retries the
+registration even when the shortcut is unchanged. Recording also recognizes
+the currently registered combination through its hotkey event. Native virtual-key
+registration requires no temporary unregistration or layout polling.
+Escape cancels recording. Tab ends recording and moves focus.
+Drafts never persist before OK. Native labels precede
 the editable shortcut field, and English/German mnemonics remain unique.
 Capture key-down on the recording field and native scroll-panel navigation as
 well as dialog/scroll-panel char-hook events: posted native keys can reach the

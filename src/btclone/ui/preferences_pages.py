@@ -13,8 +13,30 @@ if TYPE_CHECKING:
     from btclone.ui.preferences_dialog import PreferencesView
 
 
+def _create_panel(
+    parent: wx.Window, caption: str, build: Callable[[ScrolledPanel], None]
+) -> ScrolledPanel:
+    """Keep scrolling and the accessible page name in sync with both page types."""
+    panel = ScrolledPanel(parent)
+    panel.SetAccessible(_PropertyPageAccessible(panel, caption))
+    build(panel)
+    panel.SetupScrolling(scroll_x=False)
+    return panel
+
+
+class GeneralPage(wx.StockPreferencesPage):
+    """Use wx's localized General title and platform-provided icon."""
+
+    def __init__(self, build: Callable[[ScrolledPanel], None]) -> None:
+        super().__init__(wx.StockPreferencesPage.Kind_General)
+        self._build = build
+
+    def CreateWindow(self, parent: wx.Window) -> wx.Window:
+        return _create_panel(parent, self.GetName(), self._build)
+
+
 class PreferencesPage(wx.PreferencesPage):
-    """Let wx own the page and supply its platform-specific parent."""
+    """Use an application-defined caption for pages without a stock equivalent."""
 
     def __init__(self, name: str, build: Callable[[ScrolledPanel], None]) -> None:
         super().__init__()
@@ -25,10 +47,7 @@ class PreferencesPage(wx.PreferencesPage):
         return self._name
 
     def CreateWindow(self, parent: wx.Window) -> wx.Window:
-        panel = ScrolledPanel(parent)
-        self._build(panel)
-        panel.SetupScrolling(scroll_x=False)
-        return panel
+        return _create_panel(parent, self.GetName(), self._build)
 
 
 def general(view: PreferencesView, panel: ScrolledPanel) -> None:
@@ -86,10 +105,6 @@ def general(view: PreferencesView, panel: ScrolledPanel) -> None:
     view.desktop_status = Summary(panel)
     content.Add(view.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
     panel.SetSizer(content)
-    view.language.Bind(wx.EVT_CHOICE, view._changed)
-    view.size_unit.Bind(wx.EVT_CHOICE, view._changed)
-    view.notifications.Bind(wx.EVT_CHOICE, view._changed)
-    view.close_to_tray.Bind(wx.EVT_CHECKBOX, view._changed)
 
 
 def design(view: PreferencesView, panel: ScrolledPanel) -> None:
@@ -113,7 +128,6 @@ def design(view: PreferencesView, panel: ScrolledPanel) -> None:
     )
     design_content.Add(view.appearance_notice, 0, wx.EXPAND | wx.ALL, margin)
     panel.SetSizer(design_content)
-    view.appearance.Bind(wx.EVT_RADIOBOX, view._changed)
 
 
 def mounts(view: PreferencesView, panel: ScrolledPanel) -> None:
@@ -145,7 +159,6 @@ def mounts(view: PreferencesView, panel: ScrolledPanel) -> None:
         margin,
     )
     panel.SetSizer(mounts_content)
-    view.default_mount_parent.Bind(wx.EVT_TEXT, view._changed)
     view.browse_mount_parent.Bind(wx.EVT_BUTTON, view._browse_mount_parent)
 
 
@@ -191,10 +204,7 @@ def transfers(view: PreferencesView, panel: ScrolledPanel) -> None:
     )
     for control in (view.pause_on_error, view.auto_resume):
         limits.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        control.Bind(wx.EVT_CHECKBOX, view._changed)
     panel.SetSizer(limits)
-    view.jobs.Bind(wx.EVT_CHOICE, view._changed)
-    view.bandwidth.Bind(wx.EVT_TEXT, view._changed)
 
 
 def keyboard(view: PreferencesView, panel: ScrolledPanel) -> None:
@@ -204,3 +214,21 @@ def keyboard(view: PreferencesView, panel: ScrolledPanel) -> None:
     shortcuts_content = wx.BoxSizer(wx.VERTICAL)
     view.hotkey = HotkeyInput(view, panel, shortcuts_content, _, margin)
     panel.SetSizer(shortcuts_content)
+
+
+class _PropertyPageAccessible(wx.Accessible):
+    """Expose the tab caption and page role while keeping native child semantics."""
+
+    def __init__(self, panel: ScrolledPanel, caption: str) -> None:
+        super().__init__(panel)
+        self._caption = caption
+
+    def GetName(self, childId: int) -> tuple[wx.AccStatus, str]:
+        if childId == wx.ACC_SELF:
+            return wx.ACC_OK, self._caption
+        return super().GetName(childId)
+
+    def GetRole(self, childId: int) -> tuple[wx.AccStatus, wx.AccRole]:
+        if childId == wx.ACC_SELF:
+            return wx.ACC_OK, wx.ROLE_SYSTEM_PROPERTYPAGE
+        return super().GetRole(childId)

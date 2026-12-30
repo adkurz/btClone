@@ -32,9 +32,7 @@ from btclone.ui.transfer_review_dialog import TransferReviewDialog
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES[:1])
-def test_queue_preferences_apply_cancel_and_reopen(
-    native_mount, source, mode, language
-):
+def test_queue_preferences_ok_cancel_and_reopen(native_mount, source, mode, language):
     state = native_mount
     owner, frame = state.owner, state.owner.frame
     shortcut = "CTRL+SHIFT+ALT+F23"
@@ -67,23 +65,28 @@ def test_queue_preferences_apply_cancel_and_reopen(
         assert view.pause_on_error.GetParent() == view.transfers
         assert view.auto_resume.GetParent() == view.transfers
         assert (
-            view.queue_values() == QueuePreferences(True, False)
-            and not view.apply.IsEnabled()
+            view.queue_values() == QueuePreferences(True, False) and not view.changed()
         )
         change(view.pause_on_error, False)
-        assert view.apply.IsEnabled()
+        assert view.changed()
         change(view.auto_resume, True)
         assert service.queue.preferences == QueuePreferences(True, False)
-        click(view.apply)
+        click(view.ok)
         assert view.pending and not view.auto_resume.IsEnabled()
-        yield lambda: not view.pending
-        assert not view.apply.IsEnabled()
-        assert frame.transfer_queue.snapshot == initial
-        assert service.queue.preferences == QueuePreferences(False, True)
-        change(view.auto_resume, False)
-        click(view.cancel)
+        yield lambda: frame.preferences_window is None
 
     modal(owner, edit())
+    assert frame.transfer_queue.snapshot == initial
+    assert service.queue.preferences == QueuePreferences(False, True)
+
+    def discard():
+        view = frame.preferences_window
+        change(view.auto_resume, False)
+        click(view.cancel)
+        yield lambda: frame.preferences_window is None
+
+    modal(owner, discard())
+    assert service.queue.preferences == QueuePreferences(False, True)
     assert state.read_on_worker(service.queue.store.load) == initial
     assert state.read_on_worker(
         owner.service.store.load

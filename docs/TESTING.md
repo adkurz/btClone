@@ -167,6 +167,13 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
+In Preferences, use NVDA to check all five tabs. Move between tab headers
+with the arrow keys, then press Tab. Listen for the selected page name and
+property page role followed by the first control's own label and role.
+Tab to the next control on the same page and check that the page announcement
+does not repeat. The native test checks the MSAA names and roles independently
+of NVDA's speech settings.
+
 With NVDA, trigger a profile validation error and a failed transfer with
 rclone output. In each dialog, check that the first read-only field receives
 focus and NVDA reads the error summary immediately. Tab through the details
@@ -331,9 +338,9 @@ Yes targets only the original transfer even if startup completes during the
 prompt. A direct run must never be restored as a pending job.
 Check that an empty list disables Pause in both the tab and the notification
 area, and that Resume still works after the last paused job is removed.
-Verify both queue checkboxes under Preferences > Transfers with Apply, Cancel,
-OK and reopen. Saving preferences must leave the queue revision and pause
-state intact. Check that the settings database alone retains both choices
+Verify both queue checkboxes under Preferences > Transfers. Reopen the dialog
+after OK and again after Cancel. Saving preferences must leave the queue
+revision and pause state intact. Check that the settings database alone retains both choices
 and that restart recovery uses them before processing unfinished jobs.
 Manually verify that changing selection between two running jobs announces
 the correct measurements without moving focus when one completes.

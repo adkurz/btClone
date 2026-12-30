@@ -50,11 +50,10 @@ the serialized worker and preserve focus on completion.
 
 The scrollable Design page uses a native `wx.RadioBox` with System setting,
 Light and Dark. The Appearance label, choices and restart instructions are
-translated into German. Native Tab/arrow navigation and OK/Cancel/Apply use
-the existing worker save and focus restoration. Saving freezes the group.
-A failed save keeps the draft editable.
-Cancel discards only changes since the last successful Apply. No theme changes
-occur in the active session.
+translated into German. Tab and arrow keys use native navigation. OK saves
+through the worker and temporarily disables the group. A failed save keeps the
+draft editable. Cancel discards the draft. The theme stays unchanged until
+restart. Closing the dialog restores focus to the invoking control.
 
 The composition root calls `wx.App.SetAppearance` with
 `wx.PyApp.Appearance.System`, `.Light` or `.Dark` immediately after constructing
@@ -117,9 +116,14 @@ Keep Resume available even when the last row disappears during a pause.
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open the
 platform-specific `wx.PreferencesEditor`. On Windows, wx creates the modal
-dialog, notebook and OK/Cancel buttons. btClone enables resizing and adds
-Apply and a shared status message. The tabs are General, Design, Mounts, Transfers and Keyboard
+dialog, notebook and OK/Cancel buttons. btClone enables resizing and adds a
+shared status message. The tabs are General, Design, Mounts, Transfers and Keyboard
 (Allgemein, Design, Einbindungen, Übertragungen and Tastatur in German).
+The General tab uses the stock wx caption in the active wx locale. The other
+four tabs use captions from the btClone catalog.
+Each scrollable page exposes its localized tab caption and the MSAA
+`ROLE_SYSTEM_PROPERTYPAGE` role. This gives screen readers the page context
+when Tab enters its controls. The controls retain their native labels and roles.
 Transfers has a labelled job-count choice, a labelled bandwidth field and
 checkboxes for pausing on failure and automatically resuming at startup.
 Invalid bandwidth input reveals that page and selects the field for correction.
@@ -136,15 +140,14 @@ The editable shortcut uses translated key names in the running interface
 language, such as Strg+Umschalt+Alt+C or Strg+Bild auf. Opening, recording and
 resetting use the same names; manual input accepts these and portable names.
 The labeled size-unit choice offers Standard (automatic), Bytes,
-KB, MB and GB. Successful OK/Apply immediately updates measured transfer sizes
+KB, MB and GB. Saving with OK immediately updates measured transfer sizes
 and rates; fixed units never switch automatically. The selection is nonsecret,
 stored in settings schema v4 and retained after restart. Upgrades keep a protected
 original database backup. Native label/choice order, tab navigation and the
 existing failure/draft handling apply to this choice too.
 
-OK saves on the serialized worker and closes after success. Apply saves and
-keeps the dialog open; Cancel, Escape and the window close button discard changes
-since the last successful save. Reopening reads authoritative saved values. A
+OK saves on the serialized worker and closes after success. Cancel, Escape
+and the window close button discard the draft. Reopening reads saved values. A
 failed save leaves the draft editable and displays a localized error owned by
 the dialog. Save/dismissal controls prevent overlapping saves or closing while
 one is pending. Save status is visible below every selected page. Background
@@ -154,7 +157,7 @@ and explicit mismatch repair remain in effect.
 
 A fresh native dialog is used on each opening. The native language label precedes
 its choice in child/layout order; checkboxes label themselves. Focus starts on
-the language choice and returns to the invoking control. OK/Cancel/Apply use a
+the language choice and returns to the invoking control. OK and Cancel use a
 standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
 Scrollable content and DPI-aware minimum sizing retain access on small windows.
 No configuration, credential, remote or mount-cache policy changes are involved.

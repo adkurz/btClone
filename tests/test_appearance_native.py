@@ -26,11 +26,11 @@ def choose(view, appearance):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_appearance_apply_cancel_and_reopen(app, owner, monkeypatch):
+def test_appearance_ok_cancel_and_reopen(app, owner, monkeypatch):
     theme = MagicMock()
     monkeypatch.setattr("btclone.ui.theme.apply_to_app", theme)
 
-    def edit():
+    def edit(appearance):
         view = owner.frame.preferences_window
         view.notebook.SetSelection(view.notebook.FindPage(view.design))
         assert isinstance(view.appearance, wx.RadioBox)
@@ -46,47 +46,42 @@ def test_appearance_apply_cancel_and_reopen(app, owner, monkeypatch):
                 *(view.appearance.GetString(i) for i in range(3)),
                 view.ok.GetLabel(),
                 view.cancel.GetLabel(),
-                view.apply.GetLabel(),
             ]
         )
-        assert view.appearance.GetSelection() == 0 and not view.apply.IsEnabled()
-        choose(view, Appearance.LIGHT)
-        assert view.apply.IsEnabled()
-        assert owner.service.settings.appearance == Appearance.SYSTEM
-        for appearance in (Appearance.LIGHT, Appearance.DARK, Appearance.SYSTEM):
-            choose(view, appearance)
-            click(view.apply)
-            assert view.pending and not view.appearance.IsEnabled()
-            yield lambda: not view.pending
-            assert view.dialog.IsModal() and not view.apply.IsEnabled()
-            assert owner.service.settings.appearance == appearance
-            assert view.notebook.GetCurrentPage() == view.design
-            assert view.appearance_notice.IsShownOnScreen()
-            assert (
-                owner._(
-                    "Preferences saved. Use Exit application, then reopen to apply the language and appearance."
-                )
-                == view.status.text
-            )
-        choose(view, Appearance.DARK)
-        click(view.apply)
-        yield lambda: not view.pending
-        choose(view, Appearance.LIGHT)
-        click(view.cancel)
+        previous = owner.service.settings.appearance
+        assert view.appearance.GetSelection() == list(Appearance).index(previous)
+        assert not view.changed()
+        choose(view, appearance)
+        assert owner.service.settings.appearance == previous
+        assert view.appearance_notice.IsShownOnScreen()
+        click(view.ok)
+        assert view.pending and not view.appearance.IsEnabled()
+        yield lambda: owner.frame.preferences_window is None
 
-    modal(owner, edit())
+    for appearance in (
+        Appearance.LIGHT,
+        Appearance.DARK,
+        Appearance.SYSTEM,
+        Appearance.DARK,
+    ):
+        modal(owner, edit(appearance))
+        assert owner.service.settings.appearance == appearance
+        assert owner.frame.GetStatusBar().GetStatusText() == owner._(
+            "Preferences saved. Use Exit application, then reopen to apply the language and appearance."
+        )
     assert persisted(owner, app).appearance == Appearance.DARK
 
-    def reopen():
+    def discard():
         view = owner.frame.preferences_window
         assert view.appearance.GetSelection() == list(Appearance).index(Appearance.DARK)
-        assert not view.apply.IsEnabled()
         view.notebook.SetSelection(view.notebook.FindPage(view.design))
         choose(view, Appearance.LIGHT)
-        click(view.ok)
-        yield lambda: not view.pending
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
-    modal(owner, reopen())
+    modal(owner, discard())
+    assert persisted(owner, app).appearance == Appearance.DARK
+    modal(owner, edit(Appearance.LIGHT))
     assert persisted(owner, app).appearance == Appearance.LIGHT
     theme.assert_not_called()
 
@@ -113,7 +108,7 @@ def test_failed_appearance_save_retains_draft_for_retry(app, owner, monkeypatch)
         yield lambda: not view.pending
         assert (
             view.dialog.IsModal()
-            and view.apply.IsEnabled()
+            and view.ok.IsEnabled()
             and view.appearance.IsEnabled()
         )
         assert view.appearance.GetSelection() == list(Appearance).index(Appearance.DARK)

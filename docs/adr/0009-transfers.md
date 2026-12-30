@@ -616,7 +616,7 @@ result pending for delivery on the next poll.
 General preferences now offers Standard (automatic), Bytes, KB, MB and GB.
 The default retains the automatic behavior above. Fixed units use the same
 decimal conversion and two-place half-up rounding without promotion, including
-Bytes. Successful OK/Apply updates measured list metrics immediately and subsequent
+Bytes. Saving with OK updates measured list metrics immediately and subsequent
 preview/review/history details use the same saved preference. This presentation
 setting does not revoke review authority or change execution; stored byte counters
 and precise saved bandwidth limits remain unchanged.

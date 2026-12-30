@@ -10,6 +10,7 @@ import wx
 from babel.messages.catalog import Catalog
 from babel.messages.mofile import write_mo
 from native_keyboard_helpers import keyboard_modifiers, post_key
+from native_label_helpers import assert_native_label, msaa_name_and_role
 from test_native import app as app
 from test_native import pump
 
@@ -222,7 +223,7 @@ def persisted(owner, app):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_default_mount_parent_draft_apply_and_clear(app, owner, workspace, monkeypatch):
+def test_default_mount_parent_save_cancel_and_clear(app, owner, workspace, monkeypatch):
     parent = str(workspace)
 
     class Picker:
@@ -245,22 +246,29 @@ def test_default_mount_parent_draft_apply_and_clear(app, owner, workspace, monke
         view = owner.frame.preferences_window
         field = view.default_mount_parent
         assert isinstance(field.GetPrevSibling(), wx.StaticText)
-        assert not field.GetValue() and not view.apply.IsEnabled()
+        assert not field.GetValue() and not view.changed()
         field.SetValue("relative")
-        click(view.apply)
+        click(view.ok)
         assert view.notebook.GetCurrentPage() == view.mounts
         assert not view.pending and not owner.service.settings.default_mount_parent
         field.SetValue("")
         click(view.browse_mount_parent)
-        assert field.GetValue() == parent and view.apply.IsEnabled()
-        click(view.apply)
+        assert field.GetValue() == parent and view.ok.IsEnabled()
+        click(view.ok)
         assert view.pending and not field.IsEnabled()
-        yield lambda: not view.pending
-        assert field.GetValue() == parent and not view.apply.IsEnabled()
-        field.SetValue("")
-        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
     modal(owner, edit())
+    assert persisted(owner, app).default_mount_parent == parent
+
+    def discard():
+        view = owner.frame.preferences_window
+        assert view.default_mount_parent.GetValue() == parent
+        view.default_mount_parent.SetValue("")
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, discard())
     assert persisted(owner, app).default_mount_parent == parent
 
     def clear():
@@ -269,7 +277,7 @@ def test_default_mount_parent_draft_apply_and_clear(app, owner, workspace, monke
         assert field.GetValue() == parent
         view.notebook.SetSelection(view.notebook.FindPage(view.mounts))
         field.SetValue("")
-        assert view.apply.IsEnabled()
+        assert view.ok.IsEnabled()
         click(view.ok)
         yield lambda: owner.frame.preferences_window is None
 
@@ -339,6 +347,59 @@ def test_successful_preferences_save_survives_activity_failure(app, owner, monke
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_editor_uses_the_stock_general_page_only(app, owner, monkeypatch):
+    """Check page kinds before wx takes ownership and renders the real tabs."""
+    add_page = wx.PreferencesEditor.AddPage
+    kinds = []
+
+    def register(editor, page):
+        kinds.append(
+            page.GetKind() if isinstance(page, wx.StockPreferencesPage) else None
+        )
+        return add_page(editor, page)
+
+    monkeypatch.setattr(wx.PreferencesEditor, "AddPage", register)
+
+    def inspect():
+        view = owner.frame.preferences_window
+        assert kinds == [wx.StockPreferencesPage.Kind_General, None, None, None, None]
+        assert view.notebook.GetCurrentPage() == view.language.GetParent()
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, inspect())
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_preferences_expose_named_property_pages_and_native_controls(app, owner):
+    # Windows SDK oleacc.h roles differ numerically from wx.AccRole.
+    property_page, combo_box, grouping, text = 0x26, 0x2E, 0x14, 0x2A
+
+    def inspect():
+        view = owner.frame.preferences_window
+        controls = (
+            (view.language, combo_box),
+            (view.appearance, grouping),
+            (view.default_mount_parent, text),
+            (view.jobs, combo_box),
+            (view.hotkey.text, text),
+        )
+        assert view.notebook.GetPageCount() == len(controls)
+        for index, (control, role) in enumerate(controls):
+            view.notebook.SetSelection(index)
+            page = view.notebook.GetCurrentPage()
+            caption = view.notebook.GetPageText(index)
+            assert control.GetParent() == page and control.IsShownOnScreen()
+            assert caption and msaa_name_and_role(page) == (caption, property_page)
+            label = control if role == grouping else assert_native_label(control)
+            assert msaa_name_and_role(control) == (label.GetLabelText(), role)
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, inspect())
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
     saved_hotkey = "CTRL+SHIFT+ALT+F21"
     initial = owner.service.settings
@@ -378,15 +439,9 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         assert not view.hotkey.recording
         assert view.hotkey.text.GetValue() == saved_hotkey
         assert view.close_to_tray.GetValue()
-        click(view.apply)
-        yield lambda: not view.pending
-        assert view.dialog.IsModal() and not view.apply.IsEnabled()
-        assert view.notebook.GetCurrentPage() == view.panel
-        assert view.status.IsShownOnScreen()
-        view.show_shortcuts()
-        view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
-        change(view.close_to_tray, False)
-        click(view.cancel)
+        click(view.ok)
+        assert view.pending and view.status.IsShownOnScreen()
+        yield lambda: owner.frame.preferences_window is None
 
     modal(owner, edit())
     saved = persisted(owner, app)
@@ -401,21 +456,29 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
             owner.frame.translation.gettext
         ).format(Hotkey.parse(saved_hotkey))
         assert view.close_to_tray.GetValue()
-        # Apply must keep the selected page and make save status visible there.
-        view.hotkey.text.SetValue(initial.toggle_window_hotkey)
-        click(view.apply)
-        yield lambda: not view.pending
-        assert view.notebook.GetCurrentPage() == view.shortcuts
-        assert view.status.IsShownOnScreen()
-        assert not view.apply.IsEnabled()
+        view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
+        change(view.close_to_tray, False)
         click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
     modal(owner, reopen())
+    assert persisted(owner, app) == saved
+
+    def restore():
+        view = owner.frame.preferences_window
+        view.show_shortcuts()
+        view.hotkey.text.SetValue(initial.toggle_window_hotkey)
+        click(view.ok)
+        assert view.notebook.GetCurrentPage() == view.shortcuts
+        assert view.pending and view.status.IsShownOnScreen()
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, restore())
     assert persisted(owner, app).toggle_window_hotkey == initial.toggle_window_hotkey
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_apply_ok_reopen_and_preferences_persistence(app, owner):
+def test_ok_cancel_reopen_and_preferences_persistence(app, owner):
     initial = owner.service.settings
     assert owner.frame.notebook.GetPageCount() == 7
     assert owner.frame.preferences_window is None
@@ -428,6 +491,10 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     item = tools.FindItemById(owner.frame.actions["preferences"])
     assert item.GetItemLabel().endswith("...\tCtrl+,")
 
+    original_shortcut_display = HotkeyText(owner._).format(
+        Hotkey.parse(initial.toggle_window_hotkey)
+    )
+
     def edit():
         view = owner.frame.preferences_window
         assert view.dialog.IsModal()
@@ -438,7 +505,12 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
         assert view.cancel == view.dialog.FindWindow(wx.ID_CANCEL)
         owner.desktop.open_preferences()
         assert owner.frame.preferences_window is view
-        original_shortcut_display = view.hotkey.text.GetValue()
+        assert {
+            child.GetId()
+            for child in view.dialog.GetChildren()
+            if isinstance(child, wx.Button)
+        } == {wx.ID_OK, wx.ID_CANCEL}
+        assert view.hotkey.text.GetValue() == original_shortcut_display
         children = list(view.panel.GetChildren())
         assert isinstance(children[children.index(view.language) - 1], wx.StaticText)
         notification_label = children[children.index(view.notifications) - 1]
@@ -449,22 +521,14 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
         assert view.language.GetSelection() == view.language_codes.index(
             initial.language
         )
-        assert not view.apply.IsEnabled()
+        assert not view.changed()
         change(view.language, view.language_codes.index(Language.GERMAN))
         change(view.close_to_tray, True)
         change(view.notifications, list(NotificationMode).index(NotificationMode.ALL))
-        assert view.apply.IsEnabled()
-        click(view.apply)
+        assert view.ok.IsEnabled()
+        click(view.ok)
         assert view.pending and not view.cancel.IsEnabled()
-        yield lambda: not view.pending
-        assert view.dialog.IsModal() and not view.apply.IsEnabled()
-        # A saved language choice applies on restart, including key names.
-        assert view.hotkey.text.GetValue() == original_shortcut_display
-        assert owner.service.settings.language == Language.GERMAN
-        assert owner.service.settings.close_to_tray
-        # Cancel only discards changes made after the last successful Apply.
-        change(view.language, view.language_codes.index(Language.ENGLISH))
-        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
     def menu():
         owner.frame.GetEventHandler().ProcessEvent(
@@ -476,6 +540,17 @@ def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     assert saved == owner.service.settings
     assert saved.language == Language.GERMAN and saved.close_to_tray
     assert saved.notifications == NotificationMode.ALL
+
+    def discard():
+        view = owner.frame.preferences_window
+        # The saved language applies on restart, including shortcut key names.
+        assert view.hotkey.text.GetValue() == original_shortcut_display
+        change(view.language, view.language_codes.index(Language.ENGLISH))
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, discard())
+    assert persisted(owner, app) == saved
 
     def reopen():
         view = owner.frame.preferences_window
@@ -574,7 +649,7 @@ def test_save_failure_keeps_draft_and_supports_retry(app, owner, monkeypatch):
         change(view.close_to_tray, True)
         click(view.ok)
         yield lambda: not view.pending
-        assert view.dialog.IsModal() and view.apply.IsEnabled()
+        assert view.dialog.IsModal() and view.ok.IsEnabled()
         assert view.language.GetSelection() == view.language_codes.index(
             Language.GERMAN
         )
@@ -610,7 +685,7 @@ def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
         click(view.ok)
         yield entered.is_set
         assert view.pending and not view.dialog.Close()
-        assert not view.ok.IsEnabled() and not view.apply.IsEnabled()
+        assert not view.ok.IsEnabled() and not view.cancel.IsEnabled()
         assert not view.language.IsEnabled()
         with keyboard_modifiers():
             post_key(view.dialog, win32con.VK_ESCAPE)
@@ -660,7 +735,7 @@ def test_save_waits_for_existing_worker(app, owner, background):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_transfer_limits_draft_validation_and_apply(app, owner, language):
+def test_transfer_limits_draft_validation_save_and_cancel(app, owner, language):
     from btclone.domain.models import TransferLimits
 
     def edit():
@@ -670,18 +745,25 @@ def test_transfer_limits_draft_validation_and_apply(app, owner, language):
         assert view.read_limits() == TransferLimits()
         view.jobs.SetSelection(2)
         view.bandwidth.SetValue("-1")
-        click(view.apply)
+        click(view.ok)
         assert view.notebook.GetCurrentPage() == view.transfers
         assert (
             not view.pending
             and owner.service.settings.transfer_limits == TransferLimits()
         )
         view.bandwidth.SetValue("1450000")
-        click(view.apply)
-        yield lambda: not view.pending
+        click(view.ok)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, edit())
+    assert persisted(owner, app).transfer_limits == TransferLimits(3, 1450000)
+
+    def discard():
+        view = owner.frame.preferences_window
         assert view.read_limits() == TransferLimits(3, 1450000)
         view.bandwidth.SetValue("100")
         click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
-    modal(owner, edit())
+    modal(owner, discard())
     assert persisted(owner, app).transfer_limits == TransferLimits(3, 1450000)

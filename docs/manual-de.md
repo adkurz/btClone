@@ -848,10 +848,9 @@ Einstellungsdialog.
 | **Übertragungen** | Hier legen Sie fest, wie viele Aufträge gleichzeitig laufen dürfen und wie viel Bandbreite sie zusammen nutzen können. Sie entscheiden auch, ob btClone die Warteschlange bei einem Fehler anhält und ob es eine zuvor aktive Warteschlange beim Programmstart fortsetzt. |
 | **Tastatur** | Das globale Kürzel zum Ein- und Ausblenden des Hauptfensters lässt sich ändern. Die Vorgabe lautet `Strg+Alt+Umschalt+C`. |
 
-Die Schaltflächen **Übernehmen** und **OK** speichern die
-Einstellungen. Mit **Übernehmen** bleibt der Dialog geöffnet, mit
-**OK** wird er geschlossen. Sprache und Design werden nach einem
-Neustart von btClone wirksam.
+Mit der Schaltfläche **OK** speichern Sie die Einstellungen und schließen
+den Dialog. Mit **Abbrechen** verwerfen Sie Ihre Änderungen. Sprache und
+Design werden nach einem Neustart von btClone wirksam.
 
 Der Menüpunkt **Datei > In den Infobereich ausblenden** verbirgt das
 Fenster. Einbindungen, Übertragungen und Zeitpläne laufen dabei weiter.

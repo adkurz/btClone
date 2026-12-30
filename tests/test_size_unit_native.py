@@ -38,7 +38,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
     panel.table.Select(0)
     panel.table.Focus(0)
 
-    def edit():
+    def edit(unit):
         view = owner.frame.preferences_window
         children = list(view.panel.GetChildren())
         label = children[children.index(view.size_unit) - 1]
@@ -51,44 +51,41 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
             "MB",
             "GB",
         ]
-        assert view.size_unit.GetSelection() == 0
-        assert not view.apply.IsEnabled()
-        # Each fixed choice and automatic mode share the same worker save path.
-        for unit in (
-            SizeUnit.BYTES,
-            SizeUnit.KB,
-            SizeUnit.MB,
-            SizeUnit.GB,
-            SizeUnit.AUTOMATIC,
-        ):
-            change(view.size_unit, list(SizeUnit).index(unit))
-            assert view.apply.IsEnabled()
-            click(view.apply)
-            assert view.pending and not view.size_unit.IsEnabled()
-            yield lambda: not view.pending
-            assert view.dialog.IsModal() and not view.apply.IsEnabled()
-            assert panel.size_unit == owner.service.settings.size_unit == unit
-            assert (
-                panel.latest_runs == (measured,)
-                and not owner.frame.transfer_history.runs
-            )
-            assert [panel.table.GetItemText(0, i) for i in (3, 4, 5)] == [
-                byte_size(1_234_567, panel.translation.language, unit),
-                byte_size(2_000_000_000, panel.translation.language, unit),
-                byte_size(500_000, panel.translation.language, unit) + "/s",
-            ]
-            assert panel.table.GetFirstSelected() == panel.table.GetFocusedItem() == 0
-        change(view.size_unit, list(SizeUnit).index(SizeUnit.BYTES))
+        previous = owner.service.settings.size_unit
+        assert view.size_unit.GetSelection() == list(SizeUnit).index(previous)
+        assert not view.changed()
+        change(view.size_unit, list(SizeUnit).index(unit))
+        assert panel.size_unit == previous
         click(view.ok)
-        yield lambda: not view.pending
+        assert view.pending and not view.size_unit.IsEnabled()
+        yield lambda: owner.frame.preferences_window is None
 
-    modal(owner, edit())
+    # Each fixed choice and automatic mode share the same worker save path.
+    for unit in (
+        SizeUnit.BYTES,
+        SizeUnit.KB,
+        SizeUnit.MB,
+        SizeUnit.GB,
+        SizeUnit.AUTOMATIC,
+        SizeUnit.BYTES,
+    ):
+        modal(owner, edit(unit))
+        assert panel.size_unit == owner.service.settings.size_unit == unit
+        assert (
+            panel.latest_runs == (measured,) and not owner.frame.transfer_history.runs
+        )
+        assert [panel.table.GetItemText(0, i) for i in (3, 4, 5)] == [
+            byte_size(1_234_567, panel.translation.language, unit),
+            byte_size(2_000_000_000, panel.translation.language, unit),
+            byte_size(500_000, panel.translation.language, unit) + "/s",
+        ]
+        assert panel.table.GetFirstSelected() == panel.table.GetFocusedItem() == 0
     assert persisted(owner, app).size_unit == SizeUnit.BYTES
 
     def reopen():
         view = owner.frame.preferences_window
         assert view.size_unit.GetSelection() == list(SizeUnit).index(SizeUnit.BYTES)
-        assert not view.apply.IsEnabled()
+        assert not view.changed()
         change(view.size_unit, list(SizeUnit).index(SizeUnit.GB))
         assert panel.size_unit == SizeUnit.BYTES
         click(view.cancel)
@@ -119,7 +116,7 @@ def test_failed_unit_save_retains_draft_and_does_not_change_display(
         change(view.size_unit, list(SizeUnit).index(SizeUnit.MB))
         click(view.ok)
         yield lambda: not view.pending
-        assert view.dialog.IsModal() and view.apply.IsEnabled()
+        assert view.dialog.IsModal() and view.ok.IsEnabled()
         assert view.size_unit.GetSelection() == list(SizeUnit).index(SizeUnit.MB)
         assert view.size_unit.IsEnabled()
         assert (
