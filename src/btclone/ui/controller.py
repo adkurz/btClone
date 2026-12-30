@@ -536,8 +536,9 @@ class Controller:
     def _enable(self, enabled: bool) -> None:
         for key in ("browse", "refresh"):
             self.view.buttons[key].Enable(enabled)
-        self.frame.preferences_window.available = enabled
-        self.frame.preferences_window.update_buttons()
+        if preferences := self.frame.preferences_window:
+            preferences.available = enabled
+            preferences.update_buttons()
         self._row(None)
         if self.configuration:
             self.configuration.enable()
@@ -847,8 +848,8 @@ class Controller:
             self.frame.SetStatusText(message)
             return
         parent = (
-            self.frame.preferences_window
-            if self.frame.preferences_window.IsModal()
+            self.frame.preferences_window.dialog
+            if self.frame.preferences_window is not None
             else self.view
             if self.view.IsShown()
             else self.frame

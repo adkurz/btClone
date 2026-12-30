@@ -12,8 +12,9 @@ from mnemonic_helpers import (
     control_labels,
 )
 from test_native import app as app
+from test_preferences_native import inspect_preferences
 
-from btclone.domain.models import Language
+from btclone.domain.models import Language, Settings
 from btclone.domain.mounts import MountProfile
 from btclone.domain.remotes import Provider, Remote, RemoteEditor
 from btclone.infrastructure.localization import Translation
@@ -47,10 +48,13 @@ def test_native_window_and_menu_mnemonics(app, language):
     try:
         assert_unique_mnemonics(control_labels(configuration))
         assert_unique_mnemonics(control_labels(frame.installation_window))
-        preferences = frame.preferences_window
-        for i in range(preferences.notebook.GetPageCount()):
-            preferences.notebook.SetSelection(i)
-            assert_unique_mnemonics(control_labels(preferences))
+
+        def check_pages(preferences):
+            for i in range(preferences.notebook.GetPageCount()):
+                preferences.notebook.SetSelection(i)
+                assert_unique_mnemonics(control_labels(preferences.dialog))
+
+        inspect_preferences(translation, Settings(language=language), check_pages)
         assert_unique_mnemonics(control_labels(mount))
         mount.advanced.SetValue(True)
         mount.update_advanced()

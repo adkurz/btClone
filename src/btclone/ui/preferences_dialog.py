@@ -1,11 +1,11 @@
 """Native preferences draft; only explicit OK/Apply may persist changes."""
 
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import wx
-import wx.lib.scrolledpanel as scrolled
 
-from btclone.domain.hotkeys import DEFAULT_TOGGLE_HOTKEY
 from btclone.domain.models import (
     Appearance,
     Language,
@@ -16,237 +16,73 @@ from btclone.domain.models import (
     TransferLimits,
 )
 from btclone.infrastructure.localization import Translation
-from btclone.ui.hotkey_input import HotkeyInput
+from btclone.ui import preferences_pages as pages
 from btclone.ui.summary import Summary
 
 
-class PreferencesDialog(wx.Dialog):
-    """Keep unsaved values local and prevent dismissal during a worker save."""
+class PreferencesView:
+    """One draft for the lifetime of the modal wxMSW preferences editor."""
 
-    def __init__(
-        self, parent: wx.Frame, translation: Translation, language: str
-    ) -> None:
-        _ = translation.gettext
-        super().__init__(
-            parent,
-            title=_("Preferences"),
-            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
-        )
+    def __init__(self, translation: Translation) -> None:
         self.translation = translation
         self.pending = False
         self.available = True
-        self.repair = False
-        self.baseline = (
-            language,
-            SizeUnit.AUTOMATIC,
-            False,
-            DEFAULT_TOGGLE_HOTKEY,
-            Appearance.SYSTEM,
-            "",
+
+    def show(
+        self, parent: wx.Window | None, settings: Settings, ready: Callable[[], None]
+    ) -> None:
+        """wx creates all Windows pages before initializing its modal dialog."""
+        _ = self.translation.gettext
+        editor = wx.PreferencesEditor(_("Preferences"))
+
+        def general(panel: wx.Panel) -> None:
+            self.notebook = panel.GetParent()
+            self.dialog = panel.GetTopLevelParent()
+            self.dialog.Bind(wx.EVT_INIT_DIALOG, initialize)
+            pages.general(self, panel)
+
+        def initialize(event: wx.InitDialogEvent) -> None:
+            self.dialog.Unbind(wx.EVT_INIT_DIALOG, handler=initialize)
+            self._configure_dialog()
+            self.load(settings)
+            ready()
+            self.dialog.CentreOnParent()
+            self.language.SetFocus()
+            event.Skip()
+
+        editor.AddPage(pages.PreferencesPage(_("General"), general))
+        for name, build in (
+            (_("Design"), pages.design),
+            (_("Mounts"), pages.mounts),
+            (_("Transfers"), pages.transfers),
+            (_("Keyboard"), pages.keyboard),
+        ):
+            editor.AddPage(pages.PreferencesPage(name, partial(build, self)))
+        editor.Show(parent)
+
+    def _configure_dialog(self) -> None:
+        """Extend the wxMSW stock button row without replacing its notebook."""
+        _ = self.translation.gettext
+        dialog = self.dialog
+        dialog.SetWindowStyleFlag(dialog.GetWindowStyleFlag() | wx.RESIZE_BORDER)
+        self.ok = dialog.FindWindow(wx.ID_OK)
+        self.cancel = dialog.FindWindow(wx.ID_CANCEL)
+        self.ok.SetLabel(_("&OK"))
+        self.cancel.SetLabel(_("&Cancel"))
+        self.apply = wx.Button(dialog, wx.ID_APPLY, _("&Apply"))
+        self.cancel.GetContainingSizer().Add(
+            self.apply, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, dialog.FromDIP(4)
         )
-        self.limits_baseline = (1, "0")
-        self.queue_baseline = QueuePreferences()
-        self.notebook = wx.Notebook(self)
-        self.panel = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.panel, _("General"))
-        self.design = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.design, _("Design"))
-        self.mounts = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.mounts, _("Mounts"))
-        self.transfers = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.transfers, _("Transfers"))
-        self.shortcuts = scrolled.ScrolledPanel(self.notebook)
-        self.notebook.AddPage(self.shortcuts, _("Keyboard"))
-        margin = self.FromDIP(12)
-        limits = wx.BoxSizer(wx.VERTICAL)
-        limits.Add(
-            wx.StaticText(
-                self.transfers, label=_("Maximum simultaneous transfer &jobs")
-            ),
-            0,
-            wx.ALL,
-            margin,
+        self.status = Summary(dialog)
+        dialog.GetSizer().Insert(
+            1, self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, dialog.FromDIP(12)
         )
-        self.jobs = wx.Choice(self.transfers, choices=[str(n) for n in range(1, 9)])
-        self.jobs.SetSelection(0)
-        limits.Add(self.jobs, 0, wx.LEFT | wx.RIGHT, margin)
-        limits.Add(
-            wx.StaticText(
-                self.transfers,
-                label=_("Total &bandwidth in bytes per second (0 = unlimited)"),
-            ),
-            0,
-            wx.ALL,
-            margin,
-        )
-        self.bandwidth = wx.TextCtrl(self.transfers, value="0")
-        limits.Add(self.bandwidth, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        limits.Add(
-            Summary(
-                self.transfers,
-                _(
-                    "The limit is divided equally between the configured jobs. Unused shares stay reserved. Lower profile limits still apply. Changes take effect after all active transfers finish. Mounts are unaffected."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.ALL,
-            margin,
-        )
-        self.pause_on_error = wx.CheckBox(
-            self.transfers, label=_("Pause the queue if a job fails")
-        )
-        self.auto_resume = wx.CheckBox(
-            self.transfers,
-            label=_("Automatically resume a running queue when btClone starts"),
-        )
-        for control in (self.pause_on_error, self.auto_resume):
-            limits.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-            control.Bind(wx.EVT_CHECKBOX, self._changed)
-        self.transfers.SetSizer(limits)
-        self.transfers.SetupScrolling(scroll_x=False)
-        self.jobs.Bind(wx.EVT_CHOICE, self._changed)
-        self.bandwidth.Bind(wx.EVT_TEXT, self._changed)
-        mounts_content = wx.BoxSizer(wx.VERTICAL)
-        mounts_content.Add(
-            wx.StaticText(self.mounts, label=_("Default &parent folder")),
-            0,
-            wx.ALL,
-            margin,
-        )
-        self.default_mount_parent = wx.TextCtrl(self.mounts)
-        mounts_content.Add(
-            self.default_mount_parent, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin
-        )
-        self.browse_mount_parent = wx.Button(
-            self.mounts, label=_("Choose parent &folder...")
-        )
-        mounts_content.Add(self.browse_mount_parent, 0, wx.ALL, margin)
-        mounts_content.Add(
-            Summary(
-                self.mounts,
-                _(
-                    "New folder mounts use this parent folder as a suggestion. Leave it empty to start with a blank field."
-                ),
-            ),
-            0,
-            wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM,
-            margin,
-        )
-        self.mounts.SetSizer(mounts_content)
-        self.mounts.SetupScrolling(scroll_x=False)
-        design_content = wx.BoxSizer(wx.VERTICAL)
-        self.appearance = wx.RadioBox(
-            self.design,
-            label=_("Appeara&nce"),
-            choices=[_("Use &system setting"), _("&Light"), _("&Dark")],
-            majorDimension=1,
-            style=wx.RA_SPECIFY_COLS,
-        )
-        self.appearance.SetSelection(0)
-        design_content.Add(self.appearance, 0, wx.EXPAND | wx.ALL, self.FromDIP(12))
-        self.appearance_notice = Summary(
-            self.design,
-            _(
-                "Appearance changes apply after you exit and restart btClone. Hiding the window does not restart it. It will not restart automatically."
-            ),
-        )
-        design_content.Add(
-            self.appearance_notice, 0, wx.EXPAND | wx.ALL, self.FromDIP(12)
-        )
-        self.design.SetSizer(design_content)
-        self.design.SetupScrolling(scroll_x=False)
-        content = wx.BoxSizer(wx.VERTICAL)
-        content.Add(
-            wx.StaticText(self.panel, label=_("&Interface language")),
-            0,
-            wx.ALL,
-            margin,
-        )
-        self.language = wx.Choice(self.panel)
-        self._select_language(language)
-        self.language.SetMinSize(self.FromDIP((220, -1)))
-        content.Add(self.language, 0, wx.LEFT | wx.RIGHT, margin)
-        notice = Summary(
-            self.panel,
-            _(
-                "Language changes apply after you exit and restart the application. Hiding the window does not restart it. It will not restart automatically."
-            ),
-        )
-        content.Add(notice, 0, wx.EXPAND | wx.ALL, margin)
-        content.Add(
-            wx.StaticText(self.panel, label=_("&Size display unit")),
-            0,
-            wx.LEFT | wx.RIGHT | wx.BOTTOM,
-            margin,
-        )
-        self.size_unit = wx.Choice(
-            self.panel,
-            choices=[_("Standard (automatic)"), _("Bytes"), "KB", "MB", "GB"],
-        )
-        self.size_unit.SetSelection(0)
-        self.size_unit.SetMinSize(self.FromDIP((220, -1)))
-        content.Add(self.size_unit, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        self.close_to_tray = wx.CheckBox(
-            self.panel, label=_("Close window to &notification area")
-        )
-        content.Add(self.close_to_tray, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
-        content.Add(
-            wx.StaticText(
-                self.panel, label=_("Notifications for &mounts and transfers")
-            ),
-            0,
-            wx.ALL,
-            margin,
-        )
-        self.notifications = wx.Choice(
-            self.panel,
-            choices=[
-                _("Errors only"),
-                _("Completion and errors"),
-                _("Quiet — status and history only"),
-            ],
-        )
-        self.notifications.SetSelection(0)
-        self.notification_baseline = NotificationMode.ERRORS
-        content.Add(self.notifications, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        self.desktop_status = Summary(self.panel)
-        content.Add(self.desktop_status, 0, wx.EXPAND | wx.ALL, margin)
-        self.panel.SetSizer(content)
-        self.panel.SetupScrolling(scroll_x=False)
-        shortcuts_content = wx.BoxSizer(wx.VERTICAL)
-        self.hotkey = HotkeyInput(self, self.shortcuts, shortcuts_content, _, margin)
-        self.shortcuts.SetSizer(shortcuts_content)
-        self.shortcuts.SetupScrolling(scroll_x=False)
-        self.status = Summary(self)
-        self.ok = wx.Button(self, wx.ID_OK, _("&OK"))
-        self.cancel = wx.Button(self, wx.ID_CANCEL, _("&Cancel"))
-        self.apply = wx.Button(self, wx.ID_APPLY, _("&Apply"))
-        buttons = wx.StdDialogButtonSizer()
-        for button in (self.ok, self.cancel, self.apply):
-            buttons.AddButton(button)
-        buttons.Realize()
-        self.SetAffirmativeId(wx.ID_OK)
-        self.SetEscapeId(wx.ID_CANCEL)
-        self.ok.SetDefault()
-        layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(self.notebook, 1, wx.EXPAND)
-        layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
-        layout.Add(buttons, 0, wx.EXPAND | wx.ALL, margin)
-        self.SetSizer(layout)
-        self.SetSize(self.FromDIP((680, 580)))
-        self.SetMinSize(self.FromDIP((480, 340)))
-        self.appearance.Bind(wx.EVT_RADIOBOX, self._changed)
-        self.language.Bind(wx.EVT_CHOICE, self._changed)
-        self.size_unit.Bind(wx.EVT_CHOICE, self._changed)
-        self.notifications.Bind(wx.EVT_CHOICE, self._changed)
-        self.close_to_tray.Bind(wx.EVT_CHECKBOX, self._changed)
-        self.default_mount_parent.Bind(wx.EVT_TEXT, self._changed)
-        self.browse_mount_parent.Bind(wx.EVT_BUTTON, self._browse_mount_parent)
+        dialog.SetMinSize(dialog.FromDIP((480, 340)))
+        dialog.SetSize(dialog.FromDIP((680, 580)))
         self.cancel.Bind(wx.EVT_BUTTON, self._cancel)
-        self.Bind(wx.EVT_CLOSE, self._close)
-        self.Bind(wx.EVT_CHAR_HOOK, self._key)
+        dialog.Bind(wx.EVT_CLOSE, self._close)
+        dialog.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._page_changed)
-        self.update_buttons()
 
     def show_shortcuts(self) -> None:
         """Make shortcut validation errors and their editable field visible."""
@@ -256,7 +92,7 @@ class PreferencesDialog(wx.Dialog):
     def _browse_mount_parent(self, event: wx.CommandEvent) -> None:
         _ = self.translation.gettext
         picker = wx.DirDialog(
-            self,
+            self.dialog,
             _("Choose the existing parent folder"),
             defaultPath=self.default_mount_parent.GetValue().strip(),
             style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST,
@@ -391,13 +227,13 @@ class PreferencesDialog(wx.Dialog):
 
     def _cancel(self, event: wx.CommandEvent) -> None:
         if not self.pending:
-            self.EndModal(wx.ID_CANCEL)
+            self.dialog.EndModal(wx.ID_CANCEL)
 
     def _close(self, event: wx.CloseEvent) -> None:
         if self.pending and event.CanVeto():
             event.Veto()
-        elif self.IsModal():
-            self.EndModal(wx.ID_CANCEL)
+        elif self.dialog.IsModal():
+            self.dialog.EndModal(wx.ID_CANCEL)
         else:
             event.Skip()
 

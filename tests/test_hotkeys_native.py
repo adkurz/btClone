@@ -167,8 +167,8 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         click(view.hotkey.record)
         event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
         event.SetKeyCode(wx.WXK_ESCAPE)
-        view.GetEventHandler().ProcessEvent(event)
-        assert not view.hotkey.recording and view.IsModal()
+        view.dialog.GetEventHandler().ProcessEvent(event)
+        assert not view.hotkey.recording and view.dialog.IsModal()
         assert view.hotkey.text.GetValue() == original
         click(view.hotkey.record)
         with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_SHIFT)):
@@ -186,7 +186,7 @@ def test_record_shortcut_and_cancel_recording(app, owner):
         with keyboard_modifiers():
             post_key(view.hotkey.text, win32con.VK_TAB)
             yield lambda: not view.hotkey.recording
-        assert view.IsModal()
+        assert view.dialog.IsModal()
         assert view.hotkey.text.GetValue() == labels.format(binding.active[1])
         click(view.hotkey.default)
         assert view.hotkey.text.GetValue() == labels.format(

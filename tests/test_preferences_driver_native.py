@@ -20,22 +20,27 @@ pytestmark = pytest.mark.native
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_driver_waits_for_delayed_modal_open(app, owner):
-    view = owner.frame.preferences_window
     ready, observed = [], []
     opening = wx.CallLater(75, lambda: ready.append(True))
+
     # Bound cleanup even with the old driver, which consumes the step while the
     # dialog is hidden and consequently has no step left to dismiss ShowModal.
-    fallback = wx.CallLater(500, lambda: view.IsModal() and click(view.cancel))
+    def cancel():
+        if view := owner.frame.preferences_window:
+            click(view.cancel)
+
+    fallback = wx.CallLater(500, cancel)
 
     def open_later():
         pump(app, lambda: bool(ready))
         owner.desktop.open_preferences()
 
     def edit():
-        observed.append(view.IsModal() and view.IsShownOnScreen())
+        view = owner.frame.preferences_window
+        observed.append(view.dialog.IsModal() and view.dialog.IsShownOnScreen())
         assert observed == [True], "Driver ran before the modal dialog was shown"
         click(view.cancel)
-        yield lambda: not view.IsModal()
+        yield lambda: owner.frame.preferences_window is None
 
     try:
         modal(owner, edit(), open_later)

@@ -178,10 +178,10 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         app.Yield()
         menu("activity")
         assert frame.notebook.GetCurrentPage() == frame.activity
-        view_preferences = frame.preferences_window
         inspected_preferences = []
 
         def inspect_preferences():
+            view_preferences = frame.preferences_window.dialog
             assert view_preferences.IsModal()
             inspected_preferences.append(True)
             view_preferences.EndModal(wx.ID_CANCEL)

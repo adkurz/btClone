@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: btClone 0.1\n"
+"Project-Id-Version: btClone 0.2\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 20:13+0100\n"
+"POT-Creation-Date: 2026-12-30 15:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: main.py:231 ui/controller.py:856 ui/transfer_form.py:445
+#: main.py:231 ui/controller.py:857 ui/transfer_form.py:445
 msgid "Error"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgid ""
 " been changed."
 msgstr ""
 
-#: main.py:236 ui/config_location.py:82 ui/controller.py:869
+#: main.py:236 ui/config_location.py:82 ui/controller.py:870
 #: ui/mount_form.py:507 ui/mount_form.py:536 ui/transfer_form.py:448
 msgid "Details"
 msgstr ""
@@ -169,7 +169,7 @@ msgid ""
 "comparison empty for the rclone default."
 msgstr ""
 
-#: ui/bisync_options.py:168 ui/controller.py:649 ui/dependency_text.py:30
+#: ui/bisync_options.py:168 ui/controller.py:650 ui/dependency_text.py:30
 #: ui/dependency_text.py:38 ui/dependency_text.py:46 ui/frame.py:190
 #: ui/mount_controller.py:581 ui/mount_form.py:222 ui/mounts_panel.py:68
 #: ui/mounts_panel.py:104 ui/mounts_panel.py:119 ui/mounts_panel.py:156
@@ -402,7 +402,7 @@ msgstr ""
 msgid "Encrypted (recommended)"
 msgstr ""
 
-#: ui/config_controller.py:281 ui/config_dialog.py:28
+#: ui/config_controller.py:281 ui/config_dialog.py:29
 msgid "Unencrypted"
 msgstr ""
 
@@ -410,11 +410,11 @@ msgstr ""
 msgid "Choose where to create a new file. Existing files are never overwritten."
 msgstr ""
 
-#: ui/config_controller.py:315 ui/config_dialog.py:22
+#: ui/config_controller.py:315 ui/config_dialog.py:23
 msgid "Private configuration"
 msgstr ""
 
-#: ui/config_controller.py:315 ui/config_dialog.py:21
+#: ui/config_controller.py:315 ui/config_dialog.py:22
 msgid "Selected file"
 msgstr ""
 
@@ -476,133 +476,133 @@ msgid ""
 " Deletion cannot guarantee secure erasure."
 msgstr ""
 
-#: ui/config_dialog.py:20
+#: ui/config_dialog.py:21
 msgid "Rclone default"
 msgstr ""
 
-#: ui/config_dialog.py:28
+#: ui/config_dialog.py:29
 msgid "Encrypted"
 msgstr ""
 
-#: ui/config_dialog.py:34
+#: ui/config_dialog.py:35
 msgid "Configuration ready"
 msgstr ""
 
-#: ui/config_dialog.py:36
+#: ui/config_dialog.py:37
 msgid "Configuration locked. Enter its existing password to unlock it."
 msgstr ""
 
-#: ui/config_dialog.py:39
+#: ui/config_dialog.py:40
 msgid ""
 "No usable configuration file. Choose an existing file or explicitly "
 "create one."
 msgstr ""
 
-#: ui/config_dialog.py:42
+#: ui/config_dialog.py:43
 msgid ""
 "The configuration or its location changed. Review the file before using "
 "it."
 msgstr ""
 
-#: ui/config_dialog.py:45
+#: ui/config_dialog.py:46
 msgid "Configuration is invalid. Preserve it and restore a verified backup."
 msgstr ""
 
-#: ui/config_dialog.py:48
+#: ui/config_dialog.py:49
 msgid ""
 "Configuration unavailable. Check the selected rclone, file permissions "
 "and credential store, then reload."
 msgstr ""
 
-#: ui/config_dialog.py:56
+#: ui/config_dialog.py:57
 msgid "An older private configuration was found. Review it before use."
 msgstr ""
 
-#: ui/config_dialog.py:58
+#: ui/config_dialog.py:59
 msgid "The active file is missing. Restore a backup or choose another file."
 msgstr ""
 
-#: ui/config_dialog.py:69
+#: ui/config_dialog.py:70
 msgid ""
 "The file was saved and verified. Cleanup of temporary files failed; "
 "review Configuration > Work files. Do not repeat the save for this "
 "warning."
 msgstr ""
 
-#: ui/config_dialog.py:85
+#: ui/config_dialog.py:86
 msgid "Configuration"
 msgstr ""
 
-#: ui/config_dialog.py:96 ui/config_dialog.py:192 ui/remote_controller.py:159
+#: ui/config_dialog.py:97 ui/config_dialog.py:193 ui/remote_controller.py:159
 msgid "No active configuration"
 msgstr ""
 
-#: ui/config_dialog.py:99
+#: ui/config_dialog.py:100
 msgid "Active configuration path"
 msgstr ""
 
-#: ui/config_dialog.py:110
+#: ui/config_dialog.py:111
 msgid "Copy pat&h"
 msgstr ""
 
-#: ui/config_dialog.py:111
+#: ui/config_dialog.py:112
 msgid "Open f&older"
 msgstr ""
 
-#: ui/config_dialog.py:114 ui/config_dialog.py:180
+#: ui/config_dialog.py:115 ui/config_dialog.py:181
 msgid "Set &up configuration..."
 msgstr ""
 
-#: ui/config_dialog.py:115
+#: ui/config_dialog.py:116
 msgid "Re&load"
 msgstr ""
 
-#: ui/config_dialog.py:116
+#: ui/config_dialog.py:117
 msgid "&Backups..."
 msgstr ""
 
-#: ui/config_dialog.py:117
+#: ui/config_dialog.py:118
 msgid "&Encryption..."
 msgstr ""
 
-#: ui/config_dialog.py:120
+#: ui/config_dialog.py:121
 msgid "Technical &details..."
 msgstr ""
 
-#: ui/config_dialog.py:121
+#: ui/config_dialog.py:122
 msgid "&Work files..."
 msgstr ""
 
-#: ui/config_dialog.py:139 ui/config_work.py:108 ui/dependencies_dialog.py:49
+#: ui/config_dialog.py:140 ui/config_work.py:108 ui/dependencies_dialog.py:49
 msgid "&Close"
 msgstr ""
 
-#: ui/config_dialog.py:180
+#: ui/config_dialog.py:181
 msgid "Change &file..."
 msgstr ""
 
-#: ui/config_dialog.py:185
+#: ui/config_dialog.py:186
 #, python-format
 msgid "Source: %(source)s   Protection: %(mode)s"
 msgstr ""
 
-#: ui/config_dialog.py:195
+#: ui/config_dialog.py:196
 msgid "Use &found file..."
 msgstr ""
 
-#: ui/config_dialog.py:197
+#: ui/config_dialog.py:198
 msgid "Save existing &password..."
 msgstr ""
 
-#: ui/config_dialog.py:199
+#: ui/config_dialog.py:200
 msgid "Review changed &file..."
 msgstr ""
 
-#: ui/config_dialog.py:201
+#: ui/config_dialog.py:202
 msgid "Restore from &backup..."
 msgstr ""
 
-#: ui/config_dialog.py:209
+#: ui/config_dialog.py:210
 #, python-format
 msgid ""
 "Source: %(source)s\n"
@@ -611,77 +611,77 @@ msgid ""
 "Config ID: %(identity)s"
 msgstr ""
 
-#: ui/config_dialog.py:218
+#: ui/config_dialog.py:219
 msgid ""
 "File write access verified; replacement and independent token writers "
 "still require a quiet window."
 msgstr ""
 
-#: ui/config_dialog.py:222
+#: ui/config_dialog.py:223
 msgid ""
 "File is read-only or busy. Inspection is available; writes require "
 "repaired permissions or stopped writers."
 msgstr ""
 
-#: ui/config_dialog.py:226
+#: ui/config_dialog.py:227
 msgid "Restricted current-user/SYSTEM permissions verified."
 msgstr ""
 
-#: ui/config_dialog.py:229
+#: ui/config_dialog.py:230
 msgid ""
 "Other principals may access this file. Its existing permissions have not "
 "been changed."
 msgstr ""
 
-#: ui/config_dialog.py:233
+#: ui/config_dialog.py:234
 #, python-format
 msgid "File found: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:235
+#: ui/config_dialog.py:236
 #, python-format
 msgid "Rclone now reports: %(path)s"
 msgstr ""
 
-#: ui/config_dialog.py:272
+#: ui/config_dialog.py:273
 msgid "New configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:274
+#: ui/config_dialog.py:275
 msgid "Existing configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:279
+#: ui/config_dialog.py:280
 msgid "&Unlock password (stored in Windows Credential Manager)"
 msgstr ""
 
-#: ui/config_dialog.py:288
+#: ui/config_dialog.py:289
 msgid "Con&firm password"
 msgstr ""
 
-#: ui/config_dialog.py:294
+#: ui/config_dialog.py:295
 msgid "Generate and show a strong &password"
 msgstr ""
 
-#: ui/config_dialog.py:317
+#: ui/config_dialog.py:318
 msgid "Enter a nonempty password and matching confirmation."
 msgstr ""
 
-#: ui/config_dialog.py:318
+#: ui/config_dialog.py:319
 msgid "Password required"
 msgstr ""
 
-#: ui/config_dialog.py:344
+#: ui/config_dialog.py:345
 msgid "Generated configuration password"
 msgstr ""
 
-#: ui/config_dialog.py:351
+#: ui/config_dialog.py:352
 msgid ""
 "Save this password securely for recovery. This generated password is "
 "shown only once."
 msgstr ""
 
-#: ui/config_dialog.py:356
+#: ui/config_dialog.py:357
 msgid "&Generated password"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 msgid "Choose how to open or create a configuration file."
 msgstr ""
 
-#: ui/config_operations.py:125 ui/dialogs.py:54
+#: ui/config_operations.py:125 ui/dialogs.py:73
 msgid "Technical details"
 msgstr ""
 
@@ -936,7 +936,7 @@ msgstr ""
 msgid "Cleanup incomplete for %(path)s"
 msgstr ""
 
-#: ui/config_work.py:264 ui/controller.py:857 ui/mount_form.py:505
+#: ui/config_work.py:264 ui/controller.py:858 ui/mount_form.py:505
 #: ui/mount_form.py:534 ui/rclone_diagnostics.py:108 ui/transfer_form.py:447
 #, python-format
 msgid "Safe diagnostic code: %(code)s"
@@ -994,7 +994,7 @@ msgstr ""
 msgid "File already absent"
 msgstr ""
 
-#: ui/controller.py:273 ui/desktop.py:216
+#: ui/controller.py:273 ui/desktop.py:207
 msgid "Working..."
 msgstr ""
 
@@ -1003,65 +1003,65 @@ msgstr ""
 msgid "Ready"
 msgstr ""
 
-#: ui/controller.py:560
+#: ui/controller.py:561
 msgid "Searching for rclone installations..."
 msgstr ""
 
-#: ui/controller.py:586
+#: ui/controller.py:587
 msgid "Could not check for rclone installations."
 msgstr ""
 
-#: ui/controller.py:606
+#: ui/controller.py:607
 msgid ""
 "No rclone installations found. Choose an existing rclone.exe, or install "
 "rclone outside btClone and search again."
 msgstr ""
 
-#: ui/controller.py:616
+#: ui/controller.py:617
 msgid "WinFsp is missing. Mounting is unavailable."
 msgstr ""
 
-#: ui/controller.py:651
+#: ui/controller.py:652
 #, python-format
 msgid "%(version)s (saved)"
 msgstr ""
 
-#: ui/controller.py:666
+#: ui/controller.py:667
 #, python-format
 msgid "Saved selection: %(summary)s"
 msgstr ""
 
-#: ui/controller.py:678
+#: ui/controller.py:679
 msgid ""
 "Detect dependencies and select an existing rclone through Tools > "
 "Installations."
 msgstr ""
 
-#: ui/controller.py:687
+#: ui/controller.py:688
 msgid "Installation details"
 msgstr ""
 
-#: ui/controller.py:727
+#: ui/controller.py:728
 msgid "Rclone details"
 msgstr ""
 
-#: ui/controller.py:750
+#: ui/controller.py:751
 msgid "Review details"
 msgstr ""
 
-#: ui/controller.py:751
+#: ui/controller.py:752
 msgid "Use selection"
 msgstr ""
 
-#: ui/controller.py:765
+#: ui/controller.py:766
 msgid "Choose an existing rclone executable"
 msgstr ""
 
-#: ui/controller.py:766
+#: ui/controller.py:767
 msgid "Windows executables (*.exe)|*.exe"
 msgstr ""
 
-#: ui/controller.py:898
+#: ui/controller.py:899
 msgid "Closing; waiting for the current check to stop..."
 msgstr ""
 
@@ -1183,35 +1183,35 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-#: ui/desktop.py:52
+#: ui/desktop.py:45
 msgid ""
 "Hiding keeps mounts and supervision running. Exit application stops "
 "mounts safely or lets you cancel."
 msgstr ""
 
-#: ui/desktop.py:153 ui/messages.py:284
+#: ui/desktop.py:146 ui/messages.py:284
 msgid ""
 "Login automount finished. Review Mounts and Configuration for blocked "
 "profiles or recovery."
 msgstr ""
 
-#: ui/desktop.py:242
+#: ui/desktop.py:233
 msgid ""
 "Preferences saved. Use Exit application, then reopen to apply the "
 "language and appearance."
 msgstr ""
 
-#: ui/dialogs.py:62
+#: ui/dialogs.py:81
 msgid "&Copy details"
 msgstr ""
 
-#: ui/dialogs.py:68
+#: ui/dialogs.py:87
 msgid ""
 "The details could not be copied. You can select and copy the text from "
 "the technical details field."
 msgstr ""
 
-#: ui/dialogs.py:80
+#: ui/dialogs.py:99
 msgid "Original rclone error output"
 msgstr ""
 
@@ -1288,7 +1288,7 @@ msgstr ""
 msgid "Remotes"
 msgstr ""
 
-#: ui/frame.py:74 ui/preferences_dialog.py:55
+#: ui/frame.py:74 ui/preferences_dialog.py:56
 msgid "Mounts"
 msgstr ""
 
@@ -1340,11 +1340,11 @@ msgstr ""
 msgid "E&xit application\tCtrl+Q"
 msgstr ""
 
-#: ui/frame.py:119 ui/mount_actions.py:87
+#: ui/frame.py:119 ui/mount_actions.py:88
 msgid "&Installations..."
 msgstr ""
 
-#: ui/frame.py:120 ui/mount_actions.py:85
+#: ui/frame.py:120 ui/mount_actions.py:86
 msgid "Con&figuration..."
 msgstr ""
 
@@ -2175,15 +2175,15 @@ msgid ""
 " source, protection and recovery status."
 msgstr ""
 
-#: ui/mount_actions.py:38
+#: ui/mount_actions.py:39
 msgid "Resolve mount problem"
 msgstr ""
 
-#: ui/mount_actions.py:45
+#: ui/mount_actions.py:46
 msgid "Problem and required actions"
 msgstr ""
 
-#: ui/mount_actions.py:65
+#: ui/mount_actions.py:66
 msgid ""
 "Recheck and reset attempts checks the running process immediately and "
 "resets the attempt counter. It pauses automatic recovery for this mount. "
@@ -2191,54 +2191,54 @@ msgid ""
 " context menu."
 msgstr ""
 
-#: ui/mount_actions.py:71
+#: ui/mount_actions.py:72
 msgid "Check &status"
 msgstr ""
 
-#: ui/mount_actions.py:73
+#: ui/mount_actions.py:74
 msgid "Recheck and reset &attempts"
 msgstr ""
 
-#: ui/mount_actions.py:75
+#: ui/mount_actions.py:76
 msgid "&Unmount safely..."
 msgstr ""
 
-#: ui/mount_actions.py:77
+#: ui/mount_actions.py:78
 msgid "Force s&top..."
 msgstr ""
 
-#: ui/mount_actions.py:80
+#: ui/mount_actions.py:81
 msgid "Force remo&ve profile..."
 msgstr ""
 
-#: ui/mount_actions.py:82
+#: ui/mount_actions.py:83
 msgid "&Edit profile..."
 msgstr ""
 
-#: ui/mount_actions.py:86
+#: ui/mount_actions.py:87
 msgid "&Remotes"
 msgstr ""
 
-#: ui/mount_actions.py:180
+#: ui/mount_actions.py:181
 msgid "Force remove mount profile — risk of data loss"
 msgstr ""
 
-#: ui/mount_actions.py:182
+#: ui/mount_actions.py:183
 #, python-format
 msgid ""
 "Permanently delete \"%(profile)s\" and all its local cache files? Changes"
 " that have not been uploaded will be lost. Existing cloud data is kept."
 msgstr ""
 
-#: ui/mount_actions.py:190
+#: ui/mount_actions.py:191
 msgid "Mount profile and its cache files were removed."
 msgstr ""
 
-#: ui/mount_actions.py:209
+#: ui/mount_actions.py:210
 msgid "Delete mount cache — risk of data loss"
 msgstr ""
 
-#: ui/mount_actions.py:211
+#: ui/mount_actions.py:212
 #, python-format
 msgid ""
 "Permanently delete all local cache files for \"%(profile)s\"? Any changes"
@@ -2246,7 +2246,7 @@ msgid ""
 "again with an empty cache."
 msgstr ""
 
-#: ui/mount_actions.py:218
+#: ui/mount_actions.py:219
 msgid "Mount cache deleted."
 msgstr ""
 
@@ -2548,7 +2548,7 @@ msgstr ""
 msgid "&Parent folder"
 msgstr ""
 
-#: ui/mount_form.py:197 ui/preferences_dialog.py:121
+#: ui/mount_form.py:197 ui/preferences_pages.py:134
 msgid "Choose parent &folder..."
 msgstr ""
 
@@ -2705,11 +2705,11 @@ msgstr ""
 msgid "Saving mount profile. This dialog will close when the profile is saved."
 msgstr ""
 
-#: ui/mount_form.py:415 ui/preferences_dialog.py:260
+#: ui/mount_form.py:415 ui/preferences_dialog.py:96
 msgid "Choose the existing parent folder"
 msgstr ""
 
-#: ui/mount_form.py:433 ui/preferences_dialog.py:293
+#: ui/mount_form.py:433 ui/preferences_dialog.py:129
 msgid "Enter an absolute parent folder path."
 msgstr ""
 
@@ -3278,15 +3278,15 @@ msgstr ""
 msgid "Saved value will be removed."
 msgstr ""
 
-#: ui/preferences_dialog.py:32
+#: ui/preferences_dialog.py:36
 msgid "Preferences"
 msgstr ""
 
-#: ui/preferences_dialog.py:51
+#: ui/preferences_dialog.py:53
 msgid "General"
 msgstr ""
 
-#: ui/preferences_dialog.py:53
+#: ui/preferences_dialog.py:55
 msgid "Design"
 msgstr ""
 
@@ -3294,136 +3294,136 @@ msgstr ""
 msgid "Transfers"
 msgstr ""
 
-#: ui/preferences_dialog.py:59
+#: ui/preferences_dialog.py:58
 msgid "Keyboard"
 msgstr ""
 
-#: ui/preferences_dialog.py:64
+#: ui/preferences_dialog.py:70
+msgid "&OK"
+msgstr ""
+
+#: ui/preferences_dialog.py:71 ui/remote_form.py:115 ui/transfer_preview.py:37
+#: ui/transfer_review_dialog.py:120
+msgid "&Cancel"
+msgstr ""
+
+#: ui/preferences_dialog.py:72
+msgid "&Apply"
+msgstr ""
+
+#: ui/preferences_dialog.py:117
+msgid "Enter a whole number from 0 to 9223372036854775807 for the bandwidth."
+msgstr ""
+
+#: ui/preferences_dialog.py:143
+msgid "System default"
+msgstr ""
+
+#: ui/preferences_dialog.py:147
+#, python-format
+msgid "%(language)s (rclone only)"
+msgstr ""
+
+#: ui/preferences_dialog.py:151
+#, python-format
+msgid "Unavailable language (%(code)s)"
+msgstr ""
+
+#: ui/preferences_pages.py:40
+msgid "&Interface language"
+msgstr ""
+
+#: ui/preferences_pages.py:51
+msgid ""
+"Language changes apply after you exit and restart the application. Hiding"
+" the window does not restart it. It will not restart automatically."
+msgstr ""
+
+#: ui/preferences_pages.py:56
+msgid "&Size display unit"
+msgstr ""
+
+#: ui/preferences_pages.py:63
+msgid "Standard (automatic)"
+msgstr ""
+
+#: ui/preferences_pages.py:63
+msgid "Bytes"
+msgstr ""
+
+#: ui/preferences_pages.py:68
+msgid "Close window to &notification area"
+msgstr ""
+
+#: ui/preferences_pages.py:72
+msgid "Notifications for &mounts and transfers"
+msgstr ""
+
+#: ui/preferences_pages.py:80
+msgid "Errors only"
+msgstr ""
+
+#: ui/preferences_pages.py:81
+msgid "Completion and errors"
+msgstr ""
+
+#: ui/preferences_pages.py:82
+msgid "Quiet — status and history only"
+msgstr ""
+
+#: ui/preferences_pages.py:102
+msgid "Appeara&nce"
+msgstr ""
+
+#: ui/preferences_pages.py:103
+msgid "Use &system setting"
+msgstr ""
+
+#: ui/preferences_pages.py:103
+msgid "&Light"
+msgstr ""
+
+#: ui/preferences_pages.py:103
+msgid "&Dark"
+msgstr ""
+
+#: ui/preferences_pages.py:111
+msgid ""
+"Appearance changes apply after you exit and restart btClone. Hiding the "
+"window does not restart it. It will not restart automatically."
+msgstr ""
+
+#: ui/preferences_pages.py:125
+msgid "Default &parent folder"
+msgstr ""
+
+#: ui/preferences_pages.py:140
+msgid ""
+"New folder mounts use this parent folder as a suggestion. Leave it empty "
+"to start with a blank field."
+msgstr ""
+
+#: ui/preferences_pages.py:158
 msgid "Maximum simultaneous transfer &jobs"
 msgstr ""
 
-#: ui/preferences_dialog.py:76
+#: ui/preferences_pages.py:168
 msgid "Total &bandwidth in bytes per second (0 = unlimited)"
 msgstr ""
 
-#: ui/preferences_dialog.py:88
+#: ui/preferences_pages.py:180
 msgid ""
 "The limit is divided equally between the configured jobs. Unused shares "
 "stay reserved. Lower profile limits still apply. Changes take effect "
 "after all active transfers finish. Mounts are unaffected."
 msgstr ""
 
-#: ui/preferences_dialog.py:96
+#: ui/preferences_pages.py:187
 msgid "Pause the queue if a job fails"
 msgstr ""
 
-#: ui/preferences_dialog.py:100
+#: ui/preferences_pages.py:190
 msgid "Automatically resume a running queue when btClone starts"
-msgstr ""
-
-#: ui/preferences_dialog.py:111
-msgid "Default &parent folder"
-msgstr ""
-
-#: ui/preferences_dialog.py:128
-msgid ""
-"New folder mounts use this parent folder as a suggestion. Leave it empty "
-"to start with a blank field."
-msgstr ""
-
-#: ui/preferences_dialog.py:140
-msgid "Appeara&nce"
-msgstr ""
-
-#: ui/preferences_dialog.py:141
-msgid "Use &system setting"
-msgstr ""
-
-#: ui/preferences_dialog.py:141
-msgid "&Light"
-msgstr ""
-
-#: ui/preferences_dialog.py:141
-msgid "&Dark"
-msgstr ""
-
-#: ui/preferences_dialog.py:150
-msgid ""
-"Appearance changes apply after you exit and restart btClone. Hiding the "
-"window does not restart it. It will not restart automatically."
-msgstr ""
-
-#: ui/preferences_dialog.py:160
-msgid "&Interface language"
-msgstr ""
-
-#: ui/preferences_dialog.py:172
-msgid ""
-"Language changes apply after you exit and restart the application. Hiding"
-" the window does not restart it. It will not restart automatically."
-msgstr ""
-
-#: ui/preferences_dialog.py:177
-msgid "&Size display unit"
-msgstr ""
-
-#: ui/preferences_dialog.py:184
-msgid "Standard (automatic)"
-msgstr ""
-
-#: ui/preferences_dialog.py:184
-msgid "Bytes"
-msgstr ""
-
-#: ui/preferences_dialog.py:190
-msgid "Close window to &notification area"
-msgstr ""
-
-#: ui/preferences_dialog.py:195
-msgid "Notifications for &mounts and transfers"
-msgstr ""
-
-#: ui/preferences_dialog.py:204
-msgid "Errors only"
-msgstr ""
-
-#: ui/preferences_dialog.py:205
-msgid "Completion and errors"
-msgstr ""
-
-#: ui/preferences_dialog.py:206
-msgid "Quiet — status and history only"
-msgstr ""
-
-#: ui/preferences_dialog.py:221
-msgid "&OK"
-msgstr ""
-
-#: ui/preferences_dialog.py:222 ui/remote_form.py:115 ui/transfer_preview.py:37
-#: ui/transfer_review_dialog.py:120
-msgid "&Cancel"
-msgstr ""
-
-#: ui/preferences_dialog.py:223
-msgid "&Apply"
-msgstr ""
-
-#: ui/preferences_dialog.py:281
-msgid "Enter a whole number from 0 to 9223372036854775807 for the bandwidth."
-msgstr ""
-
-#: ui/preferences_dialog.py:307
-msgid "System default"
-msgstr ""
-
-#: ui/preferences_dialog.py:311
-#, python-format
-msgid "%(language)s (rclone only)"
-msgstr ""
-
-#: ui/preferences_dialog.py:315
-#, python-format
-msgid "Unavailable language (%(code)s)"
 msgstr ""
 
 #: ui/preview_browser.py:39
@@ -4668,7 +4668,7 @@ msgid ""
 msgstr ""
 
 #: ui/schedule_dialog.py:70 ui/transfer_controller.py:213
-#: ui/transfer_history.py:196 ui/transfers_panel.py:176
+#: ui/transfer_history.py:195 ui/transfers_panel.py:176
 msgid "No recorded run"
 msgstr ""
 
@@ -5151,50 +5151,50 @@ msgid ""
 "profile is saved."
 msgstr ""
 
-#: ui/transfer_history.py:62
+#: ui/transfer_history.py:68
 msgid "A queued transfer failed. See Transfer history for details."
 msgstr ""
 
-#: ui/transfer_history.py:78
+#: ui/transfer_history.py:84
 #, python-format
 msgid "Succeeded: %(done)d · Failed: %(errors)d · Cancelled: %(cancelled)d"
 msgstr ""
 
-#: ui/transfer_history.py:94 ui/transfer_history.py:133
+#: ui/transfer_history.py:100 ui/transfer_history.py:132
 msgid "Transfer failed"
 msgstr ""
 
-#: ui/transfer_history.py:102
+#: ui/transfer_history.py:104
 msgid "Transfer queue"
 msgstr ""
 
-#: ui/transfer_history.py:124
+#: ui/transfer_history.py:125
 #, python-format
 msgid "Transfer completed: %(name)s"
 msgstr ""
 
-#: ui/transfer_history.py:129
+#: ui/transfer_history.py:128
 msgid "Transfer completed"
 msgstr ""
 
-#: ui/transfer_history.py:133 ui/transfer_status.py:56
+#: ui/transfer_history.py:132 ui/transfer_status.py:56
 msgid "Preview failed"
 msgstr ""
 
-#: ui/transfer_history.py:141 ui/transfer_progress.py:76
+#: ui/transfer_history.py:140 ui/transfer_progress.py:76
 #: ui/transfers_panel.py:210
 msgid "Run detai&ls..."
 msgstr ""
 
-#: ui/transfer_history.py:144
+#: ui/transfer_history.py:143
 msgid "Add to &queue again"
 msgstr ""
 
-#: ui/transfer_history.py:193 ui/transfer_history.py:206
+#: ui/transfer_history.py:192 ui/transfer_history.py:205
 msgid "Transfer details"
 msgstr ""
 
-#: ui/transfer_history.py:203 ui/transfer_text.py:328 ui/transfer_text.py:389
+#: ui/transfer_history.py:202 ui/transfer_text.py:328 ui/transfer_text.py:389
 msgid "Some diagnostic details are unavailable."
 msgstr ""
 

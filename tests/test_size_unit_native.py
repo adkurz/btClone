@@ -66,7 +66,7 @@ def test_unit_choices_apply_immediately_and_cancel_preserves_last_save(app, owne
             click(view.apply)
             assert view.pending and not view.size_unit.IsEnabled()
             yield lambda: not view.pending
-            assert view.IsModal() and not view.apply.IsEnabled()
+            assert view.dialog.IsModal() and not view.apply.IsEnabled()
             assert panel.size_unit == owner.service.settings.size_unit == unit
             assert (
                 panel.latest_runs == (measured,)
@@ -119,7 +119,7 @@ def test_failed_unit_save_retains_draft_and_does_not_change_display(
         change(view.size_unit, list(SizeUnit).index(SizeUnit.MB))
         click(view.ok)
         yield lambda: not view.pending
-        assert view.IsModal() and view.apply.IsEnabled()
+        assert view.dialog.IsModal() and view.apply.IsEnabled()
         assert view.size_unit.GetSelection() == list(SizeUnit).index(SizeUnit.MB)
         assert view.size_unit.IsEnabled()
         assert (
@@ -127,7 +127,7 @@ def test_failed_unit_save_retains_draft_and_does_not_change_display(
             == owner.frame.transfers.size_unit
             == SizeUnit.AUTOMATIC
         )
-        assert errors and errors[0][0] == view
+        assert errors and errors[0][0] == view.dialog
         assert worker_ids and all(
             identity != threading.get_ident() for identity in worker_ids
         )

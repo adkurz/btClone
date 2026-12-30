@@ -62,6 +62,15 @@ draft. Cancel discards changes since the last successful Apply. Prevent dismissa
 while saving and restore the invoking control afterward. Reopen from saved
 values; language still applies only after a user-controlled restart.
 
+The platform-specific `wx.PreferencesEditor` owns the dialog and its five
+`wx.PreferencesPage` instances. On Windows, wx builds the pages before
+`EVT_INIT_DIALOG`. At that point btClone loads the draft, enables resizing,
+adds Apply and the shared status, and binds the standard buttons to the
+existing save and dismissal handlers. Keep the editor alive through the modal
+`Show` call and release the frame's view reference on return. A later opening
+creates new controls from the saved settings. When upgrading wxPython, verify
+the Windows notebook, stock buttons and modal lifetime with the native tests.
+
 The 2026-11-02 user-directed appearance addition follows btText: the Design
 page provides a native RadioBox for System (default), Light and Dark. Persist
 nonsecret keys in schema v6 with protected, transactional upgrades from v1–v5;

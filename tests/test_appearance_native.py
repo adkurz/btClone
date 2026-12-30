@@ -58,7 +58,7 @@ def test_appearance_apply_cancel_and_reopen(app, owner, monkeypatch):
             click(view.apply)
             assert view.pending and not view.appearance.IsEnabled()
             yield lambda: not view.pending
-            assert view.IsModal() and not view.apply.IsEnabled()
+            assert view.dialog.IsModal() and not view.apply.IsEnabled()
             assert owner.service.settings.appearance == appearance
             assert view.notebook.GetCurrentPage() == view.design
             assert view.appearance_notice.IsShownOnScreen()
@@ -111,10 +111,14 @@ def test_failed_appearance_save_retains_draft_for_retry(app, owner, monkeypatch)
         choose(view, Appearance.DARK)
         click(view.ok)
         yield lambda: not view.pending
-        assert view.IsModal() and view.apply.IsEnabled() and view.appearance.IsEnabled()
+        assert (
+            view.dialog.IsModal()
+            and view.apply.IsEnabled()
+            and view.appearance.IsEnabled()
+        )
         assert view.appearance.GetSelection() == list(Appearance).index(Appearance.DARK)
         assert owner.service.settings.appearance == Appearance.SYSTEM
-        assert errors and errors[0][0] == view
+        assert errors and errors[0][0] == view.dialog
         assert worker_ids and threading.get_ident() not in worker_ids
         monkeypatch.setattr(owner.service.store, "save", original_save)
         click(view.ok)

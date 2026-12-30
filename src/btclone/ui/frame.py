@@ -18,7 +18,7 @@ from btclone.ui.dependencies_dialog import DependenciesDialog
 from btclone.ui.dialogs import show_details
 from btclone.ui.live_region import LiveRegion
 from btclone.ui.mounts_panel import MountsPanel
-from btclone.ui.preferences_dialog import PreferencesDialog
+from btclone.ui.preferences_dialog import PreferencesView
 from btclone.ui.remotes_panel import RemotesPanel
 from btclone.ui.transfer_progress import TransferProgressPanel
 from btclone.ui.transfer_queue_panel import TransferQueuePanel
@@ -67,7 +67,7 @@ class MainFrame(wx.Frame):
         self._overview(_)
         self.installation_window = DependenciesDialog(self, translation)
         self._activity(_)
-        self.preferences_window = PreferencesDialog(self, translation, language)
+        self.preferences_window: PreferencesView | None = None
         self.remotes = RemotesPanel(self.notebook, translation)
         self.notebook.InsertPage(0, self.remotes, _("Remotes"), select=True)
         self.mounts = MountsPanel(self.notebook, translation)

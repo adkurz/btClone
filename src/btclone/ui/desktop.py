@@ -10,7 +10,7 @@ from btclone.domain.models import Issue, NotificationMode, Settings
 from btclone.infrastructure.windows_shutdown import session_is_ending
 from btclone.ui.desktop_hotkey import DesktopHotkey
 from btclone.ui.messages import issue_text
-from btclone.ui.preferences_dialog import PreferencesDialog
+from btclone.ui.preferences_dialog import PreferencesView
 from btclone.ui.session_shutdown import SessionShutdown
 from btclone.ui.tray import TrayIcon
 
@@ -25,22 +25,15 @@ class DesktopIntegration:
         self.login_ready = False
         self.login_config_id = ""
         self.exit_requested = False
-        self.preferences_used = False
         self.last_focus = None
         self.login_mounts = LoginMounts(owner.mounts.service) if owner.mounts else None
         self.shutdown = SessionShutdown(owner, owner.mounts) if owner.mounts else None
         self.tray = TrayIcon(self)
         frame = owner.frame
-        self._bind_preferences()
         self.hotkey = DesktopHotkey(self)
         frame.Bind(wx.EVT_MENU, lambda event: self.hide(), id=frame.actions["hide"])
         if not self.tray.installed:
             frame.GetMenuBar().Enable(frame.actions["hide"], False)
-
-    def _bind_preferences(self) -> None:
-        view = self.owner.frame.preferences_window
-        view.ok.Bind(wx.EVT_BUTTON, lambda event: self.save(close=True))
-        view.apply.Bind(wx.EVT_BUTTON, lambda event: self.save())
 
     def render_preferences(self) -> None:
         view = self.owner.frame.preferences_window
@@ -92,8 +85,8 @@ class DesktopIntegration:
     def exit(self) -> None:
         if self.owner.closing:
             return
-        if self.owner.frame.preferences_window.IsModal():
-            self.owner.frame.preferences_window.Raise()
+        if view := self.owner.frame.preferences_window:
+            view.dialog.Raise()
             return
         self.restore()
         self.exit_requested = True
@@ -157,39 +150,37 @@ class DesktopIntegration:
     def open_preferences(self) -> None:
         """Open one modal draft, restoring the invoking control on dismissal."""
         owner, frame = self.owner, self.owner.frame
-        view = frame.preferences_window
         if owner.closing:
             return
-        if view.IsModal():
-            view.Raise()
+        if frame.preferences_window is not None:
+            frame.preferences_window.dialog.Raise()
             return
-        if self.preferences_used:
-            # A fresh native dialog also discards the previous modal/default-
-            # button state after controls were disabled for an asynchronous save.
-            view.Destroy()
-            view = PreferencesDialog(
-                frame, frame.translation, owner.service.settings.language
-            )
-            frame.preferences_window = view
-            self._bind_preferences()
-        self.preferences_used = True
         self.restore()
         focus = wx.Window.FindFocus()
-        view.load(owner.service.settings)
-        view.available = not owner.busy or owner.background
-        self.render_preferences()
-        view.CentreOnParent()
-        view.language.SetFocus()
-        view.ShowModal()
-        if focus and not focus.IsBeingDeleted():
-            focus.SetFocus()
+        view = PreferencesView(frame.translation)
+
+        def ready() -> None:
+            frame.preferences_window = view
+            view.available = not owner.busy or owner.background
+            view.ok.Bind(wx.EVT_BUTTON, lambda event: self.save(close=True))
+            view.apply.Bind(wx.EVT_BUTTON, lambda event: self.save())
+            self.render_preferences()
+
+        try:
+            view.show(frame, owner.service.settings, ready)
+        finally:
+            # wxMSW destroys its modal dialog before Show returns.
+            frame.preferences_window = None
+            if focus and not focus.IsBeingDeleted():
+                focus.SetFocus()
 
     def save(self, *, close: bool = False) -> None:
         """Freeze the modal draft until the serialized save succeeds or fails."""
         owner, frame = self.owner, self.owner.frame
         view = frame.preferences_window
         if (
-            not view.IsModal()
+            view is None
+            or not view.dialog.IsModal()
             or view.pending
             or owner.closing
             or (owner.busy and not owner.background)
@@ -197,7 +188,7 @@ class DesktopIntegration:
             return
         if not view.changed():
             if close:
-                view.EndModal(wx.ID_OK)
+                view.dialog.EndModal(wx.ID_OK)
             return
         notifications = list(NotificationMode)[view.notifications.GetSelection()]
         values = view.values()
@@ -244,7 +235,7 @@ class DesktopIntegration:
             view.status.set_text(message)
             frame.SetStatusText(message)
             if close:
-                view.EndModal(wx.ID_OK)
+                view.dialog.EndModal(wx.ID_OK)
             else:
                 view.ok.SetFocus()
 

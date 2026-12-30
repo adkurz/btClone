@@ -33,7 +33,8 @@ class DesktopHotkey:
             self.owner.render_activity()
         self.issue = issue
         text = issue_text(issue, self.owner._) if issue != Issue.NONE else ""
-        self.owner.frame.preferences_window.hotkey.status.set_text(text)
+        if view := self.owner.frame.preferences_window:
+            view.hotkey.status.set_text(text)
         if text:
             self.owner.frame.SetStatusText(text)
 
@@ -49,16 +50,14 @@ class DesktopHotkey:
             hotkey = Hotkey.parse(value)
         except ValueError:
             self.report(Issue.HOTKEY_INVALID)
-            view = self.owner.frame.preferences_window
-            if view.IsModal():
+            if view := self.owner.frame.preferences_window:
                 view.show_shortcuts()
             return False
         try:
             self.binding.prepare(hotkey)
         except OperationError as exc:
             self.report(exc.issue)
-            view = self.owner.frame.preferences_window
-            if view.IsModal():
+            if view := self.owner.frame.preferences_window:
                 view.show_shortcuts()
             return False
         self.report(Issue.NONE)
@@ -81,7 +80,7 @@ class DesktopHotkey:
         if self.owner.closing or not active or event.GetId() != active[0]:
             return
         view = self.owner.frame.preferences_window
-        if view.IsModal() and view.hotkey.recording:
+        if view is not None and view.hotkey.recording:
             view.hotkey.captured(active[1])
             return
         if self.owner.frame.IsShown() and not self.owner.frame.IsIconized():

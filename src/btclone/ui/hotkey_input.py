@@ -12,13 +12,13 @@ from btclone.ui.messages import issue_text
 from btclone.ui.summary import Summary
 
 if TYPE_CHECKING:
-    from btclone.ui.preferences_dialog import PreferencesDialog
+    from btclone.ui.preferences_dialog import PreferencesView
 
 
 class HotkeyInput:
     def __init__(
         self,
-        dialog: PreferencesDialog,
+        dialog: PreferencesView,
         parent: wx.Window,
         content: wx.Sizer,
         _: Callable[[str], str],

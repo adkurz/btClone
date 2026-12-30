@@ -115,8 +115,10 @@ Keep Resume available even when the last row disappears during a pause.
 
 ## Preferences dialog
 
-Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. The tabs are General, Design, Mounts, Transfers and Keyboard
+Tools > Preferences..., Ctrl+, and the notification-area menu open the
+platform-specific `wx.PreferencesEditor`. On Windows, wx creates the modal
+dialog, notebook and OK/Cancel buttons. btClone enables resizing and adds
+Apply and a shared status message. The tabs are General, Design, Mounts, Transfers and Keyboard
 (Allgemein, Design, Einbindungen, Übertragungen and Tastatur in German).
 Transfers has a labelled job-count choice, a labelled bandwidth field and
 checkboxes for pausing on failure and automatically resuming at startup.
