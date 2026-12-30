@@ -628,10 +628,13 @@ Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To rechec
 the installed application, pass the application directory to
 `scripts/package.py --check-only`. The structure check covers required runtime
 resources, including Babel locale data and the German wx catalog, English and
-German HTML manuals and changelogs, notices and forbidden payloads. The check
-looks inside the executable's PyInstaller archive for AsyncSSH and rejects
-Paramiko, which is used by the local test servers. The installer notices include
-the original license notices and version-specific source links for AsyncSSH
+German HTML manuals and changelogs, notices and forbidden payloads. The
+executable's PyInstaller archive must contain AsyncSSH and all modules it
+loads dynamically to register algorithms. When upgrading AsyncSSH, compare
+the registration imports in its `__init__.py` with `ASYNCSSH_REGISTRATION_MODULES`
+in `scripts/package.py` and run the packaged host-key probe via `--smoke`.
+The archive check rejects Paramiko, which is used by the local test servers.
+The installer includes original license notices and version-specific source links for AsyncSSH
 (EPL-2.0) and certifi (MPL-2.0).
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,

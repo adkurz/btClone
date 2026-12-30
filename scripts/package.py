@@ -48,6 +48,18 @@ REQUIRED_PACKAGE_DOCUMENTS = (
     "THIRD_PARTY_NOTICES.txt",
     "PYTHON_LICENSE.txt",
 )
+# AsyncSSH 2.25 registers these modules via importlib during package import.
+# Even a probe restricted to a few host-key types needs the entire registration.
+ASYNCSSH_REGISTRATION_MODULES = (
+    "asyncssh.sk_eddsa",
+    "asyncssh.sk_ecdsa",
+    "asyncssh.eddsa",
+    "asyncssh.ecdsa",
+    "asyncssh.rsa",
+    "asyncssh.dsa",
+    "asyncssh.kex_dh",
+    "asyncssh.kex_rsa",
+)
 
 
 def locale_resources() -> tuple[str, ...]:
@@ -82,6 +94,7 @@ def build_command(output: Path, work: Path) -> list[str]:
         # Paramiko installs bcrypt for tests. The host-key probe never decrypts
         # private keys, so omit this optional AsyncSSH extra from the installer.
         "--exclude-module=bcrypt",
+        *(f"--hidden-import={name}" for name in ASYNCSSH_REGISTRATION_MODULES),
         "--hidden-import=keyring.backends.Windows",
         "--hidden-import=win32cred",
         # pywintypes imports this dynamically when returning file timestamps;
@@ -183,8 +196,11 @@ def check_artifact(
     for member in archive:
         if contains_paramiko(PurePosixPath(member.replace("\\", "/")).parts):
             raise ValueError(f"Forbidden frozen module or payload: {member}")
-    if "asyncssh" not in archive:
-        raise ValueError("Missing AsyncSSH in the frozen runtime")
+    missing = {"asyncssh", *ASYNCSSH_REGISTRATION_MODULES}.difference(archive)
+    if missing:
+        raise ValueError(
+            f"Missing AsyncSSH modules in the frozen runtime: {sorted(missing)}"
+        )
     return {"files": sum(file.is_file() for file in files)}
 
 

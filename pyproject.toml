@@ -10,7 +10,7 @@ dependencies = [
     "pywin32>=311; sys_platform == 'win32'",
     "httpx>=0.29,<0.30",
     "cryptography==51.0.1",
-    "asyncssh==2.24.2",
+    "asyncssh==2.25.0",
     "tzdata==2026.6",
 ]
 
@@ -40,7 +40,7 @@ dev = [
     "hypothesis",
     "bandit",
     "pip-audit",
-    "Markdown==3.11.4",
+    "Markdown==3.11.5",
     "PyInstaller==6.22.3",
     "pre-commit",
     "types-pywin32>=312.0.0.20261024",
