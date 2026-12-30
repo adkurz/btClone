@@ -1,12 +1,12 @@
 """Real native preview list, labels, async pages, renewal and explicit starts."""
 
-import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 import wx
 from mnemonic_helpers import assert_unique_mnemonics, control_labels
-from native_mount_helpers import UI_CASES
+from native_mount_helpers import UI_CASES, NativeMount
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
@@ -14,236 +14,287 @@ from btclone.application.transfers import TransferService
 from btclone.domain.models import SizeUnit
 from btclone.domain.transfer_preview import PreviewSide, PreviewType
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
+from btclone.ui.preview_browser import PreviewBrowser
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
+
+PAYLOAD = b"real native preview"
+ITEM = "nested/Übertragung.txt"
+
+# Warning button and expected result of the enclosing review dialog.
+REFRESH = (wx.ID_YES, wx.ID_APPLY)
+CANCEL = (wx.ID_CANCEL, wx.ID_CANCEL)
+RUN_ANYWAY = (wx.ID_NO, wx.ID_YES)
+
+
+def _prepare_profile(state: NativeMount, target: Path) -> TransferController:
+    owner, frame = state.owner, state.owner.frame
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+    frame.transfers.size_unit = SizeUnit.BYTES
+
+    def prepare():
+        source = state.backend / ITEM
+        source.parent.mkdir()
+        source.write_bytes(PAYLOAD)
+        profile = TransferProfile.new(
+            state.config.repository.active().config_id,
+            "preview native",
+            Endpoint(str(state.backend)),
+            Endpoint(str(target)),
+        )
+        service.save(profile)
+
+    state.read_on_worker(prepare)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
+    ui.next_poll = float("inf")
+    ui.reload()
+    pump(state.app, lambda: not owner.busy and ui.loaded)
+    frame.transfers.table.Select(0)
+    frame.transfers.table.SetFocus()
+    return ui
+
+
+def _check_controls(dialog: TransferReviewDialog) -> None:
+    browser = dialog.browser
+    assert dialog.GetDefaultItem() == dialog.cancel
+    assert dialog.notebook.GetPrevSibling() == dialog.warning
+    assert not dialog.warning.IsShown()
+    assert not any(isinstance(child, wx.TextCtrl) for child in dialog.GetChildren())
+    assert not browser.count.IsEditable() and not dialog.summary.IsEditable()
+    assert browser.table.GetColumn(0).GetText() == dialog._("Name")
+    assert browser.table.GetColumn(1).GetText() == dialog._("Changes on")
+    assert browser.table.GetColumn(4).GetText() == dialog._("Size")
+    for field, key in (
+        (browser.search, "n"),
+        (browser.action, "a"),
+        (browser.kind, "t"),
+        (browser.side, "o"),
+        (browser.sort, "b"),
+        (browser.direction, "e"),
+        (browser.table, "p"),
+        (browser.count, "h"),
+    ):
+        label = field.GetPrevSibling()
+        assert isinstance(label, wx.StaticText)
+        caption = label.GetLabel()
+        assert caption.count("&") == 1
+        assert caption[caption.index("&") + 1].casefold() == key
+    assert_unique_mnemonics(
+        [
+            *control_labels(browser),
+            dialog.refresh.GetLabel(),
+            dialog.start.GetLabel(),
+            dialog.enqueue.GetLabel(),
+            dialog.cancel.GetLabel(),
+        ]
+    )
+
+
+def _check_incomplete_preview(dialog: TransferReviewDialog) -> None:
+    dialog.browser.error = True
+    dialog.update()
+    assert dialog.warning.IsShown()
+    assert not dialog.start.IsEnabled() and not dialog.enqueue.IsEnabled()
+    dialog.accept(queue=True)
+    assert dialog.IsModal()
+    dialog.accept()
+    assert dialog.IsModal()
+    dialog.browser.error = False
+    dialog.update()
+    assert dialog.start.IsEnabled() and not dialog.warning.IsShown()
+
+
+def _filter_files(dialog: TransferReviewDialog) -> None:
+    dialog.key(SimpleNamespace(ControlDown=lambda: True, GetKeyCode=lambda: ord("F")))
+    assert dialog.notebook.GetSelection() == 1
+    browser = dialog.browser
+    browser.search.ChangeValue("ÜBERTRAGUNG")
+    browser.kind.SetSelection(browser.kinds.index(PreviewType.FILE))
+    browser.side.SetSelection(browser.sides.index(PreviewSide.DESTINATION))
+    browser.filter()
+    dialog.update()
+    assert not dialog.start.IsEnabled() and not dialog.enqueue.IsEnabled()
+
+
+def _check_details(
+    browser: PreviewBrowser, target: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    table = browser.table
+    table.Select(0)
+    table.Focus(0)
+    table.SetFocus()
+    browser.selected()
+    assert browser.details.IsEnabled()
+    details, menus = [], []
+
+    def capture(menu):
+        menus.append(
+            [(item.GetItemLabel(), item.IsEnabled()) for item in menu.GetMenuItems()]
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            "btclone.ui.preview_browser.show_details",
+            lambda *args: details.append(args[-1]),
+        )
+        patch.setattr(table, "PopupMenu", capture)
+        browser.show_details()
+        assert len(details) == 1 and ITEM in details[0] and str(target) in details[0]
+        browser.context(wx.ContextMenuEvent())
+        rect = table.GetItemRect(0)
+        position = table.ClientToScreen(wx.Point(rect.x + 3, rect.y + 3))
+        browser.context(wx.ContextMenuEvent(pos=position))
+    assert menus == [[(browser._("Item &details"), True)]] * 2
+
+
+def _accept_older_preview(dialog: TransferReviewDialog) -> None:
+    service = dialog.controller.service
+    reviewed, prepared, timestamp = service.review
+    service.review = reviewed, prepared, timestamp - 301
+    dialog.update()
+    assert dialog.start.IsEnabled() and not dialog.warning.IsShown()
+    assert dialog.browser.table.GetItemText(0) == "Übertragung.txt"
+    dialog.accept()
+
+
+def _check_warning(warning: wx.MessageDialog) -> str:
+    review = warning.GetParent()
+    assert isinstance(review, TransferReviewDialog) and review.IsModal()
+    assert not warning.GetMessageDialogStyle() & (wx.NO_DEFAULT | wx.CANCEL_DEFAULT)
+    labels = warning.GetYesLabel(), warning.GetNoLabel(), warning.GetCancelLabel()
+    assert labels == (
+        review._("&Refresh preview"),
+        review._("Run transfer &anyway"),
+        review._("Cancel &transfer"),
+    )
+    assert_unique_mnemonics(labels)
+    return review.run.run_id
+
+
+def _show_review(dialog, show, monkeypatch, errors, inspect_target):
+    """Wait for each real worker page inside the bounded modal event loop."""
+    browser = dialog.browser
+
+    def timeout():
+        errors.append(AssertionError("Preview did not close after loading its pages"))
+        dialog.EndModal(wx.ID_CANCEL)
+
+    def when_ready(action):
+        nonlocal timer
+        try:
+            if dialog.controller.owner.busy or not browser.ready:
+                timer = wx.CallLater(30, when_ready, action)
+                return
+            dialog.update()
+            assert dialog.start.IsEnabled()
+            action()
+        except BaseException as exc:
+            errors.append(exc)
+            if dialog.IsModal():
+                dialog.EndModal(wx.ID_CANCEL)
+
+    def initial_page():
+        nonlocal timer
+        if inspect_target is not None:
+            _check_controls(dialog)
+            _check_incomplete_preview(dialog)
+        _filter_files(dialog)
+        timer = wx.CallLater(30, when_ready, filtered_page)
+
+    def filtered_page():
+        table = browser.table
+        assert table.GetItemCount() == 1
+        assert table.GetItemText(0, 0) == "Übertragung.txt"
+        assert table.GetItemText(0, 1) == dialog._("Destination")
+        assert table.GetItemText(0, 4) == "19.00 Bytes"
+        if inspect_target is not None:
+            _check_details(browser, inspect_target, monkeypatch)
+        _accept_older_preview(dialog)
+
+    deadline = wx.CallLater(15000, timeout)
+    timer = wx.CallLater(1, when_ready, initial_page)
+    try:
+        return show(dialog)
+    finally:
+        timer.Stop()
+        deadline.Stop()
+
+
+def _run_reviews(
+    state: NativeMount,
+    monkeypatch: pytest.MonkeyPatch,
+    *choices: tuple[int, int],
+    inspect_target: Path | None = None,
+) -> list[str]:
+    """Follow a single preview request through any refresh and its final choice."""
+    ui = state.owner.transfers
+    original_modal = TransferReviewDialog.ShowModal
+    errors, previews, warned, results = [], [], [], []
+    answers = (button for button, _ in choices)
+
+    def choose(warning):
+        warned.append(_check_warning(warning))
+        assert warned == previews
+        return next(answers)
+
+    def reviewed(dialog):
+        target = inspect_target if not previews else None
+        previews.append(dialog.run.run_id)
+        result = _show_review(dialog, original_modal, monkeypatch, errors, target)
+        results.append(result)
+        return result
+
+    def finished():
+        if errors or state.errors:
+            return True
+        if state.owner.busy or ui.preparing or ui.preview_dialog is not None:
+            return False
+        return len(results) >= len(choices)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(wx.MessageDialog, "ShowModal", choose)
+        patch.setattr(TransferReviewDialog, "ShowModal", reviewed)
+        ui.start()
+        pump(state.app, finished, timeout=25)
+    if errors:
+        raise errors[0]
+    assert not state.errors
+    assert warned == previews
+    assert results == [expected for _, expected in choices]
+    return previews
 
 
 @pytest.mark.native
 @pytest.mark.integration
 @pytest.mark.parametrize("source,mode,language", UI_CASES)
 def test_real_review_list_search_details_and_older_preview_choices(
-    native_mount, monkeypatch
+    native_mount: NativeMount, monkeypatch: pytest.MonkeyPatch
 ):
     state = native_mount
-    owner, app, frame = state.owner, state.app, state.owner.frame
-    service = state.read_on_worker(lambda: TransferService(state.config))
-    owner.transfers = ui = TransferController(owner, service)
-    frame.transfers.size_unit = SizeUnit.BYTES
-    source = state.backend
     target = state.root / "preview-native-output"
+    ui = _prepare_profile(state, target)
 
-    def prepare():
-        folder = source / "nested"
-        folder.mkdir()
-        (folder / "Übertragung.txt").write_bytes(b"real native preview")
-        p = TransferProfile.new(
-            state.config.repository.active().config_id,
-            "preview native",
-            Endpoint(str(source)),
-            Endpoint(str(target)),
-        )
-        service.save(p)
-
-    state.read_on_worker(prepare)
-    frame.notebook.SetSelection(frame.notebook.FindPage(frame.transfers))
-    ui.next_poll = float("inf")
-    ui.reload()
-    pump(app, lambda: not owner.busy and ui.loaded)
-    frame.transfers.table.Select(0)
-    frame.transfers.table.SetFocus()
-    original_modal = TransferReviewDialog.ShowModal
-    errors, previews, details, warned = [], [], [], []
-    review_results = []
-    choices = (wx.ID_YES, wx.ID_CANCEL, wx.ID_NO)
-    monkeypatch.setattr(
-        "btclone.ui.preview_browser.show_details",
-        lambda *args: details.append(args[-1]),
+    # Refresh must open a new review. Cancelling it releases both dry runs.
+    first, refreshed = _run_reviews(
+        state, monkeypatch, REFRESH, CANCEL, inspect_target=target
     )
+    assert first != refreshed
+    assert ui.service.review is None
+    history = state.read_on_worker(ui.service.history)
+    assert [run.run_id for run in history] == [refreshed, first]
+    assert all(run.preview for run in history)
+    assert not state.read_on_worker(target.exists)
 
-    def choose(warning):
-        review = warning.GetParent()
-        assert isinstance(review, TransferReviewDialog) and review.IsModal()
-        assert not warning.GetMessageDialogStyle() & (wx.NO_DEFAULT | wx.CANCEL_DEFAULT)
-        labels = warning.GetYesLabel(), warning.GetNoLabel(), warning.GetCancelLabel()
-        assert labels == (
-            owner._("&Refresh preview"),
-            owner._("Run transfer &anyway"),
-            owner._("Cancel &transfer"),
-        )
-        assert_unique_mnemonics(labels)
-        choice = choices[len(warned)]
-        warned.append(review.run.run_id)
-        return choice
-
-    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
-
-    def reviewed(dialog):
-        previews.append(dialog.run.run_id)
-        assert len(warned) == len(previews) - 1
-        browser, table = dialog.browser, dialog.browser.table
-        deadline = time.monotonic() + 15
-        step = 0
-
-        def check():
-            nonlocal step
-            try:
-                if time.monotonic() > deadline:
-                    raise AssertionError("Native preview pages did not finish")
-                if owner.busy or not browser.ready:
-                    wx.CallLater(30, check)
-                    return
-                dialog.update()
-                assert dialog.start.IsEnabled()
-                assert dialog.GetDefaultItem() == dialog.cancel
-                assert dialog.notebook.GetPrevSibling() == dialog.warning
-                assert not dialog.warning.IsShown()
-                assert not any(
-                    isinstance(child, wx.TextCtrl) for child in dialog.GetChildren()
-                )
-                assert isinstance(browser.search.GetPrevSibling(), wx.StaticText)
-                assert isinstance(table.GetPrevSibling(), wx.StaticText)
-                assert isinstance(browser.count.GetPrevSibling(), wx.StaticText)
-                assert (
-                    not browser.count.IsEditable() and not dialog.summary.IsEditable()
-                )
-                assert table.GetColumn(0).GetText() == owner._("Name")
-                assert table.GetColumn(1).GetText() == owner._("Changes on")
-                assert table.GetColumn(4).GetText() == owner._("Size")
-                if step == 0:
-                    fields = (
-                        browser.search,
-                        browser.action,
-                        browser.kind,
-                        browser.side,
-                        browser.sort,
-                        browser.direction,
-                        table,
-                        browser.count,
-                    )
-                    keys = "natobeph"
-                    for field, key in zip(fields, keys, strict=True):
-                        label = field.GetPrevSibling()
-                        assert isinstance(label, wx.StaticText)
-                        caption = label.GetLabel()
-                        assert caption.count("&") == 1
-                        assert caption[caption.index("&") + 1].casefold() == key
-                    assert_unique_mnemonics(
-                        [
-                            *control_labels(browser),
-                            dialog.refresh.GetLabel(),
-                            dialog.start.GetLabel(),
-                            dialog.enqueue.GetLabel(),
-                            dialog.cancel.GetLabel(),
-                        ]
-                    )
-                    browser.error = True
-                    dialog.update()
-                    assert not dialog.start.IsEnabled()
-                    assert not dialog.enqueue.IsEnabled()
-                    assert dialog.warning.IsShown()
-                    dialog.accept(queue=True)
-                    assert dialog.IsModal()
-                    dialog.accept()
-                    assert dialog.IsModal()
-                    browser.error = False
-                    dialog.update()
-                    assert dialog.start.IsEnabled()
-                    assert not dialog.warning.IsShown()
-                    dialog.key(
-                        SimpleNamespace(
-                            ControlDown=lambda: True, GetKeyCode=lambda: ord("F")
-                        )
-                    )
-                    assert dialog.notebook.GetSelection() == 1
-                    browser.search.ChangeValue("ÜBERTRAGUNG")
-                    browser.kind.SetSelection(browser.kinds.index(PreviewType.FILE))
-                    browser.side.SetSelection(
-                        browser.sides.index(PreviewSide.DESTINATION)
-                    )
-                    browser.filter()
-                    dialog.update()
-                    assert not dialog.start.IsEnabled()
-                    step = 1
-                    wx.CallLater(30, check)
-                    return
-                assert table.GetItemCount() == 1
-                assert table.GetItemText(0, 0) == "Übertragung.txt"
-                assert table.GetItemText(0, 1) == owner._("Destination")
-                assert table.GetItemText(0, 4) == "19.00 Bytes"
-                table.Select(0)
-                table.Focus(0)
-                table.SetFocus()
-                browser.selected()
-                assert browser.details.IsEnabled()
-                browser.show_details()
-                assert "nested/Übertragung.txt" in details[-1]
-                assert str(target) in details[-1]
-                menus = []
-                with monkeypatch.context() as patch:
-                    patch.setattr(
-                        table,
-                        "PopupMenu",
-                        lambda menu: menus.append(
-                            [
-                                (item.GetItemLabel(), item.IsEnabled())
-                                for item in menu.GetMenuItems()
-                            ]
-                        ),
-                    )
-                    browser.context(
-                        SimpleNamespace(GetPosition=lambda: wx.DefaultPosition)
-                    )
-                    rect = table.GetItemRect(0)
-                    browser.context(
-                        SimpleNamespace(
-                            GetPosition=lambda: table.ClientToScreen(
-                                wx.Point(rect.x + 3, rect.y + 3)
-                            )
-                        )
-                    )
-                assert menus[0] == menus[1] == [(owner._("Item &details"), True)]
-                reviewed_run, prepared, timestamp = service.review
-                service.review = reviewed_run, prepared, timestamp - 301
-                dialog.update()
-                assert dialog.start.IsEnabled()
-                assert table.GetItemText(0) == "Übertragung.txt"
-                assert len(warned) == len(previews) - 1
-                dialog.accept()
-            except BaseException as exc:
-                errors.append(exc)
-                dialog.EndModal(wx.ID_CANCEL)
-
-        wx.CallAfter(check)
-        result = original_modal(dialog)
-        review_results.append(result)
-        return result
-
-    monkeypatch.setattr(TransferReviewDialog, "ShowModal", reviewed)
-    ui.start()
+    # Only the explicit override may write the destination.
+    (accepted,) = _run_reviews(state, monkeypatch, RUN_ANYWAY)
+    assert accepted not in (first, refreshed)
     pump(
-        app,
+        state.app,
         lambda: (
-            errors
-            or len(previews) == 2
-            and not ui.preparing
-            and ui.preview_dialog is None
-            and not owner.busy
+            state.errors
+            or (not state.owner.busy and ui.current.state == TransferState.SUCCEEDED)
         ),
     )
-    assert not errors, errors
-    assert warned == previews and len(set(previews)) == 2
-    assert review_results == [wx.ID_APPLY, wx.ID_CANCEL]
-    assert service.review is None
-    assert all(run.preview for run in state.read_on_worker(service.history))
-    assert not state.read_on_worker(target.exists)
-    ui.start()
-    pump(app, lambda: not owner.busy and ui.current.state == TransferState.SUCCEEDED)
-    assert not errors and warned == previews and len(set(previews)) == 3
-    assert review_results[-1] == wx.ID_YES
-    assert (
-        state.read_on_worker(
-            lambda: (target / "nested" / "Übertragung.txt").read_bytes()
-        )
-        == b"real native preview"
-    )
     assert not state.errors
+    assert state.read_on_worker((target / ITEM).read_bytes) == PAYLOAD
