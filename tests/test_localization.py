@@ -30,39 +30,33 @@ def test_real_catalog_and_fallback(tmp_path, monkeypatch):
     assert missing.catalog_failed and missing.gettext("Preferences") == "Preferences"
 
 
-@pytest.mark.parametrize(
-    "content",
-    [
-        b"broken",
-        b"",
-        b"x",
-        struct.pack("<2I", 0x950412DE, 0),
-        struct.pack("<7I", 0x950412DE, 0, 1, 28, 36, 0, 0),
-    ],
-    ids=["invalid-magic", "empty", "short-magic", "short-header", "missing-tables"],
-)
-def test_corrupt_catalog(tmp_path, content):
-    path = tmp_path / "de" / "LC_MESSAGES"
-    path.mkdir(parents=True)
-    catalog = path / "btclone.mo"
-    catalog.write_bytes(content)
-    translation = Translation(Language.GERMAN, tmp_path)
-    assert translation.catalog_failed and translation.language == "en"
-    assert translation.gettext("Preferences") == "Preferences"
-    assert catalog.read_bytes() == content
-
-
-def test_catalog_with_unknown_charset_falls_back_without_rewriting(tmp_path):
+def _catalog_with_unknown_charset() -> bytes:
     metadata = b"Content-Type: text/plain; charset=unknown-catalog-charset\n"
     # One empty msgid contains metadata; both tables and offsets are valid so
     # the actual gettext decoder reaches the damaged charset declaration.
-    content = (
+    return (
         struct.pack("<7I", 0x950412DE, 0, 1, 28, 36, 0, 0)
         + struct.pack("<4I", 0, 44, len(metadata), 45)
         + b"\0"
         + metadata
         + b"\0"
     )
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param(b"broken", id="invalid-magic"),
+        pytest.param(b"", id="empty"),
+        pytest.param(b"x", id="short-magic"),
+        pytest.param(struct.pack("<2I", 0x950412DE, 0), id="short-header"),
+        pytest.param(
+            struct.pack("<7I", 0x950412DE, 0, 1, 28, 36, 0, 0), id="missing-tables"
+        ),
+        pytest.param(_catalog_with_unknown_charset(), id="unknown-charset"),
+    ],
+)
+def test_corrupt_catalog(tmp_path, content):
     path = tmp_path / "de" / "LC_MESSAGES"
     path.mkdir(parents=True)
     catalog = path / "btclone.mo"
