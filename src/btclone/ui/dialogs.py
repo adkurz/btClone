@@ -5,6 +5,25 @@ from collections.abc import Callable
 import wx
 
 
+def focus_text_on_show(
+    dialog: wx.Dialog, text: wx.TextCtrl, *, select: bool = False
+) -> None:
+    """Keep the preferred field when Windows initializes the default button."""
+    text.SetFocus()
+
+    def focus() -> None:
+        if dialog and dialog.IsModal() and dialog.IsActive():
+            text.SetFocus()
+            if select:
+                text.SelectAll()
+
+    def initialize(event: wx.InitDialogEvent) -> None:
+        event.Skip()
+        wx.CallAfter(focus)
+
+    dialog.Bind(wx.EVT_INIT_DIALOG, initialize)
+
+
 def copy_text(text: str) -> bool:
     """Transfer the selected text to the Windows clipboard on the GUI thread."""
     if not wx.TheClipboard.Open():
@@ -121,7 +140,7 @@ def show_details(
             dialog.CentreOnScreen()
         else:
             dialog.CentreOnParent()
-        text.SetFocus()
+        focus_text_on_show(dialog, text)
         return dialog.ShowModal() == wx.ID_APPLY
     finally:
         dialog.Destroy()
@@ -137,16 +156,22 @@ def show_error(
     )
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
-        for label, value in ((title, summary), (details_label, details)):
+
+        def add_field(label: str, value: str) -> wx.TextCtrl:
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 8)
             text = wx.TextCtrl(
                 dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY
             )
             layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            return text
+
+        message = add_field(title, summary)
+        add_field(details_label, details)
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
         dialog.SetSizer(layout)
         dialog.SetMinSize((550, 300))
         dialog.SetSize((650, 350))
+        focus_text_on_show(dialog, message)
         dialog.ShowModal()
     finally:
         dialog.Destroy()

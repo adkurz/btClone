@@ -165,6 +165,13 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
+With NVDA, trigger a profile validation error and a failed transfer with
+rclone output. In each dialog, check that the first read-only field receives
+focus and NVDA reads the error summary immediately. Tab through the details
+and buttons, then verify that closing the dialog returns focus to the
+invalid field or invoking control. Also check the problem description in
+**Resolve mount problem**.
+
 In Mounts and Transfer profiles, open **Duplicate** with Ctrl+D and from
 the context menu. Verify that the proposed name is selected for replacement,
 Cancel returns to the original row, and OK selects the saved copy.

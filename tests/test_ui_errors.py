@@ -16,8 +16,44 @@ from btclone.infrastructure.localization import Translation
 from btclone.infrastructure.paths import verify_leaf
 from btclone.infrastructure.settings import SqliteSettings
 from btclone.ui.controller import Controller
+from btclone.ui.dialogs import show_details, show_error
 from btclone.ui.frame import MainFrame
 from btclone.ui.messages import issue_text
+
+
+@pytest.mark.native
+@pytest.mark.parametrize("extended", [False, True])
+@pytest.mark.parametrize("active", [False, True])
+def test_error_dialog_requests_summary_on_open(monkeypatch, extended, active):
+    """Check the requested field without measuring Windows keyboard focus."""
+    app = wx.App(False)
+    app.SetExitOnFrameDelete(False)
+    requests = []
+    monkeypatch.setattr(wx.TextCtrl, "SetFocus", lambda field: requests.append(field))
+
+    def initialize(dialog):
+        summary = next(c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl))
+        assert summary.GetValue() == "Failure" and not summary.IsEditable()
+        assert dialog.GetDefaultItem().GetId() == wx.ID_OK
+        assert requests == [summary]
+        requests.clear()
+        dialog.IsModal = lambda: True
+        dialog.IsActive = lambda: active
+        dialog.InitDialog()
+        app.Yield()
+        assert requests == ([summary] if active else [])
+        return wx.ID_OK
+
+    monkeypatch.setattr(wx.Dialog, "ShowModal", initialize)
+    try:
+        if extended:
+            show_details(
+                None, "Error", "Failure", technical_details="Code", rclone_message="Raw"
+            )
+        else:
+            show_error(None, "Error", "Failure", "Code", "Details")
+    finally:
+        app.Destroy()
 
 
 @pytest.mark.native

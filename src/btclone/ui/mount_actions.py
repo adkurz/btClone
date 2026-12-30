@@ -8,6 +8,7 @@ import wx
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, MountProfile
 from btclone.ui.config_dialog import confirmation
+from btclone.ui.dialogs import focus_text_on_show
 from btclone.ui.mounts_panel import detail_text
 
 if TYPE_CHECKING:
@@ -111,7 +112,7 @@ class MountActions:
             dialog.SetMinSize(dialog.FromDIP((540, 360)))
             dialog.SetSize(dialog.FromDIP((740, 540)))
             dialog.CentreOnParent()
-            text.SetFocus()
+            focus_text_on_show(dialog, text)
             dialog.ShowModal()
         finally:
             dialog.Destroy()
