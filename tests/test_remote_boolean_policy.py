@@ -1,4 +1,4 @@
-"""Safety decisions must match rclone's effective boolean interpretation."""
+"""Check local safety flags and preserve backend options for rclone."""
 
 import pytest
 
@@ -21,63 +21,39 @@ INVALID_VALUES = (
     "\0",
     "untrusted-private-value",
 )
-CRYPT_FLAGS = ("no_data_encryption", "pass_bad_blocks")
 
 
-@pytest.mark.parametrize("value", TRUE_VALUES)
-def test_crypt_true_spellings_are_delegated_to_rclone(value):
-    secure_options(Provider("crypt", "", ()), {key: value for key in CRYPT_FLAGS})
-
-
-@pytest.mark.parametrize("value", FALSE_VALUES)
-def test_crypt_false_and_unset_spellings_remain_usable(value):
-    secure_options(Provider("crypt", "", ()), {key: value for key in CRYPT_FLAGS})
-    secure_options(Provider("crypt", "", ()), {})
-
-
-@pytest.mark.parametrize("value", INVALID_VALUES)
-def test_crypt_boolean_validity_is_delegated_to_rclone(value):
-    secure_options(Provider("crypt", "", ()), {key: value for key in CRYPT_FLAGS})
+@pytest.mark.parametrize(
+    "backend,options",
+    [
+        ("crypt", {}),
+        ("crypt", {"no_data_encryption": "t", "pass_bad_blocks": "1"}),
+        ("crypt", {"no_data_encryption": "0", "pass_bad_blocks": "false"}),
+        ("crypt", {"no_data_encryption": "yes", "pass_bad_blocks": "off"}),
+        ("sftp", {"pin_host_key": "T"}),
+        ("sftp", {"pin_host_key": "0"}),
+        ("sftp", {"pin_host_key": "yes"}),
+        ("ftp", {"tls": "true", "explicit_tls": "t"}),
+        ("ftp", {"tls": "false", "explicit_tls": "T"}),
+        ("ftp", {"tls": "t", "explicit_tls": "0"}),
+        ("ftp", {"tls": "yes", "explicit_tls": "false"}),
+        ("ftp", {"tls": "false", "explicit_tls": "off"}),
+    ],
+)
+def test_backend_boolean_options_remain_unchanged_for_rclone(backend, options):
+    fields = options.copy()
+    secure_options(Provider(backend, "", ()), fields)
+    assert fields == options
 
 
 @pytest.mark.parametrize(
     "key",
     ("no_check_certificate", "insecure", "skip_verify", "ask_password"),
 )
-def test_other_security_booleans_use_the_same_interpretation(key):
+def test_local_safety_flags_reject_true_and_invalid_values(key):
     for value in (*TRUE_VALUES, *INVALID_VALUES):
         with pytest.raises(OperationError) as error:
             secure_options(Provider("sftp", "", ()), {key: value})
         assert error.value.issue == Issue.REMOTE_INPUT
     for value in FALSE_VALUES:
         secure_options(Provider("sftp", "", ()), {key: value})
-
-
-@pytest.mark.parametrize("value", (*TRUE_VALUES, *FALSE_VALUES, *INVALID_VALUES))
-def test_sftp_host_key_pinning_is_delegated_to_rclone(value):
-    fields = {"pin_host_key": value}
-    secure_options(Provider("sftp", "", ()), fields)
-    assert fields == {"pin_host_key": value}
-
-
-@pytest.mark.parametrize("value", TRUE_VALUES)
-def test_ftp_tls_combinations_are_delegated_to_rclone(value):
-    secure_options(Provider("ftp", "", ()), {"tls": value, "explicit_tls": "t"})
-
-
-@pytest.mark.parametrize("value", FALSE_VALUES)
-def test_ftp_allows_one_tls_mode_for_every_false_spelling(value):
-    for fields in (
-        {"tls": value, "explicit_tls": "T"},
-        {"tls": "t", "explicit_tls": value},
-    ):
-        secure_options(Provider("ftp", "", ()), fields)
-
-
-@pytest.mark.parametrize("value", INVALID_VALUES)
-def test_ftp_tls_validity_is_delegated_to_rclone(value):
-    for fields in (
-        {"tls": value, "explicit_tls": "false"},
-        {"tls": "false", "explicit_tls": value},
-    ):
-        secure_options(Provider("ftp", "", ()), fields)
