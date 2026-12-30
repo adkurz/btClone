@@ -5,9 +5,8 @@ import time
 from uuid import uuid4
 
 import pytest
-import win32con
 import wx
-from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from native_keyboard_helpers import dispatch_shortcut
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from test_native import pump
@@ -19,7 +18,6 @@ from btclone.domain.transfers import Endpoint, TransferProfile
 from btclone.infrastructure.transfer_store import TransferStore
 from btclone.ui.controller import Controller
 from btclone.ui.messages import issue_text
-from btclone.ui.mount_form import MountForm
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
 
@@ -56,50 +54,47 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
         table.Select(0)
         table.Focus(0)
 
-    opened = []
+    # Check routing at the editor boundary. The save and duplication workflows
+    # exercise the real forms and their asynchronous preparation separately.
+    requests = []
+    for controller in (owner.mounts, transfers):
 
-    def cancel_editor(dialog):
-        opened.append((type(dialog), dialog.fields["name"].GetValue()))
-        return wx.ID_CANCEL
+        def record(profile, *, duplicate=False, controller=controller):
+            requests.append((controller.view, profile, duplicate))
 
-    monkeypatch.setattr(MountForm, "ShowModal", cancel_editor)
-    monkeypatch.setattr(TransferForm, "ShowModal", cancel_editor)
-    ctrl = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
+        monkeypatch.setattr(controller, "form", record)
 
-    def press(page, window, expected=None, modifiers=ctrl, key="E"):
+    def press(page, window, expected=None, *, ctrl=True, key="E"):
         frame.notebook.SetSelection(frame.notebook.FindPage(page))
         window.SetFocus()
         app.Yield()
-        opened.clear()
-        processed = threading.Event()
-        with keyboard_modifiers(modifiers):
-            post_key(window, ord(key))
-            pending = after_native_messages(processed.set)
-            try:
-                pump(app, processed.is_set)
-            finally:
-                pending.Stop()
-        if expected is not None:
-            pump(app, lambda: bool(opened or state.errors))
+        requests.clear()
+        dispatch_shortcut(app, window, ord(key), ctrl=ctrl)
         assert not state.errors and not owner.busy
-        assert opened == ([expected] if expected is not None else [])
+        if expected is None:
+            assert not requests
+            return
+        ((target, profile, duplicate),) = requests
+        assert target is page and duplicate == (key == "D")
+        if duplicate and page is frame.mounts:
+            # Mounts clone before opening the form. Transfers clone inside it.
+            assert profile.profile_id != expected.profile_id
+            assert profile.name == "Copy of Mount"
+            assert profile.remote_id == expected.remote_id
+        else:
+            assert profile == expected
 
     assert owner.mounts.availability(mount)["edit"] and frame.mounts.selected() == mount
     assert transfers.availability()["edit"] and frame.transfers.selected() == transfer
-    press(frame.mounts, frame.mounts.table, (MountForm, mount.name))
-    press(frame.transfers, frame.transfers.table, (TransferForm, transfer.name))
-    press(frame.mounts, frame.mounts.table, (MountForm, "Copy of Mount"), key="D")
-    press(
-        frame.transfers,
-        frame.transfers.table,
-        (TransferForm, "Copy of Transfer"),
-        key="D",
-    )
+    press(frame.mounts, frame.mounts.table, mount)
+    press(frame.transfers, frame.transfers.table, transfer)
+    press(frame.mounts, frame.mounts.table, mount, key="D")
+    press(frame.transfers, frame.transfers.table, transfer, key="D")
     press(frame.transfer_history, frame.transfer_history.table, key="D")
     press(frame.activity, frame.activity_text, key="D")
     press(frame.transfer_history, frame.transfer_history.table)
     press(frame.activity, frame.activity_text)
-    press(frame.transfers, frame.transfers.table, modifiers=())
+    press(frame.transfers, frame.transfers.table, ctrl=False)
     transfers.preparing = True
     press(frame.transfers, frame.transfers.table)
     press(frame.transfers, frame.transfers.table, key="D")
@@ -107,7 +102,7 @@ def test_native_edit_shortcut_targets_focused_profile_list(native_mount, monkeyp
         mount.profile_id, MountState.MOUNTED, pid=123
     )
     press(frame.mounts, frame.mounts.table)
-    press(frame.mounts, frame.mounts.table, (MountForm, "Copy of Mount"), key="D")
+    press(frame.mounts, frame.mounts.table, mount, key="D")
     frame.mounts.table.Select(0, False)
     frame.transfers.table.Select(0, False)
     transfers.preparing = False
@@ -256,9 +251,9 @@ def test_native_transfer_save_failure_correction_and_cancel(native_mount, monkey
         assert not dialog.FindWindowById(wx.ID_CANCEL, dialog).IsEnabled()
         click(dialog, wx.ID_OK)
         click(dialog, wx.ID_CANCEL)
-        with keyboard_modifiers():
-            post_key(dialog, win32con.VK_ESCAPE)
-            yield lambda: True
+        escape = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+        escape.SetKeyCode(wx.WXK_ESCAPE)
+        assert dialog.ProcessWindowEvent(escape)
         assert dialog.IsModal() and len(attempts) == 1
         release.set()
         yield lambda: not dialog.pending and len(errors) == 2

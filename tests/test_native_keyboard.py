@@ -1,4 +1,4 @@
-"""Synthetic input restores only its test-thread state on success and failure."""
+"""Native shortcut dispatch, input isolation and transfer progress controls."""
 
 from dataclasses import replace
 
@@ -10,9 +10,11 @@ from mnemonic_helpers import assert_unique_mnemonics
 from native_keyboard_helpers import (
     MODIFIERS,
     after_native_messages,
+    dispatch_shortcut,
     keyboard_modifiers,
     post_key,
 )
+from native_setup_helpers import click
 from test_native import app as app
 from test_native import pump
 from test_transfers import run
@@ -55,28 +57,21 @@ def test_native_check_runs_after_already_posted_keyboard_message(app):
     order = []
     table.Bind(wx.EVT_KEY_UP, lambda event: order.append("native key-up"))
     frame.Show()
-    app.Yield()
-    table.SetFocus()
-    app.Yield()
     pending = None
-
-    def check():
-        order.append("check")
-        app.ExitMainLoop()
 
     def start():
         nonlocal pending
         post_key(table, win32con.VK_F2)
-        pending = after_native_messages(check)
+        pending = after_native_messages(lambda: order.append("check"))
 
-    deadline = wx.CallLater(8000, app.ExitMainLoop)
     try:
-        wx.CallAfter(start)
+        table.SetFocus()
+        app.Yield()
         with keyboard_modifiers():
-            app.MainLoop()
+            wx.CallAfter(start)
+            pump(app, lambda: "check" in order)
         assert order == ["native key-up", "check"]
     finally:
-        deadline.Stop()
         if pending is not None:
             pending.Stop()
         frame.Destroy()
@@ -84,39 +79,38 @@ def test_native_check_runs_after_already_posted_keyboard_message(app):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("shift", [False, True])
-@pytest.mark.parametrize("state", ["ready", "disabled", "activity"])
-def test_transfer_shortcuts_dispatch_only_the_available_command(app, state, shift):
-    language = Language.ENGLISH
-    frame = MainFrame(Translation(language), language)
-    key = "transfer_temporary" if shift else "transfer_create"
-    action = frame.actions[key]
-    frame.GetMenuBar().Enable(action, state != "disabled")
-    commands, processed = [], []
-    for key in ("transfer_create", "transfer_temporary"):
-        frame.Bind(
-            wx.EVT_MENU,
-            lambda event: commands.append(event.GetId()),
-            id=frame.actions[key],
-        )
+def test_global_shortcuts_dispatch_only_the_available_command(app):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    commands = []
+    shortcuts = [
+        (ord("N"), False, "remote_create"),
+        (ord("M"), False, "mount_create"),
+        (ord("T"), False, "transfer_create"),
+        (ord("T"), True, "transfer_temporary"),
+        (0xBC, False, "preferences"),  # VK_OEM_COMMA
+        (ord("Q"), False, "exit"),
+    ]
+    frame.Bind(wx.EVT_MENU, lambda event: commands.append(event.GetId()))
     frame.Show()
-    frame.Raise()
-    focus = frame.remotes.table
-    if state == "activity":
-        frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        focus = frame.activity_text
-    app.Yield()
-    focus.SetFocus()
-    app.Yield()
     try:
-        modifiers = (win32con.VK_CONTROL, win32con.VK_LCONTROL)
-        if shift:
-            modifiers += (win32con.VK_SHIFT, win32con.VK_LSHIFT)
-        with keyboard_modifiers(modifiers):
-            post_key(focus, ord("T"))
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
-        assert commands == ([action] if state in {"ready", "activity"} else [])
+        table = frame.mounts.table
+        frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
+        table.SetFocus()
+        app.Yield()
+        dispatch_shortcut(app, table, win32con.VK_F1)
+        assert commands == [frame.actions["manual"]]
+        commands.clear()
+        for key, shift, action in shortcuts:
+            identity = frame.actions[action]
+            assert frame.GetMenuBar().IsEnabled(identity)
+            dispatch_shortcut(app, table, key, ctrl=True, shift=shift)
+            assert commands == [identity], action
+            commands.clear()
+            if action in {"transfer_create", "transfer_temporary"}:
+                frame.GetMenuBar().Enable(identity, False)
+                dispatch_shortcut(app, table, key, ctrl=True, shift=shift)
+                assert not commands, action
+                frame.GetMenuBar().Enable(identity, True)
     finally:
         frame.Destroy()
         app.Yield()
@@ -143,11 +137,8 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
         refresh(active)
         frame.Show()
         frame.Raise()
-        table.SetFocus()
-        app.Yield()
-        with keyboard_modifiers():
-            post_key(table, win32con.VK_DOWN)
-            pump(app, lambda: table.GetFirstSelected() == 1)
+        table.Select(1)
+        table.Focus(1)
         box = progress.GetSizer().GetStaticBox()
         menu = frame.GetMenuBar()
         assert_unique_mnemonics(
@@ -178,7 +169,7 @@ def test_temporary_transfer_live_update_keeps_focused_row(app):
 
 @pytest.mark.native
 @pytest.mark.parametrize("failed_during_launch", [False, True])
-def test_failed_temporary_transfer_area_can_be_hidden_with_keyboard(
+def test_failed_temporary_transfer_area_stays_hidden_after_refresh(
     app, failed_during_launch
 ):
     language = Language.ENGLISH
@@ -214,12 +205,11 @@ def test_failed_temporary_transfer_area_can_be_hidden_with_keyboard(
         frame.Show()
         frame.Raise()
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        progress.hide_area.SetFocus()
         app.Yield()
         assert progress.hide_area.IsShownOnScreen()
-        with keyboard_modifiers():
-            post_key(progress.hide_area, win32con.VK_SPACE)
-            pump(app, lambda: not progress.IsShownOnScreen())
+        assert progress.hide_area.IsEnabled()
+        click(progress.hide_area)
+        assert not progress.IsShownOnScreen()
         assert frame.notebook.GetCurrentPage() == frame.activity
         progress.set_run(failed)
         refresh()

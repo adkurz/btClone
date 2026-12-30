@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import pytest
 import win32con
 import wx
-from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from native_keyboard_helpers import dispatch_shortcut
 from native_label_helpers import assert_native_label
 
 from btclone.application.services import PreferencesService
@@ -152,15 +152,8 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         owner.start()
         discover = Mock(wraps=service.discover)
         monkeypatch.setattr(service, "discover", discover)
-        for key, modifiers in (
-            (win32con.VK_F5, ()),
-            (ord("R"), (win32con.VK_CONTROL,)),
-        ):
-            with keyboard_modifiers(modifiers):
-                post_key(frame.summary_details, key)
-                processed = after_native_messages(app.ExitMainLoop)
-                app.MainLoop()
-                processed.Stop()
+        for key, ctrl in ((win32con.VK_F5, False), (ord("R"), True)):
+            dispatch_shortcut(app, frame.summary_details, key, ctrl=ctrl)
             assert not owner.busy
             discover.assert_not_called()
             assert not view.IsShown()
@@ -170,9 +163,8 @@ def test_selector_once_per_start_menu_reuse_and_selectable_details(
         assert frame.installation_window is view and view.IsShown()
         app.Yield()
         view.rclone_list.SetFocus()
-        with keyboard_modifiers():
-            post_key(view.rclone_list, win32con.VK_F5)
-            pump(app, lambda: discover.called and not owner.busy)
+        dispatch_shortcut(app, view.rclone_list, win32con.VK_F5)
+        pump(app, lambda: discover.called and not owner.busy)
         discover.assert_called_once_with(rescan=True)
         view.Close()
         app.Yield()

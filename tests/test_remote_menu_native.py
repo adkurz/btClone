@@ -4,11 +4,9 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-import win32api
 import win32con
 import wx
-from native_keyboard_helpers import keyboard_modifiers, post_key
-from test_native import pump
+from native_keyboard_helpers import dispatch_shortcut
 
 from btclone.domain.models import Language
 from btclone.domain.remotes import Remote
@@ -208,91 +206,56 @@ def test_f2_rename_respects_action_and_editor_state(app, monkeypatch, language, 
             else []
         )
         assert not submitted, "Cancelling F2 rename must not submit a config operation"
-        if state == "writable":
-            # Finish native destruction/focus restoration before system input.
-            app.Yield()
-            dialogs.clear()
-            # Exercise Windows' native key/accelerator dispatch in this window's
-            # queue. Global SendInput can target another foreground application.
-            with keyboard_modifiers():
-                assert not any(
-                    win32api.GetKeyState(key) < 0
-                    for key in (
-                        win32con.VK_CONTROL,
-                        win32con.VK_SHIFT,
-                        win32con.VK_MENU,
-                    )
-                )
-                post_key(focus, win32con.VK_F2)
-                pump(app, lambda: bool(dialogs))
-            assert dialogs == [(frame.translation.gettext("Rename remote"), "fixture")]
-            assert not submitted
     finally:
         frame.Destroy()
         app.Yield()
 
 
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize(
-    "modifiers",
-    [
-        (win32con.VK_CONTROL, win32con.VK_LCONTROL),
-        (win32con.VK_SHIFT, win32con.VK_LSHIFT),
-    ],
-    ids=["ctrl-f2", "shift-f2"],
-)
-def test_native_modified_f2_does_not_rename(app, monkeypatch, language, modifiers):
-    frame = MainFrame(Translation(language), language)
+def test_reload_commands_remain_available_without_a_configuration(app, monkeypatch):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     owner = SimpleNamespace(
-        frame=frame, _=frame.translation.gettext, busy=False, closing=False
+        frame=frame,
+        _=frame.translation.gettext,
+        busy=False,
+        closing=False,
+        configuration=SimpleNamespace(rclone_ready=lambda: True),
     )
     controller = RemoteController(owner, SimpleNamespace())
-    controller.ready = controller.writable = True
-    frame.remotes.render(
-        (Remote(str(uuid4()), str(uuid4()), "a" * 64, "fixture", "local"),)
+    table = frame.remotes.table
+    invoked = []
+    monkeypatch.setitem(
+        controller.handlers, "remote_refresh", lambda event: invoked.append("reload")
     )
-    frame.remotes.table.Select(0)
-    controller.enable()
-    actions, observed = [], []
-    monkeypatch.setattr(controller.workflows, "basic", actions.append)
 
-    def observe(event):
-        if event.GetKeyCode() == wx.WXK_F2:
-            observed.append(
-                (event.GetEventType(), event.ControlDown(), event.ShiftDown())
-            )
-        event.Skip()
+    def choose(menu):
+        enabled = [item for item in menu.GetMenuItems() if item.IsEnabled()]
+        assert [item.GetItemLabel() for item in enabled] == [
+            controller.captions["remote_refresh"]
+        ]
+        menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, enabled[0].GetId()))
 
-    frame.remotes.table.Bind(wx.EVT_KEY_UP, observe)
-    frame.Bind(wx.EVT_CHAR_HOOK, observe)
+    monkeypatch.setattr(table, "PopupMenu", choose)
     frame.Show()
-    app.Yield()
-    frame.remotes.table.SetFocus()
-    app.Yield()
     try:
-        with keyboard_modifiers(modifiers):
-            post_key(frame.remotes.table, win32con.VK_F2)
-            pump(app, lambda: any(row[0] == wx.EVT_KEY_UP.typeId for row in observed))
-        assert all(
-            row[1:]
-            == (win32con.VK_CONTROL in modifiers, win32con.VK_SHIFT in modifiers)
-            for row in observed
-        )
-        assert not actions
+        table.SetFocus()
+        app.Yield()
+        for key in (wx.WXK_F10, wx.WXK_WINDOWS_MENU):
+            event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+            event.SetKeyCode(key)
+            event.SetShiftDown(key == wx.WXK_F10)
+            assert table.ProcessWindowEvent(event)
+            assert invoked == ["reload"]
+            invoked.clear()
+        for key, ctrl in ((win32con.VK_F5, False), (ord("R"), True)):
+            dispatch_shortcut(app, table, key, ctrl=ctrl)
+            assert invoked == ["reload"]
+            invoked.clear()
     finally:
         frame.Destroy()
         app.Yield()
 
 
-@pytest.mark.parametrize(
-    ("key", "modifiers"),
-    [
-        (win32con.VK_F2, ()),
-        (ord("E"), (win32con.VK_CONTROL, win32con.VK_LCONTROL)),
-    ],
-    ids=["f2", "ctrl-e"],
-)
-def test_remote_edit_shortcuts_follow_the_active_tab(app, monkeypatch, key, modifiers):
+def test_remote_edit_shortcuts_follow_the_active_tab(app, monkeypatch):
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     owner = SimpleNamespace(
         frame=frame, _=frame.translation.gettext, busy=False, closing=False
@@ -310,34 +273,27 @@ def test_remote_edit_shortcuts_follow_the_active_tab(app, monkeypatch, key, modi
         controller.handlers, "remote_edit", lambda event: invoked.append("edit")
     )
 
-    def press(table):
-        released = []
-        wx_key = wx.WXK_F2 if key == win32con.VK_F2 else key
-
-        def on_key_up(event):
-            if event.GetKeyCode() == wx_key:
-                released.append(True)
-            event.Skip()
-
-        table.Bind(wx.EVT_KEY_UP, on_key_up)
-        with keyboard_modifiers(modifiers):
-            post_key(table, key)
-            pump(app, lambda: bool(released))
-
     frame.Show()
     try:
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.mounts))
         frame.mounts.table.SetFocus()
         app.Yield()
         assert frame.remotes.selected() is not None
-        press(frame.mounts.table)
+        dispatch_shortcut(app, frame.mounts.table, win32con.VK_F2)
+        dispatch_shortcut(app, frame.mounts.table, ord("E"), ctrl=True)
         assert not invoked
 
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
-        frame.remotes.table.SetFocus()
+        table = frame.remotes.table
+        table.SetFocus()
         app.Yield()
-        press(frame.remotes.table)
-        assert invoked == (["rename"] if key == win32con.VK_F2 else ["edit"])
+        dispatch_shortcut(app, table, win32con.VK_F2, ctrl=True)
+        dispatch_shortcut(app, table, win32con.VK_F2, shift=True)
+        assert not invoked
+        dispatch_shortcut(app, table, win32con.VK_F2)
+        assert invoked == ["rename"]
+        dispatch_shortcut(app, table, ord("E"), ctrl=True)
+        assert invoked == ["rename", "edit"]
     finally:
         frame.Destroy()
         app.Yield()

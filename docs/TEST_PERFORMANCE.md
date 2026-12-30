@@ -196,9 +196,14 @@ worker completion with a prepared profile and ready remote state. The
 separate slow-poll workflows still run real mounts and transfers with
 plaintext and encrypted configurations.
 
-The remote dialog matrix exercises each visible origin, both Escape exits
-and that cancellation leaves the current page visible. Settings-page tests cover visible fields,
-checkbox-only settings, re-entry and one real Dropbox provider schema.
+The Add remote test starts on Transfer profiles and cancels at each of the
+three stages. It checks that cancellation preserves the page and submits no
+configuration change. The shortcut test covers Ctrl+N separately. Missing-file
+recovery runs once per source and protection pair. A separate native test
+checks the reload shortcuts and keyboard context menu with no active file.
+
+Settings-page tests cover visible fields, checkbox-only settings, re-entry
+and one real Dropbox provider schema.
 The Crypt assistant still performs a real save for all six source/protection
 pairs. Five use the provider defaults. The encrypted explicit-path case saves
 changed filename and directory-name encryption options in place. Both modes

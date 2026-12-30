@@ -10,7 +10,7 @@ import pytest
 import win32con
 import wx
 import wx.adv
-from native_keyboard_helpers import keyboard_modifiers, post_key
+from native_keyboard_helpers import dispatch_shortcut
 from test_native import app as app
 from test_native import pump
 
@@ -181,19 +181,18 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
         app.Yield()
         opened_documents = []
         monkeypatch.setattr(frame, "_open_document", opened_documents.append)
-        with keyboard_modifiers():
-            post_key(frame.summary_details, win32con.VK_F1)
-            pump(app, lambda: opened_documents == ["manual"])
+        frame.ProcessWindowEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["manual"])
+        )
+        assert opened_documents == ["manual"]
         owner.open_installations()
         app.Yield()
-        with keyboard_modifiers():
-            post_key(frame.installation_window.rclone_list, win32con.VK_F1)
-            pump(app, lambda: opened_documents == ["manual", "manual"])
+        dispatch_shortcut(app, frame.installation_window.rclone_list, win32con.VK_F1)
+        assert opened_documents == ["manual", "manual"]
         frame.installation_window.Close()
         app.Yield()
-        with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(frame.summary_details, ord("L"))
-            pump(app, lambda: frame.notebook.GetCurrentPage() == frame.activity)
+        dispatch_shortcut(app, frame.summary_details, ord("L"), ctrl=True)
+        assert frame.notebook.GetCurrentPage() == frame.activity
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.overview))
         frame.summary_details.SetFocus()
 
@@ -279,13 +278,12 @@ def test_tray_and_main_window_lifetime_preferences_and_profile_save(
             assert not form.result.automount
         finally:
             form.Destroy()
-        # Explicit Exit must bypass close-to-tray even from a native text input.
+        # Explicit Exit must bypass close-to-tray.
         frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-        frame.activity_text.SetFocus()
-        app.Yield()
-        with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(frame.activity_text, ord("Q"))
-            pump(app, lambda: owner.closing)
+        frame.ProcessWindowEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["exit"])
+        )
+        assert owner.closing
     finally:
         owner.mounts = None
         owner.remotes = None

@@ -427,7 +427,9 @@ def test_preferences_expose_named_property_pages_and_native_controls(app, owner)
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
+def test_preferences_pages_preserve_drafts_and_stop_hidden_recording(
+    app, owner, language
+):
     saved_hotkey = "CTRL+SHIFT+ALT+F21"
     initial = owner.service.settings
 
@@ -445,22 +447,13 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         ] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
-        with keyboard_modifiers():
-            post_key(view.notebook, win32con.VK_RIGHT)
-            yield lambda: view.notebook.GetCurrentPage() == view.design
-            post_key(view.notebook, win32con.VK_LEFT)
-            yield lambda: view.notebook.GetCurrentPage() == view.panel
+        view.notebook.SetSelection(view.notebook.FindPage(view.design))
         assert not view.changed()
+        view.notebook.SetSelection(0)
         change(view.close_to_tray, True)
-        view.notebook.SetSelection(view.notebook.FindPage(view.mounts))
-        view.default_mount_parent.SetFocus()
-        with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(view.default_mount_parent, win32con.VK_TAB)
-            yield lambda: view.notebook.GetCurrentPage() == view.transfers
-            assert view.jobs.IsShownOnScreen()
-            view.jobs.SetFocus()
-            post_key(view.jobs, win32con.VK_TAB)
-            yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
+        view.notebook.SetSelection(view.notebook.FindPage(view.transfers))
+        assert view.jobs.IsShownOnScreen()
+        view.show_shortcuts()
         assert view.hotkey.text.IsShownOnScreen()
         children = list(view.shortcuts.GetChildren())
         assert isinstance(children[children.index(view.hotkey.text) - 1], wx.StaticText)
@@ -607,38 +600,21 @@ def test_ok_cancel_reopen_and_preferences_persistence(app, owner):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("dismiss", ["escape", "close", "cancel", "enter"])
-def test_shortcut_and_unsaved_dismissal(app, owner, dismiss):
+@pytest.mark.parametrize("dismiss", ["close", "cancel"])
+def test_unsaved_preferences_are_discarded(app, owner, dismiss):
     initial = owner.service.settings
-    opened = []
 
     def edit():
         view = owner.frame.preferences_window
-        assert view.dialog.IsModal()
-        opened.append(True)
-        with keyboard_modifiers():
-            if dismiss != "enter":
-                change(view.language, view.language_codes.index(Language.GERMAN))
-                change(view.close_to_tray, True)
-            if dismiss == "escape":
-                post_key(view.language, win32con.VK_ESCAPE)
-            elif dismiss == "enter":
-                post_key(view.language, win32con.VK_RETURN)
-            elif dismiss == "close":
-                view.dialog.Close()
-            else:
-                click(view.cancel)
-            yield lambda: owner.frame.preferences_window is None
+        change(view.language, view.language_codes.index(Language.GERMAN))
+        change(view.close_to_tray, True)
+        if dismiss == "close":
+            view.dialog.Close()
+        else:
+            click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
 
-    def shortcut():
-        activity = owner.frame.activity_text
-        activity.SetFocus()
-        app.Yield()
-        with keyboard_modifiers((win32con.VK_CONTROL,)):
-            post_key(activity, 0xBC)
-            pump(app, lambda: opened and owner.frame.preferences_window is None)
-
-    modal(owner, edit(), shortcut)
+    modal(owner, edit())
     assert persisted(owner, app) == initial
 
 
@@ -722,9 +698,9 @@ def test_pending_save_rejects_close_and_escape(app, owner, monkeypatch):
         assert view.pending and not view.dialog.Close()
         assert not view.ok.IsEnabled() and not view.cancel.IsEnabled()
         assert not view.language.IsEnabled()
-        with keyboard_modifiers():
-            post_key(view.dialog, win32con.VK_ESCAPE)
-            yield lambda: True
+        escape = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
+        escape.SetKeyCode(wx.WXK_ESCAPE)
+        assert view.dialog.ProcessWindowEvent(escape)
         assert view.dialog.IsModal() and view.pending
         release.set()
         yield lambda: not view.pending

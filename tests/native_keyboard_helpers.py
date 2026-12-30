@@ -15,6 +15,7 @@ import win32con
 import win32gui
 import win32process
 import wx
+from test_native import pump
 
 MODIFIERS = (
     win32con.VK_SHIFT,
@@ -73,8 +74,44 @@ def after_native_messages(check: Callable[[], None]) -> wx.CallLater:
     """Run once after prior native messages, not merely wx pending callbacks.
 
     WM_TIMER has lower queue priority than posted/input/focus messages. Use the
-    minimum positive timer interval for this ordering boundary, never to retry a
+    minimum positive timer interval for this ordering boundary, never to retry an
     outcome assertion. CallAfter can precede already-posted Windows key messages.
     https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-timer
     """
     return wx.CallLater(1, check)
+
+
+def dispatch_shortcut(
+    app: wx.App,
+    window: wx.Window,
+    key: int,
+    *,
+    ctrl: bool = False,
+    shift: bool = False,
+    alt: bool = False,
+    complete: Callable[[], bool] | None = None,
+    timeout: float = 8,
+) -> None:
+    """Wait for dispatch, including commands expected to do nothing.
+
+    For a modal command, wait for the dialog to finish before exiting the loop.
+    """
+    modifiers = ()
+    if ctrl:
+        modifiers += (win32con.VK_CONTROL, win32con.VK_LCONTROL)
+    if shift:
+        modifiers += (win32con.VK_SHIFT, win32con.VK_LSHIFT)
+    if alt:
+        modifiers += (win32con.VK_MENU, win32con.VK_LMENU)
+    with keyboard_modifiers(modifiers):
+        post_key(window, key)
+        processed = []
+        pending = after_native_messages(lambda: processed.append(True))
+        try:
+            pump(
+                app,
+                lambda: bool(processed) and (complete is None or complete()),
+                timeout,
+            )
+        finally:
+            pending.Stop()

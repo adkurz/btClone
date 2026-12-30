@@ -147,13 +147,23 @@ coverage in addition to English source/fallback checks.
 Do not add tests for pure wording changes or copy prose into expected values.
 Retain text assertions with functional, security or accessibility value.
 
-Keep posted keyboard input scoped to owned test windows and restore modifier
-state even on failure. Wait for the actual native workflow/callback result
-across event-loop turns; worker idleness alone does not prove modal completion.
-Keep cleanup bounded after an interrupted native workflow.
+In workflow tests, select pages and rows directly and invoke the relevant
+button or menu command. Check the resulting state, including cancellation,
+validation failures and blocked actions. Test a global shortcut once. Add
+another context only when the target or permitted action changes. Keep
+native label, role, selection and command checks independent of manual focus
+verification.
 
-`test_native_labels.py` covers labels and arrow-key page selection on the main
-tab strip. `test_transfer_mounts_native.py` runs direct and reviewed transfers
+Use native key messages when dispatch itself matters, such as distinguishing
+the three modified Enter commands on Transfer profiles, recording a shortcut
+or moving a queue entry with Alt+Home. Use `dispatch_shortcut` for commands
+that start outside a running event loop. Keep posted input scoped to owned
+test windows and restore modifier state even on failure. Wait for the actual
+workflow or callback result across event-loop turns. A worker can be idle
+while a modal dialog is open. Bound cleanup after an interrupted workflow.
+
+`test_native_labels.py` covers labels and the visibility of the selected
+transfer list. `test_transfer_mounts_native.py` runs direct and reviewed transfers
 alongside the same owned WinFsp mount and checks the payload, run history
 and separate calls to `ShowBalloon` for both runs. Check visible Windows
 notifications manually.
@@ -166,6 +176,12 @@ password dialogs, preferences, mount forms and transfer reviews. While a
 transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
+
+Use the keyboard and NVDA to check new and changed controls. Check arrow
+navigation between tab headers, Ctrl+Tab between pages, Space on buttons,
+and Enter and Escape in dialogs. Verify that text controls retain their
+editing keys. Open Add remote from another page with Ctrl+N, cancel at each
+stage and check the return to the original page.
 
 Open Preferences with NVDA and verify that it announces General as the
 selected first tab. Press Right Arrow immediately to reach Design. Close

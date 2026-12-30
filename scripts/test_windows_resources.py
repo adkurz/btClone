@@ -128,7 +128,7 @@ RESOURCE_TESTS = {
             "test_mount_creation_before_and_after_first_remote",
         ),
         "tests/test_config_native.py": (
-            "test_configuration_escape_closes_dialog",
+            "test_configuration_escape_binding_targets_close_button",
             "test_configuration_entry_opens_installations_without_selected_rclone",
             "test_native_source_create_export_protection_and_recovery_actions",
             "test_startup_opens_configuration_only_without_an_active_binding",
@@ -144,13 +144,12 @@ RESOURCE_TESTS = {
             "test_invalid_new_password_can_be_corrected_or_cancelled",
             "test_existing_password_empty_validation_allows_correction",
             "test_generated_password_is_shown_once_then_masked",
-            "test_keyboard_validation_then_enter_or_escape",
         ),
         "tests/test_remote_host_trust_native.py": (
             "test_native_permanent_trust_requires_consent_and_preserves_cancelled_config",
         ),
-        "tests/test_remote_dialog_keyboard_native.py": (
-            "test_ctrl_n_opens_and_escape_cancels_remote_setup",
+        "tests/test_remote_setup_cancel_native.py": (
+            "test_cancel_remote_setup_preserves_page_and_configuration",
         ),
         "tests/test_transfer_completion_native.py": (
             "test_real_preview_reads_current_config_after_external_write",

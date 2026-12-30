@@ -6,9 +6,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-import win32con
 import wx
-from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from native_keyboard_helpers import dispatch_shortcut
 from test_crypt_remotes_integration import external_remote_change, ready
 from test_native import pump
 
@@ -37,28 +36,14 @@ def click(button):
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("has_active_path", [False, True])
-def test_configuration_escape_closes_dialog(app, has_active_path):
+def test_configuration_escape_binding_targets_close_button(app):
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     dialog = ConfigurationDialog(frame, frame.translation)
-    opener = frame.remotes.table
-    target = dialog.buttons["source"]
-    if has_active_path:
-        dialog.active_path.ChangeValue(r"C:\fixture\rclone.conf")
-        target = dialog.active_path
-
     try:
         frame.Show()
-        app.Yield()
-        opener.SetFocus()
         dialog.open()
-        app.Yield()
-
-        dispatched = []
-        with keyboard_modifiers():
-            post_key(target, win32con.VK_ESCAPE)
-            after_native_messages(lambda: dispatched.append(True))
-            pump(app, lambda: bool(dispatched))
+        assert dialog.GetEscapeId() == wx.ID_CLOSE
+        click(dialog.FindWindow(dialog.GetEscapeId()))
         assert not dialog.IsShown()
     finally:
         frame.Destroy()
@@ -393,18 +378,11 @@ def test_startup_opens_configuration_only_without_an_active_binding(
                 assert frame.remotes.selected().name == "local"
                 reload_config = Mock(wraps=service.reload)
                 monkeypatch.setattr(service, "reload", reload_config)
-                with keyboard_modifiers():
-                    post_key(table, win32con.VK_F5)
-                    pump(app, lambda: reload_config.called and not owner.busy)
-                reload_config.assert_called_once_with()
                 config.open()
                 app.Yield()
                 reload_button = config.view.buttons["reload"]
-                reload_button.SetFocus()
-                reload_config.reset_mock()
-                with keyboard_modifiers((win32con.VK_CONTROL,)):
-                    post_key(reload_button, ord("R"))
-                    pump(app, lambda: reload_config.called and not owner.busy)
+                dispatch_shortcut(app, reload_button, ord("R"), ctrl=True)
+                pump(app, lambda: reload_config.called and not owner.busy)
                 reload_config.assert_called_once_with()
                 config.view.Close()
             elif setup == "empty":

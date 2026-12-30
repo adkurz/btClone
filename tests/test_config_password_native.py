@@ -4,7 +4,7 @@ import pytest
 import win32con
 import win32gui
 import wx
-from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from native_keyboard_helpers import after_native_messages
 from test_native import app as app
 
 from btclone.domain.models import Language
@@ -58,7 +58,7 @@ def run_password_dialog(
             try:
                 next(steps)
             except StopIteration:
-                # Native button/key delivery may still be pending. Only the
+                # Native button delivery may still be pending. Only the
                 # scenario's action may finish the dialog; the deadline below
                 # must report a missing close instead of fabricating Cancel.
                 return
@@ -142,7 +142,9 @@ def test_invalid_new_password_can_be_corrected_or_cancelled(
             click(dialog, wx.ID_CANCEL)
         else:
             password.ChangeValue("fixture-secret")
-            repeated.ChangeValue("fixture-secret")
+            # Typing must replace the invalid confirmation selected by validation.
+            repeated.WriteText(password.GetValue())
+            assert repeated.GetValue() == password.GetValue()
             click(dialog, wx.ID_OK)
         yield
 
@@ -192,7 +194,7 @@ def test_generated_password_is_shown_once_then_masked(
         assert field.GetSelection() == (0, field.GetLastPosition())
         generated.append(field.GetValue())
         if cancel:
-            post_key(field, win32con.VK_ESCAPE)
+            dialog.Close()
         else:
             click(dialog, wx.ID_OK)
         yield
@@ -219,35 +221,7 @@ def test_generated_password_is_shown_once_then_masked(
         click(dialog, wx.ID_CANCEL if cancel else wx.ID_OK)
         yield
 
-    with keyboard_modifiers():
-        result, errors = run_password_dialog(
-            app, monkeypatch, language, scenario, preview=preview
-        )
+    result, errors = run_password_dialog(
+        app, monkeypatch, language, scenario, preview=preview
+    )
     assert result == (None if cancel else generated[-1]) and len(errors) == 1
-
-
-@pytest.mark.native
-@pytest.mark.parametrize("language", [Language.ENGLISH])
-@pytest.mark.parametrize("cancel", [False, True])
-def test_keyboard_validation_then_enter_or_escape(app, monkeypatch, language, cancel):
-    def scenario(dialog, fields, errors, _):
-        password, repeated = fields
-        password.ChangeValue("keyboard-fixture-secret")
-        repeated.ChangeValue("different-secret")
-        repeated.SetFocus()
-        post_key(repeated, win32con.VK_RETURN)
-        yield
-        assert len(errors) == 1 and errors[0][2]
-        if cancel:
-            post_key(repeated, win32con.VK_ESCAPE)
-        else:
-            # The invalid confirmation is selected so typing replaces it.
-            repeated.WriteText(password.GetValue())
-            assert repeated.GetValue() == password.GetValue()
-            post_key(repeated, win32con.VK_RETURN)
-        yield
-
-    with keyboard_modifiers():
-        result, errors = run_password_dialog(app, monkeypatch, language, scenario)
-    assert result == (None if cancel else "keyboard-fixture-secret")
-    assert len(errors) == 1

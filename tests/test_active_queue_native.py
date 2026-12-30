@@ -6,7 +6,7 @@ import pytest
 import win32con
 import wx
 from native_context_helpers import context_command
-from native_keyboard_helpers import after_native_messages, keyboard_modifiers, post_key
+from native_keyboard_helpers import dispatch_shortcut
 from native_mount_helpers import UI_CASES
 from native_mount_helpers import native_mount as native_mount
 from native_setup_helpers import click
@@ -90,28 +90,18 @@ def test_direct_profile_menu_and_live_queue_rows(
         return wx.ID_CANCEL
 
     def preview_shortcut():
-        processed = []
-        with keyboard_modifiers(
-            (
-                win32con.VK_CONTROL,
-                win32con.VK_LCONTROL,
-                win32con.VK_SHIFT,
-                win32con.VK_LSHIFT,
-            )
-        ):
-            post_key(table, win32con.VK_RETURN)
-            after_native_messages(lambda: processed.append(True))
-            # The worker can become idle while the modal dry-run is still open.
-            pump(
-                app,
-                lambda: (
-                    bool(processed)
-                    and ui.preview_dialog is None
-                    and not ui.preparing
-                    and not owner.busy
-                ),
-                timeout=30,
-            )
+        # The worker can become idle while the modal dry-run is still open.
+        dispatch_shortcut(
+            app,
+            table,
+            win32con.VK_RETURN,
+            ctrl=True,
+            shift=True,
+            complete=lambda: (
+                ui.preview_dialog is None and not ui.preparing and not owner.busy
+            ),
+            timeout=30,
+        )
 
     try:
         assert menu(first) == {"enqueue", "start", "run_now"}
@@ -129,11 +119,7 @@ def test_direct_profile_menu_and_live_queue_rows(
             assert not service.active() and not view.snapshot.entries
             assert not (state.root / "one" / "data.bin").exists()
         assert not view.snapshot.paused
-        processed = []
-        with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
-            post_key(table, win32con.VK_RETURN)
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, table, win32con.VK_RETURN, ctrl=True)
         pump(app, lambda: view.direct_count == 1, timeout=20)
         assert view.rows[0].profile == first and not view.snapshot.manual
         assert menu(first) == menu(conflict) == {"enqueue"}
@@ -251,42 +237,20 @@ def test_queue_edits_and_cancellation_during_active_copy(
         ui.view.table.Focus(0)
         ui.view.table.SetFocus()
         app.Yield()
-        processed, exits = [], []
+        exits = []
         details = []
         monkeypatch.setattr(ui.history, "profile_details", lambda: details.append(True))
         monkeypatch.setattr(owner.desktop, "exit", lambda: exits.append(True))
         monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_NO)
-        with keyboard_modifiers():
-            post_key(ui.view.table, win32con.VK_RETURN)
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, ui.view.table, win32con.VK_RETURN)
         assert details == [True]
-        processed.clear()
-        with keyboard_modifiers(
-            (
-                win32con.VK_CONTROL,
-                win32con.VK_LCONTROL,
-                win32con.VK_SHIFT,
-                win32con.VK_LSHIFT,
-            )
-        ):
-            post_key(ui.view.table, ord("Q"))
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, ui.view.table, ord("Q"), ctrl=True, shift=True)
         assert not exits
         assert not ui.queue.pending and view.snapshot.entries == (running,)
-        processed.clear()
-        with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
-            post_key(ui.view.table, win32con.VK_RETURN)
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, ui.view.table, win32con.VK_RETURN, ctrl=True)
         assert not ui.preparing and not ui.queue.pending
         assert view.snapshot.entries == (running,)
-        processed.clear()
-        with keyboard_modifiers((win32con.VK_SHIFT, win32con.VK_LSHIFT)):
-            post_key(ui.view.table, win32con.VK_RETURN)
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, ui.view.table, win32con.VK_RETURN, shift=True)
         assert ui.queue.pending or len(view.snapshot.entries) == 2, (
             ui.availability(),
             state.errors,
@@ -323,11 +287,7 @@ def test_queue_edits_and_cancellation_during_active_copy(
         app.Yield()
         draft = view.selected()
         assert draft == view.snapshot.entries[2]
-        processed.clear()
-        with keyboard_modifiers((win32con.VK_MENU, win32con.VK_LMENU)):
-            post_key(view.table, win32con.VK_HOME)
-            after_native_messages(lambda: processed.append(True))
-            pump(app, lambda: bool(processed))
+        dispatch_shortcut(app, view.table, win32con.VK_HOME, alt=True)
         assert ui.queue.pending or view.snapshot.entries[1] == draft, (
             view.selected(),
             state.errors,

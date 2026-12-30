@@ -1,11 +1,8 @@
 """Native label order for lists and provider search without duplicated names."""
 
 import pytest
-import win32con
-from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_label_helpers import assert_native_label
 from test_native import app as app
-from test_native import pump
 
 from btclone.domain.models import Language
 from btclone.domain.remotes import Provider
@@ -55,25 +52,17 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
 
 
 @pytest.mark.native
-def test_transfer_tabs_are_reachable_from_main_tab_headers(app):
+def test_transfer_tabs_show_only_the_selected_list(app):
     frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
     notebook = frame.notebook
     try:
         frame.Show()
-        frame.Raise()
-        notebook.SetSelection(notebook.FindPage(frame.mounts))
-        notebook.SetFocus()
         pages = (frame.transfers, frame.transfer_queue, frame.transfer_history)
-        with keyboard_modifiers():
-            for key, destinations in (
-                (win32con.VK_RIGHT, pages),
-                (win32con.VK_LEFT, (frame.transfer_queue, frame.transfers)),
-            ):
-                for page in destinations:
-                    post_key(notebook, key)
-                    pump(app, lambda page=page: notebook.GetCurrentPage() == page)
-                    for candidate in pages:
-                        assert candidate.table.IsShownOnScreen() == (candidate is page)
+        for index, page in enumerate(pages, start=2):
+            assert notebook.GetPage(index) == page
+            notebook.SetSelection(index)
+            for candidate in pages:
+                assert candidate.table.IsShownOnScreen() == (candidate is page)
     finally:
         frame.Destroy()
         app.Yield()

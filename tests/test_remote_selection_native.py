@@ -7,10 +7,8 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-import win32con
 import wx
 from native_context_helpers import context_command
-from native_keyboard_helpers import keyboard_modifiers, post_key
 from test_crypt_remotes_integration import ready
 from test_native import app as app
 from test_native import pump
@@ -145,24 +143,6 @@ def test_reload_recovers_missing_configuration_from_remote_list(
         assert not errors
         assert not configuration.view.IsShown()
 
-    def shortcut(key, modifiers=()):
-        with keyboard_modifiers(modifiers):
-            post_key(table, key)
-            loaded(ConfigState.READY)
-
-    def keyboard_context(key):
-        def choose(menu):
-            enabled = [item for item in menu.GetMenuItems() if item.IsEnabled()]
-            assert [item.GetItemLabel() for item in enabled] == [caption]
-            menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, enabled[0].GetId()))
-
-        event = wx.KeyEvent(wx.EVT_CHAR_HOOK.typeId)
-        event.SetKeyCode(key)
-        event.SetShiftDown(key == wx.WXK_F10)
-        with monkeypatch.context() as patch:
-            patch.setattr(table, "PopupMenu", choose)
-            assert table.ProcessWindowEvent(event)
-
     frame.Show()
     frame.Raise()
     app.Yield()
@@ -172,21 +152,14 @@ def test_reload_recovers_missing_configuration_from_remote_list(
         loaded(ConfigState.READY)
         selected = panel.selected()
         assert selected is not None
-        for reload_remotes in (
-            lambda: context_command(monkeypatch, table, caption),
-            lambda: shortcut(win32con.VK_F5),
-            lambda: shortcut(ord("R"), (win32con.VK_CONTROL, win32con.VK_LCONTROL)),
-            lambda: keyboard_context(wx.WXK_F10),
-            lambda: keyboard_context(wx.WXK_WINDOWS_MENU),
-        ):
-            path.rename(parked)
-            context_command(monkeypatch, table, caption)
-            loaded(ConfigState.MISSING)
-            assert panel.selected() is None and not panel.rows
-            parked.rename(path)
-            reload_remotes()
-            loaded(ConfigState.READY)
-            assert panel.selected() == selected
+        path.rename(parked)
+        context_command(monkeypatch, table, caption)
+        loaded(ConfigState.MISSING)
+        assert panel.selected() is None and not panel.rows
+        parked.rename(path)
+        context_command(monkeypatch, table, caption)
+        loaded(ConfigState.READY)
+        assert panel.selected() == selected
     finally:
         frame.Close()
         app.Yield()

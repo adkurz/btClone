@@ -4,9 +4,7 @@ import threading
 from pathlib import Path
 
 import pytest
-import win32con
 import wx
-from native_keyboard_helpers import keyboard_modifiers, post_key
 from native_mount_helpers import MOUNT_CASES
 from native_mount_helpers import native_mount as native_mount
 from remote_servers import oauth_token as token
@@ -128,17 +126,18 @@ def test_restart_loads_external_config_edit_and_can_create_and_preview(
             return original_modal(dialog)
 
         monkeypatch.setattr(TransferForm, "ShowModal", create)
-        with keyboard_modifiers((win32con.VK_CONTROL, win32con.VK_LCONTROL)):
-            post_key(frame.transfers.table, ord("T"))
-            pump(
-                app,
-                lambda: (
-                    len(frame.transfers.rows) == 2
-                    and frame.transfers.selected() is not None
-                    and frame.transfers.selected().name == "new after recovery"
-                    and ui.availability()["start"]
-                ),
-            )
+        frame.ProcessWindowEvent(
+            wx.CommandEvent(wx.EVT_MENU.typeId, frame.actions["transfer_create"])
+        )
+        pump(
+            app,
+            lambda: (
+                len(frame.transfers.rows) == 2
+                and frame.transfers.selected() is not None
+                and frame.transfers.selected().name == "new after recovery"
+                and ui.availability()["start"]
+            ),
+        )
         reviews = []
         monkeypatch.setattr(
             "btclone.ui.transfer_controller.confirm_transfer",
