@@ -365,7 +365,10 @@ def test_unavailable_or_hostile_structured_sizes_stay_unknown(catalog, size):
         },
     )
     catalog.finish(True)
-    assert all(r.size is None for r in catalog.page(PreviewQuery()).entries)
+    assert set(catalog.page(PreviewQuery()).entries) == {
+        PreviewEntry("folder", S.DESTINATION, A.CONTAINS, T.DIRECTORY),
+        PreviewEntry("folder/file.txt", S.DESTINATION, A.CREATE, size=None),
+    }
 
 
 def test_conflicting_sizes_remain_unknown_across_batches(catalog):
@@ -398,7 +401,10 @@ def test_move_backup_and_source_sizes_cannot_be_disambiguated(catalog, source_si
             },
         )
     catalog.finish(True)
-    assert all(r.size is None for r in catalog.page(PreviewQuery()).entries)
+    assert set(catalog.page(PreviewQuery()).entries) == {
+        PreviewEntry("changed.txt", S.DESTINATION, A.OVERWRITE, size=None),
+        PreviewEntry("changed.txt", S.SOURCE, A.REMOVE_SOURCE, size=None),
+    }
 
 
 @pytest.mark.parametrize("size", [-1, True, 1.5, "123", 2**63])
