@@ -154,7 +154,9 @@ Keep cleanup bounded after an interrupted native workflow.
 
 `test_native_labels.py` covers labels and arrow-key page selection on the main
 tab strip. `test_transfer_mounts_native.py` runs direct and reviewed transfers
-alongside the same owned WinFsp mount and checks the payload and run history.
+alongside the same owned WinFsp mount and checks the payload, run history
+and separate calls to `ShowBalloon` for both runs. Check visible Windows
+notifications manually.
 
 ### Manual focus verification
 
@@ -435,7 +437,7 @@ to the affected behavior. Use `check.py --quick --tests` with those files/node I
 | Native rclone error details | `test_connection_results_native.py`; covers readable field heights and wrapping at the initial and minimum dialog sizes and after widening, as well as selection and copying |
 | Mount launch, refresh and pending-write recovery | `test_mounts.py`, `test_mount_readiness.py`, `test_mount_configuration_refresh.py`, `test_mount_recovery_identity.py`, `test_mount_exit_safety.py`, `test_mount_native.py`, `test_mount_recovery_integration.py` |
 | Mount problem actions and reuse of the retained cache | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_live_retry.py`, `test_mount_recovery_native.py`, `test_mount_workload_native.py` |
-| Mount and transfer notifications | `test_notification_settings.py`, `test_mount_native.py::test_native_mount_profile_worker_and_exit`, `test_mount_activity_native.py`, `test_mount_start_failure_native.py`, `test_login_native.py`, `test_transfer_failures_native.py` |
+| Mount and transfer notifications | `test_notification_settings.py`, `test_mount_native.py::test_native_mount_profile_worker_and_exit`, `test_mount_activity_native.py`, `test_mount_start_failure_native.py`, `test_login_native.py`, `test_transfer_failures_native.py`, `test_transfer_mounts_native.py`, `test_scheduled_queue.py` |
 | Blocked unmount, emergency stop and profile removal | `test_mount_actions_native.py`, `test_mount_boundaries.py`, `test_background_polling_native.py::test_force_stop_terminates_owned_mount_while_status_worker_is_blocked`, `test_mounts.py::test_independent_mounts_pending_stop_and_retained_removal` |
 | Delete cache and mount again | `test_mount_actions_native.py`, `test_mount_menu_native.py`, `test_mount_boundaries.py`, `test_mount_recovery_integration.py::test_delete_cache_allows_fresh_mount_after_queued_writes` |
 | Large cache unmount and resume, open handles and cancellation | `test_mount_process.py`, `test_mount_status.py`, `test_mount_menu_native.py`, `test_mount_recovery_integration.py::test_large_cache_can_resume_without_an_exhaustive_scan` |

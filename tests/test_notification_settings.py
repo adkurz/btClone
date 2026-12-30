@@ -28,6 +28,7 @@ from btclone.domain.mounts import (
     MountState,
     WriteStatus,
 )
+from btclone.domain.transfer_queue import QueueResults, QueueSnapshot
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
@@ -100,30 +101,64 @@ def test_quiet_suppresses_modal_and_all_reports_once(monkeypatch):
     owner.desktop.tray.ShowBalloon.assert_called_once()
 
 
-def test_rapid_completions_limit_balloons_but_keep_latest_status(monkeypatch):
+def test_rapid_completions_notify_once_per_run_and_keep_latest_status():
     owner = MagicMock()
     owner.service.settings = Settings(notifications=NotificationMode.ALL)
-    owner._ = lambda text: text
-    ui = SimpleNamespace(owner=owner, history_view=MagicMock(), _=owner._)
+    ui = SimpleNamespace(owner=owner, history_view=MagicMock(), _=lambda text: text)
     history = TransferHistory(ui)
-    clock = [100.0]
-    monkeypatch.setattr("btclone.ui.transfer_history.monotonic", lambda: clock[0])
     first = run(state=TransferState.SUCCEEDED, preview=False)
     second = run(state=TransferState.SUCCEEDED, preview=False)
     second = replace(second, profile=replace(second.profile, name="second completion"))
-    history.notify(first)
-    clock[0] = 101.0
-    history.notify(second)
-    owner.desktop.tray.ShowBalloon.assert_called_once()
+    repeat = replace(second, run_id=str(uuid4()))
+    for completed in (first, second, second, repeat, first):
+        history.notify(completed)
+    balloon = owner.desktop.tray.ShowBalloon
+    assert [call.args[1] for call in balloon.call_args_list] == [
+        first.profile.name,
+        second.profile.name,
+        repeat.profile.name,
+    ]
     assert (
         owner.frame.SetStatusText.call_args.args[0]
         == "Transfer completed: second completion"
     )
-    clock[0] = 140.0
-    history.notify(second)
-    owner.desktop.tray.ShowBalloon.assert_called_once()
-    history.notify(run(state=TransferState.SUCCEEDED, preview=False))
-    assert owner.desktop.tray.ShowBalloon.call_count == 2
+
+
+def test_rapid_queue_batches_and_direct_completions_do_not_silence_each_other():
+    ui = MagicMock()
+    ui._ = lambda text: text
+    ui.owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    history = TransferHistory(ui)
+    direct = run(state=TransferState.SUCCEEDED, preview=False)
+    history.notify(direct)
+    for totals in (QueueResults(1), QueueResults(2), QueueResults(2, 1)):
+        snapshot = QueueSnapshot(results=totals)
+        history.finish_batch(snapshot)
+        history.finish_batch(snapshot)
+    history.notify(replace(direct, run_id=str(uuid4())))
+    calls = ui.owner.desktop.tray.ShowBalloon.call_args_list
+    assert len(calls) == 5
+    assert calls[0].args[1] == calls[-1].args[1] == direct.profile.name
+    assert [call.kwargs["flags"] for call in calls[1:4]] == [
+        wx.ICON_INFORMATION,
+        wx.ICON_INFORMATION,
+        wx.ICON_WARNING,
+    ]
+    assert calls[1].args == calls[2].args
+
+
+@pytest.mark.parametrize("mode", [NotificationMode.ERRORS, NotificationMode.QUIET])
+def test_suppressed_success_is_not_replayed_when_notifications_are_enabled(mode):
+    ui = MagicMock()
+    ui._ = lambda text: text
+    ui.owner.service.settings = Settings(notifications=mode)
+    history = TransferHistory(ui)
+    completed = run(state=TransferState.SUCCEEDED, preview=False)
+    history.notify(completed)
+    ui.owner.service.settings = Settings(notifications=NotificationMode.ALL)
+    history.notify(run(state=TransferState.REVIEW))
+    history.notify(completed)
+    ui.owner.desktop.tray.ShowBalloon.assert_not_called()
 
 
 @pytest.mark.parametrize("state", [TransferState.FAILED, TransferState.SUCCEEDED])

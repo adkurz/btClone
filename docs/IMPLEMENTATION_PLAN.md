@@ -741,7 +741,8 @@ Model errors as predictable categories (`AuthenticationRequired`, `ConfigSourceU
 - Preserve the last-known-good config, its actual protection, and any required password reference; show what was restored. Never auto-downgrade encryption as recovery or label an unencrypted config as encrypted because a credential remains in keyring.
 - Display truthfully whether a job is queued, running, uploaded, waiting for write-back, completed or failed.
 - If user requests an action Rclone/backend cannot guarantee safely (e.g. atomic replace for all WebDAV servers), describe the limitation and refuse unsafe claims.
-- Rate-limit toast notifications and accessibility announcements. Every failure remains available in a persistent Activity pane.
+- Rate-limit repeated toast notifications and accessibility announcements. Every failure remains available in a persistent Activity pane.
+- When completion notifications are enabled, report each successful direct transfer and each completed queue batch once, even if they finish close together.
 - Use the saved notification preference for transfers and mounts. Mounts can show native Windows notifications for verified readiness, safe unmount and new problems.
 - After a verified mount loses a usable local rclone control response, show the degraded status and record the fault immediately. Keep polling normally. Defer the Windows warning and any automatic health retry charge until another failed control check at least ten seconds after the first. Recovery within that interval stays silent. Start failures, process exit, write failures and unmount safeguards remain immediate.
 - Avoid auto-opening dialogs during keyboard editing. Present nonurgent messages unobtrusively.

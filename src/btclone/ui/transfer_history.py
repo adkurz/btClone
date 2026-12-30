@@ -1,6 +1,6 @@
-"""Paged history and one selectable notification per completed failed run."""
+"""Paged history and notifications for individual runs and queue batches."""
 
-from time import monotonic
+from collections import deque
 from typing import TYPE_CHECKING
 
 import wx
@@ -25,8 +25,8 @@ class TransferHistory:
     def __init__(self, controller: TransferController) -> None:
         self.controller = controller
         self.before = ""
-        self.notified = ""
-        self.balloon_after = 0.0
+        # Keep a page of IDs only. Parallel completions can interleave with a re-poll.
+        self._notified: deque[str] = deque(maxlen=200)
         self.reported = QueueResults()
         view = controller.history_view
         view.older.Bind(wx.EVT_BUTTON, self.older)
@@ -51,11 +51,17 @@ class TransferHistory:
         self.before = ""
         self.controller.reload()
 
+    def _claim_notification(self, run: TransferRun) -> bool:
+        """Mark a result before a modal dialog can start a nested poll."""
+        if run.state.active or run.run_id in self._notified:
+            return False
+        self._notified.append(run.run_id)
+        return True
+
     def notify_queue(self, run: TransferRun, snapshot: QueueSnapshot) -> None:
         """Report one aggregate per batch without announcing paths or stealing focus."""
-        if self.notified == run.run_id:
+        if not self._claim_notification(run):
             return
-        self.notified = run.run_id
         if run.state == TransferState.FAILED:
             self.controller.owner.frame.SetStatusText(
                 self.controller._(
@@ -93,11 +99,7 @@ class TransferHistory:
         ):
             self.show(run, title=ui._("Transfer failed"))
             return
-        now = monotonic()
-        if owner.desktop.tray.installed and (
-            errors or (mode == NotificationMode.ALL and now >= self.balloon_after)
-        ):
-            self.balloon_after = now + 30
+        if owner.desktop.tray.installed and (errors or mode == NotificationMode.ALL):
             owner.desktop.tray.ShowBalloon(
                 ui._("Transfer queue"),
                 message,
@@ -105,10 +107,9 @@ class TransferHistory:
             )
 
     def notify(self, run: TransferRun) -> None:
-        """Mark before entering a nested modal loop so polling cannot repeat it."""
-        if run.state.active or self.notified == run.run_id:
+        """Report each direct run independently, even for the same profile."""
+        if not self._claim_notification(run):
             return
-        self.notified = run.run_id
         ui, owner = self.controller, self.controller.owner
         mode = owner.service.settings.notifications
         if mode == NotificationMode.QUIET:
@@ -123,9 +124,7 @@ class TransferHistory:
                 owner.frame.SetStatusText(
                     ui._("Transfer completed: %(name)s") % {"name": name}
                 )
-                now = monotonic()
-                if owner.desktop.tray.installed and now >= self.balloon_after:
-                    self.balloon_after = now + 30
+                if owner.desktop.tray.installed:
                     owner.desktop.tray.ShowBalloon(ui._("Transfer completed"), name)
             return
         self.show(

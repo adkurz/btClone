@@ -92,8 +92,12 @@ Terminal history and its required schedule pause are saved in one transaction.
 **Preferences > Notifications for mounts and transfers** offers errors (default), completion and
 errors, or quiet. Quiet keeps status/history without automated failure dialogs
 or completion balloons. User-requested errors and confirmations stay actionable.
-Transfer completion balloons are limited to one per 30 seconds. Results remain
-in history. Mount notifications use a separate 30-second limit for each profile
+With **Completion and errors**, btClone sends one notification for each
+successful direct transfer and one summary for each completed queue batch.
+This includes consecutive direct runs of the same profile. Results remain
+in history.
+
+Mount notifications use a separate 30-second limit for each profile
 and message type, so mounts that become ready together can each be announced.
 
 Removing a transfer profile also revokes its schedule while preserving occurrence

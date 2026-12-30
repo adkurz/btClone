@@ -255,7 +255,12 @@ diagnosis/forget; Tools exposes dependency detection and existing-rclone selecti
 Mounts and transfers share the saved notification preference. Choose errors
 (default), completion and errors, or quiet (status/history only). Quiet suppresses
 automated transfer modals and mount balloons. Explicit validation and consent
-still use the existing dialogs. Transfer completion uses status and a native tray balloon.
+still use the existing dialogs. With completion notifications enabled, send
+one native tray balloon per successful direct run and one summary per queue
+batch. Track recent run IDs to ignore repeated polls, including those from
+nested dialogs. Use changes in queue result totals to identify new summaries.
+Neither kind of notification starts a cooldown for subsequent results.
+
 Mount balloons cover verified readiness, safe unmount and new observed or
 operation-reported problems. They leave keyboard focus in place. A blocked
 unmount, unexpected process exit or retained recovery state is a problem;

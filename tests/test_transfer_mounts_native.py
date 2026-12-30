@@ -2,6 +2,7 @@
 
 import threading
 from dataclasses import replace
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -12,7 +13,7 @@ from native_mount_helpers import native_mount as native_mount
 from test_native import pump
 
 from btclone.application.transfers import TransferService
-from btclone.domain.models import Issue, OperationError
+from btclone.domain.models import Issue, NotificationMode, OperationError
 from btclone.domain.mounts import MountProfile
 from btclone.domain.transfers import Endpoint, TransferProfile, TransferState
 from btclone.ui.transfer_controller import TransferController
@@ -94,8 +95,15 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         )
         return ui.current.run_id
 
+    owner.service.settings = replace(
+        owner.service.settings, notifications=NotificationMode.ALL
+    )
+    assert owner.desktop.tray.installed
+    balloon = Mock()
+    monkeypatch.setattr(owner.desktop.tray, "ShowBalloon", balloon)
     context_command(monkeypatch, ui.view.table, ui.captions["run_now"])
     downloaded = wait_for_success()
+    balloon.assert_called_once_with(owner._("Transfer completed"), profile.name)
     assert ui.queue.view.snapshot.paused and not ui.queue.view.snapshot.manual
     assert not reviewed
     assert (
@@ -127,6 +135,8 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
     ui.start()
     uploaded = wait_for_success(downloaded)
     assert len(reviewed) == 1
+    assert balloon.call_count == 2
+    balloon.assert_called_with(owner._("Transfer completed"), profile.name)
     assert (
         state.read_on_worker(
             lambda: (state.backend / "uploaded" / "payload.txt").read_bytes()
