@@ -2,6 +2,10 @@
 
 ## [Unveröffentlicht]
 
+- Hinzugefügt: btClone kann nun maximal 8 Übertragungen gleichzeitig ausführen, dies ist in den Einstellungen auf der Registerkarte "Übertragungen" konfigurierbar.
+
+- Hinzugefügt: Es existiert nun eine Warteschlange, welche auch Aufträge umfasst, welche nicht gleichzeitig ausgeführt werden können. Aufträge, welche noch nicht laufen, können zudem zurückgestellt, umsortiert und entfernt werden.
+
 - Hinzugefügt: Einbindungs- und Übertragungsprofile lassen sich über den Kontextmenübefehl **Duplizieren...** (`Strg+D`) kopieren und vor dem Speichern anpassen. Einbindungsprofile übernehmen auch das automatische Einhängen bei der Windows-Anmeldung und die automatische Wahl des Laufwerksbuchstabens. Kopierte Zeitpläne sind zunächst deaktiviert.
 
 - Hinzugefügt: Beim Einrichten von Einbindungen, Übertragungen und Crypt-Verbindungen lassen sich Ordner direkt auf dem Server oder im Cloudspeicher auswählen, auch ohne Einbindung im Explorer. Die Liste kann nach Ordnernamen gefiltert werden. Unterstützt der Speicherort leere Ordner, lassen sich dort auch neue Ordner anlegen.

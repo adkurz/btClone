@@ -181,6 +181,12 @@ artifact-specific evidence.
   per-file queue can be unavailable when the RC response exceeds the diagnostic
   limits.
   Metadata forgetting does not delete cached contents or remote data.
+- Queue conflict checks use the resolved directory trees visible to btClone.
+  Server-side redirects, links within those trees, equivalent locations exposed
+  through different protocols and changes after launch may be undetectable.
+  Keep concurrency at one for such jobs or whenever order is essential.
+  Rclone bandwidth limits apply to transfer processes. They do not measure
+  aggregate network traffic, mount I/O or server-side copies.
 - Transfers, mounts and independent writers can modify the same files. Rclone
   owns the resulting file operations. See [Transfers](TRANSFERS.md).
 

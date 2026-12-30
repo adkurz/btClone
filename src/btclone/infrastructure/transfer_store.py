@@ -50,6 +50,7 @@ _LATEST = (
 _PRUNE_HISTORY = (
     "DELETE FROM history WHERE rowid NOT IN "
     "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+    "AND json_extract(value,'$.state') NOT IN ('running','cancelling') "
     "AND rowid NOT IN (SELECT h.rowid FROM profiles p JOIN history h "
     "ON h.rowid=(SELECT rowid FROM history INDEXED BY history_profile "
     "WHERE json_extract(value, '$.profile.profile_id')=p.id "
@@ -276,6 +277,19 @@ class TransferStore:
             raise OperationError(Issue.STATE_STORAGE)
         return tuple(r for r in result if isinstance(r, TransferRun))
 
+    def history_run(self, run_id: str) -> TransferRun | None:
+        """Recheck the exact selected history row after a menu or confirmation."""
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT value FROM history WHERE id=?", (run_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        run = decode(row[0], run=True)
+        if not isinstance(run, TransferRun) or run.run_id != run_id:
+            raise OperationError(Issue.STATE_STORAGE)
+        return run
+
     def history(self, before: str = "") -> tuple[TransferRun, ...]:
         """Read a page without reviews superseded by a temporary transfer."""
         return self._history(before, include_consumed_previews=False)
@@ -317,6 +331,20 @@ class TransferStore:
         # union is bounded at 200 + 128, including with a preexisting backlog.
         history = self._history("", include_consumed_previews=True)
         runs = {r.run_id: r for r in (*history, *self.latest())}
+        # Long-running temporary jobs can outlive an entire history page.
+        with self.connect() as db:
+            older = db.execute(
+                "SELECT id,value FROM history WHERE rowid NOT IN "
+                "(SELECT rowid FROM history ORDER BY rowid DESC LIMIT 200) "
+                "AND json_extract(value,'$.state') IN ('running','cancelling') LIMIT 9"
+            ).fetchall()
+        if len(older) > 8:
+            raise OperationError(Issue.STATE_STORAGE)
+        for key, payload in older:
+            active = decode(payload, run=True)
+            if not isinstance(active, TransferRun) or active.run_id != key:
+                raise OperationError(Issue.STATE_STORAGE)
+            runs[key] = active
         for run in runs.values():
             if (
                 run.state.active

@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from btclone.application.schedule_queue import link_run, project_due
 from btclone.application.transfers import TransferService
 from btclone.domain.configuration import ConfigBinding
 from btclone.domain.models import Issue, OperationError
@@ -12,7 +13,6 @@ from btclone.domain.scheduling import (
     Schedule,
     ScheduleState,
     Trigger,
-    utc,
 )
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.infrastructure.logon import logon_identity
@@ -31,11 +31,23 @@ class Scheduler:
         self.transfers = transfers
         self.store = ScheduleStore(transfers.configurations.repository.directory)
         self.store.recover()
-        self.current: Occurrence | None = None
+        self.claims: dict[str, Occurrence] = {}
         self.login_key = login_key
         self.suspended = False
         self.reconcile_profiles()
         transfers.schedule_store = self.store
+        # A restarted scheduler rebuilds pending jobs from its own durable state.
+        queue = transfers.queue
+        queue.snapshot = replace(queue.snapshot, entries=queue.snapshot.manual)
+
+    @property
+    def current(self) -> Occurrence | None:
+        """Most recent outstanding claim, including a launch awaiting its run ID."""
+        return next(reversed(self.claims.values()), None)
+
+    @current.setter
+    def current(self, occurrence: Occurrence) -> None:
+        self.claims[occurrence.schedule_id] = occurrence
 
     def reconcile_profiles(self) -> None:
         """Reconcile deleted and edited profiles without changing run history.
@@ -141,6 +153,36 @@ class Scheduler:
     def pause(self, schedule: Schedule, issue: Issue) -> None:
         self.store.save(replace(schedule, state=ScheduleState.PAUSED, issue=issue))
 
+    def _clock_snapshot(
+        self, now: datetime, *, update: bool
+    ) -> tuple[tuple[Schedule, ...], WindowsClock | None]:
+        """Read Windows clock rules only at idle dispatch, before any claim."""
+        schedules = self.store.schedules()
+        if not update:
+            return schedules, None
+        clock = None
+        for schedule in schedules:
+            if (
+                schedule.schedule_id in self.claims
+                or schedule.state != ScheduleState.ENABLED
+                or schedule.trigger != Trigger.DAILY
+            ):
+                continue
+            try:
+                clock = clock or WindowsClock()
+                if schedule.clock_key != clock.key:
+                    self.store.save(
+                        replace(
+                            schedule,
+                            clock_key=clock.key,
+                            next_at=schedule.following(now, clock),
+                        )
+                    )
+            except OperationError as exc:
+                self.pause(schedule, exc.issue)
+                raise
+        return schedules, clock
+
     def tick(
         self,
         now: datetime | None = None,
@@ -148,50 +190,36 @@ class Scheduler:
         *,
         dispatch: bool = True,
         reset_cancel: bool = True,
+        include_manual: bool = False,
     ) -> TransferRun | None:
-        """Coalesce overdue time triggers; busy supervisors defer without a queue.
-
-        Event triggers consume only newly observed successful real runs, never
-        replay old history after restart. Login keys identify the Windows logon,
-        so restarting the application cannot repeat login work in that logon.
-        The desktop passes reset_cancel=False after initializing cancellation
-        under its dispatch gate.
-        """
+        """Project due jobs even while paused. Claim only the first eligible job."""
         self._coalesce_event(event)
-        if not dispatch or self.suspended or self.current or self.transfers.active():
+        if self.suspended:
             return None
         now = (now or datetime.now(UTC)).astimezone(UTC)
-        self.reconcile_profiles()
-        clock = None
-        for schedule in sorted(
-            self.store.schedules(),
-            key=lambda s: (
-                utc(s.next_at) if s.next_at else datetime.min.replace(tzinfo=UTC),
-                s.schedule_id,
-            ),
+        queue = self.transfers.queue
+        busy = len(self.claims) >= queue.limits.slots or not queue.has_slot()
+        if not busy and dispatch:
+            self.reconcile_profiles()
+        schedules, clock = self._clock_snapshot(now, update=not busy and dispatch)
+        due = project_due(
+            queue,
+            schedules,
+            now,
+            self.login_key,
+            self.store.claimed_logins(self.login_key),
+            clock.key if clock else None,
+        )
+        if busy or not dispatch:
+            return None
+        while (
+            entry := queue.candidate()
+            if queue.limits.slots > 1
+            else queue.snapshot.next_entry
         ):
-            if schedule.state != ScheduleState.ENABLED:
-                continue
-            if schedule.trigger == Trigger.DAILY:
-                try:
-                    clock = clock or WindowsClock()
-                    if schedule.clock_key != clock.key:
-                        # Never dispatch a deadline belonging to former Windows
-                        # rules (or a legacy selected zone), even after restart.
-                        self.store.save(
-                            replace(
-                                schedule,
-                                clock_key=clock.key,
-                                next_at=schedule.following(now, clock),
-                            )
-                        )
-                        continue
-                except OperationError as exc:
-                    self.pause(schedule, exc.issue)
-                    raise
-            key = self._occurrence_key(schedule, now)
-            if not key:
-                continue
+            if not entry.trigger:
+                return queue.launch(entry) if include_manual else None
+            schedule, key = due[entry.profile.profile_id]
             occurrence = Occurrence(
                 schedule.schedule_id,
                 key,
@@ -209,24 +237,42 @@ class Scheduler:
                 last_event=schedule.event_run or schedule.last_event,
                 event_run="",
             )
-            if not self.store.claim(schedule, after, occurrence):
+            if not self.store.claim(
+                schedule, after, occurrence, capacity=queue.limits.slots
+            ):
+                queue.snapshot = queue.snapshot.update(entry, None)
                 continue
             self.current = occurrence
             schedule = after
             try:
                 schedule = self.validate(schedule)
-                run = self.transfers.start(schedule.profile, reset_cancel=reset_cancel)
+                if queue.limits.slots > 1:
+                    run = self.transfers.start(
+                        schedule.profile,
+                        reset_cancel=reset_cancel,
+                        scheduled=True,
+                        predecessors=queue.predecessors(entry),
+                    )
+                else:
+                    run = self.transfers.start(
+                        schedule.profile, reset_cancel=reset_cancel
+                    )
             except Exception as exc:
                 run_id = self.transfers.failed_start_run_id()
                 if run_id is None:
-                    self.fail(exc)
+                    self.fail(exc, occurrence)
+                    queue.snapshot = queue.snapshot.update(entry, None)
+                    if queue.preferences.pause_on_error:
+                        queue.change("pause", enabled=True)
                     raise
                 # The launch failed after acquiring a child. Keep the claim
                 # until poll observes the end of that exact run.
                 if isinstance(exc, OperationError) and exc.issue == Issue.STATE_STORAGE:
                     self.suspended = True
+                link_run(queue, entry, run_id)
                 self._record_run_link(occurrence, run_id)
                 raise
+            link_run(queue, entry, run.run_id)
             self._record_run_link(occurrence, run.run_id)
             return run
         return None
@@ -234,39 +280,39 @@ class Scheduler:
     def _record_run_link(self, occurrence: Occurrence, run_id: str) -> None:
         self.current = replace(occurrence, run_id=run_id)
         try:
-            self.store.record(self.current)
-        except Exception as exc:
-            self.fail(exc)
+            self.store.record(self.claims[occurrence.schedule_id])
+        except Exception:
+            self.suspended = True
             raise
 
     def _coalesce_event(self, event: TransferRun | None) -> None:
         """Persist success fan-out even when dispatch is deferred by other work."""
-        if event and not event.preview and event.state == TransferState.SUCCEEDED:
-            for schedule in self.store.schedules():
-                if (
-                    schedule.state == ScheduleState.ENABLED
-                    and schedule.trigger == Trigger.SUCCESS
-                    and schedule.after_profile == event.profile.profile_id
-                    and event.run_id not in {schedule.last_event, schedule.event_run}
-                ):
-                    # One coalescing event slot per schedule, bounded by 128
-                    # profiles. Fan-out is serialized rather than silently lost.
-                    self.store.save(replace(schedule, event_run=event.run_id))
-
-    def _occurrence_key(self, schedule: Schedule, now: datetime) -> str:
-        """Select a durable identity without claiming or advancing any trigger."""
-        if schedule.trigger in {Trigger.INTERVAL, Trigger.DAILY}:
-            if schedule.next_at and utc(schedule.next_at) <= now:
-                return "time:" + schedule.next_at
-        elif (
-            schedule.trigger == Trigger.LOGIN
-            and self.login_key
-            and self.login_key != schedule.deferred_login
+        if (
+            event is None
+            or event.preview
+            or event.temporary
+            or event.state != TransferState.SUCCEEDED
         ):
-            return "login:" + self.login_key
-        elif schedule.trigger == Trigger.SUCCESS and schedule.event_run:
-            return "event:" + schedule.event_run
-        return ""
+            return
+        dependents = [
+            schedule
+            for schedule in self.store.schedules()
+            if schedule.state == ScheduleState.ENABLED
+            and schedule.trigger == Trigger.SUCCESS
+            and schedule.after_profile == event.profile.profile_id
+            and event.run_id not in {schedule.last_event, schedule.event_run}
+        ]
+        # A queued snapshot can still write to an old destination after an edit.
+        # Reject it before it can replace a valid pending success.
+        if not dependents or not any(
+            event.profile.same_transfer_as(p) for p in self.transfers.profiles()
+        ):
+            return
+        for schedule in dependents:
+            if schedule.schedule_id in self.claims:
+                self.store.pending_event(schedule, event.run_id)
+            else:
+                self.store.save(replace(schedule, event_run=event.run_id))
 
     def validate(self, schedule: Schedule) -> Schedule:
         """Check the saved profile and resolve the current bound configuration."""
@@ -282,8 +328,12 @@ class Scheduler:
         self, run: TransferRun | None, *, allow_launch: bool = True
     ) -> TransferRun | None:
         """Persist each observed transition; return a real automatic child if any."""
-        occurrence = self.current
-        if run is None or occurrence is None or run.run_id != occurrence.run_id:
+        if not run:
+            return run
+        occurrence = next(
+            (o for o in self.claims.values() if o.run_id == run.run_id), None
+        )
+        if occurrence is None:
             return run
         if run.state.active:
             return run
@@ -317,28 +367,28 @@ class Scheduler:
             self.store.record(terminal, pause_issue=pause_issue)
             if terminal.state != OccurrenceState.SUCCEEDED or pause_issue is not None:
                 self.transfers.review = None
-            self.current = None
-            return run
-        except Exception as exc:
-            if run.state == TransferState.SUCCEEDED:
-                # Keep the active intent for recovery if completion could not
-                # be committed. A fallback failure write would mislabel the run.
-                self.suspended = True
-            else:
-                self.fail(exc)
+        except Exception:
+            # Never mislabel success or release a claim before the transaction.
+            self.suspended = True
             raise
+        del self.claims[occurrence.schedule_id]
+        self.transfers.queue.finish(run)
+        return run
 
-    def fail(self, error: Exception) -> None:
+    def fail(self, error: Exception, occurrence: Occurrence) -> None:
         """Keep ownership on uncertain child outcomes; stop all further dispatch."""
         issue = error.issue if isinstance(error, OperationError) else Issue.UNEXPECTED
         self.transfers.review = None
-        if self.current is not None and not self.transfers.active():
-            failed = replace(self.current, state=OccurrenceState.FAILED, issue=issue)
+        if not self.transfers.active() or (
+            self.transfers.queue.limits.slots > 1 and not occurrence.run_id
+        ):
+            failed = replace(occurrence, state=OccurrenceState.FAILED, issue=issue)
             try:
                 self.store.record(failed)
             except Exception:
                 self.suspended = True
                 raise
-            self.current = None
+            del self.claims[occurrence.schedule_id]
+            self.transfers.queue.record_launch_failure(issue, self.transfers.completed)
         else:
             self.suspended = True

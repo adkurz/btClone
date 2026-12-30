@@ -62,7 +62,8 @@ def test_real_views_preferences_background_discovery(
     frame.Show()
     app.Yield()
     try:
-        assert frame.notebook.GetPageCount() == 6
+        assert frame.notebook.GetPageCount() == 7
+        assert frame.notebook.GetPage(3) is frame.transfer_queue
         # Inputs have a native StaticText immediately before them in child order.
         for panel, control in (
             (frame.installation_window, frame.installation_window.rclone_list),

@@ -10,8 +10,10 @@ from btclone.domain.models import (
     Appearance,
     Language,
     NotificationMode,
+    QueuePreferences,
     Settings,
     SizeUnit,
+    TransferLimits,
 )
 from btclone.infrastructure.localization import Translation
 from btclone.ui.hotkey_input import HotkeyInput
@@ -42,6 +44,8 @@ class PreferencesDialog(wx.Dialog):
             Appearance.SYSTEM,
             "",
         )
+        self.limits_baseline = (1, "0")
+        self.queue_baseline = QueuePreferences()
         self.notebook = wx.Notebook(self)
         self.panel = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.panel, _("General"))
@@ -49,9 +53,59 @@ class PreferencesDialog(wx.Dialog):
         self.notebook.AddPage(self.design, _("Design"))
         self.mounts = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.mounts, _("Mounts"))
+        self.transfers = scrolled.ScrolledPanel(self.notebook)
+        self.notebook.AddPage(self.transfers, _("Transfers"))
         self.shortcuts = scrolled.ScrolledPanel(self.notebook)
         self.notebook.AddPage(self.shortcuts, _("Keyboard"))
         margin = self.FromDIP(12)
+        limits = wx.BoxSizer(wx.VERTICAL)
+        limits.Add(
+            wx.StaticText(
+                self.transfers, label=_("Maximum simultaneous transfer &jobs")
+            ),
+            0,
+            wx.ALL,
+            margin,
+        )
+        self.jobs = wx.Choice(self.transfers, choices=[str(n) for n in range(1, 9)])
+        self.jobs.SetSelection(0)
+        limits.Add(self.jobs, 0, wx.LEFT | wx.RIGHT, margin)
+        limits.Add(
+            wx.StaticText(
+                self.transfers,
+                label=_("Total &bandwidth in bytes per second (0 = unlimited)"),
+            ),
+            0,
+            wx.ALL,
+            margin,
+        )
+        self.bandwidth = wx.TextCtrl(self.transfers, value="0")
+        limits.Add(self.bandwidth, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margin)
+        limits.Add(
+            Summary(
+                self.transfers,
+                _(
+                    "The limit is divided equally between the configured jobs. Unused shares stay reserved. Lower profile limits still apply. Changes take effect after all active transfers finish. Mounts are unaffected."
+                ),
+            ),
+            0,
+            wx.EXPAND | wx.ALL,
+            margin,
+        )
+        self.pause_on_error = wx.CheckBox(
+            self.transfers, label=_("Pause the queue if a job fails")
+        )
+        self.auto_resume = wx.CheckBox(
+            self.transfers,
+            label=_("Automatically resume a running queue when btClone starts"),
+        )
+        for control in (self.pause_on_error, self.auto_resume):
+            limits.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, margin)
+            control.Bind(wx.EVT_CHECKBOX, self._changed)
+        self.transfers.SetSizer(limits)
+        self.transfers.SetupScrolling(scroll_x=False)
+        self.jobs.Bind(wx.EVT_CHOICE, self._changed)
+        self.bandwidth.Bind(wx.EVT_TEXT, self._changed)
         mounts_content = wx.BoxSizer(wx.VERTICAL)
         mounts_content.Add(
             wx.StaticText(self.mounts, label=_("Default &parent folder")),
@@ -213,6 +267,24 @@ class PreferencesDialog(wx.Dialog):
         finally:
             picker.Destroy()
 
+    def read_limits(self) -> TransferLimits | None:
+        text = self.bandwidth.GetValue().strip()
+        if (
+            text.isascii()
+            and text.isdecimal()
+            and len(text) <= 19
+            and int(text) < 2**63
+        ):
+            return TransferLimits(self.jobs.GetSelection() + 1, int(text))
+        _ = self.translation.gettext
+        self.status.set_text(
+            _("Enter a whole number from 0 to 9223372036854775807 for the bandwidth.")
+        )
+        self.notebook.SetSelection(self.notebook.FindPage(self.transfers))
+        self.bandwidth.SetFocus()
+        self.bandwidth.SelectAll()
+        return None
+
     def validate_mount_parent(self, path: str) -> bool:
         """Reject relative paths before submitting the preferences draft."""
         if not path or ("\0" not in path and Path(path).is_absolute()):
@@ -244,6 +316,14 @@ class PreferencesDialog(wx.Dialog):
         self.language.SetItems(labels)
         self.language.SetSelection(self.language_codes.index(saved))
 
+    def limit_values(self) -> tuple[int, str]:
+        return self.jobs.GetSelection() + 1, self.bandwidth.GetValue().strip()
+
+    def queue_values(self) -> QueuePreferences:
+        return QueuePreferences(
+            self.pause_on_error.GetValue(), self.auto_resume.GetValue()
+        )
+
     def values(self) -> tuple[str, SizeUnit, bool, str, Appearance, str]:
         """Capture a draft on the GUI thread before queuing any I/O."""
         return (
@@ -266,27 +346,35 @@ class PreferencesDialog(wx.Dialog):
         self.notification_baseline = settings.notifications
         self.close_to_tray.SetValue(settings.close_to_tray)
         self.default_mount_parent.ChangeValue(settings.default_mount_parent)
+        self.jobs.SetSelection(settings.transfer_limits.jobs - 1)
+        self.bandwidth.ChangeValue(str(settings.transfer_limits.bandwidth))
+        self.queue_baseline = settings.queue_preferences
+        self.pause_on_error.SetValue(self.queue_baseline.pause_on_error)
+        self.auto_resume.SetValue(self.queue_baseline.auto_resume)
         self.hotkey.load(settings.toggle_window_hotkey)
         self.hotkey.recording = False
         self.hotkey.status.set_text("")
         self.baseline = self.values()
+        self.limits_baseline = self.limit_values()
         self.repair = False
         self.pending = False
         self.status.set_text("")
         self.update_buttons()
 
+    def changed(self) -> bool:
+        return (
+            self.values() != self.baseline
+            or self.limit_values() != self.limits_baseline
+            or self.queue_values() != self.queue_baseline
+            or self.repair
+            or list(NotificationMode)[self.notifications.GetSelection()]
+            != self.notification_baseline
+        )
+
     def update_buttons(self) -> None:
         enabled = self.available and not self.pending
         self.ok.Enable(enabled)
-        self.apply.Enable(
-            enabled
-            and (
-                self.values() != self.baseline
-                or self.repair
-                or list(NotificationMode)[self.notifications.GetSelection()]
-                != self.notification_baseline
-            )
-        )
+        self.apply.Enable(enabled and self.changed())
         self.cancel.Enable(not self.pending)
         self.appearance.Enable(not self.pending)
         self.language.Enable(not self.pending)
@@ -295,6 +383,7 @@ class PreferencesDialog(wx.Dialog):
         self.close_to_tray.Enable(not self.pending)
         self.default_mount_parent.Enable(not self.pending)
         self.browse_mount_parent.Enable(not self.pending)
+        self.transfers.Enable(not self.pending)
         self.hotkey.enable(not self.pending)
 
     def _changed(self, event: wx.CommandEvent) -> None:

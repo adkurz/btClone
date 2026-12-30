@@ -445,6 +445,8 @@ def test_open_review_waits_for_cancelled_session_end(
                     assert (
                         not dialog.start.IsEnabled() and not dialog.refresh.IsEnabled()
                     )
+                    assert not dialog.enqueue.IsEnabled()
+                    dialog.accept(queue=True)
                     assert dialog.warning.IsShown() and dialog.cancel.IsEnabled()
                     dialog.renew()
                     assert dialog.IsModal() and not service.active()
@@ -462,6 +464,7 @@ def test_open_review_waits_for_cancelled_session_end(
                 assert service.review[0].run_id == preview.run_id
                 dialog.update()
                 assert dialog.start.IsEnabled() and dialog.refresh.IsEnabled()
+                assert dialog.enqueue.IsEnabled()
                 dialog.accept()
             except BaseException as exc:
                 errors.append(exc)
@@ -571,6 +574,54 @@ def test_exit_while_admitted_schedule_validates(app, configs, monkeypatch, accep
         if not owner.closing:
             if service.active():
                 service.cancel.set()
+            dispose(app, owner)
+        else:
+            app.Yield()
+            for handler in owner.logger.handlers:
+                handler.close()
+
+
+@pytest.mark.native
+@pytest.mark.integration
+def test_discard_queue_and_exit_during_foreground_work(app, configs, monkeypatch):
+    config, _, root = ready(
+        configs,
+        ConfigProtectionMode.PLAINTEXT,
+        ConfigSourceMode.EXPLICIT_PATH,
+        monkeypatch,
+    )
+    service = TransferService(config)
+    binding = config.verified_active()
+    draft = TransferProfile.new(
+        binding.config_id,
+        "Draft",
+        Endpoint(str(root / "src")),
+        Endpoint(str(root / "dst")),
+    )
+    service.queue.add(draft, binding, draft=True)
+    owner = controller(
+        config.repository.directory,
+        MountService(config),
+        configuration=config,
+        transfers=service,
+    )
+    release = threading.Event()
+    choose = Mock(return_value=wx.ID_NO)
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", choose)
+    try:
+        view = owner.frame.transfer_queue
+        pump(app, lambda: bool(view.snapshot.manual) and not owner.busy)
+        owner.submit(lambda: release.wait(10), lambda _: None, "configuration")
+        owner.desktop.exit()
+        assert owner.busy and not owner.closing
+        assert owner.transfers.exit.waiting and owner.transfers.scheduling.launch_paused
+        release.set()
+        pump(app, lambda: owner.closing)
+        choose.assert_called_once()
+        assert not service.queue.store.load().manual
+    finally:
+        release.set()
+        if not owner.closing:
             dispose(app, owner)
         else:
             app.Yield()

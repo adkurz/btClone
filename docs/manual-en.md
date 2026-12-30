@@ -437,8 +437,13 @@ a copied Bisync profile separately before its first regular run.
 ### Preview, run, and review the result
 
 Select a saved profile on the **Transfer profiles** tab. Choose
-**Run now** from the context menu to start the run directly.
-**Review and start...** opens a preview of the expected changes.
+**Run directly** from the context menu or press `Ctrl+Enter` to start the
+transfer without further confirmation. If no slot is free or the profile
+conflicts with a running transfer, you can choose **Add to queue** or
+press `Shift+Enter` to queue the job.
+
+To check the expected changes first, choose **Show preview...** from the
+context menu or press `Ctrl+Shift+Enter`. The dry run transfers no files.
 
 1. The **Summary** tab shows the selected folders and transfer type.
    Before starting, check that the run is set up as intended.
@@ -446,11 +451,12 @@ Select a saved profile on the **Transfer profiles** tab. Choose
    created, overwritten, or removed. Press `Ctrl+F` to search by
    filename or path. For Bisync, use the **Dry-run report** tab.
    Check both directories when reviewing the preview.
-3. Choose **Start this transfer** to start the run. If the preview
-   is more than five minutes old, or if any of the files or remotes
-   involved have changed, choose **Refresh preview** first. When
-   the run starts, rclone reads the current data and remote settings.
-   A dry run performs no file transfers.
+3. Choose **Refresh preview** to repeat the dry run. This is useful if
+   files or remotes have changed. If the preview is more than five minutes
+   old, btClone offers to refresh it before you start or queue the job.
+4. Choose **Run directly** to start the transfer immediately or **Add to
+   queue** to queue the job. **Cancel** closes the preview without creating
+   a job.
 
 Transfers can run while mounts are active. Avoid changing the same
 files in parallel, especially if uploads from a mount are still
@@ -459,7 +465,9 @@ used as local transfer directories.
 
 The **Transfer profiles** tab shows progress for saved profiles.
 When the total size is unknown, the progress bar shows no percentage.
-Use **Cancel transfer** to request cancellation. Any changes already
+Choose **Cancel transfer** from the context menu. btClone asks whether
+you want to cancel the displayed transfer. **No** is selected by default.
+Choose **Yes** to request cancellation. Any changes already
 made to files remain in effect. Check the files at the source and
 destination before starting again.
 
@@ -477,10 +485,10 @@ and transfer type (**Copy**, **Move**, or **One-way sync**). Advanced
 settings such as filters and bandwidth limits are also available.
 Bisync requires a saved transfer profile.
 
-**OK** starts a dry run. In the preview, you can review **Summary**
+By default, **OK** starts a dry run. In the preview, you can review **Summary**
 and **Planned changes**. **Refresh preview** repeats the dry run with
-the same settings. Choose **Start this transfer** to carry out the
-transfer.
+the same settings. Choose **Run directly** to run it immediately
+or **Add to queue** to authorize automatic execution when its turn comes.
 
 After you start the transfer, a dedicated **Temporary transfer** area
 appears separately from the tabs and their controls. It displays the
@@ -503,14 +511,134 @@ the selected row. Selection and keyboard focus are preserved.
 | **Remaining time** | Time until completion as estimated by rclone, when available. |
 
 Use **Run details...** to open the details of the displayed run
-once it has started. **Cancel transfer** requests cancellation. The
-status shows that cancellation has been requested until the process
-has stopped. Any changes already made to files remain in effect.
+once it has started. Choose **Cancel transfer** and confirm with **Yes**
+to request cancellation. The status shows the request until the process
+stops. Any changes already made to files remain in effect.
 Check the source and destination before starting again.
 
 When the run ends, the area shows the result. Use **Hide area** to
 close it. The run details remain available in **Transfer history**.
 The run does not create a transfer profile.
+
+### Queue transfers
+
+The **Queue** tab shows all running transfers, including those you started
+directly. The **Trigger** column tells you whether you started a profile
+directly or queued it manually. It also identifies temporary transfers and
+shows the schedule trigger for automatic jobs.
+
+Select one or more profiles on the **Transfer profiles** tab and choose
+**Add to queue** from the context menu or press `Shift+Enter`. btClone queues
+the jobs in list order without asking for confirmation. A job can start
+immediately if a slot is free and it does not conflict with a running transfer.
+Press `Enter` alone to open profile details.
+
+If the queue is paused, new jobs also wait until you resume it. You can
+still start a single profile with **Run directly** or `Ctrl+Enter` if a
+slot is free and there is no conflict. The queue stays paused. If you
+already queued the same profile, that job remains in the queue and can
+run again when you resume it.
+
+Each manual job keeps the folders and settings you chose when adding it. Editing
+or deleting the original profile leaves the job in the queue. At launch,
+rclone uses the current files and remote settings. The result can differ
+from an earlier preview. Depending on the operation, files can be
+overwritten, moved or deleted.
+
+On the **Transfer profiles** tab, the **Operation** column always shows
+the operation currently saved in the profile. For example, if you switch
+from **One-way sync** to **Copy** after adding a job to the queue, the
+**State** column shows **Running – One-way sync (this job only)** during
+the transfer. The result also identifies the operation used for that job.
+If only other settings differ, such as the destination directory or
+filters, the state indicates that as well. Choose **Transfer details**
+from the context menu to review the settings used for the job.
+
+To prepare a temporary transfer for later, select the **Save in the queue
+for later review** checkbox in its settings. This option is already selected
+and required during an active transfer. When no transfer is running, choose
+**Review and queue** from the draft's context menu. Review the dry run and
+choose **Release for queue** to authorize execution.
+
+You can queue up to 128 jobs manually. Direct transfers and due scheduled
+jobs do not count towards this limit. Press Enter to open details for the
+selected job. The context menu includes the following actions.
+
+| Action | Effect |
+| --- | --- |
+| **Move up** and **Move down** | Press `Alt+Up` or `Alt+Down` to move the job by one place. |
+| **Move to top** and **Move to bottom** | Press `Alt+Home` or `Alt+End` to put it first or last among pending jobs. |
+| **Put on hold** and **Release job** | btClone skips a job on hold until you release it. |
+| **Remove from queue** | Delete removes the job and leaves the profile and files intact. |
+| **Cancel transfer** | Choose **Yes** to request cancellation of the selected job. Changes already made remain in effect. |
+
+By default, btClone runs jobs one at a time. Under **Tools > Preferences >
+Transfers**, set **Maximum simultaneous transfer jobs** to a number from 1
+to 8. This also applies to scheduled jobs. The profile controls how many
+files rclone transfers at once within each job.
+
+For example, you can copy the same documents folder to two different drives
+at once. A job that moves those documents waits until the copies finish.
+A job also waits if its destination overlaps another destination or the same
+profile is already running. The list shows which job it is waiting for.
+Independent jobs further down the list can start in the meantime. Keep the
+limit at 1 if you need jobs to run in strict order.
+
+When you use a Union remote as the source, rclone can save files in a
+directory marked with `:writeback` as it reads them. Other jobs that
+access that directory therefore wait even during a copy or sync.
+
+Each running job has its own row showing progress, speed and time remaining
+when rclone reports them. To cancel just one transfer, select its row and
+choose **Cancel transfer** from the context menu.
+
+Use **Total bandwidth in bytes per second (0 = unlimited)** to limit
+transfer speed. With two slots and a value of `10000000`, each job gets
+up to 5 MB/s, even if only one is running. A lower profile limit still
+applies. At `0`, only the profile settings apply. Changes to both settings
+take effect once all running transfers finish. Mounts are unaffected.
+
+Once the **Queue** tab lists a job, use the **Pause queue** button to
+prevent further jobs from starting. Running transfers can finish.
+**Resume queue** also releases due scheduled jobs and remains available
+even if the list has emptied. Both commands are also on the context menu
+of the btClone icon in the notification area. If several deadlines pass
+during a pause, each schedule catches up only once.
+
+Holding and removing jobs applies to manual jobs. **Clear queue** asks for
+confirmation before removing pending manual jobs. To withdraw a waiting
+automatic job, disable its **Schedule** from the transfer profile's context
+menu. A manually added copy stays in the queue.
+
+In **Transfer history**, choose **Add to queue again** to repeat a completed,
+cancelled or failed transfer. The original configuration and unchanged profile
+must be available. Check both directories first after a cancellation or
+failure. A temporary transfer becomes a fresh draft that requires a new
+review and approval. Previews and one-time Bisync initializations cannot be
+repeated this way.
+
+When no more jobs can run, btClone summarizes the results in the status bar
+and, depending on your notification settings, in a Windows notification.
+By default, btClone moves on to the next job after a failure. To check the
+error first, select the **Pause the queue if a job fails** checkbox under
+**Tools > Preferences > Transfers**. If a manual job could not start,
+for example because a remote is missing, open **Job details** to find out why.
+You can release the job after correcting the problem. A schedule paused
+after a failure must be re-enabled in **Schedule**.
+
+If btClone cannot save a job's status during startup, it pauses the queue.
+Once storage is available again, choose **Resume queue** to let the other
+jobs run. If the affected job shows **Action required**, check **Job details**.
+To try again, choose **Release job** from the context menu.
+
+When exiting, you can keep or discard manual jobs. After a restart, saved
+manual jobs normally wait for **Resume queue**. Enabled schedules continue
+during this wait. Choose **Pause all jobs** to pause schedules too. An
+explicit pause remains in effect for all jobs. The **Automatically resume a
+running queue when btClone starts** checkbox under **Tools > Preferences >
+Transfers** applies only if the queue was enabled.
+An interrupted manual job with an uncertain outcome pauses the queue. Check
+both directories and remove the interrupted entry before adding another job.
 
 ### Initialize Bisync and resync when needed
 
@@ -528,8 +656,8 @@ The run does not create a transfer profile.
    directories. rclone's Bisync dry run may omit changes or leave
    it unclear which side is affected. A copy missing from the
    report can make the change look like a deletion.
-4. After initialization succeeds, **Run now** and **Review and
-   start...** are available in the context menu for normal runs.
+4. After initialization, you can run the profile directly, queue it
+   or preview it like any other transfer profile.
    You can configure conflict handling in the advanced settings.
 
 If **Check access using the test file on both sides** is selected,
@@ -557,12 +685,18 @@ settings.
 | **Windows login** | When btClone opens through the startup option configured in Setup. After you enable the schedule or switch to this trigger, it first runs at the next Windows sign-in. |
 | **After a successful transfer** | After a new successful transfer run of another selected profile. |
 
+A queued transfer triggers the follow-up only if its settings still match the
+selected profile when the transfer finishes. For example, if you change the
+destination directory after adding a transfer to the queue, the queued
+transfer still writes to the original directory. The follow-up does not
+start. Renaming the profile alone has no effect on this trigger.
+
 When the schedule is due, btClone runs the transfer without further
 confirmation, using the saved profile and current remote settings.
 Depending on the transfer type, this can overwrite, move, or delete files.
 Initialize a Bisync profile before its first scheduled run.
 
-To preview changes manually, choose **Review and start...** in the profile's
+To preview changes manually, choose **Show preview...** in the profile's
 context menu. On upgrade, btClone pauses enabled schedules that previously
 allowed only dry runs. It keeps their settings and history. To run the
 transfer automatically, review the profile, select **Enable this schedule**,
@@ -601,6 +735,7 @@ Choose **Tools > Preferences...** (`Ctrl+,`) to open Preferences.
 | **General** | Set the language, size display unit, close behavior, and notifications. The notification options are **Errors only**, **Completion and errors**, and **Quiet — status and history only**. In quiet mode, status and history remain available. |
 | **Design** | Follow the Windows setting or choose a fixed light or dark appearance. |
 | **Mounts** | Choose an existing folder to suggest as the default parent folder for new folder mounts. |
+| **Transfers** | Set how many jobs can run at once and how much bandwidth they can use in total. You can also choose whether to pause the queue when a job fails and whether to resume a previously active queue at startup. |
 | **Keyboard** | Change the global shortcut to show or hide the main window. The default is `Ctrl+Alt+Shift+C`. |
 
 **Apply** and **OK** save the settings. **Apply** keeps the dialog
@@ -619,7 +754,7 @@ shows how many are affected. During uploads, it shows their combined
 progress and speed when available. The tooltip refreshes every second.
 
 **File > Exit application** (`Ctrl+Q`) exits btClone completely.
-If a transfer is running, btClone asks whether to cancel it. If you
+If transfers are running, btClone asks whether to cancel them all. If you
 decline, btClone stays open. If mounts are active, btClone asks
 before unmounting them. If safe unmounting is blocked, btClone
 stays open so you can check the status.

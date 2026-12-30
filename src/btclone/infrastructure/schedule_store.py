@@ -184,6 +184,19 @@ class ScheduleStore:
             raise OperationError(Issue.STATE_STORAGE)
         return result
 
+    def claimed_logins(self, login_key: str) -> set[str]:
+        """Omit previously consumed logon triggers from the waiting list."""
+        if not login_key:
+            return set()
+        with self.connect() as db:
+            return {
+                row[0]
+                for row in db.execute(
+                    "SELECT id FROM schedules WHERE EXISTS (SELECT 1 FROM occurrences WHERE schedule=schedules.id AND key=?) LIMIT 128",
+                    ("login:" + login_key,),
+                )
+            }
+
     def save(self, schedule: Schedule) -> None:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -199,6 +212,28 @@ class ScheduleStore:
             db.execute(
                 "INSERT INTO schedules VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
                 (schedule.schedule_id, encode(schedule)),
+            )
+
+    def pending_event(self, schedule: Schedule, run_id: str) -> None:
+        """Coalesce a new success while this event schedule is itself running."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT value FROM schedules WHERE id=?", (schedule.schedule_id,)
+            ).fetchone()
+            if (
+                not row
+                or schedule_from(row[0]) != schedule
+                or schedule.trigger != Trigger.SUCCESS
+                or not db.execute(
+                    "SELECT 1 FROM occurrences WHERE schedule=? AND active=1",
+                    (schedule.schedule_id,),
+                ).fetchone()
+            ):
+                raise OperationError(Issue.STATE_STORAGE)
+            db.execute(
+                "UPDATE schedules SET value=? WHERE id=?",
+                (encode(replace(schedule, event_run=run_id)), schedule.schedule_id),
             )
 
     def pause_changed_profile(self, profile: TransferProfile) -> None:
@@ -240,7 +275,14 @@ class ScheduleStore:
             self._require_idle(db, schedule_id)
             db.execute("DELETE FROM schedules WHERE id=?", (schedule_id,))
 
-    def claim(self, before: Schedule, after: Schedule, occurrence: Occurrence) -> bool:
+    def claim(
+        self,
+        before: Schedule,
+        after: Schedule,
+        occurrence: Occurrence,
+        *,
+        capacity: int = 1,
+    ) -> bool:
         """Reserve a fresh launch, or advance a consumed time without replay.
 
         False can advance only an idle, unchanged time schedule's deadline.
@@ -264,7 +306,14 @@ class ScheduleStore:
                 or before.state != ScheduleState.ENABLED
             ):
                 return False
-            if db.execute("SELECT 1 FROM occurrences WHERE active=1").fetchone():
+            owners = db.execute(
+                "SELECT schedule FROM occurrences WHERE active=1 LIMIT 9"
+            ).fetchall()
+            if (
+                not 1 <= capacity <= 8
+                or len(owners) >= capacity
+                or (before.schedule_id,) in owners
+            ):
                 return False
             identity = (before.schedule_id, occurrence.key)
             history = db.execute(
@@ -391,12 +440,14 @@ class ScheduleStore:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             rows = db.execute(
-                "SELECT value FROM occurrences WHERE active=1 LIMIT 2"
+                "SELECT value,schedule,key FROM occurrences WHERE active=1 LIMIT 9"
             ).fetchall()
-            if len(rows) > 1:
+            if len(rows) > 8:
                 raise OperationError(Issue.STATE_STORAGE)
             for row in rows:
                 o = occurrence_from(row[0])
+                if (o.schedule_id, o.key) != row[1:]:
+                    raise OperationError(Issue.STATE_STORAGE)
                 stopped = replace(
                     o, state=OccurrenceState.INTERRUPTED, issue=Issue.OUTCOME_UNKNOWN
                 )

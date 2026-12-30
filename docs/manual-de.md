@@ -498,10 +498,15 @@ initialisiert werden.
 
 ### Vorschau, Ausführung und Ergebnis
 
-Ein gespeichertes Profil lässt sich auf der Registerkarte
-**Übertragungsprofile** auswählen. Im Kontextmenü startet der Eintrag
-**Jetzt ausführen** den Lauf direkt. Der Befehl **Prüfen und starten**
-öffnet eine Vorschau der erwarteten Änderungen.
+Wählen Sie auf der Registerkarte **Übertragungsprofile** ein gespeichertes
+Profil aus. Mit **Direkt ausführen** im Kontextmenü oder `Strg+Enter`
+starten Sie die Übertragung ohne weitere Rückfrage. Ist kein Platz frei
+oder besteht ein Konflikt mit einer laufenden Übertragung, können Sie den
+Auftrag mit **Zur Warteschlange hinzufügen** oder `Umschalt+Enter` einreihen.
+
+Wenn Sie die erwarteten Änderungen zuerst prüfen möchten, wählen Sie im
+Kontextmenü **Vorschau anzeigen** oder drücken Sie `Strg+Umschalt+Enter`.
+Der Probelauf überträgt keine Dateien.
 
 1. Die Registerkarte **Zusammenfassung** zeigt die gewählten Ordner und
    die Übertragungsart. Dort lässt sich vor dem Start prüfen, ob der Lauf
@@ -511,12 +516,13 @@ Ein gespeichertes Profil lässt sich auf der Registerkarte
    `Strg+F` lässt sich dort nach Dateiname oder Pfad suchen. Für Bisync
    steht die Registerkarte **Testlaufbericht** zur Verfügung. Bei der
    Prüfung sind beide Verzeichnisse zu berücksichtigen.
-3. Ein Klick auf die Schaltfläche **Diese Übertragung starten** führt den
-   Lauf aus. Liegt die Vorschau mehr als fünf Minuten zurück oder haben
-   sich beteiligte Dateien oder Verbindungen geändert, sollte die Vorschau
-   vorher mit der Schaltfläche **Vorschau aktualisieren** neu erstellt
-   werden. Beim Start liest rclone die aktuellen Daten und
-   Verbindungseinstellungen. Ein Probelauf führt keine Dateiübertragung aus.
+3. Mit der Schaltfläche **Vorschau aktualisieren** wiederholen Sie den
+   Probelauf. Das empfiehlt sich, wenn sich Dateien oder Verbindungen
+   geändert haben. Ist die Vorschau älter als fünf Minuten, bietet
+   btClone Ihnen die Aktualisierung vor dem Start oder Einreihen an.
+4. Wählen Sie **Direkt ausführen**, um die Übertragung sofort zu starten,
+   oder **Zur Warteschlange hinzufügen**, um den Auftrag einzureihen.
+   Mit **Abbrechen** schließen Sie die Vorschau ohne Auftrag.
 
 Übertragungen können gleichzeitig mit Einbindungen laufen. Parallele
 Änderungen an denselben Dateien sollten vermieden werden, insbesondere
@@ -526,10 +532,12 @@ lokale Übertragungsverzeichnisse nicht verwenden.
 
 Die Registerkarte **Übertragungsprofile** zeigt den Fortschritt
 gespeicherter Profile. Bei unbekannter Gesamtgröße bleibt der
-Fortschrittsbalken ohne Prozentangabe. Über die Schaltfläche
-**Übertragung abbrechen** lässt sich der Abbruch anfordern. Bereits
-ausgeführte Dateiänderungen bleiben bestehen. Vor einem erneuten Start
-empfiehlt sich deshalb ein Blick auf die Dateien in Quelle und Ziel.
+Fortschrittsbalken ohne Prozentangabe. Wählen Sie im Kontextmenü
+**Übertragung abbrechen**. btClone fragt, ob Sie die angezeigte Übertragung
+wirklich abbrechen möchten. **Nein** ist vorausgewählt. Erst mit **Ja**
+fordern Sie den Abbruch an. Bereits ausgeführte Dateiänderungen bleiben
+bestehen. Prüfen Sie deshalb vor einem erneuten Start die Dateien in
+Quelle und Ziel.
 
 Auf der Registerkarte **Übertragungsverlauf** öffnet die Schaltfläche
 **Laufdetails** die Angaben zum gewählten Eintrag. Dort erscheinen auch
@@ -547,10 +555,12 @@ Dort lassen sich Quelle und Ziel sowie **Kopieren**, **Verschieben** oder
 wie Filter und Bandbreitenbegrenzung stehen zur Verfügung. Für Bisync ist
 ein gespeichertes Übertragungsprofil erforderlich.
 
-**OK** startet zunächst einen Probelauf. In der Vorschau lassen sich
+Standardmäßig startet **OK** einen Probelauf. In der Vorschau lassen sich
 **Zusammenfassung** und **Geplante Änderungen** prüfen. **Vorschau
 aktualisieren** wiederholt den Probelauf mit denselben Einstellungen.
-Erst **Diese Übertragung starten** führt den Lauf aus.
+Mit **Direkt ausführen** beginnt der Lauf sofort. Alternativ lässt
+er sich nach der Prüfung mit **Zur Warteschlange hinzufügen** für die
+automatische Ausführung freigeben.
 
 Nach dem Start erscheint in einem eigenen Bereich (getrennt von  den Registerkarten und deren Bedienelementen) der Bereich
 **Temporäre Übertragung**. Er zeigt bereits die Vorbereitung an und
@@ -574,8 +584,9 @@ Tastaturfokus bleiben dabei erhalten.
 | **Restzeit** | Von rclone geschätzte Zeit bis zum Ende, sofern verfügbar. |
 
 Über **Laufdetails** lassen sich die Angaben zum angezeigten Lauf direkt
-öffnen, sobald er begonnen hat. **Übertragung abbrechen** fordert den
-Abbruch an. Der Status zeigt den angeforderten Abbruch an, bis der Prozess
+öffnen, sobald er begonnen hat. Um den Abbruch anzufordern, wählen Sie
+die Schaltfläche **Übertragung abbrechen** und bestätigen Sie mit **Ja**.
+Der Status zeigt den angeforderten Abbruch an, bis der Prozess
 beendet ist. Bereits ausgeführte Dateiänderungen bleiben bestehen. Vor
 einem erneuten Start empfiehlt sich ein Blick auf Quelle und Ziel.
 
@@ -583,6 +594,149 @@ Sobald der Lauf beendet ist, zeigt der Bereich das Ergebnis an. Mit
 **Bereich ausblenden** lässt er sich dann schließen. Die Angaben zum Lauf
 sind weiterhin im **Übertragungsverlauf** verfügbar. Für den Lauf wird
 kein Übertragungsprofil gespeichert.
+
+### Übertragungen in die Warteschlange stellen
+
+Die Registerkarte **Warteschlange** zeigt alle laufenden Übertragungen,
+auch wenn Sie sie direkt gestartet haben. In der Spalte **Auslöser**
+sehen Sie, ob Sie ein Profil direkt gestartet oder manuell eingereiht
+haben. Bei geplanten Aufträgen steht dort der Auslöser des Zeitplans.
+Temporäre Übertragungen sind ebenfalls gekennzeichnet.
+
+Markieren Sie auf der Registerkarte **Übertragungsprofile** ein oder
+mehrere Profile und wählen Sie im Kontextmenü **Zur Warteschlange hinzufügen**
+oder drücken Sie `Umschalt+Enter`. btClone reiht die Aufträge ohne Rückfrage
+in der Reihenfolge der Liste ein. Ist ein Platz frei und besteht kein
+Konflikt mit einer laufenden Übertragung, kann ein Auftrag sofort starten.
+Mit der Eingabetaste allein öffnen Sie die Profildetails.
+
+Bei angehaltener Warteschlange warten auch neu eingereihte Aufträge,
+bis Sie die Warteschlange fortsetzen. Mit **Direkt ausführen** oder
+`Strg+Enter` können Sie ein einzelnes Profil auch während der Pause starten,
+wenn ein Platz frei ist und kein Konflikt besteht. Die Warteschlange
+bleibt angehalten. Haben Sie dasselbe Profil bereits eingereiht, bleibt
+dieser Auftrag erhalten und kann nach dem Fortsetzen erneut laufen.
+
+Jeder manuell eingereihte Auftrag behält die gewählten Verzeichnisse und
+Einstellungen, auch wenn Sie das Profil später ändern oder löschen. Beim
+Start verwendet rclone die aktuellen Dateien und Verbindungseinstellungen.
+Das Ergebnis kann daher von einer früheren Vorschau abweichen. Je nach
+Übertragungsart können Dateien überschrieben, verschoben oder gelöscht werden.
+
+Auf der Registerkarte **Übertragungsprofile** zeigt die Spalte **Vorgang**
+immer den aktuell im Profil gespeicherten Vorgang. Haben Sie zum Beispiel
+nach dem Einreihen von **Einseitig synchronisieren** auf **Kopieren**
+umgestellt, steht in der Spalte **Status** während der Übertragung
+**Wird ausgeführt – Einseitig synchronisieren (nur dieser Auftrag)**.
+Der Hinweis bleibt auch beim Ergebnis dieses Auftrags sichtbar. Weichen
+nur andere Einstellungen ab, etwa das Zielverzeichnis oder die Filter,
+weist der Status darauf hin. Im Kontextmenü können Sie unter
+**Übertragungsdetails** die Einstellungen des Auftrags nachlesen.
+
+Für eine temporäre Übertragung können Sie im Einstellungsdialog das
+Kontrollkästchen **Zur späteren Prüfung in der Warteschlange speichern**
+aktivieren. Während einer laufenden Übertragung ist diese Option bereits
+vorgegeben. Sobald keine Übertragung mehr läuft, wählen Sie im Kontextmenü
+des Entwurfs **Prüfen und einreihen**. Erst wenn Sie nach dem Probelauf
+**Für die Warteschlange freigeben** wählen, darf der Auftrag starten.
+
+Sie können bis zu 128 Aufträge manuell einreihen. Direkt gestartete
+Übertragungen und fällige Aufträge aus Zeitplänen zählen dabei nicht mit.
+Mit der Eingabetaste öffnen Sie die Details zum ausgewählten Auftrag.
+Das Kontextmenü bietet unter anderem folgende Aktionen an.
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Nach oben verschieben** und **Nach unten verschieben** | Mit `Alt+Pfeil nach oben` oder `Alt+Pfeil nach unten` verschieben Sie den Auftrag um eine Position. |
+| **An den Anfang verschieben** und **An das Ende verschieben** | Mit `Alt+Pos1` oder `Alt+Ende` legen Sie den ersten oder letzten Platz unter den wartenden Aufträgen fest. |
+| **Zurückstellen** und **Auftrag freigeben** | btClone überspringt einen zurückgestellten Auftrag, bis Sie ihn wieder freigeben. |
+| **Aus Warteschlange entfernen** | `Entf` entfernt den Auftrag. Das Profil und die Dateien bleiben erhalten. |
+| **Übertragung abbrechen** | Mit **Ja** bestätigen Sie den Abbruch des ausgewählten Auftrags. Bereits ausgeführte Änderungen bleiben bestehen. |
+
+Standardmäßig führt btClone die Aufträge nacheinander aus. Unter
+**Extras > Einstellungen > Übertragungen** können Sie im Auswahlfeld
+**Maximale Anzahl gleichzeitiger Aufträge** eine Zahl von 1 bis 8 wählen.
+Diese Einstellung gilt auch für Zeitpläne. Wie viele Dateien rclone
+innerhalb eines Auftrags gleichzeitig überträgt, legen Sie im Profil fest.
+
+Sie können beispielsweise denselben Dokumentenordner gleichzeitig auf
+zwei verschiedene Laufwerke kopieren. Soll ein Auftrag die Dokumente
+verschieben, wartet er, bis die Kopien fertig sind. Auch wenn sich
+Zielordner überschneiden oder dasselbe Profil bereits läuft, wartet der
+betroffene Auftrag. In der Liste sehen Sie, auf welchen Auftrag er wartet.
+Unabhängige Aufträge weiter unten können in dieser Zeit starten. Wenn
+die genaue Reihenfolge wichtig ist, lassen Sie die Anzahl auf 1.
+
+Wenn Sie eine Union-Verbindung als Quelle verwenden, kann rclone beim
+Lesen Dateien in einem mit `:writeback` gekennzeichneten Verzeichnis
+speichern. Andere Aufträge, die auf dieses Verzeichnis zugreifen,
+müssen deshalb auch beim Kopieren oder Synchronisieren warten.
+
+Jede laufende Übertragung hat eine eigene Zeile mit Fortschritt,
+Geschwindigkeit und Restzeit, soweit rclone diese Werte meldet. Um nur
+eine Übertragung abzubrechen, wählen Sie in deren Zeile den
+Kontextmenübefehl **Übertragung abbrechen**.
+
+Im Eingabefeld **Gesamte Bandbreite in Bytes pro Sekunde (0 = unbegrenzt)**
+können Sie die Übertragungsgeschwindigkeit begrenzen. Bei zwei Plätzen
+und einem Wert von `10000000` erhält jeder Auftrag höchstens 5 MB/s,
+auch wenn gerade nur einer läuft. Eine niedrigere Grenze im Profil gilt
+weiterhin. Bei `0` gelten nur die Profileinstellungen. Änderungen an beiden
+Einstellungen werden wirksam, sobald alle laufenden Übertragungen beendet
+sind. Einbindungen sind davon ausgenommen.
+
+Sobald die Liste auf der Registerkarte **Warteschlange** einen Auftrag
+enthält, können Sie mit dem Schalter **Warteschlange anhalten** verhindern,
+dass weitere Aufträge starten. Bereits begonnene Übertragungen laufen weiter.
+Mit **Warteschlange fortsetzen** geben Sie auch fällige Aufträge aus
+Zeitplänen wieder frei. Das ist selbst dann möglich, wenn die Liste inzwischen
+leer ist.
+Beide Befehle finden Sie auch im Kontextmenü des btClone-Symbols im Infobereich.
+Verstreichen während der Pause mehrere Termine desselben Zeitplans, holt
+btClone nur einen Lauf nach.
+
+Zurückstellen und Entfernen gelten für manuelle Aufträge. Auch die
+Schaltfläche **Warteschlange leeren** entfernt nach Rückfrage nur
+ausstehende manuelle Aufträge. Um einen wartenden automatischen Auftrag
+zurückzunehmen, deaktivieren Sie den **Zeitplan** im Kontextmenü des
+Übertragungsprofils. Eine manuell eingereihte Kopie bleibt erhalten.
+
+Im **Übertragungsverlauf** können Sie einen abgeschlossenen, abgebrochenen
+oder fehlgeschlagenen Lauf über **Erneut zur Warteschlange hinzufügen**
+wiederholen. Dafür müssen die ursprüngliche Konfiguration und das unveränderte
+Profil verfügbar sein. Prüfen Sie nach einem Abbruch oder Fehler vorher
+beide Verzeichnisse. Eine temporäre Übertragung wird als neuer Entwurf
+eingereiht und muss erneut geprüft und freigegeben werden. Für Probeläufe
+und die einmalige Initialisierung von Bisync steht der Befehl nicht zur Verfügung.
+
+Wenn keine weiteren Aufträge ausführbar sind, fasst btClone die Ergebnisse
+in der Statusleiste und je nach Benachrichtigungseinstellung auch in einer
+Windows-Benachrichtigung zusammen. Nach einem Fehler fährt btClone
+normalerweise mit dem nächsten Auftrag fort. Wenn Sie erst den Fehler
+prüfen möchten, aktivieren Sie unter **Extras > Einstellungen > Übertragungen**
+das Kontrollkästchen **Warteschlange bei einem Fehler anhalten**.
+Konnte ein manueller Auftrag etwa wegen einer fehlenden Verbindung nicht
+starten, finden Sie den Grund in den **Auftragsdetails**. Nach der Korrektur
+können Sie den Auftrag erneut freigeben. Einen wegen eines Fehlers
+pausierten Zeitplan müssen Sie im Dialog **Zeitplan** erneut aktivieren.
+
+Kann btClone beim Start eines Auftrags den Status nicht speichern, hält es
+die Warteschlange an. Sobald das Speichern wieder möglich ist, können Sie
+die übrigen Aufträge mit **Warteschlange fortsetzen** starten. Steht beim
+betroffenen Auftrag **Eingriff erforderlich**, prüfen Sie die **Auftragsdetails**.
+Um es erneut zu versuchen, wählen Sie im Kontextmenü **Auftrag freigeben**.
+
+Beim Beenden können Sie manuelle Aufträge behalten oder verwerfen.
+Nach dem Neustart warten gespeicherte manuelle Aufträge normalerweise auf
+**Warteschlange fortsetzen**. Aktivierte Zeitpläne laufen dabei weiter.
+Mit **Alle Aufträge anhalten** können Sie auch diese anhalten. Wenn Sie
+die Warteschlange selbst angehalten haben, bleibt sie für alle Aufträge
+angehalten. Unter **Extras > Einstellungen > Übertragungen** finden Sie das
+Kontrollkästchen **Laufende Warteschlange beim Start von btClone automatisch
+fortsetzen**. Es gilt nur für eine zuvor aktive Warteschlange.
+Bei einem unterbrochenen manuellen Auftrag mit unklarem Ergebnis hält btClone
+die Warteschlange an. Prüfen Sie beide Verzeichnisse und entfernen Sie den
+unterbrochenen Eintrag, bevor Sie bei Bedarf einen neuen Auftrag anlegen.
 
 ### Bisync initialisieren und bei Bedarf neu abgleichen
 
@@ -602,9 +756,9 @@ kein Übertragungsprofil gespeichert.
    rclone kann im Bisync-Probelauf Änderungen auslassen oder offenlassen,
    welche Seite betroffen ist. Eine fehlende Meldung zu einer Kopie kann
    im Bericht wie eine Löschung aussehen.
-4. Nach erfolgreicher Initialisierung stehen für normale Läufe die
-   Kontextmenüeinträge **Jetzt ausführen** und **Prüfen und starten**
-   zur Verfügung. Die Konfliktbehandlung lässt sich in den erweiterten
+4. Nach der Initialisierung können Sie das Profil wie andere
+   Übertragungsprofile direkt ausführen, einreihen oder eine Vorschau
+   anzeigen lassen. Die Konfliktbehandlung lässt sich in den erweiterten
    Einstellungen festlegen.
 
 Ist das Kontrollkästchen **Zugriff anhand der Testdatei auf beiden
@@ -635,13 +789,20 @@ die Einstellungen.
 | **Windows-Anmeldung** | Wenn der im Installationsprogramm eingerichtete Autostart btClone öffnet. Nach dem Aktivieren oder einem Wechsel zu diesem Auslöser läuft der Zeitplan erstmals bei der nächsten Windows-Anmeldung. |
 | **Nach einer erfolgreichen Übertragung** | Nach einem neuen, erfolgreichen Übertragungslauf eines anderen ausgewählten Profils. |
 
+Ein Auftrag in der Warteschlange löst den Folgeauftrag nur aus, wenn seine
+Einstellungen beim Abschluss noch mit dem ausgewählten Profil übereinstimmen.
+Ändern Sie zum Beispiel nach dem Einreihen das Zielverzeichnis, schreibt der
+wartende Auftrag weiterhin ins bisherige Verzeichnis. Der Folgeauftrag
+startet dann nicht. Eine reine Umbenennung des Profils hat darauf keinen
+Einfluss.
+
 Bei Fälligkeit führt btClone die Übertragung ohne weitere Rückfrage aus.
 Dabei gelten die gespeicherten Profileinstellungen und die aktuellen
 Verbindungsdaten. Je nach Übertragungsart können Dateien überschrieben,
 verschoben oder gelöscht werden. Vor dem ersten geplanten Bisync-Lauf muss
 das Profil bereits initialisiert sein.
 
-Für eine Vorschau steht im Kontextmenü des Profils **Prüfen und starten**
+Für eine Vorschau steht im Kontextmenü des Profils **Vorschau anzeigen**
 zur Verfügung. Beim Umstieg pausiert btClone aktive Zeitpläne, die bisher
 nur einen Probelauf erlaubt haben. Die Einstellungen und der Verlauf bleiben
 erhalten. Nach Prüfung des Profils lässt sich der Zeitplan mit
@@ -684,6 +845,7 @@ Einstellungsdialog.
 | **Allgemein** | Hier lassen sich Sprache, Größenanzeige, Verhalten beim Schließen und Benachrichtigungen einstellen. Für Benachrichtigungen gibt es die Auswahlmöglichkeiten **Nur Fehler**, **Abschluss und Fehler** und **Ruhemodus**. Im Ruhemodus bleiben Status und Verlauf verfügbar. |
 | **Design** | Die Darstellung folgt wahlweise der Windows-Einstellung oder einem festen hellen oder dunklen Design. |
 | **Einbindungen** | Ein vorhandener Ordner kann als Standardziel für neue Ordnereinbindungen vorgeschlagen werden. |
+| **Übertragungen** | Hier legen Sie fest, wie viele Aufträge gleichzeitig laufen dürfen und wie viel Bandbreite sie zusammen nutzen können. Sie entscheiden auch, ob btClone die Warteschlange bei einem Fehler anhält und ob es eine zuvor aktive Warteschlange beim Programmstart fortsetzt. |
 | **Tastatur** | Das globale Kürzel zum Ein- und Ausblenden des Hauptfensters lässt sich ändern. Die Vorgabe lautet `Strg+Alt+Umschalt+C`. |
 
 Die Schaltflächen **Übernehmen** und **OK** speichern die
@@ -705,8 +867,8 @@ verfügbaren Fortschritt und der verfügbaren Geschwindigkeit. Der
 Hinweistext wird jede Sekunde aktualisiert.
 
 Der Menübefehl **Datei > Anwendung beenden** (`Strg+Q`) schließt btClone
-vollständig. Bei einer laufenden Übertragung fragt btClone, ob sie
-abgebrochen werden soll. Wird der Abbruch abgelehnt, bleibt btClone
+vollständig. Wenn noch Übertragungen laufen, fragt btClone, ob alle
+abgebrochen werden sollen. Wird der Abbruch abgelehnt, bleibt btClone
 geöffnet. Bei aktiven Einbindungen fragt btClone vor dem Aushängen nach.
 Ist das sichere Aushängen blockiert, bleibt btClone für die Prüfung
 des Zustands geöffnet.

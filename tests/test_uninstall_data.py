@@ -145,6 +145,14 @@ def test_purge_removes_schedule_migration_backup_and_preserves_similar_files(roo
     restore_v1_schema(ScheduleStore(state))
     migrated = ScheduleStore(state)
     (backup,) = state.glob("schedules-v1-*.sqlite3.backup")
+    with migrated.connect() as db:
+        db.execute("DROP INDEX active_schedule")
+        db.execute(
+            "CREATE UNIQUE INDEX single_active ON occurrences(active) WHERE active=1"
+        )
+        db.execute("PRAGMA user_version=2")
+    migrated = ScheduleStore(state)
+    (new_backup,) = state.glob("schedules-v2-to-v3-*.sqlite3.backup")
     unrelated = (
         _write(state / f"schedules-v1-{uuid4()}.sqlite3.backup"),
         _write(state / f"schedules-v2-{uuid4().hex}.sqlite3.backup"),
@@ -155,6 +163,7 @@ def test_purge_removes_schedule_migration_backup_and_preserves_similar_files(roo
     remove_user_data(state, private)
 
     assert not backup.exists()
+    assert not new_backup.exists()
     assert not migrated.path.exists()
     assert all(path.read_bytes() == b"test data" for path in unrelated)
 

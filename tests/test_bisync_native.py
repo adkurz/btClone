@@ -175,12 +175,13 @@ def test_native_bisync_form_defaults_options_and_report(
         _=_,
     )
     dialog = TransferReviewDialog(
-        parent, _("Review and start transfer"), "fixture", _, controller, r
+        parent, _("Transfer preview"), "fixture", _, controller, r
     )
     try:
         dialog.Show()
         app.Yield()
         assert dialog.browser is None and dialog.valid()
+        assert dialog.enqueue.IsEnabled()
         assert dialog.notebook.GetPageText(1) == _("Dry-run report")
         field = next(
             c
@@ -216,6 +217,7 @@ def test_native_bisync_form_defaults_options_and_report(
         report.close()
         dialog.update()
         assert not dialog.valid() and not dialog.start.IsEnabled()
+        assert not dialog.enqueue.IsEnabled()
     finally:
         dialog.stop()
         dialog.Destroy()

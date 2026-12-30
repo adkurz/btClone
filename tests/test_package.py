@@ -36,7 +36,11 @@ def packager(monkeypatch):
     spec = importlib.util.spec_from_file_location("package_gate", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setattr(module, "pkg_archive_contents", lambda _: ["asyncssh"])
+    monkeypatch.setattr(
+        module,
+        "pkg_archive_contents",
+        lambda _: ["asyncssh", *module.ASYNCSSH_REGISTRATION_MODULES],
+    )
     return module
 
 
@@ -258,6 +262,17 @@ def test_rejects_executable_missing_asyncssh(packager, artifact, monkeypatch):
         packager.check_artifact(artifact)
 
 
+@pytest.mark.parametrize("missing", ["asyncssh.sk_eddsa", "asyncssh.kex_dh"])
+def test_rejects_incomplete_asyncssh_registration(
+    packager, artifact, monkeypatch, missing
+):
+    modules = packager.pkg_archive_contents(artifact / "btClone.exe")
+    modules.remove(missing)
+    monkeypatch.setattr(packager, "pkg_archive_contents", lambda _: modules)
+    with pytest.raises(ValueError, match=re.escape(missing)):
+        packager.check_artifact(artifact)
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -468,6 +483,9 @@ def test_command_keeps_explicit_onedir_and_resource_policy(packager, tmp_path):
         f"--version-file={tmp_path / 'work ä/windows_version_info.txt'}",
     } <= set(command)
     assert not {"--onefile", "--noconfirm", "--clean", "--uac-admin"} & set(command)
+    assert {
+        f"--hidden-import={name}" for name in packager.ASYNCSSH_REGISTRATION_MODULES
+    } <= set(command)
     assert {
         f"--exclude-module=keyring.backends.{name}"
         for name in (

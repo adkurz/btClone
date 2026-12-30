@@ -260,6 +260,11 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     app.Yield()
     assert progress.IsShownOnScreen()
     run_id = progress.run.run_id
+    answers = iter([wx.ID_NO, wx.ID_YES])
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: next(answers))
+    click(progress.cancel)
+    assert progress.cancel.IsEnabled() and not service.cancel.is_set()
+    assert not service.pool.cancelling(run_id)
     click(progress.cancel)
     assert progress.run.state == TransferState.RUNNING
     assert not progress.cancel.IsEnabled()

@@ -195,17 +195,18 @@ class DesktopIntegration:
             or (owner.busy and not owner.background)
         ):
             return
-        notifications = list(NotificationMode)[view.notifications.GetSelection()]
-        values = view.values()
-        if (
-            values == view.baseline
-            and not view.repair
-            and notifications == view.notification_baseline
-        ):
+        if not view.changed():
             if close:
                 view.EndModal(wx.ID_OK)
             return
+        notifications = list(NotificationMode)[view.notifications.GetSelection()]
+        values = view.values()
+        queue = owner.transfers.service.queue if owner.transfers else None
+        preferences = view.queue_values()
         language, size_unit, close_to_tray, hotkey, appearance, default_parent = values
+        limits = view.read_limits()
+        if limits is None:
+            return
         if not view.validate_mount_parent(default_parent):
             return
         if not self.hotkey.prepare(hotkey):
@@ -216,7 +217,7 @@ class DesktopIntegration:
         view.update_buttons()
 
         def work() -> Settings:
-            return owner.service.desktop(
+            saved = owner.service.desktop(
                 language,
                 close_to_tray,
                 hotkey,
@@ -224,7 +225,12 @@ class DesktopIntegration:
                 notifications,
                 appearance,
                 default_mount_parent=default_parent,
+                transfer_limits=limits,
+                queue_preferences=preferences,
             )
+            if queue:
+                queue.configure(saved.transfer_limits, saved.queue_preferences)
+            return saved
 
         def complete(settings: Settings) -> None:
             self.hotkey.commit()

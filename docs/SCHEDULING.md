@@ -9,17 +9,20 @@ The menu opens with right-click, Shift+F10 or the Menu key. Enable one trigger.
   New or re-enabled login schedules first run at the next Windows sign-in.
   Switching to this trigger also takes effect at the next sign-in. Restarting
   btClone in the same session preserves that decision.
-- After successful transfer: another saved profile; only newly completed real
-  transfers trigger it, never previews or old history.
+- After successful transfer: a new successful run must match the selected
+  predecessor's saved settings when it finishes. Renaming that profile alone
+  does not affect the trigger. Previews and old history never trigger it.
 
 The editor shows the fields and timing information for the selected trigger.
 The warning about unattended execution appears next to **Enable this schedule**.
 
 btClone must stay running, including in the tray. Exit stops scheduling; no Windows
-task/service runs jobs afterward. Busy time triggers wait. Event fan-out is serial,
+task/service runs jobs afterward. Busy time triggers wait. Event fan-out uses the configured queue capacity,
 with one coalescing slot per schedule: the latest pending event replaces earlier
 pending events. If a temporary storage error interrupts event delivery, btClone
 tries again on its next status check without repeating the completed transfer.
+While the queue is paused after a storage error, btClone still records
+successful completions. Due schedules wait until **Resume queue** succeeds.
 Restart discards pending events. Missed time periods cause at most
 one run. Spring clock gaps are skipped; repeated autumn times run once.
 Windows supplies the yearly rules, including its setting for disabled daylight
@@ -75,7 +78,7 @@ refer to an older version of their profile.
 On upgrade, btClone pauses enabled preview-only schedules and older schedules
 that allowed only additions. Trigger settings and history are retained. Review
 and re-enable these schedules to authorize direct execution. To preview
-changes manually, choose **Review and start** on the profile.
+changes manually, choose **Show preview** on the profile.
 
 The Schedule column shows enabled/disabled/paused. Open Schedule for the next due
 time and the latest 200 retained occurrences of that schedule. Transfer history
@@ -101,6 +104,24 @@ is never silently replaced by the first profile in the dropdown. Next due times
 in the editor are shown in local Windows time.
 Disabling preserves the last saved rules and ignores edited trigger fields, so
 invalid draft input or a missing predecessor cannot prevent revoking automation.
+
+## Shared transfer queue
+
+The Trigger column identifies each due schedule. Waiting rows are derived
+from enabled schedules, including while other transfers run. Each schedule
+can own only one active occurrence. Independent schedules can run together.
+Neither observation nor reordering consumes a deadline. An explicit queue
+pause keeps triggers pending under the usual coalescing rules. The scheduler
+checks the current clock, profile, configuration and durable claim at dispatch.
+Disabling a schedule or changing its profile revokes its waiting row.
+Clearing manual jobs does not revoke schedules. An ordinary manual restart
+pause leaves authorized schedules enabled.
+
+**Show queue**, **Pause queue** and **Resume queue** are also available
+from the notification area. The tooltip reports counts without file or
+profile names. Queued runs share one summary when the runnable batch ends.
+Quiet mode suppresses balloons and automatic dialogs. Errors-only mode
+omits successful summaries. Results remain in transfer history.
 
 ## VFS diagnosis
 

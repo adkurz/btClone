@@ -28,6 +28,7 @@ def test_main_lists_and_provider_search_keep_native_labels(app):
         for control in (
             frame.installation_window.rclone_list,
             frame.transfers.table,
+            frame.transfer_queue.table,
             frame.transfer_history.table,
             picker.search,
             picker.providers,
@@ -62,19 +63,17 @@ def test_transfer_tabs_are_reachable_from_main_tab_headers(app):
         frame.Raise()
         notebook.SetSelection(notebook.FindPage(frame.mounts))
         notebook.SetFocus()
+        pages = (frame.transfers, frame.transfer_queue, frame.transfer_history)
         with keyboard_modifiers():
-            for page, hidden in (
-                (frame.transfers, frame.transfer_history),
-                (frame.transfer_history, frame.transfers),
+            for key, destinations in (
+                (win32con.VK_RIGHT, pages),
+                (win32con.VK_LEFT, (frame.transfer_queue, frame.transfers)),
             ):
-                post_key(notebook, win32con.VK_RIGHT)
-                pump(app, lambda page=page: notebook.GetCurrentPage() == page)
-                assert (
-                    page.table.IsShownOnScreen() and not hidden.table.IsShownOnScreen()
-                )
-        with keyboard_modifiers():
-            post_key(notebook, win32con.VK_LEFT)
-            pump(app, lambda: notebook.GetCurrentPage() == frame.transfers)
+                for page in destinations:
+                    post_key(notebook, key)
+                    pump(app, lambda page=page: notebook.GetCurrentPage() == page)
+                    for candidate in pages:
+                        assert candidate.table.IsShownOnScreen() == (candidate is page)
     finally:
         frame.Destroy()
         app.Yield()

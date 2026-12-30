@@ -18,7 +18,7 @@ from btclone.application import transfer_safety
 from btclone.application.transfers import TransferService
 from btclone.application.workload_guards import WorkloadGuards
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.transfer_paths import overlap
+from btclone.domain.transfer_paths import TransferAccess, overlap
 from btclone.domain.transfers import (
     Endpoint,
     TransferKind,
@@ -605,7 +605,9 @@ def test_service_guards_failure_paths_and_missing_approval(workspace, monkeypatc
         service.profile("missing")
     with pytest.raises(OperationError, match=Issue.TRANSFER_REVIEW):
         service.execute("missing", confirmed=True)
-    prepared = SimpleNamespace(context=SimpleNamespace(), local_roots=())
+    prepared = SimpleNamespace(
+        context=SimpleNamespace(), access=TransferAccess(), local_roots=()
+    )
     monkeypatch.setattr("btclone.application.transfers.prepare", lambda *a: prepared)
     p = profile()
     service.save(p)
@@ -660,7 +662,7 @@ def test_service_guards_failure_paths_and_missing_approval(workspace, monkeypatc
         service.preview(p.profile_id)
     assert service.active()
     fake.stop_after_failed_start.assert_called_once_with(Issue.HASH)
-    service.process = None
+    service.pool.release(fake.run.run_id)
     service.delete(p.profile_id)
     assert not service.profiles()
 

@@ -86,6 +86,7 @@ class TransferProcess:
     ) -> None:
         self.context, self.run = context, run
         self.local_roots = local_roots
+        self.bandwidth = run.profile.bandwidth
         self.process: subprocess.Popen[bytes] | None = None
         self.tree: ProcessTree | None = None
         self.lock = threading.Lock()
@@ -121,7 +122,12 @@ class TransferProcess:
                     )
                 )
             options = arguments(
-                self.run, source, destination, backup, source_backup=source_backup
+                self.run,
+                source,
+                destination,
+                backup,
+                source_backup=source_backup,
+                bandwidth=self.bandwidth,
             )
             if self.run.profile.kind == TransferKind.BISYNC:
                 work = work_directory(

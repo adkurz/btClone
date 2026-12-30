@@ -11,10 +11,12 @@ from btclone.domain.models import (
     Issue,
     NotificationMode,
     OperationError,
+    QueuePreferences,
     Settings,
     SettingsRepository,
     SizeUnit,
     State,
+    TransferLimits,
 )
 
 
@@ -73,6 +75,8 @@ class PreferencesService:
         appearance: Appearance | None = None,
         *,
         default_mount_parent: str | None = None,
+        transfer_limits: TransferLimits | None = None,
+        queue_preferences: QueuePreferences | None = None,
     ) -> Settings:
         """Save the desktop preferences on the serialized worker."""
         original = self.settings
@@ -86,22 +90,21 @@ class PreferencesService:
             )
         except ValueError as exc:
             raise OperationError(Issue.HOTKEY_INVALID) from exc
-        self.settings = self.store.save(
-            replace(
-                original,
-                language=language,
-                close_to_tray=close_to_tray,
-                toggle_window_hotkey=hotkey,
-                size_unit=size_unit if size_unit is not None else original.size_unit,
-                notifications=notifications
-                if notifications is not None
-                else original.notifications,
-                appearance=appearance
-                if appearance is not None
-                else original.appearance,
-                default_mount_parent=default_mount_parent
-                if default_mount_parent is not None
-                else original.default_mount_parent,
-            )
+        draft = replace(
+            original,
+            language=language,
+            close_to_tray=close_to_tray,
+            toggle_window_hotkey=hotkey,
+            size_unit=size_unit if size_unit is not None else original.size_unit,
+            notifications=notifications
+            if notifications is not None
+            else original.notifications,
+            appearance=appearance if appearance is not None else original.appearance,
+            default_mount_parent=default_mount_parent
+            if default_mount_parent is not None
+            else original.default_mount_parent,
+            transfer_limits=transfer_limits or original.transfer_limits,
+            queue_preferences=queue_preferences or original.queue_preferences,
         )
+        self.settings = self.store.save(draft)
         return self.settings

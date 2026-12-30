@@ -110,7 +110,9 @@ def main() -> int:
             else private_config_directory(),
         )
         mounts = MountService(configurations)
-        transfers = TransferService(configurations)
+        transfers = TransferService(
+            configurations, queue_preferences=service.settings.queue_preferences
+        )
         login_key = ""
         if args.login:
             try:

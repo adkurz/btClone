@@ -295,6 +295,62 @@ follow-up and verifies that the follow-up copies the exact payload.
 
 ## Workflow selections
 
+For queue changes run `test_scheduled_queue.py`, `test_scheduler_service.py`,
+`test_schedule_atomicity.py`, `test_scheduling_native.py`, `test_transfer_queue.py`,
+`test_transfer_queue_integration.py`, `test_transfer_queue_native.py`,
+`test_active_queue_native.py` and `test_queue_summary_native.py`. Verify that
+a failed launch followed by a successful copy produces one warning in
+errors-only mode with both outcomes counted. Include `test_parallel_queue.py`,
+`test_parallel_queue_integration.py` and `test_preferences_native.py` for
+concurrency, bandwidth, migration and restart coverage. Check overlapping
+writers, shared reads, two active schedules and active-row cancellation.
+Retarget an alias between selection and claim so that a later reader needs a
+waiting writer's output. Check that manual and scheduled readers wait for the
+new bytes without consuming a claim. Repeat the change immediately after the
+claim and verify that preflight stops the reader before process creation.
+Verify that direct and reviewed transfers appear once. Check that **Run
+directly**, **Add to queue** and **Show preview** retain their positions at
+capacity, on conflict and for multiple profiles. Ctrl+Enter starts a single
+compatible profile with a free slot, including during a pause. It must
+never create a waiting job or change the pause state. Check that
+Shift+Enter queues the selection in display order and Ctrl+Shift+Enter
+opens a preview only for a single selected profile. Enter opens details
+and Ctrl+Shift+Q has no effect. Verify that adding profiles, repeating a
+run and releasing a reviewed draft need no extra prompt. Decline cancellation
+from the profile menu, queue and temporary transfer area, then confirm that
+Yes targets only the original transfer even if startup completes during the
+prompt. A direct run must never be restored as a pending job.
+Check that an empty list disables Pause in both the tab and the notification
+area, and that Resume still works after the last paused job is removed.
+Verify both queue checkboxes under Preferences > Transfers with Apply, Cancel,
+OK and reopen. Saving preferences must leave the queue revision and pause
+state intact. Check that the settings database alone retains both choices
+and that restart recovery uses them before processing unfinished jobs.
+Manually verify that changing selection between two running jobs announces
+the correct measurements without moving focus when one completes.
+The integration matrix covers all source/protection combinations, changed
+profiles, approved temporary transfers and restart. Queue a predecessor,
+change its destination and verify that the old copy succeeds without
+triggering a follow-up. Queue the current copy and rename its profile.
+Verify that the follow-up copies the new bytes exactly once. Native cases exercise
+draft review, list ordering, holding and releasing jobs, exit decisions,
+and clearing pending jobs during a running copy before cancelling it by ID.
+Confirm that discarding the queue during foreground work waits for the worker,
+clears the approved revision once and completes the original exit request.
+If storage fails or the queue changes, verify that jobs survive, dispatch
+resumes and the user can request exit again.
+Fail history and queue writes after a manual claim, then restore storage.
+Verify that Resume runs the next job without restarting btClone, the failed
+job requires explicit release, and its destination remains untouched. Repeat
+with a failed history lookup and check terminal and uncertain outcomes.
+Cover scheduled pause and restart, a revoked schedule alongside its manual
+copy, stable batch selection, tray commands and requeue from history. Verify
+that a temporary repeat requires review and an old initialization cannot
+be replayed. Check native multiple selection and tray announcements with
+the screen reader manually.
+Manually check Enter, Delete, Alt+Up/Down, Alt+Home/End, Shift+F10 and the
+Menu key on Queue, including selection after a running row disappears.
+
 `test_vfs_maintenance_integration.py` verifies that queued writes block forgetting
 directory metadata on a real mount in all six source/protection pairs. After the
 rejection, it releases the specific test upload through the mount's authenticated
@@ -321,8 +377,11 @@ the deletion and single completed run at the next sign-in.
 
 Transfer review uses `TransferReviewDialog`. The native selectable-review
 case in `test_transfers_native.py` opens that real modal dialog and checks its
-read-only selectable summary, Cancel default, start-readiness guard, explicit
-start/refresh/cancel results. Use `test_preview_native.py`
+read-only selectable summary, Cancel default, readiness checks and explicit
+start/refresh/cancel results. Verify that queuing a saved preview requires
+the same complete report, rejects a changed profile and consumes the review
+once. Check that a one-time Bisync resync cannot enter the queue and that
+shutdown blocks both execution paths. Use `test_preview_native.py`
 for real worker/catalog and all three choices for older previews in `UI_CASES`.
 `test_preview_table_native.py` renders all five size units on the native list.
 `test_transfer_review_release_native.py` exercises the Cancel button, native
@@ -569,10 +628,13 @@ Use `--inno-compiler <absolute-path>` to select `ISCC.exe` explicitly. To rechec
 the installed application, pass the application directory to
 `scripts/package.py --check-only`. The structure check covers required runtime
 resources, including Babel locale data and the German wx catalog, English and
-German HTML manuals and changelogs, notices and forbidden payloads. The check
-looks inside the executable's PyInstaller archive for AsyncSSH and rejects
-Paramiko, which is used by the local test servers. The installer notices include
-the original license notices and version-specific source links for AsyncSSH
+German HTML manuals and changelogs, notices and forbidden payloads. The
+executable's PyInstaller archive must contain AsyncSSH and all modules it
+loads dynamically to register algorithms. When upgrading AsyncSSH, compare
+the registration imports in its `__init__.py` with `ASYNCSSH_REGISTRATION_MODULES`
+in `scripts/package.py` and run the packaged host-key probe via `--smoke`.
+The archive check rejects Paramiko, which is used by the local test servers.
+The installer includes original license notices and version-specific source links for AsyncSSH
 (EPL-2.0) and certifi (MPL-2.0).
 Smoke additionally
 runs ordinary English startup, German-resource fallback, configuration/helper,
@@ -619,7 +681,7 @@ removes the exact test registration and shortcut.
 `tests/test_uninstall_data.py` covers retained VFS writes, custom cache history,
 registered configurations in both AppData folders, preservation outside those
 folders, Windows links and exact vault entries. It verifies that the purge
-removes the backup created by a v1 schedule migration while preserving
+removes the backups created by v1 and v2 schedule migrations while preserving
 similarly named files. It retargets a native junction
 into a custom cache and checks preservation during uninstall, Delete cache and
 Force remove profile for both external source modes and both protection modes.

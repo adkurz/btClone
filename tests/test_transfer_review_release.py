@@ -15,10 +15,79 @@ from btclone.domain.models import Issue, OperationError, SizeUnit
 from btclone.domain.transfers import TransferState
 from btclone.ui.scheduling import SchedulingController
 from btclone.ui.transfer_controller import TransferController
+from btclone.ui.transfer_queue import QueueController
 from btclone.ui.transfer_review import (
+    TransferLaunch,
     review_and_start,
     start_reviewed,
 )
+
+
+@pytest.mark.parametrize("outcome", ["ready", "blocked", "changed", "shutdown"])
+def test_direct_shortcut_waits_for_poll_and_rechecks_selection(outcome):
+    ui = TransferController.__new__(TransferController)
+    ui.owner = SimpleNamespace(busy=True, background=True, submit=MagicMock())
+    ui.service = MagicMock()
+    ui.service.active.return_value = False
+    ui.service.can_run_now.return_value = outcome != "blocked"
+    ui.view, ui.history, ui.enable = MagicMock(), MagicMock(), MagicMock()
+    profile = run().profile
+    ui.view.selected.return_value = profile
+    ui.availability = MagicMock(return_value={"run_now": True})
+    ui.run_now()
+    check, checked, _ = ui.owner.submit.call_args.args
+    ui.service.cancel.clear.assert_not_called()
+    allowed = check()
+    ui.service.can_run_now.assert_called_once_with(profile)
+    ui.owner.busy = False
+    if outcome == "changed":
+        ui.view.selected.return_value = run().profile
+    if outcome == "shutdown":
+        ui.availability.return_value = {"run_now": False}
+    checked(allowed)
+    if outcome == "ready":
+        assert ui.owner.submit.call_count == 2
+        ui.owner.submit.call_args.args[0]()
+        assert ui.service.start.call_args.args == (profile.profile_id,)
+    else:
+        ui.owner.submit.assert_called_once()
+        ui.service.cancel.clear.assert_not_called()
+
+
+@pytest.mark.parametrize("stage", ["preparing", "running", "replaced"])
+@pytest.mark.parametrize("parallel", [False, True])
+def test_cancel_dialog_tracks_only_the_original_launch(monkeypatch, stage, parallel):
+    ui = TransferController.__new__(TransferController)
+    ui.owner = SimpleNamespace(closing=False, frame=MagicMock())
+    ui.service = SimpleNamespace(
+        cancel=threading.Event(), cancel_run_id=None, queue=MagicMock()
+    )
+    ui.view, ui.queue, ui.enable = MagicMock(), MagicMock(), MagicMock()
+    ui._ = lambda message: message
+    ui.current = None
+    ui.active_runs = {}
+    ui.preparing = True
+    started = run(state=TransferState.RUNNING, preview=False)
+    signal = threading.Event() if parallel else None
+    ui.launch = TransferLaunch(started.profile, parallel_cancel=signal)
+    ui.view.selected.return_value = started.profile
+
+    def answer(*args, **kwargs):
+        if stage != "preparing":
+            ui.started(started)
+        if stage == "replaced":
+            ui.active_runs.clear()
+            ui.started(
+                run(profile=started.profile, state=TransferState.RUNNING, preview=False)
+            )
+        return True
+
+    monkeypatch.setattr("btclone.ui.transfer_controller.confirmation", answer)
+    ui.confirm_cancel(ui.cancel_target())
+    assert ui.service.cancel.is_set() == (stage == "preparing" and not parallel)
+    if parallel:
+        assert signal.is_set() == (stage == "preparing")
+    assert ui.service.cancel_run_id == (started.run_id if stage == "running" else None)
 
 
 @pytest.mark.parametrize("matching", [False, True])
@@ -141,6 +210,30 @@ def test_shutdown_discards_start_after_the_review_closed(queued):
     ui.service.execute.assert_not_called()
     ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
     ui.started.assert_not_called()
+
+
+def test_shutdown_blocks_pending_review_queue_approval():
+    ui, pending = controller()
+    ui.owner.busy = False
+    ui.service.queue = MagicMock()
+    queue = QueueController.__new__(QueueController)
+    queue.parent, queue.owner = ui, ui.owner
+    queue.pending = False
+    queue.reviewing = None
+    queue.enable = MagicMock()
+    queue.render = MagicMock()
+    queue.view = MagicMock()
+    reviewed = run(state=TransferState.REVIEW)
+    ui.preparing = True
+    queue.approve(reviewed)
+    assert queue.pending and not ui.scheduling.pause()
+    args, kwargs = pending.pop()
+    with pytest.raises(OperationError, match=Issue.CANCELLED):
+        args[0]()
+    kwargs["failed"](Issue.CANCELLED)
+    assert not queue.pending and not ui.preparing
+    ui.service.queue.approve.assert_not_called()
+    ui.service.revoke_review.assert_called_once_with(reviewed.run_id)
 
 
 @pytest.mark.parametrize("reason", ["cancelled", "selection-changed"])

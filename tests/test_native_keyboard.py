@@ -25,7 +25,10 @@ from btclone.ui.frame import MainFrame
 
 @pytest.mark.native
 @pytest.mark.parametrize("failure", [False, True])
-def test_modifier_scope_restores_after_success_or_exception(failure):
+def test_modifier_scope_restores_after_success_or_exception(app, failure):
+    # Run with the same initialized native message loop as the shortcut
+    # tests. A preceding subprocess test can leave input messages pending.
+    app.Yield()
     original = win32api.GetKeyboardState()
 
     def run():

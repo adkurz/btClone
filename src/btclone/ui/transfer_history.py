@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from btclone.application.transfer_queue import repeatable
 from btclone.domain.models import NotificationMode
+from btclone.domain.transfer_queue import QueueResults, QueueSnapshot
 from btclone.domain.transfers import TransferRun, TransferState
 from btclone.ui.dialogs import show_details
 from btclone.ui.transfer_text import (
@@ -25,6 +27,7 @@ class TransferHistory:
         self.before = ""
         self.notified = ""
         self.balloon_after = 0.0
+        self.reported = QueueResults()
         view = controller.history_view
         view.older.Bind(wx.EVT_BUTTON, self.older)
         view.newest.Bind(wx.EVT_BUTTON, self.newest)
@@ -47,6 +50,59 @@ class TransferHistory:
             return
         self.before = ""
         self.controller.reload()
+
+    def notify_queue(self, run: TransferRun, snapshot: QueueSnapshot) -> None:
+        """Report one aggregate per batch without announcing paths or stealing focus."""
+        if self.notified == run.run_id:
+            return
+        self.notified = run.run_id
+        if run.state == TransferState.FAILED:
+            self.controller.owner.frame.SetStatusText(
+                self.controller._(
+                    "A queued transfer failed. See Transfer history for details."
+                )
+            )
+        self.finish_batch(snapshot, run)
+
+    def finish_batch(
+        self, snapshot: QueueSnapshot, run: TransferRun | None = None
+    ) -> None:
+        """Flush also when the user pauses, holds or removes the remaining jobs."""
+        results = snapshot.results
+        if snapshot.running or snapshot.next_entry or results == self.reported:
+            return
+        ui, owner = self.controller, self.controller.owner
+        mode = owner.service.settings.notifications
+        errors = results.failed - self.reported.failed
+        message = ui._(
+            "Succeeded: %(done)d · Failed: %(errors)d · Cancelled: %(cancelled)d"
+        ) % {
+            "done": results.succeeded - self.reported.succeeded,
+            "errors": errors,
+            "cancelled": results.cancelled - self.reported.cancelled,
+        }
+        self.reported = results
+        owner.frame.SetStatusText(message)
+        if mode == NotificationMode.QUIET:
+            return
+        if (
+            run
+            and run.state == TransferState.FAILED
+            and snapshot.paused
+            and not snapshot.restored
+        ):
+            self.show(run, title=ui._("Transfer failed"))
+            return
+        now = monotonic()
+        if owner.desktop.tray.installed and (
+            errors or (mode == NotificationMode.ALL and now >= self.balloon_after)
+        ):
+            self.balloon_after = now + 30
+            owner.desktop.tray.ShowBalloon(
+                ui._("Transfer queue"),
+                message,
+                flags=wx.ICON_WARNING if errors else wx.ICON_INFORMATION,
+            )
 
     def notify(self, run: TransferRun) -> None:
         """Mark before entering a nested modal loop so polling cannot repeat it."""
@@ -76,6 +132,40 @@ class TransferHistory:
             run,
             title=ui._("Preview failed") if run.preview else ui._("Transfer failed"),
         )
+
+    def context(self, menu: wx.Menu) -> None:
+        ui = self.controller
+        run = ui.history_view.selected_run()
+        if not run:
+            return
+        item = menu.Append(wx.ID_ANY, ui._("Run detai&ls..."))
+        menu.Bind(wx.EVT_MENU, self.details, id=item.GetId())
+        if repeatable(run):
+            item = menu.Append(wx.ID_ANY, ui._("Add to &queue again"))
+            item.Enable(self.can_repeat(run))
+            menu.Bind(wx.EVT_MENU, lambda event: self.repeat(run), id=item.GetId())
+        ui.history_view.table.PopupMenu(menu)
+
+    def can_repeat(self, run: TransferRun) -> bool:
+        ui = self.controller
+        return bool(
+            ui.loaded
+            and ui.queue.available()
+            and not ui.preparing
+            and not ui.preview_dialog
+            and ui.owner.remotes
+            and ui.owner.remotes.ready
+            and ui.queue.matches((run.profile,))
+        )
+
+    def repeat(self, run: TransferRun) -> None:
+        """Repeat the selected run even if a newer result arrived."""
+        ui = self.controller
+        if not self.can_repeat(run):
+            return
+        binding = ui.owner.configuration.current.binding
+        if binding:
+            ui.queue.submit(lambda: ui.service.queue.repeat(run, binding), added=True)
 
     def details(self, event=None) -> None:
         ui = self.controller
@@ -114,7 +204,13 @@ class TransferHistory:
         show_details(
             ui.owner.frame,
             title or ui._("Transfer details"),
-            detail_text(run, ui._, ui.view.translation.language, ui.view.size_unit),
+            detail_text(
+                run,
+                ui._,
+                ui.view.translation.language,
+                ui.view.size_unit,
+                saved_profile=ui.view.saved_profile(run),
+            ),
             technical_details=transfer_diagnostic_fields(run, ui._),
             rclone_message="\n\n".join(messages),
             _=ui._,

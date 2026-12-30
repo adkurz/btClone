@@ -14,9 +14,10 @@ from btclone.application.transfer_upstreams import (
 )
 from btclone.domain.configuration import ConfigBinding, LaunchContext
 from btclone.domain.models import Issue, OperationError
-from btclone.domain.remote_graph import SINGLE_TARGET
+from btclone.domain.remote_graph import RELATIONSHIPS, SINGLE_TARGET
 from btclone.domain.remotes import Remote, remote_name
-from btclone.domain.transfers import Endpoint, TransferProfile
+from btclone.domain.transfer_paths import StoragePath, TransferAccess, remote_path
+from btclone.domain.transfers import Endpoint, TransferKind, TransferProfile
 from btclone.infrastructure.transfer_local import local_root, protect_mount_caches
 
 _WRAPPER_BACKENDS = SINGLE_TARGET | AGGREGATE_BACKENDS | {"hasher"}
@@ -69,6 +70,10 @@ class PreparedTransfer:
     backup: str
     local_roots: tuple[str, ...] = ()
     source_backup: str = ""
+    # Collision evidence is transient and independent of the approved arguments.
+    access: TransferAccess = field(
+        default_factory=TransferAccess, compare=False, repr=False
+    )
 
 
 def local_path(value: str) -> str:
@@ -115,15 +120,14 @@ class _StorageTarget:
     suffix: str
     union_upstream: bool = False
 
-    def parse(self) -> tuple[str, dict[str, str], str]:
+    def parse(self) -> tuple[str, dict[str, str], str, bool]:
         """Strip Union tags only from the path after parsing connection options."""
         remote, options, path = _wrapper_target(self.value)
         if self.union_upstream:
             for tag in (":ro", ":nc", ":writeback"):
                 if path.endswith(tag):
-                    path = path.removesuffix(tag)
-                    break
-        return remote, options, path
+                    return remote, options, path.removesuffix(tag), tag == ":writeback"
+        return remote, options, path, False
 
 
 @dataclass(repr=False)
@@ -137,43 +141,81 @@ class _EndpointResolver:
     cancel: threading.Event
     local_roots: list[str] = field(default_factory=list[str])
 
-    def local(self, value: str) -> None:
+    reads: list[StoragePath] = field(default_factory=list[StoragePath])
+    writes: list[StoragePath] = field(default_factory=list[StoragePath])
+    uncertain: bool = False
+
+    @property
+    def root_count(self) -> int:
+        return len(self.reads) + len(self.writes)
+
+    def resolve(
+        self, profile: TransferProfile
+    ) -> tuple[str, str, str, str, TransferAccess]:
+        source = self.endpoint(
+            profile.source,
+            write=profile.kind not in (TransferKind.COPY, TransferKind.SYNC),
+        )
+        destination = self.endpoint(profile.destination)
+        backup = self.endpoint(profile.backup) if profile.backup else ""
+        source_backup = (
+            self.endpoint(profile.source_backup) if profile.source_backup else ""
+        )
+        access = TransferAccess(
+            tuple(self.reads),
+            tuple(self.writes),
+            self.uncertain or self.root_count > 64,
+        )
+        return source, destination, backup, source_backup, access
+
+    def local(self, value: str, *, write: bool) -> None:
         path = local_path(value)
         self.local_roots.extend((str(Path(value)), path))
+        for root in {str(Path(value)), path}:
+            self._reserve(StoragePath("local", "", root), write=write)
 
-    def endpoint(self, endpoint: Endpoint) -> str:
+    def _reserve(self, root: StoragePath, *, write: bool) -> None:
+        (self.writes if write else self.reads).append(root)
+
+    def endpoint(self, endpoint: Endpoint, *, write: bool = True) -> str:
         if not endpoint.remote_id:
-            self.local(endpoint.path)
+            self.local(endpoint.path, write=write)
             return endpoint.path
         remote = _selected_remote(
             self.remotes, self.binding, self.rows, endpoint.remote_id
         )
         name = remote_name(remote.name)
-        self.wrapped_storage(name, endpoint.path)
+        self.wrapped_storage(name, endpoint.path, write=write)
         return name + ":" + endpoint.path
 
-    def wrapped_storage(self, name: str, suffix: str) -> None:
+    def wrapped_storage(self, name: str, suffix: str, *, write: bool) -> None:
         """Walk branches iteratively and reuse evidence for identical targets."""
         type Wrapper = tuple[str, tuple[tuple[str, str], ...]]
-        stack: list[tuple[Wrapper | None, Iterator[_StorageTarget]]] = [
-            (None, iter((_StorageTarget(name + ":", suffix),)))
+        stack: list[tuple[Wrapper | None, Iterator[_StorageTarget], bool, int]] = [
+            (None, iter((_StorageTarget(name + ":", suffix),)), write, self.root_count)
         ]
         active: set[Wrapper] = set()
         seen: set[_StorageTarget] = set()
         while stack:
             if self.cancel.is_set():
                 raise OperationError(Issue.CANCELLED)
-            wrapper, targets = stack[-1]
+            wrapper, targets, parent_write, start = stack[-1]
             target = next(targets, None)
             if target is None:
                 stack.pop()
+                if self.root_count == start:
+                    self.uncertain = True
                 if wrapper is not None:
                     active.remove(wrapper)
                 continue
             if target in seen:
+                self.uncertain = True
                 continue
             seen.add(target)
-            remote, options, path = target.parse()
+            remote, options, path, writeback = target.parse()
+            # Union may populate a writeback upstream on a read. Carry the
+            # reservation through its wrappers without affecting sibling reads.
+            branch_write = parent_write or writeback
             if not remote:
                 # Validate the backing root before joining any child path.
                 root = Path(path)
@@ -196,15 +238,29 @@ class _EndpointResolver:
                 local = Path(child)
                 if not local.drive:
                     local = Path(self.binding.cwd) / local
-                self.local(str(local))
+                self.local(str(local), write=branch_write)
                 continue
             if backend not in _WRAPPER_BACKENDS:
+                self._remote_root(fields, child, write=branch_write)
                 continue
             key = (remote, tuple(sorted(options.items())))
             if key in active:
+                self.uncertain = True
                 continue  # rclone owns cyclic configuration errors.
             active.add(key)
-            stack.append((key, _children(backend, fields, child)))
+            stack.append(
+                (key, _children(backend, fields, child), branch_write, self.root_count)
+            )
+
+    def _remote_root(self, fields: dict[str, str], child: str, *, write: bool) -> None:
+        if not fields.get("type") or RELATIONSHIPS.intersection(fields):
+            self.uncertain = True
+            return
+        try:
+            self._reserve(remote_path(fields, child), write=write)
+        except OperationError:
+            # Unknown aliasing prevents concurrency, not a serial rclone launch.
+            self.uncertain = True
 
 
 def _children(
@@ -225,6 +281,7 @@ def prepare(
     remotes: RemoteService,
     profile: TransferProfile,
     cancel: threading.Event | None = None,
+    predecessors: tuple[TransferProfile, ...] = (),
 ) -> PreparedTransfer:
     """Resolve selected endpoints before a dry-run or transfer."""
     binding, definitions, rows = remotes.snapshot()
@@ -233,14 +290,17 @@ def prepare(
     cancel = cancel if cancel is not None else remotes.service.cancel
     resolver = _EndpointResolver(remotes, binding, definitions, rows, cancel)
 
-    source, destination = (
-        resolver.endpoint(profile.source),
-        resolver.endpoint(profile.destination),
-    )
-    backup = resolver.endpoint(profile.backup) if profile.backup else None
-    source_backup = (
-        resolver.endpoint(profile.source_backup) if profile.source_backup else None
-    )
+    source, destination, backup, source_backup, access = resolver.resolve(profile)
+    # A claim can race another alias edit. Resolve skipped jobs from the very
+    # same configuration as the launch arguments, never from the earlier scan.
+    for earlier in predecessors:
+        if cancel.is_set():
+            raise OperationError(Issue.CANCELLED)
+        other = _EndpointResolver(remotes, binding, definitions, rows, cancel)
+        if earlier.profile_id == profile.profile_id or access.conflicts(
+            other.resolve(earlier)[-1]
+        ):
+            raise OperationError(Issue.TRANSFER_BUSY)
     local_roots = tuple(dict.fromkeys(resolver.local_roots))
     protect_mount_caches(remotes.repository.directory, local_roots, cancel)
     return PreparedTransfer(
@@ -250,4 +310,5 @@ def prepare(
         backup or "",
         local_roots,
         source_backup or "",
+        access,
     )

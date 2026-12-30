@@ -12,6 +12,7 @@ from history_helpers import seed_history
 from test_transfers import profile, run
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.domain.transfers import TransferState
 from btclone.infrastructure import transfer_migration
 from btclone.infrastructure.config_files import write_private
@@ -24,6 +25,7 @@ def test_controller_loads_profile_results_independently_of_history_page(before):
     failed = run(state=TransferState.FAILED)
     newest = run(profile=replace(failed.profile, profile_id=str(uuid4())))
     service = MagicMock()
+    service.queue.snapshot = QueueSnapshot(paused=True)
     service.poll.return_value = None
     service.profiles.return_value = (failed.profile, newest.profile)
     service.history.return_value = (newest,)
@@ -32,6 +34,7 @@ def test_controller_loads_profile_results_independently_of_history_page(before):
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=before),
+        queue=SimpleNamespace(storage_error=False),
         scheduling=SimpleNamespace(service=None),
         render=MagicMock(),
         failed=MagicMock(),
@@ -42,6 +45,7 @@ def test_controller_loads_profile_results_independently_of_history_page(before):
         profiles=service.profiles.return_value,
         history=(newest,),
         latest=(newest, failed),
+        queue=QueueSnapshot(paused=True),
     )
     service.history.assert_called_once_with(before)
     service.latest.assert_called_once_with()
@@ -277,6 +281,7 @@ def test_latest_read_failure_retains_completed_result_for_retry():
         service=service,
         owner=MagicMock(),
         history=MagicMock(before=""),
+        queue=SimpleNamespace(storage_error=False),
         scheduling=SimpleNamespace(service=None),
         render=MagicMock(),
         failed=MagicMock(),

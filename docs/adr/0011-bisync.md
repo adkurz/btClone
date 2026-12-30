@@ -2,7 +2,7 @@
 
 ### Direct execution and retained listings
 
-Run now and enabled automatic schedules invoke Bisync directly. Choose an
+Queued runs, direct starts and enabled schedules invoke ordinary Bisync. Choose an
 explicit resync mode to initialize or rebuild listings. Preview remains
 available independently. Rclone selects listings within the supplied work
 directory and decides whether to accept its current state. Work directories

@@ -8,9 +8,17 @@ from dataclasses import replace
 import pytest
 
 from btclone.application.services import PreferencesService
-from btclone.domain.models import Issue, Language, OperationError, SizeUnit
+from btclone.domain.models import (
+    Issue,
+    Language,
+    OperationError,
+    QueuePreferences,
+    SizeUnit,
+)
 from btclone.infrastructure.dependencies import WindowsDependencies
 from btclone.infrastructure.settings import APPLICATION_ID, SqliteSettings
+from btclone.infrastructure.transfer_queue_store import TransferQueueStore
+from btclone.infrastructure.transfer_store import TransferStore
 
 
 def test_v1_migration_keeps_original_backup_and_settings(workspace):
@@ -66,6 +74,46 @@ def test_preferences_save_conflict_preserves_current_state(workspace):
     assert error.value.issue == Issue.STATE_STORAGE
     assert service.settings == saved
     assert store.load() == newer
+
+
+def test_queue_preferences_use_only_the_settings_revision(workspace):
+    settings = SqliteSettings(workspace)
+    initial = settings.load()
+    assert initial.queue_preferences == QueuePreferences()
+    draft = replace(
+        initial, close_to_tray=True, queue_preferences=QueuePreferences(True, False)
+    )
+    saved = settings.save(draft)
+    assert SqliteSettings(workspace).load() == saved
+    assert not (workspace / "transfers.sqlite3").exists()
+
+    queue = TransferQueueStore(TransferStore(workspace))
+    original = queue.load()
+    paused = queue.save(original, replace(original, paused=True))
+    with queue.store.connect() as db:
+        assert {row[1] for row in db.execute("PRAGMA table_info(queue_settings)")} == {
+            "id",
+            "revision",
+            "paused",
+        }
+    updated = settings.save(
+        replace(saved, queue_preferences=QueuePreferences(False, True))
+    )
+    assert queue.load() == paused
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        settings.save(saved)
+    assert settings.load() == updated
+    assert queue.load() == paused
+
+
+@pytest.mark.parametrize("column", ["queue_pause_on_error", "queue_auto_resume"])
+def test_corrupt_queue_preference_is_not_treated_as_enabled(workspace, column):
+    settings = SqliteSettings(workspace)
+    with closing(sqlite3.connect(settings.path)) as db, db:
+        db.execute("PRAGMA ignore_check_constraints=ON")
+        db.execute(f"UPDATE settings SET {column}=2")
+    with pytest.raises(OperationError, match=Issue.STATE_STORAGE):
+        settings.load()
 
 
 def test_migration_deadline_preserves_source(workspace, monkeypatch):

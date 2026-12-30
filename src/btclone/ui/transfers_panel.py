@@ -30,7 +30,8 @@ class TransferProfilesPanel(wx.Panel):
         profiles = wx.BoxSizer(wx.VERTICAL)
         caption = _("Transfer profiles")
         profiles.Add(wx.StaticText(self, label=caption), 0, wx.TOP | wx.LEFT, 8)
-        self.table = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
+        self.table = wx.ListCtrl(self, style=wx.LC_REPORT)
+        self._widest_state = 0
         for i, (label, width) in enumerate(
             (
                 (_("Profile"), 150),
@@ -58,13 +59,28 @@ class TransferProfilesPanel(wx.Panel):
         self.table.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._on_row_focused)
 
     def selected(self) -> TransferProfile | None:
-        row = self.table.GetFirstSelected()
-        return self.rows[row] if 0 <= row < len(self.rows) else None
+        profiles = self.selection()
+        return profiles[0] if len(profiles) == 1 else None
+
+    def saved_profile(self, run: TransferRun) -> TransferProfile | None:
+        """Resolve the current profile independently of the selected row or history page."""
+        return next(
+            (p for p in self.rows if p.profile_id == run.profile.profile_id), None
+        )
+
+    def selection(self) -> tuple[TransferProfile, ...]:
+        """Capture a batch in display order, never in mouse-click order."""
+        return tuple(
+            self.rows[row] for row in selected_rows(self.table) if row < len(self.rows)
+        )
 
     def select_profile(self, profile_id: str) -> None:
         """Reveal a saved profile after the worker returns its updated row."""
         for row, profile in enumerate(self.rows):
             if profile.profile_id == profile_id:
+                for previous in selected_rows(self.table):
+                    if previous != row:
+                        self.table.Select(previous, False)
                 self.table.Select(row)
                 self.table.Focus(row)
                 self.table.EnsureVisible(row)
@@ -154,10 +170,22 @@ class TransferProfilesPanel(wx.Panel):
             if metric == "speed" and value is not None:
                 display = self._("%(size)s/s") % {"size": display}
             metrics.append(display)
+        state = (
+            run_state_text(run, self._, saved_profile=item)
+            if run
+            else self._("No recorded run")
+        )
+        if run and run.profile != item:
+            # Reveal the job-only qualifier without undoing manual resizing on every poll.
+            width = self.table.GetTextExtent(state)[0] + self.FromDIP(20)
+            if width > self._widest_state:
+                self._widest_state = width
+                if width > self.table.GetColumnWidth(2):
+                    self.table.SetColumnWidth(2, width)
         return (
             item.name,
             operation_text(item.kind, self._),
-            run_state_text(run, self._) if run else self._("No recorded run"),
+            state,
             *metrics,
             schedule_text,
         )
@@ -207,6 +235,15 @@ class TransferHistoryPanel(wx.Panel):
         )
 
 
+def selected_rows(table: wx.ListCtrl) -> list[int]:
+    rows = []
+    row = table.GetFirstSelected()
+    while row >= 0:
+        rows.append(row)
+        row = table.GetNextSelected(row)
+    return rows
+
+
 def _render_rows[Row](
     table: wx.ListCtrl,
     previous: tuple[Row, ...],
@@ -215,11 +252,10 @@ def _render_rows[Row](
     cells: Callable[[Row], tuple[str, ...]],
 ) -> None:
     """Update native rows in place and keep selection and focus by stable ID."""
-    selected = table.GetFirstSelected()
+    selected_ids = {
+        identify(previous[i]) for i in selected_rows(table) if i < len(previous)
+    }
     focused = table.GetFocusedItem()
-    selected_id = (
-        identify(previous[selected]) if 0 <= selected < len(previous) else None
-    )
     focused_id = identify(previous[focused]) if 0 <= focused < len(previous) else None
     while table.GetItemCount() > len(rows):
         table.DeleteItem(table.GetItemCount() - 1)
@@ -231,7 +267,7 @@ def _render_rows[Row](
             if table.GetItemText(index, column) != value:
                 table.SetItem(index, column, value)
         row_id = identify(row)
-        chosen = selected_id == row_id
+        chosen = row_id in selected_ids
         if bool(table.GetItemState(index, wx.LIST_STATE_SELECTED)) != chosen:
             table.Select(index, chosen)
         if focused_id == row_id and table.GetFocusedItem() != index:

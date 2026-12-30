@@ -1,9 +1,88 @@
 # 0009: Explicitly reviewed rclone directory transfers
 
+### Parallel transfer supervision
+
+The worker remains the sole owner of process creation, polling and persistence.
+TransferPool associates each run with its own process, reader state and resolved
+access set. Cancellation requests accumulate by ID under a short lock. Apply
+all requests before polling, and deliver one terminal result per worker turn
+so readback and event retries preserve the exact result. The application exit
+guard covers all children. Active runs survive history pruning.
+
+The profile menu, queue and temporary progress area share a default-No
+cancellation prompt. A pending manual launch retains its identity until
+the worker supplies its run ID. If startup completes during the prompt,
+use that ID on confirmation. A later run of the same profile is independent.
+
+Admission shares a live configuration snapshot across candidates and repeats
+preflight for the selected job. Keep collision evidence in memory, separate
+from profile data, launch arguments and the preview comparison. Compare local
+paths before and after resolution, trace supported wrappers and use conservative
+namespaces for opaque remotes. Reserve the entire upstream when a wrapper
+transforms paths. If resolution is ambiguous or the root count exceeds the
+comparison budget, defer until idle. Reserve the roots of skipped jobs for
+the remainder of the scan so a later job cannot overtake its producer.
+Before claiming a job that would pass earlier eligible jobs, repeat selection
+once with a fresh snapshot and no cached blockers. This leaves newly conflicting
+jobs waiting without consuming a scheduled occurrence. After the claim, resolve
+the skipped profiles again with the selected job's launch snapshot. A conflict
+at this point follows the existing preflight failure path without starting a
+child or replaying the claim. Restore a blocked manual job to its original
+position so that releasing it preserves the order. Preserve the existing
+mount-cache checks.
+
+Settings schema 9 backs up older versions before adding the slot and bandwidth
+limits and both queue preferences. Fixed allocations avoid running an additional
+control endpoint on transfer children. Unused shares remain reserved. A change drains existing
+allocations before applying the new limits. TransferService and TransferController
+retain their existing module-size exceptions for launch, review and delivery
+ownership. Pool management and access comparison remain separate.
+
+### Persistent transfer queue
+
+The worker owns the queue snapshot. Additive tables in `transfers.sqlite3`
+store up to 128 validated profile payloads, ordering, the pause state and a
+location fingerprint over the approved configuration ID, source, path, working
+directory and location context. File revisions, credentials and preview rows
+are excluded. Queue edits use a transactional revision check and publish only
+after commit. No existing profile or history format changes.
+
+Preferences > Transfers saves pause on failure and automatic resumption in
+`settings.sqlite3` with the other preferences. Both default to off. Supply
+them before queue recovery so an unprocessed failure can pause dispatch
+and an explicit pause survives even with automatic resumption enabled.
+Apply saved changes on the worker without advancing the queue revision.
+Changing automatic resumption only affects the next start.
+
+Adding a saved profile, a selection or a saved-profile history repeat
+authorizes queued execution without another prompt, even while another
+process is active. A temporary transfer can persist as a non-executable draft.
+Only explicit approval of its matching complete review grants launch authority.
+Profile batches use a single revision-checked transaction. History repeats
+revalidate the selected ID and immutable payload. A temporary repeat uses a
+new draft identity so earlier approvals and consumed previews stay separate.
+
+The scheduler projects due jobs into the same snapshot. Its claim remains
+the only source of automatic execution authority. Both paths use the same
+worker, exit gate, live configuration, preflight and child supervisor. Claim
+the manual job durably before launch, using its UUID as the execution ID. Only the
+matching terminal result retires the claim. On restart, reconcile terminal
+history or pause with an interrupted entry that cannot be released. A preflight
+failure before child ownership can be released explicitly. Active processes
+and transfers with uncertain outcomes never re-enter the waiting list.
+
+If a manual launch fails without a supervised child and storage also fails
+while resolving its claim, retain the claim, position and error on the worker.
+Block further queue dispatch until a poll or queue command can reconcile the
+same ID with history and commit the result. Retry only the database work.
+Keep the queue paused until Resume. A restart still uses durable evidence
+alone to classify an unresolved claim.
+
 ### Temporary transfers
 
 File > New > Temporary transfer opens the same settings without a profile
-name. OK opens the normal dry-run and review. Refresh reuses the unsaved
+name. OK opens the normal dry-run and review unless saving a draft for
+later review in Queue. Refresh reuses the unsaved
 settings. Start consumes the matching review and revalidates the live
 configuration and endpoints. The same history and process ownership apply.
 The settings are retained as part of the run record and do not create a
@@ -30,9 +109,26 @@ transfer profile with retained comparison state.
 
 ### Direct execution
 
-Run now sends the selected profile to rclone using current definitions.
-Review and start still offers a dry-run. A Start from that review resolves
-the current file and can run alongside owned mounts. Supersedes earlier
+Run directly (Ctrl+Enter) and Add to queue (Shift+Enter) are separate,
+fixed commands. Direct execution requires a compatible free slot regardless
+of queue pause state. It never creates or releases a waiting job.
+It shares the pool, limits and live collision checks with queue dispatch.
+When another transfer is active and a slot appears free, check only the
+selected profile on the worker before offering the command. Repeat preflight
+at launch. A stale menu cannot authorize deferred execution. A parallel
+direct launch has its own cancellation signal during preparation.
+
+Queue joins active non-preview runs to queue entries by run ID for display.
+An unmatched run is a direct start and has no persistent queue authority.
+Keep queue order, pause, recovery and batch notifications tied to actual
+claims. Include direct runs in the visible active count and tray summary.
+
+Show preview offers a dry-run. A direct start from that review resolves
+the current file and can run alongside owned mounts. Queue approval consumes
+the matching review and validates the saved profile against the reviewed
+snapshot. The job retains the preview's configuration source identity and
+receives a new queue ID. One-time Bisync resyncs cannot be queued.
+Both execution paths respect the shutdown gate. This supersedes earlier
 mandatory preview, config revision comparison and parallel-mount consent
 rules below. Local checks continue protecting mount caches.
 
@@ -91,7 +187,7 @@ configuration identity, review and transfer start.
 
 Selection events can disable actions while an unrelated background batch owns
 the worker. Refresh availability after result delivery and queued continuations
-have returned to idle; otherwise Review and start can remain disabled indefinitely.
+have returned to idle so Show preview becomes available again.
 Do not enable actions during a new foreground operation or closing, change focus,
 or relax profile/configuration/process checks. Native regressions control the
 selection/completion order in plaintext and encrypted cases.
@@ -393,7 +489,7 @@ overwritten/deleted versions when supported. Default rclone integrity checking
 remains enabled. Optional checksum comparison uses rclone's documented fallback
 to size when no common hash exists; no universal checksum/atomicity claim is made.
 
-Concurrency policy (user clarification, 2026-10-22): one transfer at a time.
+The original serial execution policy is superseded by parallel supervision above.
 Profile saving/removal and dry-runs are allowed while mounts run. After explicit
 transfer review, the worker checks owned mount process liveness. A running mount
 requires a native Yes/No warning with No as the default before execution; Yes
@@ -503,7 +599,9 @@ authority or retry transfers. Native Older runs / Newest runs buttons keep
 retained results reachable with bounded reads.
 
 Preparation failures retain a profile snapshot, safe issue and finish timestamp
-without persisting exception text. Process-start failures retain the original
+without persisting exception text. Keep the requested one-time Bisync resync
+mode in the failure record so history cannot offer it as an ordinary queued
+run after restart. Process-start failures retain the original
 safe issue in history while the worker stops an already-created child and drains
 its pipes. The final result keeps that issue and includes observed exit and
 diagnostic evidence. Completed results remain
@@ -549,8 +647,8 @@ when available. Transferred size, speed and ETA remain unknown until an actual
 run reports them. Actual-run metrics, stored counters, deletion placement and
 execution authority are unchanged.
 
-Review and start combines preparation and review in one user action: every
-invocation creates a fresh dry-run, displays a native cancellable progress dialog,
+Each invocation of Show preview creates a fresh dry-run, displays a native
+cancellable progress dialog,
 and opens the selectable review only after successful final validation and
 configuration readback. Per the 2026-10-24 clarification, unknown comparison totals
 use persistent status text and selectable observed counts without a gauge or
@@ -558,8 +656,8 @@ animation timer; no reliable total exists for measured percentage progress.
 Updates preserve focus. Escape, Cancel
 and window close request the same cancellation and wait for observed completion.
 Cancelling either dialog or a failed preview cannot execute a job. There is no
-separate Preview / retry menu action. Single-use review,
-profile/configuration/executable revalidation and explicit Start remain required.
+separate retry action. Single-use review, revalidation and an explicit
+choice of direct execution or queue admission remain required.
 
 Startup recovery distinguishes an interrupted preview from an uncertain
 actual transfer. Existing interrupted preview records with OUTCOME_UNKNOWN are

@@ -327,7 +327,13 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def edit():
         view = owner.frame.preferences_window
-        expected = [view.panel, view.design, view.mounts, view.shortcuts]
+        expected = [
+            view.panel,
+            view.design,
+            view.mounts,
+            view.transfers,
+            view.shortcuts,
+        ]
         assert [
             view.notebook.GetPage(i) for i in range(view.notebook.GetPageCount())
         ] == expected
@@ -338,6 +344,10 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         view.default_mount_parent.SetFocus()
         with keyboard_modifiers((win32con.VK_CONTROL,)):
             post_key(view.default_mount_parent, win32con.VK_TAB)
+            yield lambda: view.notebook.GetCurrentPage() == view.transfers
+            assert view.jobs.IsShownOnScreen()
+            view.jobs.SetFocus()
+            post_key(view.jobs, win32con.VK_TAB)
             yield lambda: view.notebook.GetCurrentPage() == view.shortcuts
         assert view.hotkey.text.IsShownOnScreen()
         children = list(view.shortcuts.GetChildren())
@@ -390,7 +400,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 def test_apply_ok_reopen_and_preferences_persistence(app, owner):
     view = owner.frame.preferences_window
     initial = owner.service.settings
-    assert owner.frame.notebook.GetPageCount() == 6
+    assert owner.frame.notebook.GetPageCount() == 7
     assert owner.frame.notebook.FindPage(view) == wx.NOT_FOUND
     menu_bar = owner.frame.GetMenuBar()
     tools = next(
@@ -601,3 +611,31 @@ def test_save_waits_for_existing_worker(app, owner, background):
     finally:
         release.set()
     assert persisted(owner, app).close_to_tray
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_transfer_limits_draft_validation_and_apply(app, owner, language):
+    from btclone.domain.models import TransferLimits
+
+    def edit():
+        view = owner.frame.preferences_window
+        for field in (view.jobs, view.bandwidth):
+            assert isinstance(field.GetPrevSibling(), wx.StaticText)
+        assert view.read_limits() == TransferLimits()
+        view.jobs.SetSelection(2)
+        view.bandwidth.SetValue("-1")
+        click(view.apply)
+        assert view.notebook.GetCurrentPage() == view.transfers
+        assert (
+            not view.pending
+            and owner.service.settings.transfer_limits == TransferLimits()
+        )
+        view.bandwidth.SetValue("1450000")
+        click(view.apply)
+        yield lambda: not view.pending
+        assert view.read_limits() == TransferLimits(3, 1450000)
+        view.bandwidth.SetValue("100")
+        click(view.cancel)
+
+    modal(owner, edit())
+    assert persisted(owner, app).transfer_limits == TransferLimits(3, 1450000)

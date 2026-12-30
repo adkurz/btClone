@@ -74,7 +74,7 @@ class TransferProgressPanel(wx.Panel):
         self.metrics.Select(0)
         self.metrics.Focus(0)
         self.details = wx.Button(box, label=_("Run detai&ls..."))
-        self.cancel = wx.Button(box, label=_("&Cancel transfer"))
+        self.cancel = wx.Button(box, label=_("&Cancel transfer..."))
         self.hide_area = wx.Button(box, label=_("Hide area"))
         self.hide_area.Bind(wx.EVT_BUTTON, self._dismiss)
         self.hide_area.Hide()

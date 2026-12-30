@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from btclone.domain.models import Issue, OperationError
+from btclone.domain.transfer_queue import QueueSnapshot
 from btclone.infrastructure.operation_activity import OperationActivity
 from btclone.ui.controller import Controller
 from btclone.ui.mount_controller import MountController
@@ -29,6 +30,7 @@ def polling(monkeypatch):
     owner._ = lambda text: text
     owner.frame = MagicMock()
     owner.configuration = None
+    owner.startup_discovery = False
     owner.events = []
     owner.operation_activity = OperationActivity(MagicMock())
     owner.results = queue.Queue(maxsize=4)
@@ -70,10 +72,19 @@ def polling(monkeypatch):
 
     transfer = SimpleNamespace(
         owner=owner,
+        history=MagicMock(),
+        queue=SimpleNamespace(
+            pending=False,
+            storage_error=False,
+            render=MagicMock(),
+            view=SimpleNamespace(snapshot=QueueSnapshot()),
+        ),
         loaded=True,
         next_poll=0.0,
         service=SimpleNamespace(
-            active=lambda: True, take_configuration_view=lambda: None
+            active=lambda: True,
+            take_configuration_view=lambda: None,
+            queue=SimpleNamespace(snapshot=QueueSnapshot()),
         ),
         scheduling=SimpleNamespace(opened=False, service=None, poll=lambda: None),
         recovery=SimpleNamespace(poll=lambda: False),
@@ -167,6 +178,7 @@ def test_due_schedules_are_dispatched_despite_continuous_mount_work(
         polling.owner._drain(None)
         polling.finish()
     assert polling.calls == ["mount", "schedule"] * 3
+    assert transfer.queue.render.call_count == 3
 
 
 def test_queued_schedule_cannot_launch_during_exit_mount_check(polling):

@@ -13,13 +13,19 @@ from btclone.domain.models import (
     Issue,
     NotificationMode,
     OperationError,
+    QueuePreferences,
     Settings,
     SizeUnit,
     State,
+    TransferLimits,
     language_preference,
 )
 from btclone.infrastructure.paths import prepare_directory, verify_leaf
-from btclone.infrastructure.settings_migration import SCHEMA_VERSION, migrate
+from btclone.infrastructure.settings_migration import (
+    SCHEMA_VERSION,
+    add_transfer_settings,
+    migrate,
+)
 
 APPLICATION_ID = 0x52434D31
 
@@ -71,6 +77,7 @@ class SqliteSettings:
                     connection.execute(
                         "INSERT INTO settings (id, language, selected, revision) VALUES(1, 'system', NULL, 0)"
                     )
+                    add_transfer_settings(connection)
                     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
                     connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
                 elif app_id != APPLICATION_ID or not 1 <= version <= SCHEMA_VERSION:
@@ -91,7 +98,8 @@ class SqliteSettings:
             with self._connect() as connection:
                 row = connection.execute(
                     "SELECT language, selected, revision, close_to_tray, toggle_window_hotkey, "
-                    "size_unit, notifications, appearance, default_mount_parent FROM settings WHERE id=1"
+                    "size_unit, notifications, appearance, default_mount_parent, transfer_jobs, transfer_bandwidth, "
+                    "queue_pause_on_error, queue_auto_resume FROM settings WHERE id=1"
                 ).fetchone()
                 if row is None:
                     raise OperationError(Issue.STATE_STORAGE)
@@ -107,10 +115,9 @@ class SqliteSettings:
                     )
                     if not Path(selected.path).is_absolute():
                         raise OperationError(Issue.STATE_STORAGE)
-                if (
-                    type(row[3]) is not int
-                    or row[3] not in {0, 1}
-                    or not isinstance(row[8], str)
+                if not isinstance(row[8], str) or any(
+                    type(flag) is not int or flag not in (0, 1)
+                    for flag in (row[3], row[11], row[12])
                 ):
                     raise OperationError(Issue.STATE_STORAGE)
                 return Settings(
@@ -123,6 +130,8 @@ class SqliteSettings:
                     NotificationMode(row[6]),
                     Appearance(row[7]),
                     row[8],
+                    TransferLimits(row[9], row[10]),
+                    QueuePreferences(bool(row[11]), bool(row[12])),
                 )
         except (sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             raise OperationError(Issue.STATE_STORAGE) from exc
@@ -140,6 +149,8 @@ class SqliteSettings:
                 or type(settings.notifications) is not NotificationMode
                 or type(settings.appearance) is not Appearance
                 or not isinstance(settings.default_mount_parent, str)
+                or not isinstance(settings.transfer_limits, TransferLimits)
+                or not isinstance(settings.queue_preferences, QueuePreferences)
             ):
                 raise OperationError(Issue.STATE_STORAGE)
             selected = (
@@ -148,7 +159,8 @@ class SqliteSettings:
             with self._connect() as connection:
                 cursor = connection.execute(
                     "UPDATE settings SET language=?, selected=?, close_to_tray=?, toggle_window_hotkey=?, "
-                    "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, revision=revision+1 "
+                    "size_unit=?, notifications=?, appearance=?, default_mount_parent=?, transfer_jobs=?, transfer_bandwidth=?, "
+                    "queue_pause_on_error=?, queue_auto_resume=?, revision=revision+1 "
                     "WHERE id=1 AND revision=?",
                     (
                         language_preference(settings.language),
@@ -159,6 +171,10 @@ class SqliteSettings:
                         settings.notifications.value,
                         settings.appearance.value,
                         settings.default_mount_parent,
+                        settings.transfer_limits.jobs,
+                        settings.transfer_limits.bandwidth,
+                        settings.queue_preferences.pause_on_error,
+                        settings.queue_preferences.auto_resume,
                         settings.revision,
                     ),
                 )

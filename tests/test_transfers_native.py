@@ -28,6 +28,7 @@ from btclone.domain.transfers import (
 from btclone.infrastructure.localization import Translation
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
+from btclone.ui.transfer_review import TransferLaunch
 from btclone.ui.transfer_text import detail_text, review_text
 
 
@@ -71,7 +72,9 @@ def test_native_recorded_errors_are_selectable_after_history_reopen(
                 older=wx.Button(parent), newest=wx.Button(parent)
             ),
             view=SimpleNamespace(
-                translation=Translation(language), size_unit=SizeUnit.AUTOMATIC
+                translation=Translation(language),
+                size_unit=SizeUnit.AUTOMATIC,
+                saved_profile=lambda _: None,
             ),
             _=_,
         )
@@ -437,9 +440,7 @@ def test_native_selectable_review_has_cancel_default(language, result, monkeypat
         _("Reported deletions (preview): %(deletes)s") % {"deletes": _("Unknown")}
     )
     try:
-        actual = confirm_transfer(
-            parent, _("Review and start transfer"), message, _, controller
-        )
+        actual = confirm_transfer(parent, _("Transfer preview"), message, _, controller)
         assert not errors, errors
         assert inspected
         assert actual is (None if result == wx.ID_APPLY else result == wx.ID_YES)
@@ -508,7 +509,9 @@ def test_native_transfer_context_actions_and_empty_space(
     ui = TransferController(owner, service)
     ui.loaded = True
     ui.preparing = state == "preparing"
-    latest = run(profile=p)
+    if ui.preparing:
+        ui.launch = TransferLaunch(p)
+    latest = run(profile=p, state=TransferState.RUNNING, preview=False)
     if state == "active":
         ui.current = latest
     frame.transfers.render((p,), (latest,))
@@ -521,8 +524,16 @@ def test_native_transfer_context_actions_and_empty_space(
     menus = []
     invoked = []
 
-    def record_cancel(event, **target):
-        ui.cancel_from_menu(event, **target)
+    prompts = []
+
+    def answer(dialog):
+        prompts.append(dialog.GetMessage())
+        return wx.ID_NO if len(prompts) == 1 else wx.ID_YES
+
+    monkeypatch.setattr(wx.MessageDialog, "ShowModal", answer)
+
+    def record_cancel(target, event):
+        ui.confirm_cancel(target, event)
         invoked.append("cancel")
 
     for key in ui.handlers:
@@ -561,15 +572,26 @@ def test_native_transfer_context_actions_and_empty_space(
             item = frame.GetMenuBar().FindItemById(frame.actions[key])
             system_action = [(item.GetItemLabel(), item.IsEnabled())]
         context(wx.DefaultPosition)
+        assert not service.cancel.is_set() and service.cancel_run_id is None
+        if state in {"active", "preparing"}:
+            assert len(prompts) == 1 and p.name in prompts[0]
         context(table.ClientToScreen(table.GetItemRect(0).GetTopLeft()))
         assert menus[0] == menus[1]
         order = [
+            "run_now",
+            "enqueue",
             "start",
             *(["resync"] if kind == TransferKind.BISYNC else []),
-            *(key for key in ui.captions if key not in {"start", "resync"}),
+            "create",
+            "edit",
+            "duplicate",
+            "delete",
+            "cancel",
+            "details",
+            "schedule",
         ]
         enabled = (
-            {"details", "delete", "create", "edit", "start", "run"}
+            {"details", "delete", "create", "edit", "start", "enqueue", "run_now"}
             if state == "ready"
             else {"details"}
         )
@@ -578,7 +600,9 @@ def test_native_transfer_context_actions_and_empty_space(
         if state in {"other", "background"}:
             enabled.add("create")
         if state in {"ready", "background"}:
-            enabled.add("duplicate")
+            enabled.update(("duplicate", "run_now"))
+        if state in {"active", "unobserved", "background"}:
+            enabled.add("enqueue")
         if state == "ready" and kind == TransferKind.BISYNC:
             enabled.add("resync")
         can_cancel = state in {"active", "preparing"}
@@ -714,6 +738,7 @@ def test_profile_menu_cancel_cannot_stop_unreported_scheduled_transfer(
         following = state.read_on_worker(launch_after_completion)
         assert following is not None and following.profile == scheduled
         assert ui.current == initial and service.active()
+        monkeypatch.setattr(wx.MessageDialog, "ShowModal", lambda dialog: wx.ID_YES)
         context_command(monkeypatch, frame.transfers.table, ui.captions["cancel"])
         ui.next_poll = float("inf")
         assert not service.cancel.is_set()

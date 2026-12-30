@@ -1,16 +1,28 @@
 """Selectable native destructive-operation review with a conservative default."""
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from threading import Event
+from typing import TYPE_CHECKING, Literal
 
 import wx
 
 from btclone.domain.models import Issue
-from btclone.domain.transfers import TransferRun
+from btclone.domain.transfers import TransferProfile, TransferRun
 from btclone.ui.transfer_text import review_text
 
 if TYPE_CHECKING:
     from btclone.ui.transfer_controller import TransferController
+
+
+@dataclass
+class TransferLaunch:
+    """Keep the original cancellation target across a modal dialog and startup."""
+
+    profile: TransferProfile
+    temporary: bool = False
+    parallel_cancel: Event | None = None
+    run_id: str | None = None
 
 
 def restore_profile_focus(
@@ -61,7 +73,7 @@ def discard_review(controller: TransferController, run: TransferRun) -> None:
 def review_and_start(
     controller: TransferController,
     run: TransferRun,
-    confirm: Callable[..., bool | None],
+    confirm: Callable[..., bool | Literal["queue"] | None],
 ) -> None:
     """Release the modal review before dispatching the confirmed start."""
     result = False
@@ -69,7 +81,7 @@ def review_and_start(
         controller.preparing = True
         result = confirm(
             controller.owner.frame,
-            controller._("Review and start transfer"),
+            controller._("Transfer preview"),
             review_text(
                 run,
                 controller._,
@@ -80,14 +92,18 @@ def review_and_start(
             controller,
         )
     finally:
-        controller.preparing = result is True
+        controller.preparing = result is True or result == "queue"
         controller.review_id = ""
         if not run.temporary:
             restore_profile_focus(controller)
         controller.enable()
         if result is False:
             discard_review(controller, run)
-    if result is None:
+    if result == "queue":
+        controller.queue.approve(run)
+    elif result is None and run.temporary and controller.queue.reviewing:
+        wx.CallAfter(controller.queue.review, controller.queue.reviewing)
+    elif result is None:
         wx.CallAfter(
             controller.start,
             **({"bisync_resync": run.bisync_resync} if run.bisync_resync else {}),
@@ -104,6 +120,7 @@ def start_reviewed(controller: TransferController, run: TransferRun) -> None:
         discard_review(controller, run)
         return
     controller.preparing = True
+    controller.launch = TransferLaunch(run.profile, temporary=run.temporary)
     if run.temporary:
         controller.progress.set_run(run)
 
@@ -139,7 +156,7 @@ def confirm_transfer(
     message: str,
     _: Callable[[str], str],
     controller: TransferController,
-) -> bool | None:
+) -> bool | Literal["queue"] | None:
     """Return None only for a deliberate request to create a fresh preview."""
     from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
@@ -149,6 +166,8 @@ def confirm_transfer(
     )
     try:
         result = dialog.ShowModal()
+        if result == wx.ID_ADD:
+            return "queue"
         return None if result == wx.ID_APPLY else result == wx.ID_YES
     finally:
         dialog.stop()

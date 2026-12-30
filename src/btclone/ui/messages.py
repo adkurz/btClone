@@ -7,6 +7,12 @@ from btclone.domain.models import Issue, State
 
 def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
     messages = {
+        Issue.QUEUE_CHANGED: _(
+            "The job or profile has changed. Check the current selection and try again."
+        ),
+        Issue.QUEUE_FULL: _(
+            "The queue can hold up to 128 manual jobs. Select fewer profiles, remove pending jobs or wait for a job to finish."
+        ),
         Issue.WORK_QUEUE_FULL: _(
             "Too many actions are waiting. This action was not queued. Wait for the pending actions to finish, then try again. Previously queued actions are preserved."
         ),
@@ -35,7 +41,7 @@ def issue_text(issue: Issue, _: Callable[[str], str]) -> str:
             "Another transfer is active. Wait for it to finish before starting a transfer or a new mount."
         ),
         Issue.TRANSFER_MOUNTS: _(
-            "A mount started before the transfer could launch. Choose Review and start again and confirm the running-mount warning. No transfer was started."
+            "A mount started before the transfer could launch. Choose Show preview again and confirm the running-mount warning. No transfer was started."
         ),
         Issue.TRANSFER_REVIEW: _(
             "A new transfer preview is required. The preview is no longer available, the settings, configuration or executable changed, or the deletion limit was exceeded. Review the profile and preview again."

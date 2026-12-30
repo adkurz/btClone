@@ -13,15 +13,19 @@ from test_scheduling import schedule as schedule
 from test_transfers import run
 
 from btclone.application.scheduling import Scheduler
+from btclone.application.transfer_queue import TransferQueue
 from btclone.domain.models import Issue, OperationError
 from btclone.domain.scheduling import OccurrenceState, ScheduleState, Trigger
 from btclone.domain.transfers import TransferKind, TransferState
 from btclone.infrastructure.schedule_store import encode
+from btclone.infrastructure.transfer_store import TransferStore
 
 
 @pytest.fixture
 def scheduler(workspace, schedule):
     transfers = MagicMock()
+    transfers.store = TransferStore(workspace)
+    transfers.queue = TransferQueue(transfers)
     transfers.configurations.repository.directory = workspace
     transfers.configurations.verified_active.return_value = SimpleNamespace(
         config_id=schedule.profile.config_id,
@@ -295,6 +299,7 @@ def test_event_success_only_and_current_run_key(scheduler, schedule):
     assert scheduler.tick(NOW) is None
     assert scheduler.tick(NOW, replace(event, state=TransferState.FAILED)) is None
     assert scheduler.tick(NOW, replace(event, preview=True)) is None
+    assert scheduler.tick(NOW, replace(event, temporary=True)) is None
     started = scheduler.tick(NOW, event)
     assert started
     scheduler.advance(replace(started, state=TransferState.SUCCEEDED, preview=False))

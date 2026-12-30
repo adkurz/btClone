@@ -71,7 +71,7 @@ involved. See [Testing](TESTING.md) for native and package verification.
 
 ## Main-window navigation
 
-The main notebook contains Remotes, Mounts, Transfer profiles, Transfer history,
+The main notebook contains Remotes, Mounts, Transfer profiles, Queue, Transfer history,
 Overview and Activity (Ctrl+L). The shortcut opens Activity. The Overview tab
 has an Installation details button. The menu bar contains File, Tools and Help.
 File offers New, Hide to notification area and Exit application (Ctrl+Q).
@@ -92,11 +92,35 @@ transfer in the list context menu, including when the list is empty. A blocked
 prerequisite adds Configuration or Installations to the context menu, with the
 same command also available under Tools.
 
+For any profile selection the context menu starts with **Run directly**
+(Ctrl+Enter), **Add to queue** (Shift+Enter) and **Show preview...**
+(Ctrl+Shift+Enter).
+Keep the shortcuts local to the list. Enter alone opens details.
+Direct execution needs a compatible free slot and leaves the queue state
+unchanged. Multiple selection preserves the focused row and allows queuing
+in display order while disabling direct start, preview and single-profile
+edits. The preview offers **Refresh preview**, **Run directly**, **Add to
+queue** and **Cancel** (default). A deferred temporary draft can only be
+released for its existing queue entry. History offers Add to queue again
+for eligible runs.
+The notification area offers Show queue and the same pause/resume actions
+as the main window. The Trigger column distinguishes direct starts, manually
+queued profiles, temporary transfers and the individual schedule triggers.
+The Queue tab uses a native report list. Enter opens selectable
+job details. Alt+Up/Down and Alt+Home/End reorder pending jobs, Delete removes
+a manual job, and the context menu exposes these actions plus hold, release, draft
+review and active cancellation as applicable. Pause and resume share a button.
+Disable Pause on an empty list in both the tab and the notification area.
+Keep Resume available even when the last row disappears during a pause.
+
 ## Preferences dialog
 
 Tools > Preferences..., Ctrl+, and the notification-area menu open a separate
-resizable native dialog. The tabs are General, Design, Mounts and Keyboard
-(Allgemein, Design, Einbindungen and Tastatur in German), in that order.
+resizable native dialog. The tabs are General, Design, Mounts, Transfers and Keyboard
+(Allgemein, Design, Einbindungen, Übertragungen and Tastatur in German).
+Transfers has a labelled job-count choice, a labelled bandwidth field and
+checkboxes for pausing on failure and automatically resuming at startup.
+Invalid bandwidth input reveals that page and selects the field for correction.
 General contains interface language, size display unit, close to notification
 area and notifications for mounts and transfers. Mounts contains the optional
 default parent folder and its native picker. New folder mount profiles use the

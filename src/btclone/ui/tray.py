@@ -8,6 +8,7 @@ import wx.adv
 
 from btclone.domain.models import Issue
 from btclone.domain.mounts import MountObservation, UploadProgress, WriteStatus
+from btclone.domain.transfer_queue import QueueSnapshot, QueueState
 from btclone.infrastructure.localization import Translation
 from btclone.ui.mounts_panel import state_text, upload_progress_text
 
@@ -50,6 +51,8 @@ def tooltip_text(
     observations: tuple[MountObservation, ...],
     translation: Translation,
     version: str | None,
+    queue: QueueSnapshot | None = None,
+    direct_count: int = 0,
 ) -> str:
     """Summarize measured status without exposing mount or file names."""
     _ = translation.gettext
@@ -63,6 +66,18 @@ def tooltip_text(
     attention = sum(o.attention_issue != Issue.NONE for o in observations)
     if attention:
         lines.append(_("Mounts needing attention: %(count)s") % {"count": attention})
+    if queue and (queue.entries or queue.paused or direct_count):
+        if queue.restored:
+            lines.append(_("Manual jobs paused after restart"))
+        elif queue.paused:
+            lines.append(_("Queue paused"))
+        lines.append(
+            _("Queue: %(active)d active, %(waiting)d waiting")
+            % {
+                "active": len(queue.active_entries) + direct_count,
+                "waiting": sum(e.state == QueueState.WAITING for e in queue.entries),
+            }
+        )
     uploads = tuple(
         o.writes
         for o in observations
@@ -105,7 +120,11 @@ class TrayIcon(wx.adv.TaskBarIcon):
     def _tooltip_text(self) -> str:
         frame = self.desktop.owner.frame
         return tooltip_text(
-            tuple(frame.mounts.observations.values()), frame.translation, frame.version
+            tuple(frame.mounts.observations.values()),
+            frame.translation,
+            frame.version,
+            frame.transfer_queue.snapshot,
+            frame.transfer_queue.direct_count,
         )
 
     def update(self, event: wx.TimerEvent) -> None:
@@ -136,6 +155,32 @@ class TrayIcon(wx.adv.TaskBarIcon):
                 lambda event, call=handler: wx.CallAfter(call),
                 id=item.GetId(),
             )
+        if transfers := getattr(owner, "transfers", None):
+            queue = transfers.queue
+            pause = not queue.view.snapshot.paused
+            show = menu.Append(wx.ID_ANY, _("Show &queue"))
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda event: wx.CallAfter(desktop.show_page, queue.view),
+                id=show.GetId(),
+            )
+            toggle = menu.Append(
+                wx.ID_ANY, _("Pause queue") if pause else _("Resume queue")
+            )
+            toggle.Enable(queue.available() and queue.view.pause.IsEnabled())
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda event: wx.CallAfter(queue.change, "pause", enabled=pause),
+                id=toggle.GetId(),
+            )
+            if queue.view.snapshot.restored:
+                stop = menu.Append(wx.ID_ANY, _("Pause all jobs"))
+                stop.Enable(queue.available() and queue.view.pause_all.IsEnabled())
+                menu.Bind(
+                    wx.EVT_MENU,
+                    lambda event: wx.CallAfter(queue.change, "pause", enabled=True),
+                    id=stop.GetId(),
+                )
         mounts = owner.mounts
         if mounts:
             if mounts.availability(None).get("cancel_stop"):

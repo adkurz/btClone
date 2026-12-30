@@ -264,6 +264,11 @@ class TransferForm(wx.Dialog):
         outer.Add(self.save_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         self.save_status_label.Hide()
         self.save_status.Hide()
+        if temporary:
+            self.defer = wx.CheckBox(
+                self, label=_("Save in the queue for later review")
+            )
+            outer.Add(self.defer, 0, wx.LEFT | wx.TOP, 10)
         outer.Add(
             self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 10
         )

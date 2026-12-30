@@ -109,11 +109,19 @@ class TransferReviewDialog(wx.Dialog):
         layout.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.refresh = wx.Button(self, wx.ID_APPLY, label=_("&Refresh preview"))
-        self.start = wx.Button(self, wx.ID_YES, label=_("&Start this transfer"))
+        self.start = wx.Button(self, wx.ID_YES, label=_("R&un directly"))
+        self.enqueue = None
+        if not run.bisync_resync:
+            self.enqueue = wx.Button(self, wx.ID_ADD, label=_("Add to &queue"))
+            self.enqueue.Bind(wx.EVT_BUTTON, lambda event: self.accept(queue=True))
+            if run.temporary and controller.queue.reviewing:
+                self.start.Hide()
+                self.enqueue.SetLabel(_("Release for &queue"))
         self.cancel = wx.Button(self, wx.ID_CANCEL, label=_("&Cancel"))
         self.cancel.SetDefault()
-        for button in (self.refresh, self.start, self.cancel):
-            buttons.Add(button, 0, wx.ALL, 6)
+        for button in (self.refresh, self.start, self.enqueue, self.cancel):
+            if button is not None:
+                buttons.Add(button, 0, wx.ALL, 6)
         layout.Add(buttons, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
         # Keep the buttons within the working area on smaller/scaled desktops.
@@ -191,6 +199,8 @@ class TransferReviewDialog(wx.Dialog):
             self.Layout()
         available = not paused and not self.controller.owner.busy
         self.start.Enable(available and self.valid())
+        if self.enqueue:
+            self.enqueue.Enable(available and self.valid())
         self.refresh.Enable(available)
 
     def _can_submit(self) -> bool:
@@ -200,12 +210,17 @@ class TransferReviewDialog(wx.Dialog):
             and not self.controller.scheduling.launch_paused
         )
 
-    def accept(self, event=None) -> None:
+    def accept(self, event=None, *, queue: bool = False) -> None:
         review = self.controller.service.review
-        if review is None or not self._can_submit() or not self.valid():
+        if (
+            review is None
+            or (queue and self.enqueue is None)
+            or not self._can_submit()
+            or not self.valid()
+        ):
             return
         if time.monotonic() - review[2] > PREVIEW_WARNING_AGE_SECONDS:
-            choice = self.confirm_older_preview()
+            choice = self.confirm_older_preview(queue=queue)
             if not self.IsModal():
                 return
             if choice == wx.ID_YES:
@@ -217,9 +232,10 @@ class TransferReviewDialog(wx.Dialog):
             # The nested dialog processes events while waiting for a choice.
             if not self._can_submit() or not self.valid():
                 return
-        self.EndModal(wx.ID_YES)
+        deferred = self.run.temporary and self.controller.queue.reviewing is not None
+        self.EndModal(wx.ID_ADD if queue or deferred else wx.ID_YES)
 
-    def confirm_older_preview(self) -> int:
+    def confirm_older_preview(self, *, queue: bool) -> int:
         """Ask what to do with an older preview, defaulting to refresh."""
         _ = self._
         dialog = wx.MessageDialog(
@@ -233,7 +249,7 @@ class TransferReviewDialog(wx.Dialog):
         try:
             dialog.SetYesNoCancelLabels(
                 _("&Refresh preview"),
-                _("Run transfer &anyway"),
+                _("Add to &queue anyway") if queue else _("Run transfer &anyway"),
                 _("Cancel &transfer"),
             )
             return dialog.ShowModal()

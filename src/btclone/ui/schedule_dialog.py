@@ -44,7 +44,7 @@ def trigger_information(trigger: Trigger, _: Callable[[str], str]) -> str:
             "Enable automatic startup in btClone Setup. A newly enabled schedule first runs the next time you sign in to Windows. Restarting btClone during the same session does not repeat the run."
         ),
         Trigger.SUCCESS: _(
-            "This schedule runs after a newly completed successful transfer of the selected preceding profile. Previews and old history do not trigger it. Pending events are discarded when btClone exits."
+            "A successful transfer triggers this schedule only if it used the selected profile’s current settings. Renaming the profile has no effect. Previews and past runs do not count. Pending events are discarded when btClone exits."
         ),
     }[trigger]
 

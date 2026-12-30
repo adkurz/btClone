@@ -1,7 +1,7 @@
 """Config-scoped directory transfers and measured, nonsecret run history."""
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -210,6 +210,13 @@ class TransferProfile:
             raise ValueError("Invalid Bisync settings")
         if self.source_backup and self.kind != TransferKind.BISYNC:
             raise ValueError("Source backups require Bisync")
+
+    def same_transfer_as(self, other: TransferProfile) -> bool:
+        """Compare profile identity and all settings except the display name."""
+        return (
+            self.profile_id == other.profile_id
+            and replace(self, name=other.name) == other
+        )
 
     @classmethod
     def new(

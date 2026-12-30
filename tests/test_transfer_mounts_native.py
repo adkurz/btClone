@@ -58,6 +58,7 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         Endpoint(str(state.root / "output")),
     )
     state.read_on_worker(lambda: service.save(profile))
+    state.read_on_worker(lambda: service.queue.change("pause", enabled=True))
     ui.reload()
     pump(app, lambda: ui.loaded and not owner.busy)
     frame.notebook.SetSelection(frame.notebook.FindPage(ui.view))
@@ -93,8 +94,9 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         )
         return ui.current.run_id
 
-    context_command(monkeypatch, ui.view.table, ui.captions["run"])
+    context_command(monkeypatch, ui.view.table, ui.captions["run_now"])
     downloaded = wait_for_success()
+    assert ui.queue.view.snapshot.paused and not ui.queue.view.snapshot.manual
     assert not reviewed
     assert (
         state.read_on_worker(
@@ -146,7 +148,7 @@ def test_direct_and_reviewed_transfers_keep_the_live_mount(native_mount, monkeyp
         lambda: mounts.stop(mount.profile_id, writers_closed=True)
     )
     assert not stopped.ready and not mounts.active()
-    ui.run()
+    ui.run_now()
     wait_for_success(uploaded)
     assert len(reviewed) == 1
     assert len([r for r in state.read_on_worker(service.history) if not r.preview]) == 3
