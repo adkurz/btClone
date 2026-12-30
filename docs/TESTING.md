@@ -154,6 +154,11 @@ another context only when the target or permitted action changes. Keep
 native label, role, selection and command checks independent of manual focus
 verification.
 
+`test_remote_native.py` runs the real remote lifecycle in both protection modes.
+Its separate form test checks native labels and empty masked SFTP fields using
+the selected rclone's provider metadata. Include `test_remote_menu_native.py`
+for list controls, menu availability and keyboard or mouse dispatch.
+
 Use native key messages when dispatch itself matters, such as distinguishing
 the three modified Enter commands on Transfer profiles, recording a shortcut
 or moving a queue entry with Alt+Home. Use `dispatch_shortcut` for commands

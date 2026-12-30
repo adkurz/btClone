@@ -103,6 +103,8 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
     frame.Show()
     app.Yield()
     try:
+        create = frame.new_menu.FindItemById(frame.actions["remote_create"])
+        assert create.IsEnabled() == enabled[0]
         expected = [controller.captions[key] for key in expected_actions]
         controller.context(wx.ContextMenuEvent())
         rectangle = frame.remotes.table.GetItemRect(0)
@@ -145,6 +147,25 @@ def test_remote_context_actions_and_keyboard_mouse_parity(
         frame.remotes.render(())
         controller.context(wx.ContextMenuEvent())
         assert captured[-1] == empty_items
+    finally:
+        frame.Destroy()
+        app.Yield()
+
+
+def test_remote_list_and_visible_actions(app):
+    frame = MainFrame(Translation(Language.ENGLISH), Language.ENGLISH)
+    panel = frame.remotes
+    try:
+        frame.Show()
+        frame.notebook.SetSelection(frame.notebook.FindPage(panel))
+        app.Yield()
+        assert panel.table.GetWindowStyle() & wx.LC_REPORT
+        assert set(panel.buttons) == {"create", "details"}
+        assert {
+            child
+            for child in panel.GetChildren()
+            if isinstance(child, wx.Button) and child.IsShown()
+        } == set(panel.buttons.values())
     finally:
         frame.Destroy()
         app.Yield()
