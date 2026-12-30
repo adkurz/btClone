@@ -75,13 +75,8 @@ def test_unsupported_reauthorization_does_not_start_setup():
     assert error.value.issue == Issue.REMOTE_UNSUPPORTED
 
 
-@pytest.mark.parametrize(
-    "result",
-    [
-        RemoteResult(question=Question(Option("provider_choice", ""))),
-    ],
-)
-def test_incomplete_setup_cannot_replace_committed_rows(result):
+def test_incomplete_setup_cannot_replace_committed_rows():
+    result = RemoteResult(question=Question(Option("provider_choice", "")))
     errors = []
     workflow = RemoteWorkflows(
         SimpleNamespace(
