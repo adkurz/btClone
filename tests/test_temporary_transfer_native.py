@@ -1,147 +1,181 @@
 """Temporary transfers use the real editor, review and rclone worker."""
 
-import time
+from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 import win32con
 import win32gui
 import wx
-from native_mount_helpers import UI_CASES
+from native_mount_helpers import UI_CASES, NativeMount
 from native_mount_helpers import native_mount as native_mount
 from native_setup_helpers import click
 from test_native import pump
 
 from btclone.application.transfers import TransferService
-from btclone.domain.transfers import TransferKind, TransferState
+from btclone.domain.transfers import TransferKind, TransferRun, TransferState
 from btclone.ui.transfer_controller import TransferController
 from btclone.ui.transfer_form import TransferForm
 from btclone.ui.transfer_review_dialog import TransferReviewDialog
 
+PAYLOAD = b"temporary transfer"
+PBS_MARQUEE = 0x08
 
-@pytest.mark.native
-@pytest.mark.integration
-@pytest.mark.parametrize("source,mode,language", UI_CASES)
-def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
-    native_mount, monkeypatch, source, mode, language
-):
-    state = native_mount
-    owner, app, frame = state.owner, state.app, state.owner.frame
-    service = state.read_on_worker(lambda: TransferService(state.config))
-    owner.transfers = ui = TransferController(owner, service)
 
-    def unexpected_bisync_defaults(*args):
-        raise AssertionError(
-            "Opening a temporary transfer must not query Bisync defaults"
-        )
+def check_temporary_fields(dialog: TransferForm) -> None:
+    assert "name" not in dialog.fields
+    assert dialog.bisync_options is None
+    assert "source_backup" not in dialog.endpoints
+    kinds = []
+    for index in range(dialog.kind.GetCount()):
+        dialog.kind.SetSelection(index)
+        kinds.append(dialog.operation())
+    assert kinds == [TransferKind.COPY, TransferKind.MOVE, TransferKind.SYNC]
+    dialog.kind.SetSelection(0)
 
-    monkeypatch.setattr(
-        "btclone.application.transfers.read_bisync_defaults", unexpected_bisync_defaults
-    )
-    target = state.root / "temporary-output"
-    payload = b"temporary transfer"
-    bandwidth = 0
-    state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(payload))
-    ui.reload()
-    pump(app, lambda: ui.loaded and not owner.busy)
-    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
-    frame.activity_text.SetFocus()
-    app.Yield()
 
-    accept_form = False
-    forms, reviews, errors = [], [], []
+def dismiss(dialog: wx.Dialog) -> None:
+    dialog.EndModal(wx.ID_CANCEL)
+
+
+def drive_dialog(dialog, show, act, errors, ready=None):
+    # Keep callback failures visible to pytest and bound the nested event loop.
+    def abort():
+        errors.append(AssertionError(f"{type(dialog).__name__} did not close"))
+        dismiss(dialog)
+
+    def advance():
+        nonlocal timer
+        try:
+            if ready is None or ready():
+                act()
+            else:
+                timer = wx.CallLater(25, advance)
+        except BaseException as exc:
+            errors.append(exc)
+            dismiss(dialog)
+
+    deadline = wx.CallLater(15000, abort)
+    timer = wx.CallLater(1, advance)
+    try:
+        return show(dialog)
+    finally:
+        timer.Stop()
+        deadline.Stop()
+
+
+def open_temporary(
+    state: NativeMount,
+    monkeypatch: pytest.MonkeyPatch,
+    target: Path | None,
+    *choices: Callable[[TransferReviewDialog], None],
+    bandwidth: int = 0,
+) -> list[TransferRun]:
+    """Drive one menu invocation. A missing target cancels the editor."""
+    owner, frame = state.owner, state.owner.frame
     show_form = TransferForm.ShowModal
     show_review = TransferReviewDialog.ShowModal
+    actions = iter(choices)
+    reviews, errors = [], []
+    forms = 0
 
     def edit(dialog):
-        def enter():
-            try:
-                forms.append(dialog.profile_id)
-                assert "name" not in dialog.fields
-                assert dialog.bisync_options is None
-                assert "source_backup" not in dialog.endpoints
-                kinds = []
-                for index in range(dialog.kind.GetCount()):
-                    dialog.kind.SetSelection(index)
-                    kinds.append(dialog.operation())
-                assert kinds == [
-                    TransferKind.COPY,
-                    TransferKind.MOVE,
-                    TransferKind.SYNC,
-                ]
-                dialog.kind.SetSelection(0)
-                if accept_form:
-                    dialog.fields["source"].ChangeValue(str(state.backend))
-                    dialog.fields["destination"].ChangeValue(str(target))
-                    dialog.fields["bandwidth"].ChangeValue(str(bandwidth))
-                    dialog.save()
-                else:
-                    dialog.EndModal(wx.ID_CANCEL)
-            except BaseException as exc:
-                errors.append(exc)
-                dialog.EndModal(wx.ID_CANCEL)
+        nonlocal forms
 
-        wx.CallAfter(enter)
-        return show_form(dialog)
+        def enter():
+            check_temporary_fields(dialog)
+            if target is None:
+                dismiss(dialog)
+                return
+            dialog.fields["source"].ChangeValue(str(state.backend))
+            dialog.fields["destination"].ChangeValue(str(target))
+            dialog.fields["bandwidth"].ChangeValue(str(bandwidth))
+            dialog.save()
+
+        result = drive_dialog(dialog, show_form, enter, errors)
+        forms += 1
+        return result
 
     def review(dialog):
-        reviews.append(dialog.run)
-        deadline = time.monotonic() + 15
+        exists = owner.executor.submit(target.exists) if target is not None else None
+
+        def ready():
+            return (
+                not owner.busy and dialog.valid() and (exists is None or exists.done())
+            )
 
         def choose():
-            try:
-                if time.monotonic() > deadline:
-                    raise AssertionError("Temporary preview did not become ready")
-                if owner.busy or not dialog.valid():
-                    wx.CallLater(25, choose)
-                    return
-                assert dialog.run.temporary
-                assert frame.transfers.rows == ()
-                assert not target.exists()
-                if len(reviews) == 1:
-                    dialog.renew()
-                elif len(reviews) == 2:
-                    dialog.EndModal(wx.ID_CANCEL)
-                else:
-                    dialog.accept()
-            except BaseException as exc:
-                errors.append(exc)
-                dialog.EndModal(wx.ID_CANCEL)
+            assert exists is not None and not exists.result()
+            assert dialog.run.temporary
+            assert frame.transfers.rows == ()
+            action = next(actions, None)
+            assert action is not None, "Unexpected temporary preview"
+            action(dialog)
 
-        wx.CallAfter(choose)
-        return show_review(dialog)
+        result = drive_dialog(dialog, show_review, choose, errors, ready)
+        reviews.append(dialog.run)
+        return result
 
-    monkeypatch.setattr(TransferForm, "ShowModal", edit)
-    monkeypatch.setattr(TransferReviewDialog, "ShowModal", review)
-
-    def open_temporary():
+    with monkeypatch.context() as patch:
+        patch.setattr(TransferForm, "ShowModal", edit)
+        patch.setattr(TransferReviewDialog, "ShowModal", review)
         identity = frame.actions["transfer_temporary"]
         assert frame.GetMenuBar().IsEnabled(identity)
         frame.GetEventHandler().ProcessEvent(
             wx.CommandEvent(wx.EVT_MENU.typeId, identity)
         )
+        pump(
+            state.app,
+            lambda: (
+                bool(errors or state.errors)
+                or (
+                    forms
+                    and len(reviews) == len(choices)
+                    and not owner.busy
+                    and not owner.transfers.preparing
+                )
+            ),
+            timeout=25,
+        )
+    if errors:
+        raise errors[0]
+    assert not state.errors and forms == 1
+    return reviews
 
-    open_temporary()
-    pump(app, lambda: len(forms) == 1 and not owner.busy)
-    assert not reviews and not state.read_on_worker(service.history)
 
-    accept_form = True
-    open_temporary()
-    pump(
-        app,
-        lambda: len(reviews) == 2 and not owner.busy and not ui.preparing,
-        timeout=25,
+def check_dismissed_previews(
+    state: NativeMount, monkeypatch: pytest.MonkeyPatch
+) -> tuple[str, str]:
+    service = state.owner.transfers.service
+    assert not open_temporary(state, monkeypatch, None)
+    assert not state.read_on_worker(service.history)
+
+    first, refreshed = open_temporary(
+        state,
+        monkeypatch,
+        state.root / "temporary-output",
+        TransferReviewDialog.renew,
+        dismiss,
     )
-    assert not errors and not state.errors
-    assert reviews[0].profile == reviews[1].profile
-    assert reviews[0].run_id != reviews[1].run_id
+    assert first.profile == refreshed.profile
+    assert first.run_id != refreshed.run_id
     assert service.review is None
-    dismissed_ids = (reviews[1].run_id, reviews[0].run_id)
+    dismissed_ids = (refreshed.run_id, first.run_id)
     assert (
         tuple(run.run_id for run in state.read_on_worker(service.history))
         == dismissed_ids
     )
+    return dismissed_ids
 
-    open_temporary()
+
+def check_completed_copy(
+    state: NativeMount, monkeypatch: pytest.MonkeyPatch, dismissed_ids: tuple[str, str]
+) -> None:
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    ui = owner.transfers
+    service = ui.service
+    target = state.root / "temporary-output"
+    (review,) = open_temporary(state, monkeypatch, target, TransferReviewDialog.accept)
     pump(
         app,
         lambda: (
@@ -151,17 +185,17 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
         ),
         timeout=25,
     )
-    assert not errors and not state.errors and len(forms) == len(reviews) == 3
+    assert not state.errors
     assert not state.read_on_worker(service.profiles)
     assert (
-        state.read_on_worker(lambda: (target / "payload.txt").read_bytes()) == payload
+        state.read_on_worker(lambda: (target / "payload.txt").read_bytes()) == PAYLOAD
     )
     history = frame.transfer_history.runs
     assert history == state.read_on_worker(service.history)
     assert frame.transfer_history.table.GetItemCount() == len(history) == 3
     assert all(run.temporary for run in history)
     assert history[0] == ui.current and not history[0].preview
-    assert history[0].profile == reviews[2].profile
+    assert history[0].profile == review.profile
     assert tuple(run.run_id for run in history[1:]) == dismissed_ids
 
     progress = frame.transfer_progress
@@ -182,13 +216,31 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     assert not progress.IsShownOnScreen()
     assert frame.transfer_history.runs == history
 
+
+def check_preparation(ui: TransferController) -> None:
+    progress = ui.progress
+    gauge = progress.gauge
+    assert gauge.IsShownOnScreen()
+    assert not progress.hide_area.IsShown()
+    assert win32gui.GetWindowLong(gauge.GetHandle(), win32con.GWL_STYLE) & PBS_MARQUEE
+    assert not progress.details.IsEnabled() and progress.cancel.IsEnabled()
+    rows = tuple(
+        progress.metrics.GetItemText(index, 1)
+        for index in range(1, progress.metrics.GetItemCount())
+    )
+    assert rows == (ui._("Unknown"),) * 4
+
+
+def check_live_progress(state: NativeMount, monkeypatch: pytest.MonkeyPatch) -> None:
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    ui = owner.transfers
+    progress = frame.transfer_progress
     # Give rclone enough data to observe progress before requesting cancellation.
     target = state.root / "cancelled-output"
-    bandwidth = 128 * 1024
     state.read_on_worker(
-        lambda: (state.backend / "payload.txt").write_bytes(payload * 400_000)
+        lambda: (state.backend / "payload.txt").write_bytes(PAYLOAD * 400_000)
     )
-    preparation = []
+    preparation, errors = [], []
     started = ui.started
     gauge = progress.gauge
     handle = gauge.GetHandle()
@@ -196,26 +248,22 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
 
     def observe_start(run):
         if not run.preview:
-            assert gauge.IsShownOnScreen()
-            assert not progress.hide_area.IsShown()
-            assert (
-                win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
-            )  # PBS_MARQUEE
-            preparation.append(
-                (
-                    progress.run,
-                    tuple(
-                        progress.metrics.GetItemText(index, 1)
-                        for index in range(1, progress.metrics.GetItemCount())
-                    ),
-                    progress.details.IsEnabled(),
-                    progress.cancel.IsEnabled(),
-                )
-            )
+            preparation.append(progress.run)
+            try:
+                check_preparation(ui)
+            except AssertionError as exc:
+                errors.append(exc)
         started(run)
 
-    monkeypatch.setattr(ui, "started", observe_start)
-    open_temporary()
+    with monkeypatch.context() as patch:
+        patch.setattr(ui, "started", observe_start)
+        (review,) = open_temporary(
+            state, patch, target, TransferReviewDialog.accept, bandwidth=128 * 1024
+        )
+
+    if errors:
+        raise errors[0]
+    assert preparation == [review]
 
     def measured():
         run = progress.run
@@ -228,16 +276,12 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
         )
 
     pump(app, measured, timeout=20)
-    assert len(preparation) == 1
-    reviewed, rows, details_enabled, cancel_enabled = preparation[0]
-    assert reviewed == reviews[-1] and not details_enabled and cancel_enabled
-    assert rows == (owner._("Unknown"),) * 4
     assert "%" in progress.metrics.GetItemText(2, 1)
     assert (
         gauge.GetValue()
         == progress.run.metrics.bytes * 100 // progress.run.metrics.total
     )
-    assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & 0x08
+    assert not win32gui.GetWindowLong(handle, win32con.GWL_STYLE) & PBS_MARQUEE
     assert not progress.hide_area.IsShown()
     assert frame.notebook.GetCurrentPage() == frame.activity
 
@@ -255,6 +299,13 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     )
     assert progress.metrics.GetFocusedItem() == progress.metrics.GetFirstSelected() == 1
 
+
+def check_cancellation_from_remotes(
+    state: NativeMount, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app, frame = state.app, state.owner.frame
+    ui = state.owner.transfers
+    service, progress = ui.service, frame.transfer_progress
     frame.notebook.SetSelection(frame.notebook.FindPage(frame.remotes))
     frame.remotes.table.SetFocus()
     app.Yield()
@@ -272,8 +323,43 @@ def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
     pump(app, lambda: progress.run.state == TransferState.CANCELLED)
     assert frame.notebook.GetCurrentPage() == frame.remotes
     assert progress.run.run_id == run_id and not progress.cancel.IsEnabled()
-    assert not gauge.IsShown()
+    assert not progress.gauge.IsShown()
     assert progress.hide_area.IsShownOnScreen()
+    opened = []
+    monkeypatch.setattr(ui.history, "show", opened.append)
     click(progress.details)
-    assert opened[-1] == progress.run
-    assert not errors and not state.errors
+    assert opened == [progress.run]
+    assert not state.errors
+
+
+@pytest.mark.native
+@pytest.mark.integration
+@pytest.mark.parametrize("source,mode,language", UI_CASES)
+def test_temporary_transfer_from_activity_can_refresh_cancel_and_start(
+    native_mount, monkeypatch
+):
+    state = native_mount
+    owner, app, frame = state.owner, state.app, state.owner.frame
+    service = state.read_on_worker(lambda: TransferService(state.config))
+    owner.transfers = ui = TransferController(owner, service)
+
+    def unexpected_bisync_defaults(*args):
+        raise AssertionError(
+            "Opening a temporary transfer must not query Bisync defaults"
+        )
+
+    monkeypatch.setattr(
+        "btclone.application.transfers.read_bisync_defaults", unexpected_bisync_defaults
+    )
+    state.read_on_worker(lambda: (state.backend / "payload.txt").write_bytes(PAYLOAD))
+    ui.reload()
+    pump(app, lambda: ui.loaded and not owner.busy)
+    frame.notebook.SetSelection(frame.notebook.FindPage(frame.activity))
+    frame.activity_text.SetFocus()
+    app.Yield()
+
+    # Keep one window so the next run must reopen the dismissed progress area.
+    dismissed_ids = check_dismissed_previews(state, monkeypatch)
+    check_completed_copy(state, monkeypatch, dismissed_ids)
+    check_live_progress(state, monkeypatch)
+    check_cancellation_from_remotes(state, monkeypatch)
