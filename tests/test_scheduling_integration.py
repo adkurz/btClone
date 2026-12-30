@@ -517,10 +517,16 @@ def test_login_sync_waits_until_next_sign_in(configs, monkeypatch, source, mode)
 
 @pytest.mark.integration
 def test_windows_logon_identity_stable_and_not_a_credential():
-    from btclone.infrastructure.logon import logon_identity
+    import threading
 
-    assert logon_identity() == logon_identity()
-    assert logon_identity().rsplit(":", 1)[1].isdigit()
+    from btclone.infrastructure.logon import logon_identity
+    from btclone.infrastructure.windows_boot import boot_identity
+
+    identity = logon_identity()
+    assert logon_identity() == identity
+    boot, luid = identity.rsplit(":", 1)
+    assert boot == boot_identity(threading.Event())
+    assert luid.isdigit()
 
 
 @pytest.mark.integration

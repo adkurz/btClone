@@ -78,15 +78,6 @@ def test_missing_boot_evidence_never_guesses_a_logon_key(monkeypatch):
     token.Close.assert_called_once()
 
 
-@pytest.mark.integration
-def test_real_boot_observation_remains_stable_without_installer_code():
-    import threading
-
-    from btclone.infrastructure.windows_boot import boot_identity
-
-    assert boot_identity(threading.Event()) == boot_identity(threading.Event())
-
-
 def test_boot_observation_rejects_missing_system_directory_and_invalid_reply(
     monkeypatch,
 ):
