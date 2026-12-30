@@ -54,7 +54,9 @@ def test_same_luid_in_another_boot_is_a_new_occurrence(monkeypatch):
         "btclone.infrastructure.logon.boot_identity",
         MagicMock(side_effect=["boot-one", "boot-one", "boot-two"]),
     )
-    assert logon_identity() == logon_identity()
+    first = logon_identity()
+    assert first == "boot-one:123"
+    assert logon_identity() == first
     assert logon_identity() == "boot-two:123"
     assert token.Close.call_count == 3
 
