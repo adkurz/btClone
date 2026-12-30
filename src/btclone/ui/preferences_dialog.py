@@ -4,6 +4,8 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
+import commctrl
+import win32gui
 import wx
 
 from btclone.domain.models import (
@@ -47,7 +49,12 @@ class PreferencesView:
             self.load(settings)
             ready()
             self.dialog.CentreOnParent()
-            self.language.SetFocus()
+            # Give the native tab control keyboard focus and target General itself.
+            self.notebook.SetFocus()
+            win32gui.SendMessage(
+                self.notebook.GetHandle(), commctrl.TCM_SETCURFOCUS, 0, 0
+            )
+            wx.CallAfter(self._announce_initial_tab)
             event.Skip()
 
         editor.AddPage(pages.GeneralPage(general))
@@ -59,6 +66,20 @@ class PreferencesView:
         ):
             editor.AddPage(pages.PreferencesPage(name, partial(build, self)))
         editor.Show(parent)
+
+    def _announce_initial_tab(self) -> None:
+        # wxMSW reports focus on the tab strip (child 0) during initialization.
+        # Report General (MSAA child 1) only if it still has focus after opening.
+        book = self.notebook
+        if (
+            book
+            and book.IsShownOnScreen()
+            and book.HasFocus()
+            and book.GetSelection() == 0
+        ):
+            wx.Accessible.NotifyEvent(
+                wx.ACC_EVENT_OBJECT_FOCUS, book, wx.OBJID_CLIENT, 1
+            )
 
     def _configure_dialog(self) -> None:
         """Keep the stock wxMSW buttons and add shared status below the notebook."""

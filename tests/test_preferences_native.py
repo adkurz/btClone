@@ -371,6 +371,33 @@ def test_editor_uses_the_stock_general_page_only(app, owner, monkeypatch):
 
 
 @pytest.mark.parametrize("language", [Language.ENGLISH])
+def test_initial_tab_notification_targets_general_only_while_current(
+    owner, monkeypatch
+):
+    # Test the MSAA child ID independently of desktop focus and NVDA speech.
+    events = []
+    monkeypatch.setattr(wx.Accessible, "NotifyEvent", lambda *args: events.append(args))
+    monkeypatch.setattr(wx.Notebook, "HasFocus", lambda self: True)
+
+    def inspect():
+        view = owner.frame.preferences_window
+        book = view.notebook
+        yield lambda: bool(events)
+        assert events == [(wx.ACC_EVENT_OBJECT_FOCUS, book, wx.OBJID_CLIENT, 1)]
+        events.clear()
+        book.SetSelection(1)
+        view._announce_initial_tab()
+        book.SetSelection(0)
+        monkeypatch.setattr(wx.Notebook, "HasFocus", lambda self: False)
+        view._announce_initial_tab()
+        assert not events
+        click(view.cancel)
+        yield lambda: owner.frame.preferences_window is None
+
+    modal(owner, inspect())
+
+
+@pytest.mark.parametrize("language", [Language.ENGLISH])
 def test_preferences_expose_named_property_pages_and_native_controls(app, owner):
     # Windows SDK oleacc.h roles differ numerically from wx.AccRole.
     property_page, combo_box, grouping, text = 0x26, 0x2E, 0x14, 0x2A
@@ -418,6 +445,12 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         ] == expected
         assert view.notebook.GetCurrentPage() == view.panel
         assert not view.hotkey.text.IsShownOnScreen()
+        with keyboard_modifiers():
+            post_key(view.notebook, win32con.VK_RIGHT)
+            yield lambda: view.notebook.GetCurrentPage() == view.design
+            post_key(view.notebook, win32con.VK_LEFT)
+            yield lambda: view.notebook.GetCurrentPage() == view.panel
+        assert not view.changed()
         change(view.close_to_tray, True)
         view.notebook.SetSelection(view.notebook.FindPage(view.mounts))
         view.default_mount_parent.SetFocus()
@@ -458,6 +491,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
         assert view.close_to_tray.GetValue()
         view.hotkey.text.SetValue("CTRL+SHIFT+ALT+F20")
         change(view.close_to_tray, False)
+        assert view.notebook.GetCurrentPage() == view.shortcuts
         click(view.cancel)
         yield lambda: owner.frame.preferences_window is None
 
@@ -466,6 +500,7 @@ def test_preferences_pages_keyboard_drafts_and_recording(app, owner, language):
 
     def restore():
         view = owner.frame.preferences_window
+        assert view.notebook.GetCurrentPage() == view.panel
         view.show_shortcuts()
         view.hotkey.text.SetValue(initial.toggle_window_hotkey)
         click(view.ok)

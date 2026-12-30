@@ -167,7 +167,10 @@ transfer starts or finishes, navigate to Transfer history or Activity and
 verify that focus stays with the current control. Verify that hidden startup
 and background updates leave focus with the active application.
 
-In Preferences, use NVDA to check all five tabs. Move between tab headers
+Open Preferences with NVDA and verify that it announces General as the
+selected first tab. Press Right Arrow immediately to reach Design. Close
+and reopen the dialog. Verify that General has focus again and that Tab
+moves to the language choice. Check all five tabs. Move between tab headers
 with the arrow keys, then press Tab. Listen for the selected page name and
 property page role followed by the first control's own label and role.
 Tab to the next control on the same page and check that the page announcement

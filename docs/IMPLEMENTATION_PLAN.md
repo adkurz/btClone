@@ -369,8 +369,9 @@ Design a **standard native application**, not a website or a drawing canvas. Use
   application-defined `wx.PreferencesPage` subclasses. On Windows keep the modal
   dialog resizable and provide only OK and Cancel. Persist on the serialized
   worker and close on OK only after success. Retain the dialog and draft on
-  failure. Cancel, Escape and window close discard the draft. Focus starts
-  on the language choice and returns to the invoking control. Keep saved
+  failure. Cancel, Escape and window close discard the draft. Each opening
+  selects and focuses the General tab header. Tab moves to the language
+  choice. Closing restores focus to the invoking control. Keep saved
   preferences authoritative and block dismissal during a pending save.
 - **Dependency setup presentation (2026-10-13 refinement):** open the installation selector at startup only when no rclone selection is saved or the saved executable fails revalidation. Revalidate a saved choice in the background even when Remotes is the active tab; a ready selection must not open the dialog or move focus. Missing WinFsp alone must not open the rclone selector. Keep selection available through `Tools > Installations`. Closing it restores focus; subsequent refresh, selection completion, and rechecks must not reopen it. Display ordinary selector status as native static text; the overview uses the selectable field specified above. Expose selectable paths/check evidence through an explicit Details command. Keep Activity selectable. Keep searches asynchronous. Preserve the highlighted executable by path when it remains in the results, and clear the highlight when it disappears. Show external-setup guidance in the relevant missing state.
 - **Remotes list columns:** Name, Backend, State/validation, Content encryption (`crypt` or none/unknown). Show **Configuration protection** separately at the config level (`Unencrypted` or `Encrypted` plus validation/unlock status). Do not use one ambiguous Encryption label for both concepts or expose secrets.

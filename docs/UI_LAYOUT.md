@@ -155,10 +155,14 @@ mount observation can finish before the queued save;
 foreground work temporarily disables saving. Existing registration compensation
 and explicit mismatch repair remain in effect.
 
-A fresh native dialog is used on each opening. The native language label precedes
-its choice in child/layout order; checkboxes label themselves. Focus starts on
-the language choice and returns to the invoking control. OK and Cancel use a
-standard dialog button sizer, unique English/German mnemonics and Enter/Escape.
+A fresh native dialog opens with the General tab selected and its header
+focused. Once visible, the dialog identifies the first tab in its MSAA focus
+event unless focus has already moved. Right Arrow moves directly to Design.
+Tab from General enters the language choice. Its native label precedes it
+in child and layout order.
+Checkboxes label themselves. Closing restores focus to the invoking control.
+OK and Cancel use a standard dialog button sizer, unique English/German
+mnemonics and Enter/Escape.
 Scrollable content and DPI-aware minimum sizing retain access on small windows.
 No configuration, credential, remote or mount-cache policy changes are involved.
 
